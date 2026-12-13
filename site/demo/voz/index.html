@@ -941,7 +941,7 @@ async function ejecutar(entrada, opciones = {}) {
           if (txt.trim()) {
             cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
             try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
-            proveedorUsado = 'frontera (' + (d.model || 'ds') + ')';
+            proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + ' · ' + (d.model || 'ds');
             return txt;
           }
         } else if (r.status === 429) {

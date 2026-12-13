@@ -1,14 +1,16 @@
 /**
- * asus-llm — puerta del nodo LUMEN del Asus para la demo pública.
+ * asus-llm — puerta de los nodos LUMEN para la demo pública.
  *
- * POR QUÉ EXISTE: la demo no puede llevar la clave del nodo en la página (se copia),
- * y el nodo no puede estar expuesto sin puerta. Este Worker:
- *   · guarda la clave como SECRETO (nunca viaja al navegador),
- *   · cuenta los turnos de frontera por IP+sesión y día (KV), y
- *   · si se agota la cuota contesta 429 para que la demo caiga a la cadena free.
+ * QUÉ HACE
+ *   · guarda las claves de los nodos como SECRETOS (nunca viajan al navegador),
+ *   · REPARTE la carga entre los nodos configurados por turnos (round-robin),
+ *     con caída al otro si el elegido falla: no se manda dos veces la misma
+ *     pregunta (una carrera doblaría el coste sin necesidad),
+ *   · cuenta los turnos de frontera por IP y día (KV CUOTA) o por clave de
+ *     cortesía (KV CLAVES), y contesta 429 para que la demo caiga a free.
  *
- * NO deja usar modelos pro: solo lumen-ds* (subscriber). El rol de la clave del nodo
- * ya lo limita, pero se comprueba también aquí.
+ * NODOS: ASUS_URL/ASUS_KEY y, cuando haya clave, NEFERU_URL/NEFERU_KEY.
+ * La respuesta incluye `nodo` para poder ver quién contestó.
  */
 
 const ORIGENES = [
@@ -22,7 +24,7 @@ const MODELOS = /^lumen-ds(-memory|-memory-plus)?$/;
 const cors = (o) => ({
   'Access-Control-Allow-Origin': o || '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Cortesia',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Cortesia, X-Nodo',
   'Access-Control-Max-Age': '86400',
 });
 const json = (obj, status = 200, o) =>
@@ -30,22 +32,47 @@ const json = (obj, status = 200, o) =>
 
 const dia = () => new Date().toISOString().slice(0, 10);
 
+/** Nodos configurados (si falta la clave, el nodo no entra en el reparto). */
+function nodos(env) {
+  const lista = [];
+  if (env.ASUS_URL && env.ASUS_KEY) lista.push({ nombre: 'asus', url: env.ASUS_URL, clave: env.ASUS_KEY });
+  if (env.NEFERU_URL && env.NEFERU_KEY) lista.push({ nombre: 'neferu', url: env.NEFERU_URL, clave: env.NEFERU_KEY });
+  return lista;
+}
+
+async function preguntar(nodo, cuerpo) {
+  const r = await fetch(new URL('/v1/chat/completions', nodo.url), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + nodo.clave },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error(nodo.nombre + ' ' + r.status + ': ' + t.slice(0, 140));
+  }
+  return await r.json();
+}
+
 export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
-    const permitido = ORIGENES.includes(o);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(o) });
-    if (!permitido) return json({ error: { message: 'origen no permitido: ' + o } }, 403, o);
+    if (!ORIGENES.includes(o)) return json({ error: { message: 'origen no permitido: ' + o } }, 403, o);
 
     const url = new URL(req.url);
-    if (url.pathname === '/health') {
-      return json({ ok: true, servicio: 'asus-llm', limite: Number(env.LIMITE || 5), nodo: !!env.ASUS_URL }, 200, o);
-    }
-    if (!url.pathname.endsWith('/v1/chat/completions')) {
-      return json({ error: { message: 'ruta desconocida' } }, 404, o);
-    }
+    const disponibles = nodos(env);
 
-    // ── cuota: por clave de cortesía si la hay; si no, por IP y día ─────────
+    if (url.pathname === '/health' || url.pathname === '/nodos') {
+      return json({
+        ok: true, servicio: 'asus-llm', limite: Number(env.LIMITE || 5),
+        nodos: disponibles.map((n) => n.nombre),
+        apagados: ['asus', 'neferu'].filter((n) => !disponibles.some((d) => d.nombre === n)),
+      }, 200, o);
+    }
+    if (!url.pathname.endsWith('/v1/chat/completions')) return json({ error: { message: 'ruta desconocida' } }, 404, o);
+    if (!disponibles.length) return json({ error: { type: 'nodo', message: 'ningún nodo configurado' } }, 502, o);
+
+    // ── cuota ────────────────────────────────────────────────────────────────
     const cortesia = (req.headers.get('X-Cortesia') || '').trim();
     const ip = req.headers.get('CF-Connecting-IP') || 'sin-ip';
     let limite = Number(env.LIMITE || 5);
@@ -60,50 +87,50 @@ export default {
     }
     const usados = Number((await env.CUOTA.get(idCuota)) || 0);
     if (usados >= limite) {
-      return json({
-        error: {
-          type: 'cuota',
-          message: `cuota de frontera agotada (${limite} al día para ${quien}); la demo sigue en la cadena gratuita`,
-          limite, usados, quien,
-        },
-      }, 429, o);
+      return json({ error: { type: 'cuota', message: `cuota de frontera agotada (${limite} al día para ${quien}); la demo sigue en la cadena gratuita`, limite, usados, quien } }, 429, o);
     }
 
-    // ── cuerpo: solo modelos luminosos de DS ────────────────────────────────
+    // ── cuerpo ───────────────────────────────────────────────────────────────
     let body;
     try { body = await req.json(); } catch { return json({ error: { message: 'JSON inválido' } }, 400, o); }
     const modelo = String(body.model || 'lumen-ds-memory-plus');
     if (!MODELOS.test(modelo)) return json({ error: { message: 'modelo no permitido: ' + modelo } }, 403, o);
-    if (!Array.isArray(body.messages) || !body.messages.length) {
-      return json({ error: { message: 'faltan messages' } }, 400, o);
+    if (!Array.isArray(body.messages) || !body.messages.length) return json({ error: { message: 'faltan messages' } }, 400, o);
+
+    const cuerpo = {
+      model: modelo,
+      messages: body.messages,
+      max_tokens: Math.min(2000, Number(body.max_tokens || 1200)),
+      temperature: body.temperature ?? 0.2,
+      memory: true,
+    };
+
+    // ── reparto por turnos, con caída al otro nodo ───────────────────────────
+    // X-Nodo fuerza uno concreto (para probar); si no, round-robin en KV.
+    const forzado = (req.headers.get('X-Nodo') || '').trim();
+    let orden;
+    if (forzado) {
+      orden = [...disponibles].sort((a, b) => (a.nombre === forzado ? -1 : b.nombre === forzado ? 1 : 0));
+    } else {
+      const n = Number((await env.CUOTA.get('rr')) || 0) + 1;
+      await env.CUOTA.put('rr', String(n), { expirationTtl: 60 * 60 * 24 * 7 });
+      orden = disponibles.slice(n % disponibles.length).concat(disponibles.slice(0, n % disponibles.length));
     }
 
-    // ── al nodo ─────────────────────────────────────────────────────────────
-    let r;
-    try {
-      r = await fetch(new URL('/v1/chat/completions', env.ASUS_URL), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.ASUS_KEY },
-        body: JSON.stringify({
-          model: modelo,
-          messages: body.messages,
-          max_tokens: Math.min(2000, Number(body.max_tokens || 1200)),
-          temperature: body.temperature ?? 0.2,
-          memory: true,
-        }),
-      });
-    } catch (e) {
-      return json({ error: { type: 'nodo', message: 'no se pudo llegar al nodo: ' + String(e).slice(0, 90) } }, 502, o);
+    const fallos = [];
+    for (const nodo of orden) {
+      try {
+        const datos = await preguntar(nodo, cuerpo);
+        await env.CUOTA.put(idCuota, String(usados + 1), { expirationTtl: 60 * 60 * 36 });
+        return new Response(JSON.stringify({
+          ...datos, nodo: nodo.nombre, restantes: Math.max(0, limite - usados - 1), limite, quien,
+          ...(fallos.length ? { fallos } : {}),
+        }), { status: 200, headers: { ...cors(o), 'Content-Type': 'application/json' } });
+      } catch (e) {
+        fallos.push(String(e.message || e).slice(0, 140));
+      }
     }
-    if (!r.ok) {
-      const t = await r.text();
-      return json({ error: { type: 'nodo', status: r.status, message: t.slice(0, 200) } }, 502, o);
-    }
-    const datos = await r.json();
-    // solo se cobra cuota si el nodo contestó
-    await env.CUOTA.put(idCuota, String(usados + 1), { expirationTtl: 60 * 60 * 36 });
-    return new Response(JSON.stringify({ ...datos, restantes: Math.max(0, limite - usados - 1), limite, quien }), {
-      status: 200, headers: { ...cors(o), 'Content-Type': 'application/json' },
-    });
+
+    return json({ error: { type: 'nodo', message: 'ningún nodo contestó', fallos } }, 502, o);
   },
 };
