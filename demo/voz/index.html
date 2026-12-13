@@ -389,11 +389,11 @@ async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable
 }
 try {
   const t0 = performance.now();
-  const datos = await (await fetch('../rag/corpus.json')).json();
+  const datos = await (await fetch('../rag/corpus.json', { cache: 'no-cache' })).json();
   for (const d of datos.docs) porId.set(d.id, d);
   CORPUS = datos.docs;
   base = datos.docs.map((d) => ({ ns: 'RAG', subs: ['doc', d.id, 'texto'], value: d.x }));
-  rutina = await (await fetch('./voz.m')).text();
+  rutina = await (await fetch('./voz.m', { cache: 'no-cache' })).text();   // sin caché: la rutina cambia y se quedaba la vieja
   CARGA = { trozos: datos.docs.length, docs: new Set(datos.docs.map((d) => d.url)).size, ms: performance.now() - t0 };
   $('rutina').value = rutina;
   META.textContent = CARGA.trozos + ' trozos de ' + CARGA.docs + ' documentos en ' + CARGA.ms.toFixed(0) + ' ms';
@@ -447,7 +447,7 @@ async function pideApi(ruta, opciones, ms) {
 }
 const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
 let llamadas = 0;
-let ultimaPregunta = '';   // para «volver a preguntar sobre este documento»
+let ultimaPregunta = '';   // para «Pregunta sobre esto»
 
 /* Con la red caída, `fetch` no falla: se queda hasta que Chrome lo aborta (~30 s)
    y la demo se queda en «pensando…». Aquí se corta a los pocos segundos.       */
@@ -951,8 +951,8 @@ function trozosHtml(ctx) {
     const slug = id.split('#')[0];
     return '<div class="trozo"><div class="trozo-cab"><b>' + titulo + '</b>' +
       '<span class="chip">puesto ' + (Math.min(9, Number(sc)) * 10).toFixed(0) + '/90</span>' + enlace +
-      '<button class="mini" data-sobre="' + slug + '" title="repite tu última pregunta con este documento en foco">' +
-      'volver a preguntar sobre este</button></div>' +
+      '<button class="mini" data-sobre="' + slug + '" title="pregunta sobre este documento (entra en foco para este turno)">' +
+      'Pregunta sobre esto</button></div>' +
       '<div class="trozo-tx">' + texto.replace(/</g, '&lt;') + '</div></div>';
   }).join('');
 }
