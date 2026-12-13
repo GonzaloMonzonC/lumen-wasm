@@ -90,12 +90,12 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Con llm_cb llega el texto pelado; con m_llm_inject, "1^texto"; si cae, "LLM_ERROR: ..."
  I $E(X,1,2)="1^" S X=$P(X,"^",2)
  I $E(X,1,9)="LLM_ERROR" S X="NADA"
- I X="NADA" S ^VOZ("out")="Sin modelo. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"los documentos en foco"),^VOZ("via")="rag-sin-modelo" Q
+ I X="NADA" S ^VOZ("out")="Sin modelo ahora mismo. Te dejo abajo lo que he encontrado en la documentacion.",^VOZ("via")="rag-sin-modelo" Q
  ; un modelo flojo a veces DEVUELVE el prompt: se detecta y se declara
  ; ($FIND y no '[' : el operador contiene no funciona en M-Light, da MUNDEF)
  I $F(X,"DOCUMENTOS EN FOCO")!($F(X,"TROZOS DEL RESTO"))!($F(X,"HISTORIAL DE LA CONVERSACION"))!($F(X,"QUE ES LUMEN (")) S X="NADA"
  I $F(X,"PREGUNTA:") S X="NADA"
- I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"lo que tienes en foco"),^VOZ("via")="eco-del-prompt" Q
+ I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util (ha devuelto el prompt). Abajo tienes los documentos que he encontrado.",^VOZ("via")="eco-del-prompt" Q
  ; --- 4) tono aparte de lo que se pronuncia
  ; El modelo escribe el tono como le da la gana: "TONO:", "Tono:", "tono :".
  ; Con $E(X,1,5)="TONO:" solo se quitaba en mayusculas exactas y el prefijo se
