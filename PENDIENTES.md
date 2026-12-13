@@ -21,13 +21,17 @@ Diseño en `lumen-protocol/docs/operations/nodos-experto-diseno.md` (publicado).
 
 | # | cosa | estado |
 |---|---|---|
-| G6 | medir el **primer token del SSE** de la cadena free (decide si el streaming merece la pena) | pendiente |
+| G6 | primer token del SSE de la cadena free | **medido (13-dic)**: 659 ms de mediana frente a 4.878 ms totales → el streaming ahorraría el **86 %** del silencio. **Pero el nodo no hace streaming de verdad**: manda todo en un solo `chunk` a los ~7 s, así que hoy solo valdría para el camino free |
 | E8 | confirmar **de oído** la expresividad y que no se come la primera palabra | pendiente (requiere oído de Gonzalo) |
 | D3 | **rotar el token de npm** que se pegó en el chat (caduca 20-dic-2026) | pendiente |
 | V1 | **HTML integrado con lista blanca** (que las tarjetas hereden el estilo, en vez de iframe) | pendiente |
 | V2 | **`/mejora` por voz natural** («mejórate, responde más corto») sin que el dictado lo confunda con una pregunta | pendiente |
 | V3 | pasos intermedios hablados (`^VOZ("paso")` por fase) | **hecho** (marca `[PASO:…]` en el prompt) |
 | V4 | huecos: `/log` + `/huecos` por nodo | **hecho** |
+| V5 | trozos: relevancia en % respecto al mejor (antes los 4 decían «puesto 20/90») | **hecho** |
+| V6 | corpus: fuera las páginas de MENÚ (index/README), que ganaban a los documentos (11/12 → 12/12) | **hecho** |
+| V7 | una sola rama en la rutina: se contestan los trozos y, si no cubren, el modelo lo dice y contesta por su cuenta | **hecho** (37/47 vs 35/47 y todas contestan) |
+| V8 | marcas `[PASO:…]` del prompt: la página y los bancos las quitan antes de llamar al modelo | **hecho** |
 
 ## 3. Infraestructura
 
