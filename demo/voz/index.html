@@ -23,7 +23,19 @@ button:hover{background:#22d3ee2e}button:disabled{opacity:.45;cursor:default}
  border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0}
 .chip.on{color:var(--cyan);border-color:#22d3ee55}.chip.ok{color:var(--ok);border-color:#34d39955}
 .chip.bad{color:var(--bad);border-color:#f8717155}.chip.amb{color:var(--amber);border-color:#fbbf2455}
-#resp{font-size:1.06rem;line-height:1.5;margin:2px 0 10px}
+#resp{font-size:1.02rem;line-height:1.68;margin:2px 0 12px;max-width:76ch}
+#resp p{margin:0 0 .75em}
+#resp strong{color:#fff;font-weight:600}
+#resp em{color:var(--tx2)}
+#resp ul,#resp ol{margin:.35em 0 .85em 1.15em;padding:0}
+#resp ul{list-style:disc}#resp ol{list-style:decimal}
+#resp li{margin:.2em 0}
+#resp li::marker{color:var(--cyan)}
+#resp code{background:#0b0b12;border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+  font:12.5px ui-monospace,Consolas,monospace;color:#a5f3fc}
+#resp h3{font-size:1rem;margin:.9em 0 .35em;color:var(--tx);letter-spacing:-.01em}
+#resp a{color:var(--cyan);border-bottom:1px dotted #22d3ee66}
+#resp pre{background:#08080c;border:1px solid var(--line);border-radius:9px;padding:9px 11px;overflow:auto}
 .cita{display:block;font-size:13px;color:var(--dim);padding:5px 0;border-top:1px solid #17171f}
 .cita b{color:var(--tx2);font-weight:500}
 pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:#9ca3af}
@@ -78,6 +90,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <span class="chip" id="memchip">memoria: 0 turnos</span>
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
+    <button id="pararvoz" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
     <label class="nota" style="display:block;margin:8px 0 2px">longitud de las respuestas</label>
   <select id="largo">
     <option value="extensa">extensa (8-12 frases, con apartados)</option>
@@ -158,15 +171,51 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
+  /* Markdown mínimo y SEGURO (se escapa el HTML antes de nada; el HTML del modelo
+     nunca se ejecuta). Antes los párrafos se unían con <br><br> y las listas no
+     tenían estilo: una respuesta de 1.500 caracteres se leía como un muro.        */
   const esc = String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return esc
+  const lineas = esc.split(/\r?\n/);
+  const salida = [];
+  let lista = null;      // 'ul' | 'ol' | null
+  let parrafo = [];
+  let bloque = false;    // dentro de ```
+  let codigo = [];
+  const cerrarLista = () => { if (lista) { salida.push('</' + lista + '>'); lista = null; } };
+  const cerrarParrafo = () => { if (parrafo.length) { salida.push('<p>' + parrafo.join(' ') + '</p>'); parrafo = []; } };
+  const enLinea = (x) => x
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-    .replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, '<ul>$1</ul>')
-    .replace(/\n{2,}/g, '<br><br>');
+    .replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  for (const cruda of lineas) {
+    const l = cruda.replace(/\s+$/, '');
+    if (/^```/.test(l.trim())) {
+      if (bloque) { salida.push('<pre><code>' + codigo.join('\n') + '</code></pre>'); codigo = []; }
+      else { cerrarParrafo(); cerrarLista(); }
+      bloque = !bloque;
+      continue;
+    }
+    if (bloque) { codigo.push(cruda); continue; }
+    if (!l.trim()) { cerrarParrafo(); cerrarLista(); continue; }
+    const h = l.match(/^(#{1,6})\s+(.+)$/);
+    if (h) { cerrarParrafo(); cerrarLista(); salida.push('<h3>' + enLinea(h[2]) + '</h3>'); continue; }
+    const ul = l.match(/^\s*[-*·•]\s+(.+)$/);
+    const ol = l.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (ul || ol) {
+      const tipo = ul ? 'ul' : 'ol';
+      cerrarParrafo();
+      if (lista !== tipo) { cerrarLista(); salida.push('<' + tipo + '>'); lista = tipo; }
+      salida.push('<li>' + enLinea((ul || ol)[1]) + '</li>');
+      continue;
+    }
+    cerrarLista();
+    parrafo.push(enLinea(l.trim()));
+  }
+  if (bloque && codigo.length) salida.push('<pre><code>' + codigo.join('\n') + '</code></pre>');
+  cerrarParrafo(); cerrarLista();
+  return salida.join('\n');
 }
 
 const $ = (id) => document.getElementById(id);
@@ -347,6 +396,10 @@ rellenarVocesNav();
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); rellenarVocesNav(); };
 estadoVoceco();
 $('motorvoz').value = motorVoz;
+$('pararvoz').onclick = pararLaVoz;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('mb').hidden && hablando) { pararLaVoz(); }
+});
 $('largo').onchange = () => {
   largo = $('largo').value;
   try { localStorage.setItem(LARGO_KEY, largo); } catch {}
@@ -574,6 +627,17 @@ async function audioDe(texto, voz) {
 }
 
 let reproductor = null;
+/* PARAR LA VOZ: con respuestas largas la locucion cansa. Corta lo que este sonando
+   (voz del navegador o audio) y deja el estado limpio.                            */
+function pararLaVoz() {
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
+  pararAudio();
+  hablando = false;
+  tFinVoz = performance.now();
+  const b = $('pararvoz');
+  if (b) b.classList.remove('on');
+}
+
 function pararAudio() { if (reproductor) { try { reproductor.pause(); } catch {} reproductor = null; } }
 
 /* El arranque que se oye como "fade in" no es del sintetizador: es la RAMPA DEL
@@ -724,12 +788,13 @@ function hablarNavegador(texto, tono, opciones = {}) {
       if (!frases.length) { hablando = false; tFinVoz = performance.now(); return; }
       const voz = vozEspanola();
       hablando = true;
+      if ($('pararvoz')) $('pararvoz').classList.add('on');
       frases.forEach((f, k) => {
         const u = new SpeechSynthesisUtterance(f);
         u.lang = 'es-ES'; u.rate = t.rate; u.pitch = t.pitch; u.volume = 1;
         if (voz) u.voice = voz;
         if (k === frases.length - 1) {
-          u.onend = () => { hablando = false; tFinVoz = performance.now(); };
+          u.onend = () => { hablando = false; tFinVoz = performance.now(); if ($('pararvoz')) $('pararvoz').classList.remove('on'); };
         }
         speechSynthesis.speak(u);      // todas a la cola, sin esperar a la anterior
       });
@@ -1384,7 +1449,10 @@ if (qs.get('test') === 'harness') {
 if (qs.get('test') === 'md') {
   // muestra fija: negritas, codigo, lista y enlace (y un intento de inyeccion)
   const muestra = 'El motor tarda **11 ms** con `instancia nueva`.' + NL + NL +
-    '- primero' + NL + '- segundo' + NL + NL +
+    '## Cómo funciona' + NL + NL +
+    '- primero el trozo' + NL + '- segundo el trozo' + NL + NL +
+    '1. paso uno' + NL + '2. paso dos' + NL + NL +
+    '```' + NL + 'S X=1' + NL + 'Q' + NL + '```' + NL + NL +
     'Ver [la doc](https://lumen-protocol-site.pages.dev) o <img src=x onerror=alert(1)>';
   $('pie').innerHTML = '<div id="mdm" style="color:var(--tx)"></div>';
   $('mdm').innerHTML = md(muestra);
