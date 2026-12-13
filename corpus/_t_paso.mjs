@@ -20,6 +20,7 @@ const g = [...base,
   { ns: 'VOZ', subs: ['focon'], value: '0' },
   { ns: 'VOZ', subs: ['focoslugs'], value: '' },
   { ns: 'VOZ', subs: ['intro'], value: '' },
+  { ns: 'VOZ', subs: ['dominio'], value: process.env.DOM === '1' ? '1' : '0' },
   { ns: 'VOZ', subs: ['largo'], value: 'normal' }];
 const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: voz }), cb, null));
 const v = (k) => (r.globals.find((x) => x.ns === 'VOZ' && x.subs?.[0] === k) || {}).value ?? '';
@@ -27,4 +28,8 @@ const m = primero.match(/^\[PASO:([A-Z]+)\]/);
 console.log('pregunta   :', q);
 console.log('marca      :', m ? m[1] : '(ninguna)');
 console.log('via        :', v('via'));
+const ctx = v('ctx') || '';
+const m2 = ctx.match(/(s=([d.]+))/);
+console.log('score 1er trozo:', m2 ? m2[1] : '(sin trozos)');
+console.log('trozo 1:', ctx.split(String.fromCharCode(10))[0].slice(0,90));
 console.log('error motor:', r.error || 'no');
