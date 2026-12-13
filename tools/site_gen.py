@@ -177,7 +177,7 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="twitter:description" content="{desc}">
 {og_image}
 <style>{css}</style></head><body><div class="wrap" id="top">
-<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<header class="top"><div class="brand">LUMEN <span>WASM</span></div>
 <div class="sub">{sub}</div></header>
 <details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
 <nav class="side"><div class="idx">{nav}</div></nav>
@@ -189,7 +189,7 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 
 def pie_sitio(url: str, titulo: str) -> str:
     """Pie común: procedencia, contacto y acciones de compartir."""
-    texto = quote("%s · documentación de LUMEN" % titulo)
+    texto = quote("%s · LUMEN WASM" % titulo)
     enlace = quote(url, safe="")
     return ('<footer class="site">'
             '<div class="quien">LUMEN es un proyecto de Cadences Lab. '
