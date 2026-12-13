@@ -32,6 +32,7 @@ BLOQUES = [
     ("Empezar", [
         ("docs/01-que-es.md", "Qué es esto"),
         ("docs/02-en-el-navegador.md", "En el navegador"),
+        ("docs/07-casos-de-uso.md", "Casos de uso"),
     ]),
     ("El motor", [
         ("docs/03-api.md", "La API del módulo"),
@@ -380,7 +381,8 @@ Y con el mismo resultado que el motor nativo — comprobado por digest.</p>
 <p>Es el mismo motor que hay en <a href="https://lumen-mvm.cadences.app">un nodo completo</a>,
 compilado para <code>wasm32-unknown-unknown</code>. Aquí está lo que necesita el
 navegador: <a href="/01-que-es.html">qué es</a>,
-<a href="/02-en-el-navegador.html">cómo funciona la consola</a> y
+<a href="/02-en-el-navegador.html">cómo funciona la consola</a>,
+<a href="/07-casos-de-uso.html">casos de uso</a> y
 <a href="/06-limites.html">lo que NO corre en wasm</a>.</p>
 </div>
 <div class="grid">%s</div>

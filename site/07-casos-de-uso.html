@@ -1,0 +1,253 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casos de uso · LUMEN</title>
+<meta name="description" content="Qué se puede hacer con un intérprete determinista de 1,4 MB en el cliente — y, en cada caso, en qué punto está : medido, prototipo o sólo idea.">
+<link rel="canonical" href="https://lumen-wasm.pages.dev/07-casos-de-uso">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Casos de uso · LUMEN">
+<meta property="og:description" content="Qué se puede hacer con un intérprete determinista de 1,4 MB en el cliente — y, en cada caso, en qué punto está : medido, prototipo o sólo idea.">
+<meta property="og:url" content="https://lumen-wasm.pages.dev/07-casos-de-uso">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Casos de uso · LUMEN">
+<meta name="twitter:description" content="Qué se puede hacer con un intérprete determinista de 1,4 MB en el cliente — y, en cada caso, en qué punto está : medido, prototipo o sólo idea.">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Casos de uso</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/01-que-es.html">Qué es esto</a>
+<a href="/02-en-el-navegador.html">En el navegador</a>
+<a href="/07-casos-de-uso.html" class="on">Casos de uso</a>
+<h4>El motor</h4>
+<a href="/03-api.html">La API del módulo</a>
+<a href="/04-construir.html">Construirlo</a>
+<a href="/05-determinismo.html">Determinismo</a>
+<a href="/06-limites.html">Límites</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/01-que-es.html">Qué es esto</a>
+<a href="/02-en-el-navegador.html">En el navegador</a>
+<a href="/07-casos-de-uso.html" class="on">Casos de uso</a>
+<h4>El motor</h4>
+<a href="/03-api.html">La API del módulo</a>
+<a href="/04-construir.html">Construirlo</a>
+<a href="/05-determinismo.html">Determinismo</a>
+<a href="/06-limites.html">Límites</a></div></nav>
+<main><h1>Casos de uso</h1>
+<p>Qué se puede hacer con un intérprete determinista de 1,4 MB en el cliente — y, en
+cada caso, <strong>en qué punto está</strong>: medido, prototipo o sólo idea. Sin mezclarlos.</p>
+<hr>
+<h2 id="1-la-misma-regla-en-el-cliente-y-en-el-servidor-medido">1. La misma regla, en el cliente y en el servidor · <strong>medido</strong></h2>
+<p>Un <code>if</code> de negocio que decide sobre dinero no puede dar dos respuestas según dónde
+se ejecute. Con el motor en wasm, la rutina que valida en el nodo se ejecuta igual
+en la pestaña: <strong>mismo digest, 11 casos</strong>, incluido <code>0.1+0.2</code> y los decimales de
+<code>1/3</code>.</p>
+<p>Para qué sirve: previsualizar en el cliente lo que el servidor va a decidir, sin
+mandar los datos, y que el resultado sea el mismo número.</p>
+<p>→ <a href="/05-determinismo.html">Determinismo</a></p>
+<hr>
+<h2 id="2-un-nodo-con-dos-cerebros-local-y-borde-en-produccion">2. Un nodo con dos cerebros: local y borde · <strong>en producción</strong></h2>
+<p>El nodo guarda y decide en local; un worker en el borde atiende lo que necesita
+respuesta inmediata. Se sincronizan por <strong>DDP</strong>: <code>push</code> firmado (macaroon) del
+local al borde y <code>pull</code> en sentido contrario, con <code>source_tag</code> por entrada para
+que dos nodos no se reenvíen lo mismo en bucle.</p>
+<p>Lo que lo hace viable: el mismo motor en los dos lados y un journal con cursor,
+no un montón de endpoints a mano.</p>
+<hr>
+<h2 id="3-base-de-datos-en-el-navegador-prototipo-jul-2026">3. Base de datos en el navegador · <strong>prototipo (jul-2026)</strong></h2>
+<p>La PDB compila a wasm y el motor también, así que un nodo completo puede vivir en
+la pestaña: lectura local en microsegundos frente a la ida y vuelta al borde.
+Se prototipó con un dashboard 3D (Three.js + WebGPU) que consulta datos locales y
+sincroniza en segundo plano por DDP.</p>
+<p>Cifras del prototipo, <strong>de la medición de julio, no de hoy</strong>: lectura local
+&lt;1 ms frente a ~25 ms de red, y un <code>FOR</code> de 100 iteraciones en wasm en ~70 µs.</p>
+<p>Builds que quedaron de aquello (más viejas que el <code>pkg</code> de esta web):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dónde</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>29n-cadences/mvm-29n/pkg/lumen_mlight_bg.wasm</code></td>
+<td>1,20 MB</td>
+</tr>
+<tr>
+<td><code>cadencia/web/dist/wasm/lumen_mlight_bg.wasm</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lo que falta para que sea producto: persistencia del lado cliente (IndexedDB o
+REDB vía wasm) y una política clara de qué namespace es escribible.</p>
+<hr>
+<h2 id="4-flota-de-nodos-que-se-cuentan-cosas-diseno">4. Flota de nodos que se cuentan cosas · <strong>diseño</strong></h2>
+<p>N nodos, cada uno con su PDB y su motor, intercambiando hechos. La consistencia
+es eventual y el conflicto se resuelve por reloj vectorial (pendiente): hoy hay
+push/pull y anti-bucle, no resolución de escrituras concurrentes.</p>
+<p>Se puede enseñar la forma sin prometer el final: el foro entre nodos ya existe
+(presencia, salas, mensajes con cursor) y la auditoría de flota por MCP también.</p>
+<hr>
+<h2 id="5-verificacion-en-el-navegador-tipo-minero-idea">5. Verificación en el navegador, tipo «minero» · <strong>idea</strong></h2>
+<p>La idea que salió en una conversación y <strong>no está escrita ni construida</strong>: usar el
+motor determinista para que un cliente verifique trabajo —recomputar y comparar un
+digest— sin fiarse del servidor. Un «minero» aquí no sería proof-of-work con
+hashrate, sino <strong>verificación replicable</strong>: cualquiera recalcula el mismo resultado
+y coincide.</p>
+<p>Lo que ya existe y lo haría posible: el digest idéntico entre wasm y nativo, y las
+primitivas de prueba verificable sobre la PDB. Lo que no existe: nada de esto
+empaquetado como demo.</p>
+<p>Si se hace, el criterio sería el de siempre: <strong>una demo que se pueda abrir y
+comprobar en el navegador</strong>, no un diagrama.</p>
+<hr>
+<h2 id="como-leer-esto">Cómo leer esto</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>medido</strong></td>
+<td>hay una cifra o un test que lo respalda, y se puede repetir</td>
+</tr>
+<tr>
+<td><strong>prototipo</strong></td>
+<td>funcionó una vez, con fecha; no es producto</td>
+</tr>
+<tr>
+<td><strong>en producción</strong></td>
+<td>corre en nodos reales</td>
+</tr>
+<tr>
+<td><strong>diseño / idea</strong></td>
+<td>no hay código que lo demuestre todavía</td>
+</tr>
+</tbody>
+</table></div>
+<p>Poner un caso en la portada sin decir en qué nivel está es la forma más rápida de
+que la web mienta. Esta lista se revisa cuando un caso cambia de nivel.</p></main>
+<footer class="nav">
+<a href="/02-en-el-navegador.html">← En el navegador</a>
+<a href="/03-api.html">La API del módulo →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Casos%20de%20uso%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-wasm.pages.dev%2F07-casos-de-uso" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>
