@@ -91,6 +91,42 @@ export default {
         apagados: ['asus', 'neferu'].filter((n) => !disponibles.some((d) => d.nombre === n)),
       }, 200, o);
     }
+    /* ── HUECOS: lo que preguntan y el corpus no cubre ──────────────────────
+       La demo avisa aquí cuando contesta 'fuera-del-corpus' o 'charla-sin-docs'.
+       Es la materia prima para mejorar lo que se indexa: en vez de adivinar qué
+       documentar, se lee lo que la gente pregunta de verdad. Por nodo y contando
+       repeticiones (una pregunta repetida pesa más).                              */
+    if (url.pathname === '/log' && req.method === 'POST') {
+      let b;
+      try { b = await req.json(); } catch { return json({ ok: false }, 400, o); }
+      const q = String(b.pregunta || '').trim().slice(0, 300);
+      if (!q) return json({ ok: false }, 400, o);
+      const nodo = String(b.nodo || 'lumen').slice(0, 60);
+      // id estable por pregunta normalizada (sin acentos ni signos)
+      const norm = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+      let h = 0;
+      for (let i = 0; i < norm.length; i++) h = (h * 31 + norm.charCodeAt(i)) >>> 0;
+      const id = `hueco:${nodo}:${h.toString(16)}`;
+      const prev = (await env.CLAVES.get(id, 'json')) || { pregunta: q, n: 0 };
+      const nuevo = { pregunta: prev.pregunta || q, n: Number(prev.n || 0) + 1, via: String(b.via || '').slice(0, 40), ultima: new Date().toISOString() };
+      await env.CLAVES.put(id, JSON.stringify(nuevo), { expirationTtl: 60 * 60 * 24 * 180 });
+      return json({ ok: true, n: nuevo.n }, 200, o);
+    }
+    if (url.pathname === '/huecos') {
+      if (!env.ADMIN_TOKEN || (req.headers.get('X-Admin') || '') !== env.ADMIN_TOKEN) {
+        return json({ error: { message: 'no autorizado' } }, 401, o);
+      }
+      const pref = 'hueco:' + (url.searchParams.get('nodo') || '');
+      const lista = await env.CLAVES.list({ prefix: pref, limit: 200 });
+      const items = [];
+      for (const k of lista.keys) {
+        const v = await env.CLAVES.get(k.name, 'json');
+        if (v) items.push(v);
+      }
+      items.sort((a, b) => b.n - a.n);
+      return json({ ok: true, total: items.length, huecos: items.slice(0, 100) }, 200, o);
+    }
+
     if (!url.pathname.endsWith('/v1/chat/completions')) return json({ error: { message: 'ruta desconocida' } }, 404, o);
     if (!disponibles.length) return json({ error: { type: 'nodo', message: 'ningún nodo configurado' } }, 502, o);
 

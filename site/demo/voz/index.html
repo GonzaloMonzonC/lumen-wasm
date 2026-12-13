@@ -1013,6 +1013,17 @@ async function ejecutar(entrada, opciones = {}) {
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
   guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
+  /* HUECO: si la pregunta no la cubre el corpus, se registra (sin bloquear y sin
+     datos personales). Es lo que después dice QUÉ documentar: se lee lo que la gente
+     pregunta de verdad, no lo que uno imagina.                                    */
+  { const via = String(v('via'));
+    if (via === 'fuera-del-corpus' || via === 'charla-sin-docs') {
+      fetch(WORKER_LLM + '/log', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pregunta: entrada, via, nodo: nodoPedido || 'lumen' }),
+      }).catch(() => {});
+    } }
   guardarNota(v('notaNueva'));         // si la rutina aprendió algo, se conserva
   return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), html: v('html'), error: r.error,
     total, tLLM, prompts, errorModelo };
