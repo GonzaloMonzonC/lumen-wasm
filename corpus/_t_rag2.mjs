@@ -9,7 +9,7 @@ const porId = new Map(corpus.map((d) => [d.id, d]));
 const m = await import(pathToFileURL(RAIZ + 'npm/pkg/lumen_mlight.js').href + '?n=' + Math.random());
 await m.default({ module_or_path: readFileSync(RAIZ + 'npm/pkg/lumen_mlight_bg.wasm') });
 
-for (const q of ['hablame de Lumen', 'oye hablame de Lumen', 'que es LUMEN', 'digest recalculable', 'como se detecta una replica divergente']) {
+for (const q of ['que es lumen protocol', 'realmente no sabes lo que es lumen protocol', 'hablame de Lumen', 'oye hablame de Lumen', 'que es LUMEN', 'digest recalculable', 'como se detecta una replica divergente']) {
   const prog = 'W $DEVICE("rag:query","' + q + '",,6,,0),!';
   const out = m.m_execute(m.m_compile(prog), g).toString();
   const filas = [];
