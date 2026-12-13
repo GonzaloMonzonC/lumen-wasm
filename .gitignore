@@ -3,3 +3,5 @@
 #  divergen en silencio.)
 .wrangler/
 *.log
+npm/pkg/
+npm/*.tgz

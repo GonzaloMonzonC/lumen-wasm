@@ -296,6 +296,7 @@ def main() -> int:
     tarjeta = "summary_large_image" if hay_og else "summary"
 
     orden = [r for _, items in BLOQUES for r, _ in items if r in slugs]
+    todas = [(r, t) for _, items in BLOQUES for r, t in items if r in slugs]
     faltan = []
 
     for i, ruta in enumerate(orden):
@@ -369,29 +370,24 @@ def main() -> int:
             if ruta in slugs:
                 tarjetas.append('<a class="card" href="/%s.html"><b>%s</b><span>%s</span></a>'
                                 % (slugs[ruta], html.escape(corto), html.escape(descs[ruta][:110] + "…")))
-    portada = """
-<div class="hero">
-<h1>M, ejecutándose en tu navegador</h1>
-<p>1,4 MB de WebAssembly con el intérprete que corre dentro de cada nodo LUMEN:
-globals jerárquicas, <code>$ORDER</code>, <code>$PIECE</code>, <code>X</code> y el juego
-de rutinas del sistema. Sin servidor detrás, sin API key y sin instalar nada.
-Y con el mismo resultado que el motor nativo — comprobado por digest.</p>
-<p><a class="btn" href="/demo/regla/">Ver el motor a la vista</a>
-<a class="btn" href="/demo/index.html" style="opacity:.72">Abrir la consola</a></p>
-<p>Una regla de negocio en M, ejecutándose en tu pestaña, con su <b>digest</b> al lado
-y la comprobación de que el motor nativo da el mismo. Sin servidor, sin clave y sin
-instalar nada — es el mismo motor que hay en
-<a href="https://lumen-mvm.cadences.app">un nodo completo</a>, compilado para
-<code>wasm32-unknown-unknown</code>.</p>
-</div>
-<div class="grid">%s</div>
-""" % "\n".join(tarjetas)
-    (out / "index.html").write_text(PLANTILLA.format(
-        titulo="LUMEN en el navegador", desc="El motor M de LUMEN compilado a WebAssembly: 1,4 MB, determinista, sin servidor.",
-        css=CSS, sub="", nav=nav_html(slugs), cuerpo=portada, pie="",
-        url=BASE + "/", pie_sitio=pie_sitio(BASE + "/", "LUMEN en el navegador"),
-        og_image=og_image, tarjeta=tarjeta),
-        encoding="utf-8", newline="\n")
+    # La portada ES la demo. Un solo lugar canónico (demo/regla/index.html):
+    # se copia reescribiendo sus rutas relativas y se le pone la franja de nav.
+    demo_home = src / "demo" / "regla" / "index.html"
+    if demo_home.exists():
+        h = demo_home.read_text(encoding="utf-8")
+        h = h.replace('"../pkg/', '"./demo/pkg/').replace('"../casos-digest.json"', '"./demo/casos-digest.json"')
+        enlaces = " · ".join(
+            '<a href="/%s.html" style="color:#9ca3af;text-decoration:none">%s</a>'
+            % (slugs[r], html.escape(corto)) for r, corto in todas)
+        franja = ('<div style="max-width:1280px;margin:0 auto 14px;display:flex;gap:12px;'
+                  'align-items:center;flex-wrap:wrap;font-size:12.5px">'
+                  '<span class="brand" style="font-weight:600;color:#f3f4f6">LUMEN '
+                  '<span style="color:#22d3ee">WASM</span></span>'
+                  '<span style="color:#4b5563">·</span>' + enlaces +
+                  ' · <a href="https://github.com/GonzaloMonzonC/lumen-wasm" '
+                  'style="color:#9ca3af;text-decoration:none">MIT</a></div>')
+        h = h.replace("<h1>", franja + "<h1>", 1)
+        (out / "index.html").write_text(h, encoding="utf-8", newline="\n")
 
     # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir
     rutas = [""] + [slugs[r] for r in orden] + (["demo/index"] if (src / "demo").is_dir() else [])

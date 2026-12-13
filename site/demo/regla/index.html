@@ -53,6 +53,7 @@ S ^PEDIDO("envio")=envio
 S ^PEDIDO("total")=importe+envio
 W "envio ",envio," EUR  total ",importe+envio," EUR",!</textarea>
     <button id="run">Ejecutar ▶</button>
+    <div style="margin-top:12px;font:12px/1.6 ui-monospace,Consolas,monospace;color:#9ca3af">o en tu proyecto: <code style="color:#22d3ee">npm i lumen-wasm</code></div>
     <button id="verify">Verificar los 11 casos contra el motor nativo</button>
   </div>
 
@@ -71,11 +72,22 @@ W "envio ",envio," EUR  total ",importe+envio," EUR",!</textarea>
 </div>
 
 <script type="module">
-import * as wasm from "../pkg/lumen_mlight.js";
-await wasm.default();
-
 const $ = (id) => document.getElementById(id);
 const OUT = $("out"), DG = $("dg");
+
+/* import dinámico: si el módulo no carga, se ve el motivo en pantalla en vez de
+   quedarse en "—" sin explicación (fallo que costó un rato: la página servida
+   desde / no es la misma ruta relativa que /demo/regla/). */
+let wasm;
+try {
+  wasm = await import("../pkg/lumen_mlight.js");
+  await wasm.default();
+} catch (e) {
+  OUT.textContent = "No se pudo cargar el motor: " + String(e) +
+    "\n\nSi estás abriendo el archivo con file:// , usa un servidor local.";
+  DG.textContent = "";
+  throw e;
+}
 
 /* ── digest canónico v1: el MISMO algoritmo que digest_canonico.py ──────
    sha256( "v1\x1e" + por cada línea ordenada: "ns\x1fsubs\x1fvalor\x1e" )  */

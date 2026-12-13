@@ -1,0 +1,37 @@
+{
+  "name": "lumen-wasm",
+  "version": "0.1.0",
+  "description": "Motor de reglas determinista (intérprete M) en WebAssembly: mismo resultado que el motor nativo, verificado por digest.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./pkg/*": "./pkg/*"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "pkg/lumen_mlight.js",
+    "pkg/lumen_mlight_bg.wasm",
+    "pkg/lumen_mlight.d.ts"
+  ],
+  "keywords": [
+    "deterministic",
+    "rules-engine",
+    "wasm",
+    "webassembly",
+    "auditable",
+    "lumen",
+    "mumps"
+  ],
+  "license": "MIT",
+  "author": "Gonzalo Monzón Caballero (Cadences Lab)",
+  "homepage": "https://lumen-wasm.cadences.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GonzaloMonzonC/lumen-wasm.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
