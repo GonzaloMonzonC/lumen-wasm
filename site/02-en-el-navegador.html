@@ -270,7 +270,26 @@ no bloquear: allí lo reanuda el servidor, aquí lo reanuda el JavaScript.</p>
 </table></div>
 <p>Las globals persisten <strong>en la página</strong> (se pasan al motor en cada ejecución y se
 recuperan al terminar). No hay base de datos en disco: si quieres persistencia,
-la pones tú — <code>localStorage</code>, IndexedDB, o un <code>POST</code> a donde quieras.</p></main>
+la pones tú — <code>localStorage</code>, IndexedDB, o un <code>POST</code> a donde quieras.</p>
+<h2 id="rag-en-el-navegador-funciona-pero-sin-indice">RAG en el navegador: funciona, pero sin índice</h2>
+<p><code>rag:query</code> <strong>está en el wasm y responde</strong>. El corpus es una global por trozo:</p>
+<pre><code class="language-m">S ^RAG(&quot;doc&quot;,&quot;adr/adr-001#0&quot;,&quot;texto&quot;)=&quot;…&quot;
+</code></pre>
+<p>y en JS basta pasarlas como globals:</p>
+<pre><code class="language-js">const globals = docs.map(d =&gt; ({ns:&quot;RAG&quot;, subs:[&quot;doc&quot;, d.id, &quot;texto&quot;], value: d.x}));
+wasm.m_execute(wasm.m_compile('W $DEVICE(&quot;rag:query&quot;,&quot;mi pregunta&quot;,,6,,0),!'), JSON.stringify(globals));
+// → &quot;— [adr/adr-001#0] (s=1.42) …&quot;
+</code></pre>
+<p><strong>Lo que no hay es índice.</strong> <code>rag:index:build</code> en wasm devuelve:</p>
+<pre><code>sin LMDB: el índice no tiene dónde vivir
+</code></pre>
+<p>Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
+<code>rag:query</code> <strong>recorre el corpus</strong> y puntúa con BM25. Para el corpus de esta web
+(123 documentos, 728 trozos) eso es <strong>más rápido que montar un índice</strong>. Con
+30.000 trozos la diferencia es de <strong>283×</strong> (medido en el nodo: 5,5 ms con índice
+frente a 1.548 ms sin él), y ahí sí hace falta el nodo.</p>
+<p>La demo está en <a href="demo/rag/index.html"><code>/demo/rag/</code></a> y el corpus se genera con
+<code>tools/corpus_rag.py</code> desde <code>lumen-protocol/docs</code>.</p></main>
 <footer class="nav">
 <a href="/01-que-es.html">← Qué es esto</a>
 <a href="/03-api.html">La API del módulo →</a>

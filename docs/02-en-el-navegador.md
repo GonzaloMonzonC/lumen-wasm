@@ -92,3 +92,34 @@ no bloquear: allí lo reanuda el servidor, aquí lo reanuda el JavaScript.
 Las globals persisten **en la página** (se pasan al motor en cada ejecución y se
 recuperan al terminar). No hay base de datos en disco: si quieres persistencia,
 la pones tú — `localStorage`, IndexedDB, o un `POST` a donde quieras.
+
+## RAG en el navegador: funciona, pero sin índice
+
+`rag:query` **está en el wasm y responde**. El corpus es una global por trozo:
+
+```m
+S ^RAG("doc","adr/adr-001#0","texto")="…"
+```
+
+y en JS basta pasarlas como globals:
+
+```js
+const globals = docs.map(d => ({ns:"RAG", subs:["doc", d.id, "texto"], value: d.x}));
+wasm.m_execute(wasm.m_compile('W $DEVICE("rag:query","mi pregunta",,6,,0),!'), JSON.stringify(globals));
+// → "— [adr/adr-001#0] (s=1.42) …"
+```
+
+**Lo que no hay es índice.** `rag:index:build` en wasm devuelve:
+
+```
+sin LMDB: el índice no tiene dónde vivir
+```
+
+Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
+`rag:query` **recorre el corpus** y puntúa con BM25. Para el corpus de esta web
+(123 documentos, 728 trozos) eso es **más rápido que montar un índice**. Con
+30.000 trozos la diferencia es de **283×** (medido en el nodo: 5,5 ms con índice
+frente a 1.548 ms sin él), y ahí sí hace falta el nodo.
+
+La demo está en [`/demo/rag/`](demo/rag/index.html) y el corpus se genera con
+`tools/corpus_rag.py` desde `lumen-protocol/docs`.
