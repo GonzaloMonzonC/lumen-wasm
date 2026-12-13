@@ -247,8 +247,25 @@ async function validar() {
 }
 
 /* ── cadena free (sesión + SSE + orden de modelos medido) ──────────────────── */
-const FREE_URL = 'https://cadences.pages.dev/api/ai-providers/chat-stream-demos';
-const FREE_SES = 'https://cadences.pages.dev/api/session';
+/* `cadences.pages.dev` se cae (o lo bloquean) mientras el dominio propio sigue
+   en pie: comprobado el 13-dic-2026 — pages.dev 000, cadences.app 200. Se prueban
+   en orden y se recuerda el que funcione.                                       */
+const HOSTS = ['https://cadences.app', 'https://cadences.pages.dev'];
+let hostBueno = (() => { try { return localStorage.getItem('lw_host') || ''; } catch { return ''; } })();
+const api = (ruta) => (hostBueno || HOSTS[0]) + ruta;
+
+async function pideApi(ruta, opciones, ms) {
+  const orden = hostBueno ? [hostBueno, ...HOSTS.filter((h) => h !== hostBueno)] : HOSTS;
+  let ultimo = null;
+  for (const host of orden) {
+    try {
+      const r = await fetchTimeout(host + ruta, opciones, ms);
+      if (host !== hostBueno) { hostBueno = host; localStorage.setItem('lw_host', host); }
+      return r;
+    } catch (e) { ultimo = e; }
+  }
+  throw ultimo || new Error('sin red');
+}
 const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
 let llamadas = 0;
 
@@ -265,7 +282,7 @@ const esRed = (e) => /Failed to fetch|NetworkError|abort/i.test(String(e && e.me
 async function tokenSesion(forzar) {
   const g = (() => { try { return JSON.parse(localStorage.getItem('lw_ses') || 'null'); } catch { return null; } })();
   if (!forzar && g && g.exp > Date.now()) return g.token;
-  const r = await fetchTimeout(FREE_SES, {}, 8000);
+  const r = await pideApi('/api/session', {}, 8000);
   if (r.status === 403) throw new Error('la cadena free no admite este origen');
   if (!r.ok) throw new Error('sesión HTTP ' + r.status);
   const d = await r.json();
@@ -280,7 +297,7 @@ async function unModelo(modelo, prompt, maxTok) {
     messages: [{ role: 'user', content: prompt }],
     max_tokens: maxTok, temperature: 0.2, freeOnly: true,
   });
-  const pide = (t) => fetchTimeout(FREE_URL, {
+  const pide = (t) => pideApi('/api/ai-providers/chat-stream-demos', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ECOS-Session': t }, body: cuerpo,
   }, 15000);
   let r = await pide(tok);
@@ -317,7 +334,7 @@ async function cadenaFree(prompt, maxTok = 160) {
    con un <audio> y manda el reproductor, no el sintetizador del navegador.
    Los rellenos se piden UNA vez al cargar y se cachean (como hace zaelar con sus
    "ready words": sintetizar una vez y guardar).                                  */
-const TTS_URL = 'https://cadences.app/api/tts';
+const TTS_URL = '/api/tts';   // se resuelve contra pideApi (dominio propio primero)
 let ttsReal = true;
 const cacheTTS = new Map();
 /* Motor de voz elegido por quien usa la demo:
@@ -331,10 +348,10 @@ motorVoz = (() => { try { return localStorage.getItem('lw_voz_motor') || 'ecos';
 async function audioDe(texto) {
   const clave = texto.trim();
   if (cacheTTS.has(clave)) return cacheTTS.get(clave);
-  const r = await fetch(TTS_URL, {
+  const r = await pideApi(TTS_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text: clave }),
-  });
+  }, 15000);
   if (!r.ok) throw new Error('tts HTTP ' + r.status);
   const d = await r.json();
   if (!d || !d.audio_data) throw new Error('tts sin audio');
@@ -374,7 +391,8 @@ const TONOS = {
 /* El motor del navegador se come el arranque (~0,5 s) y no deja tocar el búfer.
    Lo que sí se puede: que lo cortado sea una palabra que sobre. Cada locución
    empieza por una muletilla corta, y el corte cae ahí.                         */
-const MULETILLAS = ['Mira,', 'Pues,', 'A ver,', 'Vale,'];
+// Chrome arranca con una rampa de ~0,4 s: la muletilla tiene que durar eso
+const MULETILLAS = ['Pues mira,', 'A ver, te digo,', 'Vale, mira,', 'Pues, a ver,'];
 let muletilla = 0;
 const conMuletilla = (t) => MULETILLAS[muletilla++ % MULETILLAS.length] + ' ' + t;
 const TONO_ES = { neutral: 'neutral', entusiasta: 'entusiasta', serio: 'serio', duda: 'duda' };
@@ -601,8 +619,16 @@ if (!SR) { $('mic').disabled = true; $('mic').textContent = '🎤 no disponible'
 else {
   const rec = new SR();
   rec.lang = 'es-ES'; rec.interimResults = false; rec.maxAlternatives = 1;
-  $('mic').onclick = () => { if (hablando) { speechSynthesis.cancel(); hablando = false; } $('mic').textContent = '… escuchando'; rec.start(); };
+  let escuchando = false;
+  $('mic').onclick = () => {
+    if (escuchando) { try { rec.stop(); } catch {} return; }   // segundo clic = parar
+    if (hablando) { pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel(); hablando = false; }
+    $('mic').textContent = '… escuchando';
+    try { rec.start(); escuchando = true; }
+    catch (e) { escuchando = false; $('mic').textContent = '🎤 Hablar'; }
+  };
   rec.onresult = (e) => {
+    escuchando = false;
     const oido = e.results[0][0].transcript;
     $('mic').textContent = '🎤 Hablar';
     const p = partir(oido);
@@ -612,8 +638,8 @@ else {
       '<span class="chip on">tuyo: «' + p.resto + '»</span>';
     $('va').click();
   };
-  rec.onerror = () => { $('mic').textContent = '🎤 Hablar'; };
-  rec.onend = () => { if ($('mic').textContent.startsWith('…')) $('mic').textContent = '🎤 Hablar'; };
+  rec.onerror = () => { escuchando = false; $('mic').textContent = '🎤 Hablar'; };
+  rec.onend = () => { escuchando = false; $('mic').textContent = '🎤 Hablar'; };
 }
 $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('va').click(); });
 
