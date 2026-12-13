@@ -1,94 +1,71 @@
 # Casos de uso
 
-Qué se puede hacer con un intérprete determinista de 1,4 MB en el cliente — y, en
-cada caso, **en qué punto está**: medido, prototipo o sólo idea. Sin mezclarlos.
+Cinco cosas que se pueden enseñar a alguien que acaba de llegar, en el orden en
+que le importan. Cada una dice **si se puede probar hoy** o qué falta.
 
 ---
 
-## 1. La misma regla, en el cliente y en el servidor · **medido**
+## 1. Tu lógica corre en el navegador, sin backend · **se prueba ya**
 
-Un `if` de negocio que decide sobre dinero no puede dar dos respuestas según dónde
-se ejecute. Con el motor en wasm, la rutina que valida en el nodo se ejecuta igual
-en la pestaña: **mismo digest, 11 casos**, incluido `0.1+0.2` y los decimales de
-`1/3`.
+Una regla de negocio —un descuento, una validación, una tarifa— ejecutándose en la
+pestaña. Sin servidor, sin clave, sin latencia de red y sin desplegar nada.
 
-Para qué sirve: previsualizar en el cliente lo que el servidor va a decidir, sin
-mandar los datos, y que el resultado sea el mismo número.
+```m
+W "descuento: ",100*0.15,!
+```
 
-→ [Determinismo](05-determinismo.md)
+Es lo primero que entiende un desarrollador: *lógica determinista en el cliente*.
 
----
+## 2. El motor le pide al LLM y sigue donde estaba · **mecanismo verificado**
 
-## 2. Un nodo con dos cerebros: local y borde · **en producción**
+```m
+S ^r=$DEVICE("llm:call","clasifica esto")
+```
 
-El nodo guarda y decide en local; un worker en el borde atiende lo que necesita
-respuesta inmediata. Se sincronizan por **DDP**: `push` firmado (macaroon) del
-local al borde y `pull` en sentido contrario, con `source_tag` por entrada para
-que dos nodos no se reenvíen lo mismo en bucle.
+No falla ni bloquea: deja la petición pendiente y devuelve el control. La página
+hace su `fetch` al modelo que quiera, inyecta la respuesta y el programa continúa
+con sus propias reglas. Es el patrón que todo el mundo está buscando —LLM +
+lógica determinista— y aquí se ve el traspaso, no un dibujo.
 
-Lo que lo hace viable: el mismo motor en los dos lados y un journal con cursor,
-no un montón de endpoints a mano.
+Lo que falta para que sea un botón: cablear un endpoint real en la demo y enseñar
+el ida y vuelta con su latencia.
 
----
+## 3. Una base de datos que vive en la pestaña · **por construir**
 
-## 3. Base de datos en el navegador · **prototipo (jul-2026)**
+Escribir registros, recargar y que sigan ahí. «App con estado y sin backend» es
+una frase que se compra en cinco segundos.
 
-La PDB compila a wasm y el motor también, así que un nodo completo puede vivir en
-la pestaña: lectura local en microsegundos frente a la ida y vuelta al borde.
-Se prototipó con un dashboard 3D (Three.js + WebGPU) que consulta datos locales y
-sincroniza en segundo plano por DDP.
+Cómo se haría: el motor no toca disco a propósito (ver [límites](06-limites.md));
+la persistencia la pone el host, así que el paso es conectar las globals a
+IndexedDB. **No está hecho**: hoy la consola pierde el estado al recargar.
 
-Cifras del prototipo, **de la medición de julio, no de hoy**: lectura local
-&lt;1 ms frente a ~25 ms de red, y un `FOR` de 100 iteraciones en wasm en ~70 µs.
+## 4. Mismo código, mismo resultado: wasm = nativo · **artefacto listo, falta el botón**
 
-Builds que quedaron de aquello (más viejas que el `pkg` de esta web):
+Un botón que ejecute los 11 casos de verificación y muestre dos digests iguales:
+el del módulo wasm y el del motor nativo. No es marketing, es una comparación que
+cualquiera puede repetir.
 
-| Dónde | Tamaño |
-|---|---|
-| `29n-cadences/mvm-29n/pkg/lumen_mlight_bg.wasm` | 1,20 MB |
-| `cadencia/web/dist/wasm/lumen_mlight_bg.wasm` | — |
+El test existe (`test_wasm_vs_nativo.py`, 11 casos, mismo digest). Lo que falta es
+exponerlo en la página.
 
-Lo que falta para que sea producto: persistencia del lado cliente (IndexedDB o
-REDB vía wasm) y una política clara de qué namespace es escribible.
+## 5. Escribe M en el navegador y ejecútalo · **se prueba ya**
 
----
-
-## 4. Flota de nodos que se cuentan cosas · **diseño**
-
-N nodos, cada uno con su PDB y su motor, intercambiando hechos. La consistencia
-es eventual y el conflicto se resuelve por reloj vectorial (pendiente): hoy hay
-push/pull y anti-bucle, no resolución de escrituras concurrentes.
-
-Se puede enseñar la forma sin prometer el final: el foro entre nodos ya existe
-(presencia, salas, mensajes con cursor) y la auditoría de flota por MCP también.
+La consola es un intérprete real: sintaxis M, errores M, globals reales. Para
+quien viene del mundo MUMPS es el caso más fuerte de todos; para el resto,
+curiosidad inmediata en la primera línea.
 
 ---
 
-## 5. Verificación en el navegador, tipo «minero» · **idea**
+## Lo que no vas a encontrar aquí
 
-La idea que salió en una conversación y **no está escrita ni construida**: usar el
-motor determinista para que un cliente verifique trabajo —recomputar y comparar un
-digest— sin fiarse del servidor. Un «minero» aquí no sería proof-of-work con
-hashrate, sino **verificación replicable**: cualquiera recalcula el mismo resultado
-y coincide.
+Cuatro ideas que estuvieron en esta página y se han ido: **flota de nodos**,
+**consistencia eventual**, **«minero» de verificación** y **nodo con dos cerebros
+(local + borde)**.
 
-Lo que ya existe y lo haría posible: el digest idéntico entre wasm y nativo, y las
-primitivas de prueba verificable sobre la PDB. Lo que no existe: nada de esto
-empaquetado como demo.
+No es que sean falsas —dos están en producción en los nodos— es que **no son
+demostrables en una pestaña y no le dan a nadie una razón para pulsar nada**. Son
+arquitectura interna: su sitio es la documentación del nodo, no la vitrina del
+motor.
 
-Si se hace, el criterio sería el de siempre: **una demo que se pueda abrir y
-comprobar en el navegador**, no un diagrama.
-
----
-
-## Cómo leer esto
-
-| Nivel | Significa |
-|---|---|
-| **medido** | hay una cifra o un test que lo respalda, y se puede repetir |
-| **prototipo** | funcionó una vez, con fecha; no es producto |
-| **en producción** | corre en nodos reales |
-| **diseño / idea** | no hay código que lo demuestre todavía |
-
-Poner un caso en la portada sin decir en qué nivel está es la forma más rápida de
-que la web mienta. Esta lista se revisa cuando un caso cambia de nivel.
+La regla que queda: si un caso no se puede enseñar funcionando en el navegador,
+no es un caso de uso, es una nota técnica.
