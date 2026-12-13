@@ -1,7 +1,2 @@
-# El sitio generado SÍ se versiona: es lo que se despliega.
-# (En lumen-mvm se aprendió el 12-dic-2026: con site/ ignorado, repo y web
-#  divergen en silencio.)
-.wrangler/
+node_modules/
 *.log
-npm/pkg/
-npm/*.tgz
