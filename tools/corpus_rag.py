@@ -70,15 +70,26 @@ def datos_de(t: str, tope: int = 8) -> str:
 
 
 def trozos(texto: str, tope: int = MAX) -> list[str]:
+    """Parte en trozos y CADA TROZO lleva delante la cabecera de su seccion.
+
+    Sin esto, el trozo 5 de un documento largo pierde de que habla: la FAQ tenia
+    'en que se diferencia de LangChain' y el trozo que llegaba al modelo hablaba de
+    auditoria, sin titulo que lo situara. La cabecera viaja con el trozo, se indexa
+    y el modelo ve el tema.                                                        """
     parrafos = [p.strip() for p in re.split(r"\n\s*\n", texto) if p.strip()]
-    salida, buf = [], ""
+    salida, buf, seccion = [], "", ""
     for p in parrafos:
-        if len(buf) + len(p) + 2 <= tope:
-            buf = (buf + "\n\n" + p).strip()
+        cab = re.match(r"^(#{1,6})\s+(.+)$", p.split("\n")[0]) if p.startswith("#") else None
+        if cab:
+            seccion = cab.group(2).strip()
+        etiqueta = (seccion + ". ") if seccion and not p.startswith("#" + " ") else ""
+        bloque = etiqueta + p
+        if len(buf) + len(bloque) + 2 <= tope:
+            buf = (buf + "\n\n" + bloque).strip()
         else:
             if buf:
                 salida.append(buf)
-            buf = p[:tope]
+            buf = bloque[:tope]
     if buf:
         salida.append(buf)
     return salida

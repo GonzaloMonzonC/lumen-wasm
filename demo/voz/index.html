@@ -654,34 +654,53 @@ function hablarNavegador(texto, tono, opciones = {}) {
   texto = dicho;
   lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
   const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
-  try {
-    if (!opciones.encolar) speechSynthesis.cancel();
-    const frases = texto.match(/[^.!?…]+[.!?…]*/g) || [texto];
-    const voz = vozEspanola();
-    let i = 0;
-    const siguiente = () => {
-      if (i >= frases.length) { hablando = recitando() > 0; if (!hablando) tFinVoz = performance.now(); return; }
-      const u = new SpeechSynthesisUtterance(frases[i++].trim());
-      u.lang = 'es-ES'; u.rate = t.rate; u.pitch = t.pitch; u.volume = 1;
-      if (voz) u.voice = voz;
-      u.onend = () => setTimeout(siguiente, t.pausa);
+
+  /* ENCOLAR DE GOLPE, no encadenar con onend.
+     Medido e investigado (13-dic): encadenar frase a frase mete ~0,2 s de pausa
+     propia + el arranque de cada locución; en Chrome eso se siente como un
+     segundo por frase. Encolando todas seguidas el motor sintetiza sin parar y el
+     hueco desaparece. El troceado por frases se MANTIENE porque Chrome de
+     escritorio corta en silencio las locuciones de más de ~15 s (bug de Chromium
+     abierto desde 2014). Referencias: micdrop.dev/blog/text-to-speech-javascript,
+     textintoaudio.com/speechsynthesis-developer-guide.                        */
+  const arrancar = () => {
+    try {
+      const frases = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto]).map((f) => f.trim()).filter(Boolean);
+      if (!frases.length) { hablando = false; tFinVoz = performance.now(); return; }
+      const voz = vozEspanola();
       hablando = true;
-      speechSynthesis.speak(u);
-    };
-    if (opciones.encolar) { siguiente(); return; }
-    // calentamiento UNA vez por sesión: una locución completa a volumen casi cero.
-    // Ojo: si se hace en cada respuesta, el habla no empieza hasta que termina y
-    // son ~1,5 s muertos por turno (medido en la demo el 13-dic).
-    if (motorCaliente) { siguiente(); return; }
-    motorCaliente = true;
-    const tibio = new SpeechSynthesisUtterance('Preparando la voz del motor.');
-    tibio.lang = 'es-ES'; tibio.volume = 0.001; tibio.rate = 1;
-    if (voz) tibio.voice = voz;
-    tibio.onend = () => setTimeout(siguiente, 120);
-    speechSynthesis.speak(tibio);
-    tFinVoz = performance.now();
-  } catch { /* sin voz: queda el texto */ }
+      frases.forEach((f, k) => {
+        const u = new SpeechSynthesisUtterance(f);
+        u.lang = 'es-ES'; u.rate = t.rate; u.pitch = t.pitch; u.volume = 1;
+        if (voz) u.voice = voz;
+        if (k === frases.length - 1) {
+          u.onend = () => { hablando = false; tFinVoz = performance.now(); };
+        }
+        speechSynthesis.speak(u);      // todas a la cola, sin esperar a la anterior
+      });
+    } catch { hablando = false; }
+  };
+
+  if (opciones.encolar) { arrancar(); return; }
+  speechSynthesis.cancel();
+  // 60 ms tras cancel(): en Chromium la primera locución se pierde si se encola en
+  // el mismo tick (bug conocido). El calentamiento ya se hizo al cargar la página.
+  setTimeout(arrancar, 60);
+  tFinVoz = performance.now();
 }
+
+/* Calentamiento del motor de voz UNA vez, al cargar la página y en silencio.
+   Antes se hacía en la primera respuesta y bloqueaba el habla ~1,5 s (medido).  */
+function calentarVozNavegador() {
+  if (motorCaliente || !window.speechSynthesis) return;
+  motorCaliente = true;
+  try {
+    const u = new SpeechSynthesisUtterance('Preparando la voz.');
+    u.lang = 'es-ES'; u.volume = 0.001; u.rate = 1;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
 const recitando = () => (window.speechSynthesis && speechSynthesis.speaking) ? 1 : 0;
 
 /* Rellenos de espera: frases cortas y dichas al instante, sin red ni modelo.
@@ -697,7 +716,10 @@ const RELLENOS = [
 let turno = 0;
 const relleno = () => RELLENOS[turno++ % RELLENOS.length];
 // sintetizar los rellenos una vez y cachearlos: cuando se necesitan, suenan ya
-setTimeout(() => { for (const r of RELLENOS) audioDe(r).catch(() => { /* sin caché: se pide al usarlo */ }); }, 900);
+/* 13-dic: aqui se precargaban los rellenos con el endpoint del mp3 (audioDe) en
+   CADA carga: 5 POST a /api/ecos/voz que acababan en 429 (Too Many Requests) y
+   dejaban la voz del navegador sin rellenos. El mp3 esta retirado: no se precarga
+   nada. Los rellenos los dice la voz del navegador, que no pide red.            */
 
 /* ── ejecutar la rutina en el motor ────────────────────────────────────────── */
 /* Palabras sin contenido: las usa pidenIntro y esGenerica. */
@@ -917,8 +939,8 @@ $('perfiles').onchange = async () => {
     $('propuesta').innerHTML = '<span class="chip ok">perfil cargado y probado</span> «' + nombre +
       '» → «' + String(pr.out).slice(0, 55) + '…»';
   } catch (e) {
-    $('propuesta').innerHTML = '<span class="chip bad">ese perfil no vale</span> ' +
-      String(e.message || e).slice(0, 140) + ' — la rutina que tienes no se ha tocado.';
+    $('propuesta').innerHTML = '<span class="chip amb">perfil cargado, pero no pasó la prueba</span> ' +
+      String(e.message || e).slice(0, 140) + ' — está puesto en el editor: si quieres el anterior, restaura la de fábrica.';
   }
 };
 $('borrarperfil').onclick = () => {
@@ -1164,14 +1186,18 @@ if (qs.get('test') === 'puerta') {
     '<span class="chip">chars: ' + $('rutina').value.length + '</span>';
 }
 if (qs.get('test') === 'tts') {
-  try {
-    const a = await audioDe('Uno, dos, tres. Esta es la voz del motor.');
-    $('pie').innerHTML = '<span class="chip ok">TTS real</span> ' + a.kb + ' KB · ' +
-      a.seg.toFixed(2) + ' s · proveedor ' + a.prov + ' · cache: ' + cacheTTS.size;
-  } catch (e) {
-    $('pie').innerHTML = '<span class="chip bad">TTS real no disponible</span> ' + e.message;
+  // ya no hay mp3: se prueba la voz del navegador, que es la unica
+  if (motorVoz === 'silencio') {
+    $('pie').innerHTML = '<span class="chip amb">voz en silencio</span> elige «voz del navegador» para oírla';
+  } else {
+    hablarNavegador('Uno, dos, tres. Esta es la voz del navegador. Si me oyes, todo bien.', 'neutral');
+    $('pie').innerHTML = '<span class="chip ok">voz del navegador</span> ' +
+      (vozNav || 'voz por defecto del sistema') + ' · 0 peticiones de red';
   }
 }
+
+setTimeout(calentarVozNavegador, 1200);
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { motorCaliente = false; calentarVozNavegador(); };
 
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; $('va').click(); }

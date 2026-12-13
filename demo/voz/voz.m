@@ -10,7 +10,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
@@ -48,6 +48,25 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . . S HH2=$P(FS,"|",K2)
  . . I $F(R,HH2) S AJS=0
  I AJS S F="",^VOZ("aviso")="Los documentos en foco no tienen que ver con esta pregunta: se han apartado para este turno."
+ ; --- 2c) MEMORIA CON PUNTUACION (13-dic) ---------------------------------
+ ; No todo el historial sirve para la pregunta de ahora. Si de repente hablamos de
+ ; flores, viajan los turnos de flores; el resto no arrastra la conversacion de ayer
+ ; (era el fallo de contestar "PDB vs SQL" con el historial de antes).
+ ; Se toman los turnos que PUNTUAN (comparten palabra con la pregunta) + los 2
+ ; ultimos, con tope de 4. Sin subindices calculados: S A(A(0))=x da MUNDEF (medido).
+ K PW,SC S H="",NW=0,NC=0,MX=0
+ F KX=1:1:10 D
+ . S W=$P(Q," ",KX)
+ . I $L(W)>4 S NW=NW+1,PW(NW)=W
+ F HH=1:1:NT D
+ . S SC(HH)=0,UU=$G(^VOZ("turno",HH,"u"))_" "_$G(^VOZ("turno",HH,"a"))
+ . F KX=1:1:NW I $F(UU,PW(KX)) S SC(HH)=$G(SC(HH))+1
+ F HH=1:1:NT I $G(SC(HH))>MX S MX=$G(SC(HH))
+ F HH=1:1:NT D
+ . S ESC=0
+ . I MX>0,$G(SC(HH))>=MX S ESC=1
+ . I HH>=(NT-1) S ESC=1
+ . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  S P="Responde en espanol, en una o dos frases, usando los TROZOS. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. Solo si los TROZOS no tienen NADA que ver con la pregunta, escribe exactamente: Eso no esta documentado. No inventes cifras ni expliques siglas que no aparezcan."
  I GEN S P="El usuario pregunta en general. Responde en dos frases con el DOCUMENTO DE ENTRADA y el MAPA, e invítale a preguntar por una seccion concreta."
@@ -70,7 +89,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I X="NADA" S ^VOZ("out")="Sin modelo. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"los documentos en foco"),^VOZ("via")="rag-sin-modelo" Q
  ; un modelo flojo a veces DEVUELVE el prompt: se detecta y se declara
  ; ($FIND y no '[' : el operador contiene no funciona en M-Light, da MUNDEF)
- I $F(X,"DOCUMENTOS EN FOCO")!($F(X,"TROZOS DEL RESTO")) S X="NADA"
+ I $F(X,"DOCUMENTOS EN FOCO")!($F(X,"TROZOS DEL RESTO"))!($F(X,"HISTORIAL DE LA CONVERSACION"))!($F(X,"QUE ES LUMEN (")) S X="NADA"
  I $F(X,"PREGUNTA:") S X="NADA"
  I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"lo que tienes en foco"),^VOZ("via")="eco-del-prompt" Q
  ; --- 4) tono aparte de lo que se pronuncia
