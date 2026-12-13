@@ -1080,7 +1080,10 @@ async function ejecutar(entrada, opciones = {}) {
     prompts.push(prompt);
     if (!usar) return 'NADA';
     const t = performance.now();
-    const tope = largo === 'extensa' ? 1400 : largo === 'corta' ? 400 : 800;
+    /* El tope de tokens es la UNICA longitud que se cumple: pedirle "8 a 12 frases" al
+       modelo no basta (medido: mismo prompt -> 19 frases / 2.109 chars; y 1 frase si el
+       nodo falla). 700 tokens ≈ 1.200-1.800 chars, que es lo que ocupan 8-12 frases. */
+    const tope = largo === 'extensa' ? 700 : largo === 'corta' ? 400 : 800;
     // 1) frontera (nodo del Asus a través del Worker), si queda cuota
     if (proveedor === 'auto') {
       try {
