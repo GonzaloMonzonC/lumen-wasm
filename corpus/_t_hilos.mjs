@@ -82,9 +82,11 @@ const ES_FALLO = /no est[aá] en la documentaci|no cubre|no tengo informaci|no l
 
 let preguntas = 0, fallos = 0, genericas = 0;
 const lista = SOLO.length ? SOLO.map((i) => HILOS[i]).filter(Boolean) : HILOS.slice(DESDE, N);
+const TABLA = [];
 for (const h of lista) {
   console.log('\n== ' + h.perfil.toUpperCase() + ' — ' + h.quien);
   const turnos = []; const notas = [];
+  let okHilo = 0, totHilo = 0;
   for (const q of h.hilo) {
     let r;
     try { r = await turno(q, turnos, notas); } catch (e) { r = { out: '(error) ' + e.message, via: '?', error: String(e) }; }
@@ -93,8 +95,10 @@ for (const h of lista) {
     // respuesta repetida del turno anterior = no ha contestado a ESTA pregunta
     const previa = turnos.length ? String(turnos[turnos.length - 1].a) : '';
     const repite = previa && String(r.out || '').slice(0, 80) === previa.slice(0, 80);
+    totHilo++;
     if (fallo) fallos++;
     if (repite) { fallos++; console.log('        (repite la respuesta anterior)'); }
+    if (!fallo && !repite) okHilo++;
     if (r.via === 'mapa+modelo' || r.via === 'fuera-del-corpus') genericas++;
     console.log('  ' + (fallo ? 'FALLA' : '  ok ') + ' [' + (r.via || '?') + '] ' + q);
     console.log('        -> ' + String(r.out || r.error || '').replace(/\s+/g, ' ').slice(0, 140));
@@ -102,5 +106,12 @@ for (const h of lista) {
     if (r.nota) notas.push(r.nota);
     await new Promise((s) => setTimeout(s, 400));
   }
+  TABLA.push({ perfil: h.perfil, ok: okHilo, tot: totHilo });
+}
+
+console.log('\n===== POR PERFIL =====');
+for (const t of TABLA) {
+  const bien = t.ok === t.tot;
+  console.log((bien ? '  ' : 'X ') + t.perfil.padEnd(24) + ' ' + t.ok + '/' + t.tot);
 }
 console.log('\n--- RESUMEN: ' + (preguntas - fallos) + '/' + preguntas + ' contestadas por la documentación · ' + fallos + ' fallos · ' + genericas + ' fueron por el mapa/general · ' + llamadas + ' llamadas');
