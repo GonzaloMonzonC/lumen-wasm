@@ -106,6 +106,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const RESP = $('resp'), META = $('meta'), NL = String.fromCharCode(10);
+let motorVoz = 'ecos';   // se cablea más abajo; declarado aquí o es ReferenceError (TDZ)
 
 /* ── anti-eco POR PARTES ───────────────────────────────────────────────────── */
 const ECO_MIN = 2, ECO_VENTANA_MS = 8000;
@@ -312,7 +313,7 @@ const cacheTTS = new Map();
                    fork del repo MIT sin la infraestructura del ecosistema.
    - 'silencio'  : no suena (útil para probar el motor sin audio)
    Se recuerda entre visitas. */
-let motorVoz = (() => { try { return localStorage.getItem('lw_voz_motor') || 'ecos'; } catch { return 'ecos'; } })();
+motorVoz = (() => { try { return localStorage.getItem('lw_voz_motor') || 'ecos'; } catch { return 'ecos'; } })();
 
 async function audioDe(texto) {
   const clave = texto.trim();
