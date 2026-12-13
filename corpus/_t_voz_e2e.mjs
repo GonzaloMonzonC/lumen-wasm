@@ -16,6 +16,10 @@ const PREGUNTAS = {
     ['documentada', '¿cómo se detecta una réplica divergente?'],
     ['vaga', 'háblame de LUMEN'],
   ],
+  insultos: [
+    ['insultos', 'oye, si te insulto en mexicano ¿qué opinas? dame tres ejemplos'],
+    ['chiste', 'cuéntame un chiste malo de informáticos'],
+  ],
   verificar: [
     ['dominio-sin-doc', '¿cuántos empleados tiene LUMEN?'],
     ['charla', 'oye, si te insulto en mexicano ¿qué opinas?'],
