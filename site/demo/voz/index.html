@@ -182,6 +182,13 @@ pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
 if (qsF) { foco = qsF.split(',').filter(Boolean); guardarFoco(); }
 $('probadvoz').onclick = () => hablar('Uno, dos, tres. Esta es la voz del motor, frase a frase.', 'entusiasta');
+// calentamiento silencioso al cargar: la primera locución real ya no es la primera
+setTimeout(() => { try {
+  const u = new SpeechSynthesisUtterance('Preparando la voz del motor.');
+  u.volume = 0.001; u.rate = 1; u.lang = 'es-ES';
+  const v = vozEspanola(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+} catch { /* sin voz */ } }, 400);
 
 /* ── motor y corpus ────────────────────────────────────────────────────────── */
 let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms: 0 };
@@ -273,13 +280,67 @@ async function cadenaFree(prompt, maxTok = 160) {
   throw new Error(ultimo || 'ningún modelo respondió');
 }
 
-/* ── voz expresiva: tono -> ritmo y altura, frase a frase ──────────────────── */
+
+/* ── VOZ REAL: el TTS del ecosistema (mp3), no el motor del navegador ─────────
+   `speechSynthesis` corta el arranque (~0,5 s) y no deja tocar el búfer: es la
+   causa de que se comiera la primera palabra. El endpoint del ecosistema
+   (Workers AI / gTTS) devuelve mp3 y CORS abierto, así que el audio se reproduce
+   con un <audio> y manda el reproductor, no el sintetizador del navegador.
+   Los rellenos se piden UNA vez al cargar y se cachean (como hace zaelar con sus
+   "ready words": sintetizar una vez y guardar).                                  */
+const TTS_URL = 'https://cadences.app/api/tts';
+let ttsReal = true;
+const cacheTTS = new Map();
+
+async function audioDe(texto) {
+  const clave = texto.trim();
+  if (cacheTTS.has(clave)) return cacheTTS.get(clave);
+  const r = await fetch(TTS_URL, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: clave }),
+  });
+  if (!r.ok) throw new Error('tts HTTP ' + r.status);
+  const d = await r.json();
+  if (!d || !d.audio_data) throw new Error('tts sin audio');
+  const bin = atob(d.audio_data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+  const res = { url, seg: d.duration_seconds || 0, kb: Math.round(bytes.length / 1024), prov: d.provider || '?' };
+  cacheTTS.set(clave, res);
+  return res;
+}
+
+let reproductor = null;
+function pararAudio() { if (reproductor) { try { reproductor.pause(); } catch {} reproductor = null; } }
+
+async function hablarReal(texto, tono) {
+  const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
+  const { url } = await audioDe(texto);
+  return new Promise((resolve) => {
+    const a = new Audio(url);
+    reproductor = a;
+    a.playbackRate = Math.max(0.9, Math.min(1.1, t.rate));   // el mp3 ya trae su ritmo
+    a.onended = () => { hablando = false; tFinVoz = performance.now(); resolve(true); };
+    a.onerror = () => { hablando = false; resolve(false); };
+    hablando = true;
+    a.play().catch(() => resolve(false));
+  }).then((ok) => { if (!ok) throw new Error('no se pudo reproducir'); });
+}
+
+/* ── voz del navegador (reserva) ──────────────────────────────────────────── */
 const TONOS = {
-  neutral:    { rate: 1.0,  pitch: 1.0,  pausa: 120 },
-  entusiasta: { rate: 1.08, pitch: 1.18, pausa: 90 },
-  serio:      { rate: 0.94, pitch: 0.88, pausa: 170 },
-  duda:       { rate: 0.92, pitch: 1.06, pausa: 220 },
+  neutral:    { rate: 0.96, pitch: 1.0,  pausa: 150 },
+  entusiasta: { rate: 1.04, pitch: 1.14, pausa: 110 },
+  serio:      { rate: 0.92, pitch: 0.90, pausa: 190 },
+  duda:       { rate: 0.90, pitch: 1.05, pausa: 240 },
 };
+/* El motor del navegador se come el arranque (~0,5 s) y no deja tocar el búfer.
+   Lo que sí se puede: que lo cortado sea una palabra que sobre. Cada locución
+   empieza por una muletilla corta, y el corte cae ahí.                         */
+const MULETILLAS = ['Mira,', 'Pues,', 'A ver,', 'Vale,'];
+let muletilla = 0;
+const conMuletilla = (t) => MULETILLAS[muletilla++ % MULETILLAS.length] + ' ' + t;
 const TONO_ES = { neutral: 'neutral', entusiasta: 'entusiasta', serio: 'serio', duda: 'duda' };
 
 function vozEspanola() {
@@ -295,7 +356,27 @@ if (window.speechSynthesis) {
    funciona es que la PRIMERA locución sea una tirita de usar y tirar: el motor
    ya ha sintetizado algo, y la frase de verdad entra detrás sin corte.          */
 function hablar(texto, tono, opciones = {}) {
-  lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + texto;
+  if (ttsReal && !opciones.forzarNavegador) {
+    const dicho = texto;
+    lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
+    (async () => {
+      try {
+        if (!opciones.encolar) pararAudio();
+        await hablarReal(dicho, tono);
+      } catch (e) {
+        ttsReal = false;                     // una vez que falla, no se reintenta en balde
+        hablarNavegador(dicho, tono, { ...opciones, forzarNavegador: true });
+      }
+    })();
+    return;
+  }
+  hablarNavegador(texto, tono, opciones);
+}
+
+function hablarNavegador(texto, tono, opciones = {}) {
+  const dicho = opciones.sinMuletilla ? texto : conMuletilla(texto);
+  texto = dicho;
+  lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
   const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
   try {
     if (!opciones.encolar) speechSynthesis.cancel();
@@ -312,10 +393,12 @@ function hablar(texto, tono, opciones = {}) {
       speechSynthesis.speak(u);
     };
     if (opciones.encolar) { siguiente(); return; }
-    const tibio = new SpeechSynthesisUtterance('.');
-    tibio.lang = 'es-ES'; tibio.volume = 0.01; tibio.rate = 2;
+    // calentamiento: una locución completa a volumen casi cero. Con un '.' de 2 ms
+    // el motor no llega a arrancar y la frase de verdad vuelve a cortarse.
+    const tibio = new SpeechSynthesisUtterance('Preparando la voz del motor.');
+    tibio.lang = 'es-ES'; tibio.volume = 0.001; tibio.rate = 1;
     if (voz) tibio.voice = voz;
-    tibio.onend = () => siguiente();
+    tibio.onend = () => setTimeout(siguiente, 120);
     speechSynthesis.speak(tibio);
     tFinVoz = performance.now();
   } catch { /* sin voz: queda el texto */ }
@@ -334,6 +417,8 @@ const RELLENOS = [
 ];
 let turno = 0;
 const relleno = () => RELLENOS[turno++ % RELLENOS.length];
+// sintetizar los rellenos una vez y cachearlos: cuando se necesitan, suenan ya
+setTimeout(() => { for (const r of RELLENOS) audioDe(r).catch(() => { /* sin caché: se pide al usarlo */ }); }, 900);
 
 /* ── ejecutar la rutina en el motor ────────────────────────────────────────── */
 function esGenerica(q) {
@@ -406,10 +491,10 @@ $('va').onclick = async () => {
   if (!entrada) { RESP.textContent = '(solo he oído mi propia voz)'; return; }
   RESP.innerHTML = '<span class="chip">pensando…</span>';
   const conVoz = $('usarLLM').checked;
-  if (conVoz) hablar(relleno(), 'neutral');
+  if (conVoz) hablar(relleno(), 'neutral');   // ya lleva muletilla: el corte cae ahí
   // si tarda, otro aviso encolado (forma, no contenido)
   const tardio = setTimeout(() => {
-    if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) hablar('Sigo mirando.', 'neutral', { encolar: true });
+    if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) hablar('Sigo mirando.', 'neutral', { encolar: true, sinMuletilla: true });
   }, 2600);
   const r = await ejecutar(entrada);
   clearTimeout(tardio);
@@ -512,6 +597,16 @@ if (qs.get('test') === 'mem') {
     '<span class="chip ' + (pB.includes(a.out ? String(a.out).slice(0, 20) : 'zzz') ? 'ok' : 'bad') + '">2º prompt con la respuesta del 1º</span><br>' +
     '<span class="chip ' + (b.out ? 'ok' : 'bad') + '">turno 2: ' + String(b.out || b.error).slice(0, 60) + '</span>';
 }
+if (qs.get('test') === 'tts') {
+  try {
+    const a = await audioDe('Uno, dos, tres. Esta es la voz del motor.');
+    $('pie').innerHTML = '<span class="chip ok">TTS real</span> ' + a.kb + ' KB · ' +
+      a.seg.toFixed(2) + ' s · proveedor ' + a.prov + ' · cache: ' + cacheTTS.size;
+  } catch (e) {
+    $('pie').innerHTML = '<span class="chip bad">TTS real no disponible</span> ' + e.message;
+  }
+}
+
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; $('va').click(); }
 
