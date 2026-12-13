@@ -486,6 +486,12 @@ const relleno = () => RELLENOS[turno++ % RELLENOS.length];
 setTimeout(() => { for (const r of RELLENOS) audioDe(r).catch(() => { /* sin caché: se pide al usarlo */ }); }, 900);
 
 /* ── ejecutar la rutina en el motor ────────────────────────────────────────── */
+/* Palabras sin contenido: las usa pidenIntro y esGenerica. */
+const VACIAS = new Set(['oye', 'hablame', 'cuentame', 'dime', 'explica', 'explicame', 'resume',
+    'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'que', 'es', 'son',
+    'sobre', 'en', 'para', 'por', 'y', 'o', 'me', 'mi', 'tu', 'lo', 'al', 'como', 'algo',
+    'cosas', 'tema', 'esto', 'eso', 'hay', 'esta', 'este']);
+
 /* La intro de LUMEN solo se mete cuando la pregunta va de QUÉ ES LUMEN. Si se
    mete siempre, "qué es el digest" acaba contestando con la definición de LUMEN
    (pasó el 13-dic: la respuesta se comía la pregunta).                          */
@@ -499,10 +505,6 @@ function pidenIntro(q) {
 }
 
 function esGenerica(q) {
-  const VACIAS = new Set(['oye', 'hablame', 'cuentame', 'dime', 'explica', 'explicame', 'resume',
-    'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'que', 'es', 'son',
-    'sobre', 'en', 'para', 'por', 'y', 'o', 'me', 'mi', 'tu', 'lo', 'al', 'como', 'algo',
-    'cosas', 'tema', 'esto', 'eso', 'hay', 'esta', 'este']);
   const ws = palabras(q);
   const contenido = ws.filter((x) => !VACIAS.has(x));
   const deHablar = ws.some((w) => ['hablame', 'cuentame', 'explica', 'explicame', 'resume', 'describe', 'dime'].includes(w));
