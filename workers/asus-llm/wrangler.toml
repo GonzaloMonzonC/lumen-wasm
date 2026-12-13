@@ -1,0 +1,19 @@
+name = "asus-llm"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[vars]
+LIMITE = "5"
+ASUS_URL = "https://asus-llm.cadences.app"
+
+# ASUS_URL y ASUS_KEY son SECRETOS (wrangler secret put): la clave del nodo no se
+# versiona ni viaja al navegador.
+
+[[kv_namespaces]]
+binding = "CUOTA"
+id = "33379120d7014e6480a140442eba265b"
+
+[[kv_namespaces]]
+binding = "CLAVES"
+id = "6ceafe64fe0c49248ce1eac7e09d93d6"

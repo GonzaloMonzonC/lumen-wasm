@@ -19,6 +19,9 @@ input[type=text]:focus,textarea:focus{border-color:var(--cyan)}
 button{background:#22d3ee1a;border:1px solid #22d3ee55;color:var(--cyan);border-radius:8px;
  padding:10px 15px;font:600 13px/1 inherit;cursor:pointer}
 button:hover{background:#22d3ee2e}button:disabled{opacity:.45;cursor:default}
+.sel{background:#0d0d14;border:1px solid var(--line);border-radius:8px;padding:7px 10px;
+ color:var(--tx);font:12.5px inherit;outline:none;margin:0 8px 4px 0;max-width:100%}
+.sel:focus{border-color:#22d3ee66}
 .chip{font:11px ui-monospace,monospace;color:var(--dim);border:1px solid var(--line);
  border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0}
 .chip.on{color:var(--cyan);border-color:#22d3ee55}.chip.ok{color:var(--ok);border-color:#34d39955}
@@ -91,14 +94,20 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
     <button id="pararvoz" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
-    <label class="nota" style="display:block;margin:8px 0 2px">longitud de las respuestas</label>
-  <select id="largo">
-    <option value="extensa">extensa (8-12 frases, con apartados)</option>
-    <option value="normal">normal (3-6 frases)</option>
-    <option value="corta">corta (1-2 frases)</option>
-  </select>
-  <select id="motorvoz" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
-      padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none">
+    <div class="fila" style="margin-top:8px">
+      <label class="nota" for="largo" style="margin:0">longitud</label>
+      <select id="largo" class="sel">
+        <option value="extensa">extensa · 8-12 frases</option>
+        <option value="normal">normal · 3-6 frases</option>
+        <option value="corta">corta · 1-2 frases</option>
+      </select>
+      <label class="nota" for="proveedor" style="margin:0">modelo</label>
+      <select id="proveedor" class="sel">
+        <option value="auto">automático · frontera y luego free</option>
+        <option value="free">solo free</option>
+      </select>
+      <label class="nota" for="motorvoz" style="margin:0">voz</label>
+      <select id="motorvoz" class="sel">
       <option value="navegador">voz del navegador (sin red, al instante)</option>
       <option value="silencio">sin voz</option>
     </select>
@@ -512,7 +521,24 @@ async function pideApi(ruta, opciones, ms) {
 }
 const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
 let llamadas = 0;
+let proveedorUsado = '';
+let motivoProveedor = '';
 let ultimaPregunta = '';
+/* Frontera: el Worker asus-llm guarda la clave del nodo y cuenta 5 turnos al día por
+   visitante. Cuando se acaban (429) se cae a la cadena free sin que se note.       */
+const PROV_KEY = 'lw_proveedor';
+const CUOTA_KEY = 'lw_cuota';          // {restantes, limite, dia}
+let proveedor = (() => { try { return localStorage.getItem(PROV_KEY) || 'auto'; } catch { return 'auto'; } })();
+let cuota = (() => { try { return JSON.parse(localStorage.getItem(CUOTA_KEY) || 'null') || { restantes: null, limite: 5, dia: '' }; } catch { return { restantes: null, limite: 5, dia: '' }; } })();
+const WORKER_LLM = 'https://asus-llm.gonzalomonzonc.workers.dev';
+const FRONTERA = 'lumen-ds-memory-plus';
+
+$('proveedor').onchange = () => {
+  proveedor = $('proveedor').value;
+  try { localStorage.setItem(PROV_KEY, proveedor); } catch {}
+  $('meta').textContent = proveedor === 'auto' ? 'modelo: frontera y luego free' : 'modelo: solo free';
+};
+try { $('proveedor').value = proveedor; } catch {}
 /* Longitud de la respuesta: la pide el usuario y la rutina la traduce a formato.
    Se guarda en el navegador para no elegirla en cada visita.                    */
 const LARGO_KEY = 'lw_largo';
@@ -902,6 +928,35 @@ async function ejecutar(entrada, opciones = {}) {
     if (!usar) return 'NADA';
     const t = performance.now();
     const tope = largo === 'extensa' ? 1400 : largo === 'corta' ? 400 : 800;
+    // 1) frontera (nodo del Asus a través del Worker), si queda cuota
+    if (proveedor === 'auto') {
+      try {
+        const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(prompt) }], max_tokens: tope }),
+        }, 60000);
+        if (r.ok) {
+          const d = await r.json();
+          const txt = (d.choices || [{}])[0].message?.content || '';
+          if (txt.trim()) {
+            cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
+            try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
+            proveedorUsado = 'frontera (' + (d.model || 'ds') + ')';
+            return txt;
+          }
+        } else if (r.status === 429) {
+          cuota = { restantes: 0, limite: cuota.limite || 5, dia: new Date().toISOString().slice(0, 10) };
+          try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
+          motivoProveedor = 'cuota de frontera agotada: sigo en free';
+        } else {
+          motivoProveedor = 'la frontera no contestó (' + r.status + '): sigo en free';
+        }
+      } catch (e) {
+        motivoProveedor = esRed(e) ? 'sin red para la frontera: sigo en free' : 'frontera: ' + String(e.message || e).slice(0, 60);
+      }
+    }
+    // 2) free (siempre disponible)
+    proveedorUsado = 'free';
     try { return await cadenaFree(String(prompt), tope); }
     catch (e) { errorModelo = String(e && e.message ? e.message : e); return 'NADA'; }
     finally { tLLM += performance.now() - t; }
@@ -1074,6 +1129,8 @@ $('va').onclick = async () => {
   }
   const p = partir(crudo);
   ultimaPregunta = crudo;
+  motivoProveedor = '';
+  proveedorUsado = '';
   $('eco').innerHTML = p.n
     ? '<span class="chip amb">eco descartado: «' + p.eco + '» (' + p.n + '/' + p.oidas + ')</span>' +
       '<span class="chip on">tuyo: «' + (p.resto || '(nada)') + '»</span>'
@@ -1123,6 +1180,9 @@ $('va').onclick = async () => {
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
     '<span class="chip">' + largo + '</span>' +
+    '<span class="chip ' + (proveedorUsado === 'free' ? '' : 'ok') + '">' + (proveedorUsado || '?') +
+      (cuota.restantes !== null && proveedorUsado !== 'free' ? ' · ' + cuota.restantes + '/' + cuota.limite : '') + '</span>' +
+    (motivoProveedor ? '<span class="chip amb">' + motivoProveedor + '</span>' : '') +
     (motorVoz === 'ecos' ? '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' : '') +
     (r.aviso ? '<span class="chip amb">' + r.aviso + '</span>' : '') +
     '<span class="chip ' + (motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (motorUsado || '—') +
