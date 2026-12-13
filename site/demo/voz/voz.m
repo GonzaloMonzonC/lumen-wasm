@@ -56,7 +56,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . S QT=$TR(Q,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),TEC=0
  . F KX=1:1:26 S DOMW=$P(DOM," ",KX) I $L(DOMW)>2,$F(QT,DOMW) S TEC=1
  . I TEC S ^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
- . S PCH="El usuario hace una pregunta que NO viene de la documentacion de LUMEN. Contesta como asistente util: en la PRIMERA frase di que esto no esta en la documentacion de LUMEN y que hablas por tu cuenta, y despues responde con criterio, con naturalidad. No inventes datos, cifras ni nombres de LUMEN. PREGUNTA:"_Q
+ . S PCH="[PASO:CHARLA]El usuario hace una pregunta que NO viene de la documentacion de LUMEN. Contesta como asistente util: en la PRIMERA frase di que esto no esta en la documentacion de LUMEN y que hablas por tu cuenta, y despues responde con criterio, con naturalidad. No inventes datos, cifras ni nombres de LUMEN. PREGUNTA:"_Q
  . S X=$DEVICE("llm:call",PCH)
  . I $E(X,1,2)="1^" S X=$P(X,"^",2)
  . I $E(X,1,9)="LLM_ERROR" S X=""
@@ -122,7 +122,8 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  S P=P_" PREGUNTA:"_Q
- S X=$DEVICE("llm:call",P)
+ ; marca de fase: la pagina la lee para decir en que estamos y la quita
+ S X=$DEVICE("llm:call","[PASO:DOCS]"_P)
  ; Con llm_cb llega el texto pelado; con m_llm_inject, "1^texto"; si cae, "LLM_ERROR: ..."
  I $E(X,1,2)="1^" S X=$P(X,"^",2)
  I $E(X,1,9)="LLM_ERROR" S X="NADA"
@@ -135,7 +136,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; sin instrucciones largas, solo pregunta + trozos. Es otro paso llm mas y el
  ; motor deduplica, asi que no cuesta si no hace falta.
  I X="NADA" D
- . S P2="Responde solo a la pregunta usando estos trozos. "_FORMATO_". No repitas instrucciones. PREGUNTA:"_Q_" TROZOS:"_R
+ . S P2="[PASO:REINTENTO]Responde solo a la pregunta usando estos trozos. "_FORMATO_". No repitas instrucciones. PREGUNTA:"_Q_" TROZOS:"_R
  . S X=$DEVICE("llm:call",P2)
  . I $E(X,1,2)="1^" S X=$P(X,"^",2)
  . I $E(X,1,9)="LLM_ERROR" S X="NADA"

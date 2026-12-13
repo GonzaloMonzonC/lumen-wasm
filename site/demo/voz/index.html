@@ -742,6 +742,32 @@ const TONOS = {
 /* El motor del navegador se come el arranque (~0,5 s) y no deja tocar el búfer.
    Lo que sí se puede: que lo cortado sea una palabra que sobre. Cada locución
    empieza por una muletilla corta, y el corte cae ahí.                         */
+/* PASOS INTERMEDIOS: mientras el nodo o el modelo piensan (3-16 s con frontera) no
+   se puede dejar el silencio. La rutina marca la fase en el prompt ([PASO:DOCS],
+   [PASO:CHARLA], [PASO:REINTENTO]) y aqui se dice algo coherente con ELLA:
+   no es relleno al azar, es lo que esta pasando.                                 */
+const PASOS = {
+  BUSCA: ['Buscando en la documentación…', 'Voy a mirar los documentos…'],
+  DOCS: ['Lo he encontrado. Lo estoy redactando…', 'Ya tengo los trozos, dame un segundo…'],
+  CHARLA: ['Esto no viene en la documentación; te contesto por mi cuenta…',
+           'Eso no está documentado: te respondo con lo que sé…'],
+  REINTENTO: ['El modelo se ha liado; lo intento otra vez más corto…',
+              'Voy a repetirlo de forma más directa…'],
+  LARGO: ['El nodo está tardando un poco; sigo esperando…',
+          'Esto tarda un poco más de lo normal, no se ha colgado…'],
+};
+let pasoDicho = '';
+function decirPaso(clave, forzar) {
+  if (motorVoz === 'silencio') return;
+  const lista = PASOS[clave];
+  if (!lista || (!forzar && pasoDicho === clave)) return;
+  pasoDicho = clave;
+  const frase = lista[Math.floor(Math.random() * lista.length)];
+  try { hablarNavegador(frase, 'neutral', { sinMuletilla: true, encolar: false }); } catch {}
+  const m = $('meta');
+  if (m) m.textContent = frase;
+}
+
 // Chrome arranca con una rampa de ~0,4 s: la muletilla tiene que durar eso
 const MULETILLAS = ['Pues mira,', 'A ver, te digo,', 'Vale, mira,', 'Pues, a ver,'];
 let muletilla = 0;
@@ -923,18 +949,24 @@ async function ejecutar(entrada, opciones = {}) {
   let tLLM = 0;
   const usar = opciones.usarLLM ?? $('usarLLM').checked;
   let errorModelo = '';
-  const cb = async (id, prov, model, prompt) => {
-    prompts.push(String(prompt));
+  const cb = async (id, prov, model, promptCrudo) => {
+    // la marca de fase la pone el MOTOR al principio del prompt: aqui se quita (el
+    // modelo no debe verla) y se usa para decir en voz alta en que estamos.
+    let prompt = String(promptCrudo || '');
+    const mm = prompt.match(/^\[PASO:([A-Z]+)\]/);
+    if (mm) { decirPaso(mm[1]); prompt = prompt.slice(mm[0].length); }
+    prompts.push(prompt);
     if (!usar) return 'NADA';
     const t = performance.now();
     const tope = largo === 'extensa' ? 1400 : largo === 'corta' ? 400 : 800;
     // 1) frontera (nodo del Asus a través del Worker), si queda cuota
     if (proveedor === 'auto') {
       try {
+        const aviso = setTimeout(() => decirPaso('LARGO', true), 7000);
         const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(prompt) }], max_tokens: tope }),
-        }, 60000);
+        }, 60000).finally(() => clearTimeout(aviso));
         if (r.ok) {
           const d = await r.json();
           const txt = (d.choices || [{}])[0].message?.content || '';
@@ -1131,6 +1163,8 @@ $('va').onclick = async () => {
   ultimaPregunta = crudo;
   motivoProveedor = '';
   proveedorUsado = '';
+  pasoDicho = '';
+  decirPaso('BUSCA', true);
   $('eco').innerHTML = p.n
     ? '<span class="chip amb">eco descartado: «' + p.eco + '» (' + p.n + '/' + p.oidas + ')</span>' +
       '<span class="chip on">tuyo: «' + (p.resto || '(nada)') + '»</span>'
