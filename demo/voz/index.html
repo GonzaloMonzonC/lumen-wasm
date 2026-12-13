@@ -486,6 +486,18 @@ const relleno = () => RELLENOS[turno++ % RELLENOS.length];
 setTimeout(() => { for (const r of RELLENOS) audioDe(r).catch(() => { /* sin caché: se pide al usarlo */ }); }, 900);
 
 /* ── ejecutar la rutina en el motor ────────────────────────────────────────── */
+/* La intro de LUMEN solo se mete cuando la pregunta va de QUÉ ES LUMEN. Si se
+   mete siempre, "qué es el digest" acaba contestando con la definición de LUMEN
+   (pasó el 13-dic: la respuesta se comía la pregunta).                          */
+function pidenIntro(q) {
+  const ws = palabras(q);
+  const hablaLumen = ws.includes('lumen');
+  const resto = ws.filter((x) => !VACIAS.has(x) && x !== 'lumen' && x !== 'protocol' && x !== 'protocolo');
+  const def = /que es|lo que es|what is|define|defineme|definicion/.test(
+    String(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
+  return hablaLumen && (def || resto.length === 0);
+}
+
 function esGenerica(q) {
   const VACIAS = new Set(['oye', 'hablame', 'cuentame', 'dime', 'explica', 'explicame', 'resume',
     'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'que', 'es', 'son',
@@ -512,7 +524,7 @@ async function ejecutar(entrada, opciones = {}) {
     { ns: 'VOZ', subs: ['hist'], value: String(mem.hist || '') },
     { ns: 'VOZ', subs: ['focotxt'], value: focoTxt.txt },
     { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
-    { ns: 'VOZ', subs: ['intro'], value: introTxt },
+    { ns: 'VOZ', subs: ['intro'], value: pidenIntro(entrada) ? introTxt : '' },
     { ns: 'VOZ', subs: ['turno'], value: String(mem.turno || 0) }];
   const prompts = [];
   let tLLM = 0;

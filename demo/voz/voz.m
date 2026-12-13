@@ -32,7 +32,9 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
  I F'="" S P=P_" DOCUMENTOS EN FOCO ("_NF_"):"_F
  I H'="" S P=P_" HISTORIAL DE LA CONVERSACION (usalo si la pregunta se refiere a algo ya dicho):"_H
- I INT'="" S P=P_" QUE ES LUMEN (documento de entrada de la documentacion; esta es la definicion buena):"_INT
+ ; la intro llega SOLO si el host la ha puesto (pregunta sobre que es LUMEN):
+ ; el idioma se decide en el host, la composicion del prompt en el motor.
+ I INT'="" S P=P_" QUE ES LUMEN (documento de entrada; esta es la definicion buena):"_INT
  I MAP'="" S P=P_" MAPA (que es LUMEN y que documenta):"_MAP
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  S P=P_" PREGUNTA:"_Q
