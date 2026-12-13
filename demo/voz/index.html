@@ -94,6 +94,12 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
     <button id="pararvoz" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
+    <div id="avisoVoz" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid #f59e0b88;
+         border-radius:9px;background:#f59e0b14;font-size:12.5px;line-height:1.5">
+      🔈 <b>La voz está en silencio hasta que pulses algo</b> — el navegador no deja
+      reproducir audio sin un toque previo. <button id="activarvoz" class="mini"
+      style="margin-left:6px">activar la voz</button>
+    </div>
     <div class="fila" style="margin-top:8px">
       <label class="nota" for="largo" style="margin:0">longitud</label>
       <select id="largo" class="sel">
@@ -242,6 +248,11 @@ let vozNav = (() => { try { return localStorage.getItem('lw_voz_nav') || ''; } c
 let vozUsada = '';       // voz del TTS que habló (mp3)
 
 const VOCES = ['nestor', 'carina', 'aquila'];
+/* El navegador NO deja sonar hasta que el usuario toca algo (política de autoplay).
+   Antes de eso, la respuesta salía muda y parecía rota. Se avisa con un cartel y un
+   botón que desbloquea el audio de verdad (hablar en el gesto, no después).        */
+let vozDesbloqueada = false;
+let avisoVozVisto = false;
 let vozEco = (() => {
   const q = new URLSearchParams(location.search).get('voz');
   if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
@@ -771,6 +782,44 @@ function decirPaso(clave, forzar) {
   try { hablarNavegador(frase, 'neutral', { sinMuletilla: true, encolar: false }); } catch {}
   const m = $('meta');
   if (m) m.textContent = frase;
+}
+
+/* ¿Puede sonar ya? Se prueba con un susurro inaudible: si el motor no arranca en
+   700 ms es que está bloqueado por falta de gesto. No se usa el volumen 0 (algunos
+   navegadores lo ignoran); se dice un punto y se corta.                          */
+function probarAudio() {
+  if (vozDesbloqueada) return Promise.resolve(true);
+  return new Promise((res) => {
+    let arrancó = false;
+    try {
+      const u = new SpeechSynthesisUtterance('.');
+      u.volume = 0; u.rate = 2;
+      u.onstart = () => { arrancó = true; vozDesbloqueada = true; try { speechSynthesis.cancel(); } catch {} res(true); };
+      u.onerror = () => res(false);
+      speechSynthesis.speak(u);
+    } catch { return res(false); }
+    setTimeout(() => { if (!arrancó) { try { speechSynthesis.cancel(); } catch {} res(false); } }, 700);
+  });
+}
+async function avisarSiMudo() {
+  if (avisoVozVisto || vozDesbloqueada || motorVoz === 'silencio') return;
+  const ok = await probarAudio();
+  if (ok) return;
+  avisoVozVisto = true;
+  const caja = $('avisoVoz');
+  if (caja) caja.style.display = 'block';
+}
+function activarVoz() {
+  // tiene que hablar DENTRO del gesto: si se aplaza, el navegador lo vuelve a bloquear
+  try {
+    const u = new SpeechSynthesisUtterance('Voz activada.');
+    u.volume = 0.001; u.rate = 1;
+    u.onstart = () => { vozDesbloqueada = true; };
+    speechSynthesis.speak(u);
+  } catch {}
+  vozDesbloqueada = true;
+  const caja = $('avisoVoz');
+  if (caja) caja.style.display = 'none';
 }
 
 // Chrome arranca con una rampa de ~0,4 s: la muletilla tiene que durar eso
