@@ -761,7 +761,7 @@ $('va').onclick = async () => {
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
-    '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' +
+    (motorVoz === 'ecos' ? '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' : '') +
     (r.aviso ? '<span class="chip amb">' + r.aviso + '</span>' : '') +
     '<span class="chip ' + (motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (motorUsado || '—') +
       (motorUsado === 'mp3' && vozUsada ? ' · ' + vozUsada + (vozUsada !== vozEco ? ' (tono)' : '') : '') +
