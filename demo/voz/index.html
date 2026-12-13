@@ -219,11 +219,15 @@ $('voceco').onchange = () => {
   cacheTTS.clear();                       // el mismo texto suena distinto con otra voz
   $('meta').textContent = 'voz del ecosistema: ' + vozEco;
 };
+// el selector de voz del ecosistema no pinta nada con la voz del navegador
+function estadoVoceco() { $('voceco').style.display = motorVoz === 'ecos' ? '' : 'none'; }
+estadoVoceco();
 $('motorvoz').value = motorVoz;
 $('motorvoz').onchange = () => {
   motorVoz = $('motorvoz').value;
   localStorage.setItem('lw_voz_motor', motorVoz);
   pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel();
+  estadoVoceco();
   $('meta').textContent = motorVoz === 'navegador'
     ? 'voz del navegador: 0 peticiones de audio (el tono se aplica a ritmo y altura)'
     : (motorVoz === 'silencio' ? 'sin voz: solo texto' : 'voz del ecosistema (mp3)');
