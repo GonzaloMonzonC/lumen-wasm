@@ -171,6 +171,58 @@ m_llm_pending()     → la petición, estructurada:
 m_llm_inject(id, respuesta)
 m_execute_resume(...) → sigue donde se quedó, ya con la respuesta
 </code></pre>
+<h2 id="el-bucle-que-hay-que-escribir-y-sus-cinco-trampas">El bucle que hay que escribir (y sus cinco trampas)</h2>
+<p>Ceder el turno no es una llamada: es un <strong>bucle</strong>. El <code>resume</code> devuelve un sobre
+con <code>state</code> y <code>yielded</code>, y hay que arrastrar el estado y volver a entrar hasta que
+el motor no pida nada:</p>
+<pre><code class="language-js">let r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
+for (let it = 0; it &lt; 30; it++) {
+  if (r.error) break;
+  globalsJSON = JSON.stringify(r.globals);   // 1) volcar ANTES de mirar yielded
+  estado = r.state;
+  if (!r.yielded) break;
+  const jobs = JSON.parse(m_llm_pending());
+  if (!jobs.length) { r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado)); continue; }
+  for (const [id, , , prompt] of jobs) {
+    const texto = await tuFuncionQueLlamaAlModelo(prompt);
+    m_llm_inject(id, texto ? &quot;1^&quot; + texto : &quot;1^NADA&quot;);   // 2) el formato
+  }
+  r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
+}
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Trampa</th>
+<th>Qué pasa si se ignora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volcar <code>globals</code> antes de mirar <code>yielded</code></strong></td>
+<td>se restauran las globals viejas y <strong>se pierden todas las escrituras</strong> de esa vuelta</td>
+</tr>
+<tr>
+<td><strong>El formato es <code>"1^" + texto</code></strong></td>
+<td>sin el <code>1^</code>, M recibe basura; y si no hubo respuesta hay que inyectar <code>"1^NADA"</code>, no cadena vacía</td>
+</tr>
+<tr>
+<td><strong><code>state</code> hay que devolverlo tal cual</strong></td>
+<td>si no se pasa, el motor reejecuta desde el principio (o falla)</td>
+</tr>
+<tr>
+<td><strong>Tope de iteraciones</strong></td>
+<td>un yield que nadie resuelve cuelga la página en bucle infinito</td>
+</tr>
+<tr>
+<td><strong>Distinguir «el modelo respondió» de «se cayó»</strong></td>
+<td>una caída disfrazada de respuesta es peor que un fallo declarado: cuenta las llamadas, los fallbacks y el modo sin red por separado</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ese último punto es una decisión de producto, no de código: la regla debe seguir
+funcionando <strong>sin</strong> LLM, y la página tiene que decir si respondió el modelo, si
+cayó, o si se apagó a propósito.</p>
 <p>Lo mismo con la entrada del usuario (<code>m_user_pending</code> / <code>m_user_inject</code>). Eso
 convierte al navegador en el <strong>host</strong>: el wasm pone la lógica, la página pone la
 red, la clave y el modelo. El motor nunca necesita red, ni credenciales, ni

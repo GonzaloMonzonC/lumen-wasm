@@ -34,6 +34,41 @@ m_llm_inject(id, respuesta)
 m_execute_resume(...) → sigue donde se quedó, ya con la respuesta
 ```
 
+## El bucle que hay que escribir (y sus cinco trampas)
+
+Ceder el turno no es una llamada: es un **bucle**. El `resume` devuelve un sobre
+con `state` y `yielded`, y hay que arrastrar el estado y volver a entrar hasta que
+el motor no pida nada:
+
+```js
+let r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
+for (let it = 0; it < 30; it++) {
+  if (r.error) break;
+  globalsJSON = JSON.stringify(r.globals);   // 1) volcar ANTES de mirar yielded
+  estado = r.state;
+  if (!r.yielded) break;
+  const jobs = JSON.parse(m_llm_pending());
+  if (!jobs.length) { r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado)); continue; }
+  for (const [id, , , prompt] of jobs) {
+    const texto = await tuFuncionQueLlamaAlModelo(prompt);
+    m_llm_inject(id, texto ? "1^" + texto : "1^NADA");   // 2) el formato
+  }
+  r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
+}
+```
+
+| Trampa | Qué pasa si se ignora |
+|---|---|
+| **Volcar `globals` antes de mirar `yielded`** | se restauran las globals viejas y **se pierden todas las escrituras** de esa vuelta |
+| **El formato es `"1^" + texto`** | sin el `1^`, M recibe basura; y si no hubo respuesta hay que inyectar `"1^NADA"`, no cadena vacía |
+| **`state` hay que devolverlo tal cual** | si no se pasa, el motor reejecuta desde el principio (o falla) |
+| **Tope de iteraciones** | un yield que nadie resuelve cuelga la página en bucle infinito |
+| **Distinguir «el modelo respondió» de «se cayó»** | una caída disfrazada de respuesta es peor que un fallo declarado: cuenta las llamadas, los fallbacks y el modo sin red por separado |
+
+Ese último punto es una decisión de producto, no de código: la regla debe seguir
+funcionando **sin** LLM, y la página tiene que decir si respondió el modelo, si
+cayó, o si se apagó a propósito.
+
 Lo mismo con la entrada del usuario (`m_user_pending` / `m_user_inject`). Eso
 convierte al navegador en el **host**: el wasm pone la lógica, la página pone la
 red, la clave y el modelo. El motor nunca necesita red, ni credenciales, ni
