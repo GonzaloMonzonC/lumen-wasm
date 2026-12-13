@@ -10,7 +10,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
@@ -93,8 +93,16 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I $F(X,"PREGUNTA:") S X="NADA"
  I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"lo que tienes en foco"),^VOZ("via")="eco-del-prompt" Q
  ; --- 4) tono aparte de lo que se pronuncia
- S TONO="neutral"
- I $E(X,1,5)="TONO:" S TONO=$P($P(X,":",2),$C(10),1) S X=$P(X,$C(10),2,99)
+ ; El modelo escribe el tono como le da la gana: "TONO:", "Tono:", "tono :".
+ ; Con $E(X,1,5)="TONO:" solo se quitaba en mayusculas exactas y el prefijo se
+ ; colaba en la respuesta ("Tono: Neutral ..."). Ahora se compara en mayusculas
+ ; con $TR (medido: $ZCVT/$ZCONVERT NO existen en M-Light, dan MFUNCTION).
+ S TONO="neutral",PRE=""
+ S PRE=$TR($TR($P(X,":",1)," ",""),"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ I PRE="TONO",$L(PRE)<9 D
+ . S TONO=$TR($P($P(X,":",2),$C(10),1)," ","")
+ . S RESTO=$P(X,$C(10),2,99)
+ . S X=RESTO
  S ^VOZ("tono")=TONO,^VOZ("out")=X
  S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)

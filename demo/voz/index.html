@@ -36,6 +36,15 @@ pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,mo
 .mini:hover{border-color:var(--cyan);color:var(--cyan)}
 .foco{font:11px ui-monospace,monospace;color:var(--cyan);border:1px solid #22d3ee55;
  border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0;cursor:pointer}
+  .trozo { border-left: 2px solid var(--line,#2a2f3a); margin: 6px 0; padding: 4px 8px; }
+  .trozo-cab { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 12.5px; }
+  .trozo-cab a { color: var(--acc,#4ea1ff); text-decoration: none; }
+  .trozo-tx { color: var(--dim,#9aa4b2); font-size: 12px; line-height: 1.45; margin-top: 2px;
+    max-height: 5.4em; overflow: hidden; }
+  .diff { font: 11.5px ui-monospace, monospace; max-height: 220px; overflow: auto; margin: 6px 0;
+    background: rgba(255,255,255,.03); padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; }
+  .diff .del { color: #ff7b72; }
+  .diff .add { color: #56d364; }
 </style></head><body>
 
 <h1>Pregúntale a la documentación, hablando</h1>
@@ -80,7 +89,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 
 <div class="card">
   <span class="tag">lo que ha buscado el motor</span>
-  <pre id="ctx">—</pre>
+  <div id="ctx">—</div>
 </div>
 
 <div class="card">
@@ -261,7 +270,7 @@ function pintarMemoria(m) {
   const n = (m.turnos || []).length;
   $('memchip').textContent = 'memoria: ' + n + ' turno(s)';
 }
-$('borrar').onclick = () => { localStorage.removeItem(MEM_KEY); pintarMemoria({ turnos: [] }); $('ctx').textContent = '—'; };
+$('borrar').onclick = () => { localStorage.removeItem(MEM_KEY); pintarMemoria({ turnos: [] }); $('ctx').innerHTML = '—'; };
 pintarMemoria(leerMemoria());
 pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
@@ -409,6 +418,7 @@ async function pideApi(ruta, opciones, ms) {
 }
 const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
 let llamadas = 0;
+let ultimaPregunta = '';   // para «volver a preguntar sobre este documento»
 
 /* Con la red caída, `fetch` no falla: se queda hasta que Chrome lo aborta (~30 s)
    y la demo se queda en «pensando…». Aquí se corta a los pocos segundos.       */
@@ -796,6 +806,69 @@ async function ejecutar(entrada, opciones = {}) {
 }
 
 /* ── pintar ───────────────────────────────────────────────────────────────── */
+/* Temas de un documento: los saca de las cabeceras de sus propios trozos (desde
+   el 13-dic cada trozo lleva delante la cabecera de su sección). No los inventa un
+   modelo: son las secciones que el documento tiene de verdad.                    */
+function temasDe(slug) {
+  const vistos = new Set();
+  const out = [];
+  for (const d of CORPUS) {
+    if (!String(d.id).startsWith(slug + '#')) continue;
+    const cab = String(d.x).split('. ')[0].replace(/^\[datos:[^\]]*\]\s*/, '').trim();
+    if (cab.length < 12 || cab.length > 90 || vistos.has(cab)) continue;
+    vistos.add(cab);
+    out.push(cab);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+function preguntarSobre(slug) {
+  // el documento entra en foco y se repite LA MISMA pregunta
+  if (!foco.includes(slug)) foco.push(slug);
+  guardarFoco();
+  const q = ultimaPregunta || $('dicho').value.trim();
+  if (!q) return;
+  $('dicho').value = q;
+  $('va').click();
+  const temas = temasDe(slug);
+  $('pie').innerHTML = '<span class="chip ok">preguntando otra vez sobre «' + slug.split('/').pop() + '»</span>' +
+    (temas.length ? ' <span class="chip">por si quieres tirar del hilo:</span> ' +
+      temas.map((t) => '<button class="mini" data-tema="' + t.replace(/"/g, '&quot;') + '">' + t + '</button>').join(' ') : '');
+}
+
+/* un clic en los botones de los trozos o en los temas sugeridos */
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-sobre]');
+  if (b) { preguntarSobre(b.getAttribute('data-sobre')); return; }
+  const t = ev.target.closest('[data-tema]');
+  if (t) {
+    $('dicho').value = t.getAttribute('data-tema');
+    $('va').click();
+  }
+});
+
+/* G4: «lo que ha buscado el motor» enseñaba el formato interno — [id] (s=1.64).
+   Ahora cada trozo es una ficha con el TÍTULO del documento, la puntuación como
+   etiqueta y un enlace para abrirlo. El id interno no se enseña.               */
+function trozosHtml(ctx) {
+  const lineas = String(ctx || '').split(NL).map((l) => l.trim()).filter(Boolean);
+  if (!lineas.length) return '—';
+  return lineas.map((l) => {
+    const mm = l.match(/^\u2014\s+\[([^\]]+)\]\s*\(s=([\d.]+)\)\s*([\s\S]*)$/);
+    if (!mm) return '<div class="trozo">' + l.replace(/</g, '&lt;') + '</div>';
+    const [, id, sc, texto] = mm;
+    const d = porId.get(id) || porId.get(id.split('#')[0] + '#0');
+    const titulo = d ? d.t : id.split('#')[0];
+    const enlace = d ? ' <a href="' + d.url + '" target="_blank" rel="noopener">abrir</a>' : '';
+    const slug = id.split('#')[0];
+    return '<div class="trozo"><div class="trozo-cab"><b>' + titulo + '</b>' +
+      '<span class="chip">puesto ' + (Math.min(9, Number(sc)) * 10).toFixed(0) + '/90</span>' + enlace +
+      '<button class="mini" data-sobre="' + slug + '" title="repite tu última pregunta con este documento en foco">' +
+      'volver a preguntar sobre este</button></div>' +
+      '<div class="trozo-tx">' + texto.replace(/</g, '&lt;') + '</div></div>';
+  }).join('');
+}
+
 function citar(ctx) {
   const ids = [];
   for (const linea of String(ctx || '').split(NL)) {
@@ -817,7 +890,19 @@ function citar(ctx) {
 $('va').onclick = async () => {
   const crudo = $('dicho').value.trim();
   if (!crudo) return;
+  /* AUTOMEJORA DESDE EL CHAT: «/mejora responde más corto» no es una pregunta al
+     modelo: es una instrucción para el asistente de la rutina. Si compila, trae los
+     ingredientes y responde en seco, se te enseña el diff y decides tú.          */
+  const mMej = crudo.match(/^\/?(mejora|mejorate|mejórate|cambia(?:te)?\s+la\s+rutina)\s*:?\s*([\s\S]+)$/i);
+  if (mMej) {
+    $('dicho').value = '';
+    $('instruccion').value = mMej[2].trim();
+    $('proponer').click();
+    $('pie').innerHTML = '<span class="chip">pidiendo el cambio a la rutina…</span>';
+    return;
+  }
   const p = partir(crudo);
+  ultimaPregunta = crudo;
   $('eco').innerHTML = p.n
     ? '<span class="chip amb">eco descartado: «' + p.eco + '» (' + p.n + '/' + p.oidas + ')</span>' +
       '<span class="chip on">tuyo: «' + (p.resto || '(nada)') + '»</span>'
@@ -866,7 +951,7 @@ $('va').onclick = async () => {
       guardarFoco(); b.textContent = foco.includes(slug) ? '− quitar del foco' : '+ hablar de esto';
     };
   }
-  $('ctx').textContent = r.ctx || '—';
+  $('ctx').innerHTML = trozosHtml(r.ctx);
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
     'memoria ' + leerMemoria().turnos.length + ' turno(s) · host ' +
     String(hostBueno || HOSTS[0]).replace('https://', '') + ' · llamadas ' + llamadas;
@@ -971,6 +1056,7 @@ $('proponer').onclick = async () => {
     '(el host lo conserva y te lo devuelve como ^VOZ("nota",1..n) en los siguientes turnos);',
     'úsalo para mejorar tus respuestas y para pensar antes de contestar.',
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
+    'ANTES de la rutina, escribe UNA linea exactamente asi: NOMBRE: <nombre corto del perfil, 2-4 palabras>',
     'PETICION DEL USUARIO: ' + pedido,
     'RUTINA ACTUAL:' + NL + $('rutina').value,
   ].join(NL);
@@ -988,6 +1074,13 @@ $('proponer').onclick = async () => {
       limpia = await pedir(prompt +
         NL + 'IMPORTANTE: tu respuesta anterior se corto. Devuelve la rutina COMPLETA pero COMPACTA: ' +
         'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.');
+    }
+    // el modelo propone nombre de perfil: NOMBRE: dos o tres palabras
+    let nombreSugerido = '';
+    const mn = limpia.match(/^NOMBRE\s*:\s*(.+)$/im);
+    if (mn) {
+      nombreSugerido = mn[1].trim().replace(/[.。]+$/, '').slice(0, 48);
+      limpia = limpia.replace(/^NOMBRE\s*:.*\n?/im, '').trim();
     }
     if (!limpia.toUpperCase().startsWith('VOZ')) throw new Error('la propuesta no empieza por VOZ');
     if (!/Q\s*$/.test(limpia)) throw new Error('el modelo no termina la rutina (se corta): ' + limpia.length + ' caracteres');
@@ -1040,15 +1133,47 @@ $('proponer').onclick = async () => {
     const prueba = revision.pr;
     const antes = actual.split(NL), despues = limpia.split(NL);
     let cambian = 0;
-    for (let i = 0; i < Math.max(antes.length, despues.length); i++) if ((antes[i] || '') !== (despues[i] || '')) cambian++;
-    $('rutina').value = limpia;
-    $('avisoEdit').style.display = 'inline-block';
-    await validar();
+    for (let i = 0; i < Math.max(antes.length, despues.length); i++) {
+      if ((antes[i] || '') !== (despues[i] || '')) cambian++;
+    }
     const extras = usaOpcionales(limpia);
-    $('propuesta').innerHTML = '<span class="chip ok">aplicada · ' + cambian + ' línea(s) distinta(s) · compila y responde</span> ' +
-      '<span class="chip">ingredientes: ' + INGREDIENTES.length + '/' + INGREDIENTES.length + '</span> ' +
-      (extras.length ? '<span class="chip ok">aprende del turno</span> ' : '') +
-      '· «' + pedido + '» · prueba en seco: «' + String(prueba.out).slice(0, 60) + '…» · si no te gusta, restaura.';
+    const nombre = nombreSugerido || ('rutina ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }));
+
+    /* G5: primero se ENSEÑA el cambio y se espera el visto bueno. Antes se aplicaba
+       y luego se avisaba: si no te gustaba, ya estaba puesto.                      */
+    const filasDiff = [];
+    for (let i = 0; i < Math.max(antes.length, despues.length); i++) {
+      const a = antes[i], b = despues[i];
+      if (a === b) continue;
+      if (a !== undefined) filasDiff.push('<span class="del">− ' + String(a).replace(/</g, '&lt;') + '</span>');
+      if (b !== undefined) filasDiff.push('<span class="add">+ ' + String(b).replace(/</g, '&lt;') + '</span>');
+    }
+    $('propuesta').innerHTML =
+      '<span class="chip ok">propuesta lista</span>' +
+      '<span class="chip">' + cambian + ' línea(s) distinta(s)</span>' +
+      '<span class="chip">ingredientes ' + INGREDIENTES.length + '/' + INGREDIENTES.length + '</span>' +
+      (extras.length ? '<span class="chip ok">aprende del turno</span>' : '') +
+      '<span class="chip">perfil: «' + nombre + '»</span>' +
+      '<div class="diff">' + (filasDiff.length ? filasDiff.join('<br>') : '(sin cambios de texto)') + '</div>' +
+      '<div class="nota">prueba en seco: «' + String(prueba.out).slice(0, 70) + '» · via ' + (prueba.via || '?') + '</div>' +
+      '<button id="aplicar" class="btn">Aplicar y guardar «' + nombre + '»</button> ' +
+      '<button id="descartar" class="chip">descartar</button>';
+
+    $('aplicar').onclick = async () => {
+      $('rutina').value = limpia;
+      $('avisoEdit').style.display = 'inline-block';
+      await validar();
+      const p = leerPerfiles();
+      p[nombre] = limpia;
+      try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
+      pintarPerfiles(nombre);
+      $('nombreperfil').value = nombre;
+      $('propuesta').innerHTML = '<span class="chip ok">aplicada y guardada como «' + nombre + '»</span> · ' +
+        cambian + ' línea(s) · elegirla en el desplegable de perfiles';
+    };
+    $('descartar').onclick = () => {
+      $('propuesta').innerHTML = '<span class="chip">descartada</span> la rutina que tienes no se ha tocado';
+    };
   } catch (e) {
     $('propuesta').innerHTML = '<span class="chip bad">no se aplicó</span> ' + String(e.message || e);
   }

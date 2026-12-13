@@ -1,0 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const RAIZ = 'C:/Users/gonzalo/Documents/GitHub/lumen-wasm/';
+const rutina = readFileSync(RAIZ + 'demo/voz/voz.m', 'utf8').replace(/\r/g, '');
+const corpus = JSON.parse(readFileSync(RAIZ + 'demo/rag/corpus.json', 'utf8')).docs;
+const base = corpus.map((d) => ({ ns: 'RAG', subs: ['doc', d.id, 'texto'], value: d.x }));
+const CASOS = [
+  'TONO: neutral\nUn digest se recalcula.',
+  'Tono: Neutral\nRespuesta con tono capitalizado.',
+  'tono: serio\nRespuesta en minusculas.',
+  'Tono : duda\nOtra con espacio.',
+  'Sin tono ninguno, respuesta directa.',
+  'Tono: entusiasta',
+];
+for (const resp of CASOS) {
+  const m = await import(pathToFileURL(RAIZ + 'npm/pkg/lumen_mlight.js').href + '?n=' + Math.random());
+  await m.default({ module_or_path: readFileSync(RAIZ + 'npm/pkg/lumen_mlight_bg.wasm') });
+  const g = [...base, { ns: 'VOZ', subs: ['in'], value: 'que es un digest' }, { ns: 'VOZ', subs: ['gen'], value: '0' },
+    { ns: 'VOZ', subs: ['nt'], value: '0' }, { ns: 'VOZ', subs: ['focotxt'], value: '' },
+    { ns: 'VOZ', subs: ['focon'], value: '0' }, { ns: 'VOZ', subs: ['focoslugs'], value: '' },
+    { ns: 'VOZ', subs: ['intro'], value: '' }, { ns: 'VOZ', subs: ['nNotas'], value: '0' }];
+  const r = JSON.parse(await m.m_execute_async(m.m_compile('D ^VOZ'), JSON.stringify(g),
+    JSON.stringify({ VOZ: rutina }), async () => resp, null));
+  const gs = r.globals || g;
+  const v = (k) => (gs.find((x) => x.ns === 'VOZ' && x.subs?.[0] === k) || {}).value ?? '';
+  console.log(JSON.stringify(resp).padEnd(46) + ' -> tono=' + JSON.stringify(String(v('tono')).trim()) + ' out=' + JSON.stringify(String(v('out')).slice(0, 40)));
+}
