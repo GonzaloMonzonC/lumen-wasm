@@ -851,7 +851,8 @@ $('perfiles').onchange = async () => {
     $('propuesta').innerHTML = '<span class="chip ok">perfil cargado y probado</span> «' + nombre +
       '» → «' + String(pr.out).slice(0, 55) + '…»';
   } catch (e) {
-    $('propuesta').innerHTML = '<span class="chip bad">ese perfil no vale</span> ' + String(e.message || e).slice(0, 120);
+    $('propuesta').innerHTML = '<span class="chip bad">ese perfil no vale</span> ' +
+      String(e.message || e).slice(0, 140) + ' — la rutina que tienes no se ha tocado.';
   }
 };
 $('borrarperfil').onclick = () => {
@@ -1003,6 +1004,46 @@ if (qs.get('test') === 'mem') {
     '<span class="chip ' + (pB.includes('HISTORIAL') ? 'ok' : 'bad') + '">2º prompt con HISTORIAL</span><br>' +
     '<span class="chip ' + (pB.includes(a.out ? String(a.out).slice(0, 20) : 'zzz') ? 'ok' : 'bad') + '">2º prompt con la respuesta del 1º</span><br>' +
     '<span class="chip ' + (b.out ? 'ok' : 'bad') + '">turno 2: ' + String(b.out || b.error).slice(0, 60) + '</span>';
+}
+if (qs.get('test') === 'humo') {
+  /* PRUEBA DE HUMO: ¿está sana la demo AHORA, en este navegador?
+     Distingue 'el corpus no cargó' de 'no lo encuentro' — que es justo la
+     confusión que hace que todo parezca roto.                                    */
+  const filas = [];
+  const chip = (ok, txt) => { filas.push('<span class="chip ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'PASA' : 'FALLA') + '</span> ' + txt); };
+  $('pie').innerHTML = '<span class="chip">comprobando…</span>';
+  // 1) corpus
+  chip(CORPUS.length > 0, 'corpus: ' + CORPUS.length + ' trozos de ' + new Set(CORPUS.map((d) => d.url)).size + ' documentos');
+  // 2) motor
+  let motorOk = false, motorTxt = '';
+  try {
+    const m = await instancia();
+    m.m_compile('D ^VOZ');
+    motorOk = true; motorTxt = 'wasm cargado y compila';
+  } catch (e) { motorTxt = 'wasm: ' + String(e.message || e).slice(0, 60); }
+  chip(motorOk, 'motor: ' + motorTxt);
+  // 3) recuperación (¿el motor encuentra lo que la documentación tiene?)
+  try {
+    const pr = await correrSeca($('rutina').value, 'que es el digest recalculable');
+    chip(String(pr.ctx || '').includes('digest'), 'recuperación: ' + (String(pr.ctx || '').includes('digest') ? 'trae el trozo del digest' : 'NO trae el trozo del digest (' + String(pr.ctx || '').length + ' chars)'));
+    // 4) rutina cargada (¿devuelve respuesta?)
+    chip(Boolean(String(pr.out || '').trim()), 'rutina: ' + (String(pr.out || '').trim() ? 'devuelve out (' + $('rutina').value.split(NL).length + ' líneas)' : 'NO devuelve out — la rutina está rota'));
+    chip(Boolean(String(pr.via || '').trim()), 'rutina: via=' + JSON.stringify(pr.via || 'vacío'));
+  } catch (e) { chip(false, 'recuperación: ' + String(e.message || e).slice(0, 70)); }
+  // 5) modelo (una llamada de verdad)
+  try {
+    const t0 = performance.now();
+    const r = await cadenaFree('Responde solo: OK', 40);
+    chip(Boolean(r), 'modelo: respondió «' + String(r).slice(0, 20) + '» en ' + Math.round(performance.now() - t0) + ' ms');
+  } catch (e) { chip(false, 'modelo: ' + String(e.message || e).slice(0, 70)); }
+  // 6) estado guardado en este navegador
+  const perfiles = leerPerfiles();
+  const nombres = Object.keys(perfiles);
+  chip(true, 'perfiles guardados: ' + (nombres.length ? nombres.join(', ') : 'ninguno') +
+    ' · memoria: ' + leerMemoria().turnos.length + ' turno(s) · foco: ' + foco.length +
+    ' · voz: ' + motorVoz);
+  $('pie').innerHTML = filas.join('<br>') +
+    '<br><span class="chip">si algo falla, Ctrl+F5 (recarga dura) antes de darlo por roto</span>';
 }
 if (qs.get('test') === 'puerta') {
   // la rutina cargada (se supone buena) pasa por la MISMA puerta del asistente
