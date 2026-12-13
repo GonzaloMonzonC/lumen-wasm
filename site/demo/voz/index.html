@@ -44,11 +44,11 @@ el wasm no toca ni uno ni otra. <a href="/">← motor a la vista</a></p>
     <button id="va">Responder ▶</button>
   </div>
   <div class="fila" style="margin-top:10px">
-    <label><input type="checkbox" id="usarLLM"> usar un modelo (endpoint OpenAI-compatible)</label>
-    <span class="chip" id="estadoLLM">sin modelo</span>
+    <label><input type="checkbox" id="usarLLM" checked> usar un modelo (cadena free del ecosistema)</label>
+    <span class="chip" id="estadoLLM">cadena free</span>
   </div>
   <div class="fila" id="cfg" style="margin-top:8px;display:none">
-    <input id="url" type="text" placeholder="https://…/v1/chat/completions">
+    <input id="url" type="text" placeholder="opcional: tu endpoint OpenAI-compatible">
     <input id="clave" type="text" placeholder="clave (se queda en tu navegador)">
   </div>
 </div>
@@ -138,8 +138,8 @@ try {
 
 $("usarLLM").onchange = () => {
   const on = $("usarLLM").checked;
+  $("estadoLLM").textContent = on ? "cadena free" : "sin modelo";
   $("cfg").style.display = on ? "flex" : "none";
-  $("estadoLLM").textContent = on ? "con modelo" : "sin modelo";
   $("url").value = localStorage.getItem("voz_url") || "";
   $("clave").value = localStorage.getItem("voz_clave") || "";
 };
@@ -147,10 +147,62 @@ for (const id of ["url", "clave"]) {
   $(id).addEventListener("change", () => localStorage.setItem("voz_" + id, $(id).value));
 }
 
+
+/* ── Cadena free del ecosistema (la misma de las demos de ecos) ───────────────
+   Requiere sesión (token 6 h) y valida el ORIGEN: cadences.app solo admite los
+   dominios del ecosistema. Cupo por IP y hora; si se agota, pide captcha.      */
+const FREE_URL = "https://cadences.pages.dev/api/ai-providers/chat-stream-demos";
+const FREE_SES = "https://cadences.pages.dev/api/session";
+const FREE_MODELO = "minimax/minimax-m3:free";
+const MAX_LLAMADAS = 15;          // cortesía: no quemar el cupo de la IP
+let llamadas = 0;
+
+async function tokenSesion(forzar) {
+  const g = (() => { try { return JSON.parse(localStorage.getItem("lw_ses") || "null"); } catch { return null; } })();
+  if (!forzar && g && g.exp > Date.now()) return g.token;
+  const r = await fetch(FREE_SES);
+  if (r.status === 403) throw new Error("la cadena free no admite este origen todavía");
+  if (!r.ok) throw new Error("sesión: HTTP " + r.status);
+  const d = await r.json();
+  if (!d.token) throw new Error("sesión sin token");
+  localStorage.setItem("lw_ses", JSON.stringify({ token: d.token, exp: Date.now() + 5 * 3600e3 }));
+  return d.token;
+}
+
+async function cadenaFree(prompt) {
+  if (llamadas >= MAX_LLAMADAS) throw new Error("tope de " + MAX_LLAMADAS + " llamadas en esta página");
+  let tok = await tokenSesion(false);
+  const cuerpo = JSON.stringify({
+    email: "ecos-free@cadences.ai", provider: "openrouter", model: FREE_MODELO,
+    messages: [{ role: "user", content: prompt }],
+    max_tokens: 120, temperature: 0.2, freeOnly: true,
+  });
+  const pide = (t) => fetch(FREE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-ECOS-Session": t },
+    body: cuerpo,
+  });
+  let r = await pide(tok);
+  if (r.status === 401) { tok = await tokenSesion(true); r = await pide(tok); }
+  if (r.status === 403) throw new Error("la cadena free no admite este origen");
+  if (r.status === 428 || r.status === 429) throw new Error("cupo de la cadena free agotado para tu IP: prueba en un rato");
+  if (!r.ok) throw new Error("modelo: HTTP " + r.status);
+  llamadas++;
+  // La respuesta es SSE: concatenar los {"text": ...} de cada data:
+  const crudo = await r.text();
+  let out = "";
+  for (const linea of crudo.split("
+")) {
+    if (!linea.startsWith("data: ")) continue;
+    try { const d = JSON.parse(linea.slice(6)); if (d.text) out += d.text; } catch { /* event: */ }
+  }
+  return out.trim();
+}
+
 async function llamarModelo(prompt) {
   const url = $("url").value.trim();
   const clave = $("clave").value.trim();
-  if (!url) throw new Error("sin endpoint");
+  if (!url) return cadenaFree(prompt);      // por defecto: cadena free del ecosistema
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(clave ? { Authorization: "Bearer " + clave } : {}) },
