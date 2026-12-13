@@ -33,6 +33,8 @@ Diseño en `lumen-protocol/docs/operations/nodos-experto-diseno.md` (publicado).
 | V7 | una sola rama en la rutina: se contestan los trozos y, si no cubren, el modelo lo dice y contesta por su cuenta | **hecho** (37/47 vs 35/47 y todas contestan) |
 | V8 | marcas `[PASO:…]` del prompt: la página y los bancos las quitan antes de llamar al modelo | **hecho** |
 | G5 | asistente de rutina: enseñar el DIFF antes de aplicar | **hecho (14-dic)**: se enseña y se espera el visto bueno; el diff es **por LCS** (`demo/voz/diff.js`), no por índice — el viejo marcaba 93 líneas cambiadas donde hay 1 al insertar. Banco: `corpus/_t_diff.mjs` (10/10) |
+| M1 | modal «preguntar sobre esto»: más grande, texto de origen y sugerencias del **modelo** | **hecho (14-dic)**: 560→860 px, textarea, botón «sugerir» (usa el texto que hay ahora), y arreglado que una sugerencia **lanzaba la pregunta** sin pasar por «Preguntar» (usaba `data-tema`, cuyo handler hace `$('va').click()`). Banco: `corpus/_t_modal.mjs` (12/12) |
+| M2 | **cuota de frontera temporal a 120/día** para poder depurar (era 60; el diseño público es ~5 por visitante) | ⚠️ **bajar antes de abrir al público** |
 | G4 | «lo que ha buscado el motor» sin formato interno | **hecho**: ficha con título, % respecto al mejor trozo y enlace; el id interno no se enseña |
 
 ## 2b. IDEA: componente reutilizable de CÓDIGO M (visor + editor)

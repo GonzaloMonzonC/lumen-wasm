@@ -73,11 +73,14 @@ prueba('las sugerencias viejas se marcan', viejas >= 2, String(viejas));
 await page.evaluate(() => document.querySelector('#mb-sugerir').click());
 let ia2 = 0;
 try {
-  await page.waitForFunction((n) => document.querySelectorAll('#mb-temas .mb-sug.ia').length >= 2, { timeout: 90000 }, viejas);
+  // hay que esperar a que las NUEVAS sustituyan a las viejas (antes se leia a mitad
+  // de vuelo y se veian las viejas todavia marcadas)
+  await page.waitForFunction(() => document.querySelectorAll('#mb-temas .mb-sug.ia').length >= 2
+    && document.querySelectorAll('#mb-temas .mb-sug.vieja').length === 0, { timeout: 90000 });
   ia2 = await page.evaluate(() => document.querySelectorAll('#mb-temas .mb-sug.ia').length);
-  const marcadas = await page.evaluate(() => document.querySelectorAll('#mb-temas .mb-sug.vieja').length);
-  prueba('tras «sugerir» las nuevas ya no están marcadas como viejas', marcadas === 0, String(marcadas));
 } catch { /* se valora abajo */ }
+const marcadas = await page.evaluate(() => document.querySelectorAll('#mb-temas .mb-sug.vieja').length);
+prueba('tras «sugerir» las nuevas ya no están marcadas como viejas', marcadas === 0, String(marcadas));
 prueba('«sugerir» trae preguntas para el texto nuevo', ia2 >= 2, String(ia2));
 
 if (errores.length) console.log('  errores de la página: ' + errores.slice(0, 3).join(' | '));
