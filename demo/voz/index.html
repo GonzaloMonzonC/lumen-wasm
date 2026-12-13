@@ -643,6 +643,7 @@ async function ejecutar(entrada, opciones = {}) {
     ])),
     { ns: 'VOZ', subs: ['focotxt'], value: focoTxt.txt },
     { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
+    { ns: 'VOZ', subs: ['focoslugs'], value: foco.join('|') },
     { ns: 'VOZ', subs: ['intro'], value: pidenIntro(entrada) ? introTxt : '' },
   ];
   const prompts = [];
@@ -663,7 +664,7 @@ async function ejecutar(entrada, opciones = {}) {
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
   guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
-  return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), error: r.error,
+  return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), error: r.error,
     total, tLLM, prompts, errorModelo };
 }
 
@@ -719,6 +720,7 @@ $('va').onclick = async () => {
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
     '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' +
+    (r.aviso ? '<span class="chip amb">' + r.aviso + '</span>' : '') +
     '<span class="chip ' + (motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (motorUsado || '—') +
       (motorUsado === 'mp3' && vozUsada ? ' · ' + vozUsada + (vozUsada !== vozEco ? ' (tono)' : '') : '') +
       (motorUsado === 'navegador' && motivoTTS ? ' (' + motivoTTS + ')' : '') + '</span>' +

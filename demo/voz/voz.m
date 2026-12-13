@@ -15,7 +15,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ;  - I, D y K como nombres de variable -> MUNDEF (son comandos).
  ;  - al reanudar tras una cesión se RE-EJECUTA el prólogo (nada de contadores
  ;    antes del llm:call).
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
@@ -23,7 +23,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . S H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
  S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
- K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono")
+ K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono"),^VOZ("aviso")
  I Q="" S ^VOZ("out")="No te he oido." Q
  ; --- 1) la regla manda: esto no lo decide un modelo
  I $P(Q,"precio",1)'=Q S ^VOZ("out")="El precio lo fija la regla, no el modelo.",^VOZ("via")="regla",^VOZ("tono")="serio" Q
@@ -36,6 +36,17 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; general: el mapa como material (ya sabemos que algo hay)
  I GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0),R=MAP
  S ^VOZ("ctx")=R
+ ; --- 2b) el foco caduca por PERTINENCIA, no por tiempo: si ninguno de los
+ ; documentos en foco aparece en los trozos de ESTA pregunta, se aparta para este
+ ; turno (no se borra: sigue ahi para la proxima). Antes viajaban 4 documentos de
+ ; ayer en cada pregunta y secuestraban la respuesta.
+ S AJS=0
+ I NF>0,R'="" D
+ . S FS=$G(^VOZ("focoslugs")),AJS=1
+ . F K2=1:1:$L(FS,"|") D
+ . . S HH2=$P(FS,"|",K2)
+ . . I $F(R,HH2) S AJS=0
+ I AJS S F="",^VOZ("aviso")="Los documentos en foco no tienen que ver con esta pregunta: se han apartado para este turno."
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  S P="Responde en espanol, en una o dos frases, con los TROZOS. Si los trozos no responden la pregunta, dilo en media frase."
  I GEN S P="El usuario pregunta en general. Responde en dos frases con el DOCUMENTO DE ENTRADA y el MAPA, e invítale a preguntar por una seccion concreta."
