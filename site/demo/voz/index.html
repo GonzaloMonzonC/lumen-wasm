@@ -111,6 +111,12 @@ const RESP = $('resp'), META = $('meta'), NL = String.fromCharCode(10);
 let motorVoz = 'ecos';   // se cablea más abajo; declarado aquí o es ReferenceError (TDZ)
 /* Todo lo de voz se declara ARRIBA: el cableado de la interfaz corre antes que el
    bloque del TTS, y una 'let' posterior es TDZ (Cannot access before init).      */
+/* Estado del motor de voz: TODO arriba, junto al cableado de la interfaz.     */
+let ttsReal = true;      // mp3 del ecosistema disponible
+let fallosTTS = 0;       // 3 seguidos -> se deja el mp3 por esta sesion
+let motivoTTS = '';      // por que se cayo al navegador
+let motorUsado = '';     // 'mp3' | 'navegador' | ''
+
 const VOCES = ['nestor', 'carina', 'aquila'];
 let vozEco = (() => {
   const q = new URLSearchParams(location.search).get('voz');
