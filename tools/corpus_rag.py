@@ -20,6 +20,12 @@ import unicodedata
 
 MAX = 1100
 
+# Los documentos viven en OTRO sitio: los enlaces tienen que ser absolutos, o
+# desde lumen-wasm apuntan a rutas que alli no existen.
+# Cuando el dominio propio este enganchado, cambiar esta linea por
+#   https://lumen-protocol.cadences.app
+BASE_DOCS = "https://lumen-protocol-site.pages.dev"
+
 
 def slug(rel: str) -> str:
     rel = rel[:-3] if rel.endswith(".md") else rel
@@ -79,7 +85,7 @@ def main() -> int:
         titulo = titulo[:90]
         s = slug(rel)
         for i, t in enumerate(trozos(texto)):
-            docs.append({"id": f"{s}#{i}", "url": f"/{s}.html", "t": titulo, "x": t})
+            docs.append({"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo, "x": t})
     destino = pathlib.Path(a.out)
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps({"docs": docs}, ensure_ascii=False),
