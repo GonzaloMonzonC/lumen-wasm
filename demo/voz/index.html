@@ -191,8 +191,7 @@ async function cadenaFree(prompt) {
   // La respuesta es SSE: concatenar los {"text": ...} de cada data:
   const crudo = await r.text();
   let out = "";
-  for (const linea of crudo.split("
-")) {
+  for (const linea of crudo.split(String.fromCharCode(10))) {
     if (!linea.startsWith("data: ")) continue;
     try { const d = JSON.parse(linea.slice(6)); if (d.text) out += d.text; } catch { /* event: */ }
   }
