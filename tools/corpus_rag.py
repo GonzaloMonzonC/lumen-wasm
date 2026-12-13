@@ -106,6 +106,12 @@ def main() -> int:
         rel = f.relative_to(raiz).as_posix()
         if rel.startswith(("history/", "archive/")):
             continue  # no es guía vigente: fuera del corpus
+        # Las páginas de índice/README de una sección son MENÚS: repiten los temas en
+        # una lista ("... split-brain y comportamiento de flota") y ganan a los
+        # documentos de verdad. Medido: 10 trozos de 733, mediana 184 chars, y eran los
+        # que se comían «qué es un split-brain» (11/12 en el banco).
+        if f.name.lower() in ("index.md", "readme.md", "readme_es.md"):
+            continue
         crudo = f.read_text(encoding="utf-8", errors="replace")
         texto = limpia(crudo)
         if len(texto) < 200:
