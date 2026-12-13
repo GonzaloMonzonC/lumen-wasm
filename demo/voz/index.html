@@ -62,6 +62,8 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
       <option value="navegador">voz del navegador (sin red)</option>
       <option value="silencio">sin voz</option>
     </select>
+    <select id="voceco" title="voz del TTS del ecosistema" style="background:#0d0d14;border:1px solid var(--line);
+      border-radius:8px;padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none"></select>
   </div>
   <div id="eco" style="margin-top:8px"></div>
 </div>
@@ -189,6 +191,18 @@ pintarMemoria(leerMemoria());
 pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
 if (qsF) { foco = qsF.split(',').filter(Boolean); guardarFoco(); }
+for (const v of VOCES) {
+  const o = document.createElement('option');
+  o.value = v; o.textContent = 'voz: ' + v;
+  $('voceco').appendChild(o);
+}
+$('voceco').value = vozEco;
+$('voceco').onchange = () => {
+  vozEco = $('voceco').value;
+  localStorage.setItem('lw_voz_eco', vozEco);
+  cacheTTS.clear();                       // el mismo texto suena distinto con otra voz
+  $('meta').textContent = 'voz del ecosistema: ' + vozEco;
+};
 $('motorvoz').value = motorVoz;
 $('motorvoz').onchange = () => {
   motorVoz = $('motorvoz').value;
@@ -338,35 +352,41 @@ async function cadenaFree(prompt, maxTok = 160) {
    con un <audio> y manda el reproductor, no el sintetizador del navegador.
    Los rellenos se piden UNA vez al cargar y se cachean (como hace zaelar con sus
    "ready words": sintetizar una vez y guardar).                                  */
-const TTS_URL = '/api/tts';   // se resuelve contra pideApi (dominio propio primero)
-let ttsReal = true;
-let fallosTTS = 0;          // se desactiva tras 3 fallos SEGUIDOS, no al primero
-let motivoTTS = '';         // por qué se cayó al navegador (se muestra)
-let motorUsado = '';
-const cacheTTS = new Map();
-/* Motor de voz elegido por quien usa la demo:
-   - 'ecos'      : mp3 del ecosistema (calidad y sin corte, necesita red)
-   - 'navegador' : speechSynthesis, 0 peticiones. Es el camino que sobrevive en un
-                   fork del repo MIT sin la infraestructura del ecosistema.
-   - 'silencio'  : no suena (útil para probar el motor sin audio)
-   Se recuerda entre visitas. */
-motorVoz = (() => { try { return localStorage.getItem('lw_voz_motor') || 'ecos'; } catch { return 'ecos'; } })();
+/* El endpoint de ecos: POST /api/ecos/voz -> mp3 EN CRUDO (audio/mpeg, CORS
+   abierto). /api/tts devolvia gTTS con voz "es" plana y lenta: no era el mismo
+   camino. Aqui el speaker SI cambia el audio (verificado: nestor/carina/aquila
+   dan ficheros distintos).                                                      */
+const TTS_URL = '/api/ecos/voz';
+const VOCES = ['nestor', 'carina', 'aquila'];
+let vozEco = (() => {
+  const q = new URLSearchParams(location.search).get('voz');
+  if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
+  try { return localStorage.getItem('lw_voz_eco') || 'nestor'; } catch { return 'nestor'; }
+})();
 
 async function audioDe(texto) {
-  const clave = texto.trim();
+  const clave = vozEco + '|' + texto.trim();
   if (cacheTTS.has(clave)) return cacheTTS.get(clave);
   const r = await pideApi(TTS_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: clave }),
-  }, 15000);
+    body: JSON.stringify({ text: texto.trim(), speaker: vozEco, formato: 'mp3' }),
+  }, 20000);
   if (!r.ok) throw new Error('tts HTTP ' + r.status);
-  const d = await r.json();
-  if (!d || !d.audio_data) throw new Error('tts sin audio');
-  const bin = atob(d.audio_data);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
-  const res = { url, seg: d.duration_seconds || 0, kb: Math.round(bytes.length / 1024), prov: d.provider || '?' };
+  const tipo = (r.headers.get('content-type') || '').toLowerCase();
+  let url, seg = 0, prov = 'ecos', kb;
+  if (tipo.includes('json')) {                  // por si algún día devuelve JSON
+    const d = await r.json();
+    if (!d.audio_data) throw new Error('tts sin audio');
+    const bin = atob(d.audio_data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+    seg = d.duration_seconds || 0; prov = d.provider || 'ecos'; kb = Math.round(bytes.length / 1024);
+  } else {                                       // mp3 crudo: el camino normal
+    const blob = await r.blob();
+    url = URL.createObjectURL(blob); kb = Math.round(blob.size / 1024);
+  }
+  const res = { url, seg, kb, prov };
   cacheTTS.set(clave, res);
   return res;
 }
@@ -439,10 +459,10 @@ async function hablarReal(texto, tono) {
 
 /* ── voz del navegador (reserva) ──────────────────────────────────────────── */
 const TONOS = {
-  neutral:    { rate: 0.96, pitch: 1.0,  pausa: 150 },
+  neutral:    { rate: 1.0,  pitch: 1.0,  pausa: 140 },
   entusiasta: { rate: 1.04, pitch: 1.14, pausa: 110 },
-  serio:      { rate: 0.92, pitch: 0.90, pausa: 190 },
-  duda:       { rate: 0.90, pitch: 1.05, pausa: 240 },
+  serio:      { rate: 0.96, pitch: 0.90, pausa: 180 },
+  duda:       { rate: 0.94, pitch: 1.05, pausa: 220 },
 };
 /* El motor del navegador se come el arranque (~0,5 s) y no deja tocar el búfer.
    Lo que sí se puede: que lo cortado sea una palabra que sobre. Cada locución
