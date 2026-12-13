@@ -147,3 +147,19 @@ En el nodo nativo la misma idea usa `audio:rec` → STT → `llm:call` →
 `audio:say` + `audio:play` (espeak/aplay/arecord). En wasm esos devices no
 existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
 navegador.
+
+### Dos motores de voz (y por qué se conservan los dos)
+
+La demo deja elegir, y recuerda la elección:
+
+| motor | qué usa | para qué sirve |
+|---|---|---|
+| **ecosistema (mp3)** | `POST cadences.app/api/tts` → mp3 reproducible | calidad y **sin corte en el arranque**; necesita red |
+| **navegador (sin red)** | `speechSynthesis` | **0 peticiones de audio**: es el camino que sobrevive en un fork del repo sin la infraestructura del ecosistema |
+| silencio | — | probar el motor sin audio |
+
+El del navegador tiene un defecto que **no se puede arreglar desde el código**: se
+come ~0,5 s del arranque de la primera locución y no expone el búfer. Se mitiga
+anteponiendo una muletilla corta («Mira, …») para que lo cortado sea relleno, y
+calentando el sintetizador con una frase a volumen casi cero. Con el mp3 el
+problema desaparece porque manda el reproductor, no el sintetizador.

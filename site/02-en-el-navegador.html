@@ -308,7 +308,40 @@ voz del navegador:</p>
 <p>En el nodo nativo la misma idea usa <code>audio:rec</code> → STT → <code>llm:call</code> →
 <code>audio:say</code> + <code>audio:play</code> (espeak/aplay/arecord). En wasm esos devices no
 existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
-navegador.</p></main>
+navegador.</p>
+<h3 id="dos-motores-de-voz-y-por-que-se-conservan-los-dos">Dos motores de voz (y por qué se conservan los dos)</h3>
+<p>La demo deja elegir, y recuerda la elección:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>motor</th>
+<th>qué usa</th>
+<th>para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ecosistema (mp3)</strong></td>
+<td><code>POST cadences.app/api/tts</code> → mp3 reproducible</td>
+<td>calidad y <strong>sin corte en el arranque</strong>; necesita red</td>
+</tr>
+<tr>
+<td><strong>navegador (sin red)</strong></td>
+<td><code>speechSynthesis</code></td>
+<td><strong>0 peticiones de audio</strong>: es el camino que sobrevive en un fork del repo sin la infraestructura del ecosistema</td>
+</tr>
+<tr>
+<td>silencio</td>
+<td>—</td>
+<td>probar el motor sin audio</td>
+</tr>
+</tbody>
+</table></div>
+<p>El del navegador tiene un defecto que <strong>no se puede arreglar desde el código</strong>: se
+come ~0,5 s del arranque de la primera locución y no expone el búfer. Se mitiga
+anteponiendo una muletilla corta («Mira, …») para que lo cortado sea relleno, y
+calentando el sintetizador con una frase a volumen casi cero. Con el mp3 el
+problema desaparece porque manda el reproductor, no el sintetizador.</p></main>
 <footer class="nav">
 <a href="/01-que-es.html">← Qué es esto</a>
 <a href="/03-api.html">La API del módulo →</a>

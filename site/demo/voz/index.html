@@ -56,6 +56,12 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <span class="chip" id="memchip">memoria: 0 turnos</span>
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
+    <select id="motorvoz" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
+      padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none">
+      <option value="ecos">voz del ecosistema (mp3)</option>
+      <option value="navegador">voz del navegador (sin red)</option>
+      <option value="silencio">sin voz</option>
+    </select>
   </div>
   <div id="eco" style="margin-top:8px"></div>
 </div>
@@ -181,6 +187,15 @@ pintarMemoria(leerMemoria());
 pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
 if (qsF) { foco = qsF.split(',').filter(Boolean); guardarFoco(); }
+$('motorvoz').value = motorVoz;
+$('motorvoz').onchange = () => {
+  motorVoz = $('motorvoz').value;
+  localStorage.setItem('lw_voz_motor', motorVoz);
+  pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel();
+  $('meta').textContent = motorVoz === 'navegador'
+    ? 'voz del navegador: 0 peticiones de audio (el tono se aplica a ritmo y altura)'
+    : (motorVoz === 'silencio' ? 'sin voz: solo texto' : 'voz del ecosistema (mp3)');
+};
 $('probadvoz').onclick = () => hablar('Uno, dos, tres. Esta es la voz del motor, frase a frase.', 'entusiasta');
 // calentamiento silencioso al cargar: la primera locución real ya no es la primera
 setTimeout(() => { try {
@@ -291,6 +306,13 @@ async function cadenaFree(prompt, maxTok = 160) {
 const TTS_URL = 'https://cadences.app/api/tts';
 let ttsReal = true;
 const cacheTTS = new Map();
+/* Motor de voz elegido por quien usa la demo:
+   - 'ecos'      : mp3 del ecosistema (calidad y sin corte, necesita red)
+   - 'navegador' : speechSynthesis, 0 peticiones. Es el camino que sobrevive en un
+                   fork del repo MIT sin la infraestructura del ecosistema.
+   - 'silencio'  : no suena (útil para probar el motor sin audio)
+   Se recuerda entre visitas. */
+let motorVoz = (() => { try { return localStorage.getItem('lw_voz_motor') || 'ecos'; } catch { return 'ecos'; } })();
 
 async function audioDe(texto) {
   const clave = texto.trim();
@@ -356,7 +378,8 @@ if (window.speechSynthesis) {
    funciona es que la PRIMERA locución sea una tirita de usar y tirar: el motor
    ya ha sintetizado algo, y la frase de verdad entra detrás sin corte.          */
 function hablar(texto, tono, opciones = {}) {
-  if (ttsReal && !opciones.forzarNavegador) {
+  if (motorVoz === 'silencio') { lineaDicha = texto; hablando = false; tFinVoz = performance.now(); return; }
+  if (motorVoz === 'ecos' && ttsReal && !opciones.forzarNavegador) {
     const dicho = texto;
     lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
     (async () => {
