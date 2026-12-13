@@ -123,3 +123,27 @@ frente a 1.548 ms sin él), y ahí sí hace falta el nodo.
 
 La demo está en [`/demo/rag/`](demo/rag/index.html) y el corpus se genera con
 `tools/corpus_rag.py` desde `lumen-protocol/docs`.
+
+## Voicebot: el motor decide, la página habla
+
+La [demo del voicebot](demo/voz/index.html) es el patrón completo con micrófono y
+voz del navegador:
+
+```
+micrófono (host) → texto → rutina M → ¿regla? → llm:call (cede el turno)
+                              → host llama al modelo → resume → texto
+                              → speechSynthesis (host)
+```
+
+La rutina M es la de la página y se puede editar. Dos detalles que enseña:
+
+- **La regla gana**: si la pregunta es de precio, contesta la regla y **no se
+  llama al modelo**. El modelo es el recurso, no el dueño de la decisión.
+- **Sin modelo se declara**: el device devuelve `"1^NADA"` y la rutina lo trata
+  como «sin respuesta» → «No puedo responder a eso sin un modelo». Lo que **no**
+  hace es inventar.
+
+En el nodo nativo la misma idea usa `audio:rec` → STT → `llm:call` →
+`audio:say` + `audio:play` (espeak/aplay/arecord). En wasm esos devices no
+existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
+navegador.
