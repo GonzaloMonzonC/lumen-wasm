@@ -1416,13 +1416,22 @@ $('proponer').onclick = async () => {
       $('rutina').value = limpia;
       $('avisoEdit').style.display = 'inline-block';
       await validar();
-      const p = leerPerfiles();
-      p[nombre] = limpia;
-      try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
-      pintarPerfiles(nombre);
-      $('nombreperfil').value = nombre;
-      $('propuesta').innerHTML = '<span class="chip ok">aplicada y guardada como «' + nombre + '»</span> · ' +
-        cambian + ' línea(s) · elegirla en el desplegable de perfiles';
+      // el NOMBRE se pregunta en un modalillo (propuesta del modelo ya puesta).
+      // Se puede dejar vacio: entonces se aplica sin guardar perfil.
+      const puesto = await preguntarUsuario('Nombre del perfil', {
+        sub: 'El modelo propone «' + nombre + '». Cambialo o dejalo vacio para aplicar sin guardar.',
+        valor: nombre,
+      });
+      const final = String(puesto || '').trim();
+      if (final) {
+        const p = leerPerfiles();
+        p[final] = limpia;
+        try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
+        pintarPerfiles(final);
+        $('nombreperfil').value = final;
+      }
+      $('propuesta').innerHTML = '<span class="chip ok">aplicada' + (final ? ' y guardada como «' + final + '»' : ' (sin guardar perfil)') +
+        '</span> · ' + cambian + ' línea(s) · ingredientes ' + INGREDIENTES.length + '/' + INGREDIENTES.length;
     };
     $('descartar').onclick = () => {
       $('propuesta').innerHTML = '<span class="chip">descartada</span> la rutina que tienes no se ha tocado';
