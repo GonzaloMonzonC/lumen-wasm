@@ -13,7 +13,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,DOM,DOMW,QT,TEC,PCH,SC0
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
@@ -26,6 +26,8 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I NI>0 D
  . F HH=I3:1:NI D
  . . S NN=NN_$C(10)_"- "_$G(^VOZ("nota",HH))
+ ; vocabulario del dominio: sirve para separar "no esta documentado" de "charla"
+ S DOM=" lumen pdb ddp mvm m-light mlight digest nodo nodos epoch rag trozos rutina rutinas foro faro ed25519 quic lmdb mumps wasm pdb.db lumentasks merkle "
  S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
  K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono"),^VOZ("aviso")
  I Q="" S ^VOZ("out")="No te he oido." Q
@@ -36,7 +38,36 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; "hablame de un chiste" se marca general por el verbo "hablame"; si se buscara el
  ; mapa, R nunca estaria vacio y el chiste acababa en el modelo (y en su eco).
  S R=$DEVICE("rag:query",Q,,4,,0)
- I R="" S ^VOZ("ctx")="",^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
+ ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
+ ; No es lo mismo "me preguntas algo de LUMEN que no esta" que "me hablas de la
+ ; vida". Antes las dos acababan en "Eso no esta documentado" (hasta una pregunta
+ ; sobre insultos en mexicano). Ahora:
+ ;   · si la pregunta usa vocabulario de LUMEN -> se dice que no esta y se ofrece
+ ;   · si no -> CHARLA: otra llamada al modelo, sin trozos, avisando en la primera
+ ;     frase de que eso no viene de la documentacion. via="charla-sin-docs".
+ ; La busqueda SIEMPRE devuelve algo, aunque sea malo (s=0.4): con R vacio nunca
+ ; se entraba aqui y el modelo contestaba "no esta documentado" a preguntas de
+ ; charla. Se mira la PUNTUACION del mejor trozo (umbral 0.60, medido sobre el
+ ; banco: los temas reales dan 1.1-1.6 y una charla da 0.3-0.5).
+ S SC0=0
+ I R'="" S SC0=+$P($P(R,"(s=",2),")",1)
+ I R=""!(SC0<0.6) D
+ . S ^VOZ("ctx")=""
+ . S QT=$TR(Q,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),TEC=0
+ . F KX=1:1:26 S DOMW=$P(DOM," ",KX) I $L(DOMW)>2,$F(QT,DOMW) S TEC=1
+ . I TEC S ^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
+ . S PCH="El usuario hace una pregunta que NO viene de la documentacion de LUMEN. Contesta como asistente util: en la PRIMERA frase di que esto no esta en la documentacion de LUMEN y que hablas por tu cuenta, y despues responde con criterio, con naturalidad. No inventes datos, cifras ni nombres de LUMEN. PREGUNTA:"_Q
+ . S X=$DEVICE("llm:call",PCH)
+ . I $E(X,1,2)="1^" S X=$P(X,"^",2)
+ . I $E(X,1,9)="LLM_ERROR" S X=""
+ . I $F(X,"PREGUNTA:") S X=""
+ . I X="" S ^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN." Q
+ . ; tono aparte, igual que en la rama normal
+ . S TONO="neutral",PRE=""
+ . S PRE=$TR($TR($P(X,":",1)," ",""),"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ . I PRE="TONO",$L(PRE)<9 S TONO=$TR($P($P(X,":",2),$C(10),1)," ",""),X=$P(X,$C(10),2,99)
+ . S ^VOZ("out")=X,^VOZ("tono")=TONO,^VOZ("via")="charla-sin-docs"
+ . Q
  ; general: el mapa como material (ya sabemos que algo hay)
  I GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0),R=MAP
  S ^VOZ("ctx")=R
