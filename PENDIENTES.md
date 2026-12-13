@@ -32,6 +32,8 @@ Diseño en `lumen-protocol/docs/operations/nodos-experto-diseno.md` (publicado).
 | V6 | corpus: fuera las páginas de MENÚ (index/README), que ganaban a los documentos (11/12 → 12/12) | **hecho** |
 | V7 | una sola rama en la rutina: se contestan los trozos y, si no cubren, el modelo lo dice y contesta por su cuenta | **hecho** (37/47 vs 35/47 y todas contestan) |
 | V8 | marcas `[PASO:…]` del prompt: la página y los bancos las quitan antes de llamar al modelo | **hecho** |
+| G5 | asistente de rutina: enseñar el DIFF antes de aplicar | **hecho (14-dic)**: se enseña y se espera el visto bueno; el diff es **por LCS** (`demo/voz/diff.js`), no por índice — el viejo marcaba 93 líneas cambiadas donde hay 1 al insertar. Banco: `corpus/_t_diff.mjs` (10/10) |
+| G4 | «lo que ha buscado el motor» sin formato interno | **hecho**: ficha con título, % respecto al mejor trozo y enlace; el id interno no se enseña |
 
 ## 2b. IDEA: componente reutilizable de CÓDIGO M (visor + editor)
 
