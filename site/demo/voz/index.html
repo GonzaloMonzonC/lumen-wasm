@@ -91,6 +91,13 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <button id="proponer">Proponer cambio</button>
   </div>
   <div id="propuesta" class="nota"></div>
+  <div class="fila" style="margin-top:8px">
+    <input id="nombreperfil" type="text" placeholder="nombre del perfil" style="max-width:180px">
+    <button id="guardarperfil">Guardar como perfil</button>
+    <select id="perfiles" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
+      padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none"></select>
+    <button id="borrarperfil">Borrar</button>
+  </div>
 </div>
 
 <div class="card">
@@ -290,6 +297,26 @@ setTimeout(() => { try {
 
 /* ── motor y corpus ────────────────────────────────────────────────────────── */
 let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms: 0 };
+
+/* Ejecuta una rutina sin voz ni UI, con un modelo de mentira. Sirve para saber si
+   DEVUELVE algo: una rutina puede compilar y terminar sin escribir ^VOZ("out"),
+   (pasó con una propuesta truncada: 'compila' y luego (sin respuesta)). */
+async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable') {
+  const m = await instancia();
+  const globals = [...base,
+    { ns: 'VOZ', subs: ['in'], value: pregunta },
+    { ns: 'VOZ', subs: ['gen'], value: '0' },
+    { ns: 'VOZ', subs: ['nt'], value: '0' },
+    { ns: 'VOZ', subs: ['focotxt'], value: '' },
+    { ns: 'VOZ', subs: ['focon'], value: '0' },
+    { ns: 'VOZ', subs: ['focoslugs'], value: '' },
+    { ns: 'VOZ', subs: ['intro'], value: '' }];
+  const cb = async () => 'TONO: neutral' + NL + 'Respuesta de prueba del motor.';
+  const r = JSON.parse(await m.m_execute_async(
+    m.m_compile('D ^VOZ'), JSON.stringify(globals), JSON.stringify({ VOZ: textoRutina }), cb, null));
+  const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
+  return { out: v('out'), via: v('via'), ctx: v('ctx'), error: r.error };
+}
 try {
   const t0 = performance.now();
   const datos = await (await fetch('../rag/corpus.json')).json();
@@ -757,7 +784,8 @@ $('va').onclick = async () => {
   const etiqueta = { regla: 'la regla, sin modelo', 'foco+modelo': 'foco + modelo',
     'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
     'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados' }[r.via] || r.via || '?';
-  RESP.textContent = r.error ? 'M: ' + r.error : (r.out || '(sin respuesta)');
+  RESP.textContent = r.error ? 'M: ' + r.error
+    : (r.out || '(sin respuesta) — la rutina compiló pero terminó sin escribir ^VOZ("out"); via=' + (r.via || 'vacío'));
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
@@ -783,6 +811,59 @@ $('va').onclick = async () => {
 };
 
 /* ── asistente: pide un cambio de la rutina y la propone (validada) ────────── */
+/* ── perfiles de rutina: guardar la que te gusta y volver a ella ──────────── */
+const PERFILES_KEY = 'lw_perfiles';
+const leerPerfiles = () => { try { return JSON.parse(localStorage.getItem(PERFILES_KEY) || '{}'); } catch { return {}; } };
+function pintarPerfiles(elegido) {
+  const p = leerPerfiles(), sel = $('perfiles');
+  sel.innerHTML = '<option value="">— perfiles —</option>';
+  for (const n of Object.keys(p).sort()) {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    sel.appendChild(o);
+  }
+  if (elegido) sel.value = elegido;
+}
+pintarPerfiles();
+$('guardarperfil').onclick = () => {
+  const nombre = ($('nombreperfil').value || '').trim() || ('perfil ' + (Object.keys(leerPerfiles()).length + 1));
+  const p = leerPerfiles();
+  p[nombre] = $('rutina').value;
+  try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
+  pintarPerfiles(nombre);
+  $('propuesta').innerHTML = '<span class="chip ok">perfil guardado</span> «' + nombre + '» · ' +
+    $('rutina').value.split(NL).length + ' líneas';
+};
+$('perfiles').onchange = async () => {
+  const nombre = $('perfiles').value;
+  if (!nombre) return;
+  const txt = leerPerfiles()[nombre];
+  if (!txt) return;
+  // un perfil guardado también se prueba antes de cargarlo: guardar no es validar
+  try {
+    const m = await instancia();
+    m.m_compile(txt);
+    const pr = await correrSeca(txt);
+    if (!String(pr.out || '').trim()) throw new Error('no devuelve respuesta (^VOZ("out") vacío)');
+    $('rutina').value = txt;
+    $('nombreperfil').value = nombre;
+    await validar();
+    $('propuesta').innerHTML = '<span class="chip ok">perfil cargado y probado</span> «' + nombre +
+      '» → «' + String(pr.out).slice(0, 55) + '…»';
+  } catch (e) {
+    $('propuesta').innerHTML = '<span class="chip bad">ese perfil no vale</span> ' + String(e.message || e).slice(0, 120);
+  }
+};
+$('borrarperfil').onclick = () => {
+  const nombre = $('perfiles').value;
+  if (!nombre) return;
+  const p = leerPerfiles();
+  delete p[nombre];
+  try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
+  pintarPerfiles();
+  $('propuesta').innerHTML = '<span class="chip">perfil borrado</span> «' + nombre + '»';
+};
+
 $('proponer').onclick = async () => {
   const pedido = $('peticion').value.trim();
   if (!pedido) return;
@@ -797,7 +878,7 @@ $('proponer').onclick = async () => {
     'RUTINA ACTUAL:' + NL + $('rutina').value,
   ].join(NL);
   try {
-    const nueva = await cadenaFree(prompt, 900);
+    const nueva = await cadenaFree(prompt, 1600);   // 900 truncaba la rutina
     const limpia = nueva.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     if (!limpia.toUpperCase().startsWith('VOZ')) throw new Error('la propuesta no empieza por VOZ');
     const actual = $('rutina').value.trim();
@@ -807,14 +888,19 @@ $('proponer').onclick = async () => {
     if (limpia.length < actual.length * 0.4) throw new Error('la propuesta es demasiado corta (' + limpia.length + ' de ' + actual.length + ' caracteres): parece truncada');
     const m = await instancia();
     try { m.m_compile(limpia); } catch (e) { throw new Error('no compila: ' + String(e).slice(0, 90)); }
+    // compilar no es comportarse: se ejecuta en seco y se exige respuesta
+    const prueba = await correrSeca(limpia);
+    if (prueba.error) throw new Error('compila pero falla al ejecutar: ' + String(prueba.error).slice(0, 80));
+    if (!String(prueba.out || '').trim()) throw new Error('compila pero no devuelve respuesta (^VOZ("out") vacío): la propuesta parece incompleta');
+    if (!String(prueba.via || '').trim()) throw new Error('no rellena ^VOZ("via"): el host no sabría qué camino se tomó');
     const antes = actual.split(NL), despues = limpia.split(NL);
     let cambian = 0;
     for (let i = 0; i < Math.max(antes.length, despues.length); i++) if ((antes[i] || '') !== (despues[i] || '')) cambian++;
     $('rutina').value = limpia;
     $('avisoEdit').style.display = 'inline-block';
     await validar();
-    $('propuesta').innerHTML = '<span class="chip ok">aplicada · ' + cambian + ' línea(s) distinta(s) · compila</span> «' +
-      pedido + '» · pruébala arriba; si no te gusta, restaura.';
+    $('propuesta').innerHTML = '<span class="chip ok">aplicada · ' + cambian + ' línea(s) distinta(s) · compila y responde</span> «' +
+      pedido + '» · prueba en seco: «' + String(prueba.out).slice(0, 60) + '…» · si no te gusta, restaura.';
   } catch (e) {
     $('propuesta').innerHTML = '<span class="chip bad">no se aplicó</span> ' + String(e.message || e);
   }
