@@ -45,6 +45,19 @@ pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,mo
     background: rgba(255,255,255,.03); padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; }
   .diff .del { color: #ff7b72; }
   .diff .add { color: #56d364; }
+  .htmlresp { width: 100%; min-height: 220px; border: 1px solid var(--line,#2a2f3a);
+    border-radius: 8px; background: rgba(255,255,255,.02); }
+  /* msgbox (patrón de ecos/play: velo + caja centrada) */
+  .mb { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center;
+    justify-content: center; z-index: 100; padding: 16px; backdrop-filter: blur(3px); }
+  .mb[hidden] { display: none; }
+  .mb-card { background: var(--panel,#161a22); border: 1px solid var(--line,#2a2f3a); border-radius: 14px;
+    max-width: 560px; width: 100%; padding: 16px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .mb-card h3 { margin: 0 0 4px; font-size: 15px; }
+  .mb-sub { font-size: 12.5px; color: var(--dim,#9aa4b2); margin: 0 0 10px; }
+  .mb-card input { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line,#2a2f3a);
+    background: #0f131a; color: inherit; font: inherit; margin: 8px 0 10px; }
+  .mb-temas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 </style></head><body>
 
 <h1>Pregúntale a la documentación, hablando</h1>
@@ -90,6 +103,19 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 <div class="card">
   <span class="tag">lo que ha buscado el motor</span>
   <div id="ctx">—</div>
+
+  <div id="mb" class="mb" hidden>
+    <div class="mb-card" role="dialog" aria-modal="true" aria-labelledby="mb-titulo">
+      <h3 id="mb-titulo">Preguntar sobre este documento</h3>
+      <p class="mb-sub" id="mb-sub"></p>
+      <div class="mb-temas" id="mb-temas"></div>
+      <input id="mb-q" placeholder="tu pregunta sobre este documento" />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="chip" id="mb-no">cancelar</button>
+        <button class="btn" id="mb-ok">Preguntar</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="card">
@@ -356,7 +382,7 @@ async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable
   const r = JSON.parse(await m.m_execute_async(
     m.m_compile('D ^VOZ'), JSON.stringify(globals), JSON.stringify({ VOZ: textoRutina }), cb, null));
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
-  return { out: v('out'), via: v('via'), ctx: v('ctx'), error: r.error };
+  return { out: v('out'), via: v('via'), ctx: v('ctx'), html: v('html'), error: r.error };
 }
 try {
   const t0 = performance.now();
@@ -801,7 +827,7 @@ async function ejecutar(entrada, opciones = {}) {
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
   guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
   guardarNota(v('notaNueva'));         // si la rutina aprendió algo, se conserva
-  return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), error: r.error,
+  return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), html: v('html'), error: r.error,
     total, tLLM, prompts, errorModelo };
 }
 
@@ -822,24 +848,41 @@ function temasDe(slug) {
   }
   return out;
 }
-function preguntarSobre(slug) {
-  // el documento entra en foco y se repite LA MISMA pregunta
-  if (!foco.includes(slug)) foco.push(slug);
-  guardarFoco();
-  const q = ultimaPregunta || $('dicho').value.trim();
+/* msgbox para preguntar SOBRE UN DOCUMENTO (patrón de ecos: velo + caja).
+   La pregunta anterior viene puesta y los temas del documento están a un clic.  */
+let mbSlug = '';
+function abrirMsgbox(slug) {
+  mbSlug = slug;
+  const d = porId.get(slug + '#0') || porId.get(slug);
+  const temas = temasDe(slug);
+  $('mb-titulo').textContent = d ? d.t : slug.split('/').pop();
+  $('mb-sub').innerHTML = 'Voy a responder <b>tu pregunta sobre este documento</b>: entra en foco para este turno.' +
+    (d ? ' <a href="' + d.url + '" target="_blank" rel="noopener">leerlo entero ↗</a>' : '');
+  $('mb-temas').innerHTML = temas.map((t) =>
+    '<button class="mini" data-tema="' + t.replace(/"/g, '&quot;') + '">' + t + '</button>').join(' ');
+  $('mb-q').value = ultimaPregunta || $('dicho').value.trim();
+  $('mb').hidden = false;
+  setTimeout(() => $('mb-q').focus(), 30);
+}
+function cerrarMsgbox() { $('mb').hidden = true; }
+
+$('mb-no').onclick = cerrarMsgbox;
+$('mb').addEventListener('click', (e) => { if (e.target === $('mb')) cerrarMsgbox(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('mb').hidden) cerrarMsgbox(); });
+$('mb-ok').onclick = () => {
+  const q = ($('mb-q').value || '').trim();
   if (!q) return;
+  if (mbSlug && !foco.includes(mbSlug)) foco.push(mbSlug);
+  guardarFoco();
+  cerrarMsgbox();
   $('dicho').value = q;
   $('va').click();
-  const temas = temasDe(slug);
-  $('pie').innerHTML = '<span class="chip ok">preguntando otra vez sobre «' + slug.split('/').pop() + '»</span>' +
-    (temas.length ? ' <span class="chip">por si quieres tirar del hilo:</span> ' +
-      temas.map((t) => '<button class="mini" data-tema="' + t.replace(/"/g, '&quot;') + '">' + t + '</button>').join(' ') : '');
-}
+};
 
 /* un clic en los botones de los trozos o en los temas sugeridos */
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-sobre]');
-  if (b) { preguntarSobre(b.getAttribute('data-sobre')); return; }
+  if (b) { abrirMsgbox(b.getAttribute('data-sobre')); return; }
   const t = ev.target.closest('[data-tema]');
   if (t) {
     $('dicho').value = t.getAttribute('data-tema');
@@ -931,6 +974,20 @@ $('va').onclick = async () => {
     RESP.textContent = 'M: ' + r.error;
   } else if (!String(r.out || '').trim()) {
     RESP.textContent = '(sin respuesta) — la rutina compiló pero terminó sin escribir ^VOZ("out"); via=' + (r.via || 'vacío');
+  } else if (r.html) {
+    /* HTML del motor: se pinta en un IFRAME CON SANDBOX (sin scripts, sin forms,
+       sin same-origin). Es la única forma segura de enseñar HTML que no has escrito
+       tú: si el modelo mete un <script>, no se ejecuta.                          */
+    RESP.innerHTML = '';
+    const f = document.createElement('iframe');
+    f.className = 'htmlresp';
+    f.setAttribute('sandbox', '');          // nada de allow-scripts
+    f.setAttribute('referrerpolicy', 'no-referrer');
+    f.srcdoc = '<!doctype html><meta charset="utf-8"><style>body{font:13px/1.5 system-ui;' +
+      'background:transparent;color:#e6e6e6;margin:6px}table{border-collapse:collapse;width:100%}' +
+      'td,th{border:1px solid #3a4150;padding:4px 7px;text-align:left}th{background:#222835}' +
+      'h3{margin:4px 0}ul{margin:4px 0 4px 18px}</style>' + String(r.html);
+    RESP.appendChild(f);
   } else {
     RESP.innerHTML = md(r.out);        // markdown seguro: se escapa el HTML primero
   }
@@ -952,6 +1009,7 @@ $('va').onclick = async () => {
     };
   }
   $('ctx').innerHTML = trozosHtml(r.ctx);
+  if (r.html) $('via').insertAdjacentHTML('beforeend', '<span class="chip ok">html en tabla segura</span>');
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
     'memoria ' + leerMemoria().turnos.length + ' turno(s) · host ' +
     String(hostBueno || HOSTS[0]).replace('https://', '') + ' · llamadas ' + llamadas;
@@ -977,6 +1035,7 @@ const INGREDIENTES = [
 ];
 const OPCIONALES = [
   { re: /\^VOZ\("notaNueva"\)/, nombre: 'dejar una nota de lo aprendido (^VOZ("notaNueva"))' },
+  { re: /\^VOZ\("html"\)/, nombre: 'poder devolver HTML para la pagina (^VOZ("html"))' },
 ];
 function faltanIngredientes(texto) {
   return INGREDIENTES.filter((i) => !i.re.test(texto)).map((i) => i.nombre);

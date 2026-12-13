@@ -72,6 +72,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I GEN S P="El usuario pregunta en general. Responde en dos frases con el DOCUMENTO DE ENTRADA y el MAPA, e invítale a preguntar por una seccion concreta."
  I F'="" S P=P_" El usuario ha puesto en FOCO estos documentos: responde con ellos primero; si no cubren la pregunta, usa los trozos y dilo."
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
+ I $F($TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"),"TABLA")!($F($TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"),"COMPARATIVA"))!($F($TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"),"COMPARA")) S P=P_" El usuario pide comparar: responde SOLO con HTML minimo empezando por <table> (o <ul>), sin texto fuera del HTML y sin scripts."
  I F'="" S P=P_" DOCUMENTOS EN FOCO ("_NF_"):"_F
  I H'="" S P=P_" HISTORIAL DE LA CONVERSACION (usalo si la pregunta se refiere a algo ya dicho):"_H
  I NN'="" S P=P_" LO QUE HAS APRENDIDO en turnos anteriores (usalo para responder mejor):"_NN
@@ -103,6 +104,11 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . S TONO=$TR($P($P(X,":",2),$C(10),1)," ","")
  . S RESTO=$P(X,$C(10),2,99)
  . S X=RESTO
+ ; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
+ ; Si el modelo contesta con HTML (empieza por '<'), va a ^VOZ("html") y se pinta
+ ; en la pagina dentro de un iframe enjaulado (sin scripts). Se dice una frase corta
+ ; para que la voz no lea etiquetas.                                              */
+ I $E(X,1,1)="<" S ^VOZ("html")=X,^VOZ("out")="Te lo enseño en una tabla.",^VOZ("tono")=TONO,^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo") Q
  S ^VOZ("tono")=TONO,^VOZ("out")=X
  S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
