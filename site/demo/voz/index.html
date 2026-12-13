@@ -209,6 +209,8 @@ function textoFoco() {
 /* ── memoria de la conversación (sobrevive a la recarga) ───────────────────── */
 const MEM_KEY = 'lw_voz_mem';
 const MAX_TURNOS = 8;      // se guardan 8, al prompt van los 4 últimos
+const NOTAS_KEY = 'lw_notas';   // espacio propio de la rutina: lo que ha aprendido
+const MAX_NOTAS = 6;
 const AL_PROMPT = 4;
 
 /* La memoria son TURNOS {u,a}. Antes era un bloque de texto que se cortaba a 1200
@@ -238,6 +240,23 @@ function guardarMemoria(entrada, respuesta) {
   pintarMemoria(m);
   return m;
 }
+function leerNotas() {
+  try { const n = JSON.parse(localStorage.getItem(NOTAS_KEY) || '[]'); return Array.isArray(n) ? n : []; }
+  catch { return []; }
+}
+function guardarNota(nota) {
+  const t = String(nota || '').trim();
+  if (!t) return;
+  const notas = leerNotas().filter((x) => x !== t);
+  notas.push(t);
+  try { localStorage.setItem(NOTAS_KEY, JSON.stringify(notas.slice(-MAX_NOTAS))); } catch {}
+  pintarNotas();
+}
+function pintarNotas() {
+  const n = leerNotas();
+  if ($('notachip')) $('notachip').textContent = n.length ? 'aprendido: ' + n.length : '';
+}
+
 function pintarMemoria(m) {
   const n = (m.turnos || []).length;
   $('memchip').textContent = 'memoria: ' + n + ' turno(s)';
@@ -728,6 +747,8 @@ async function ejecutar(entrada, opciones = {}) {
     { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
     { ns: 'VOZ', subs: ['focoslugs'], value: foco.join('|') },
     { ns: 'VOZ', subs: ['intro'], value: pidenIntro(entrada) ? introTxt : '' },
+    { ns: 'VOZ', subs: ['nNotas'], value: String(leerNotas().length) },
+    ...leerNotas().map((nota, i) => ({ ns: 'VOZ', subs: ['nota', String(i + 1)], value: nota })),
   ];
   const prompts = [];
   let tLLM = 0;
@@ -747,6 +768,7 @@ async function ejecutar(entrada, opciones = {}) {
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
   guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
+  guardarNota(v('notaNueva'));         // si la rutina aprendió algo, se conserva
   return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), error: r.error,
     total, tLLM, prompts, errorModelo };
 }
@@ -831,6 +853,31 @@ $('va').onclick = async () => {
 
 /* ── asistente: pide un cambio de la rutina y la propone (validada) ────────── */
 /* ── perfiles de rutina: guardar la que te gusta y volver a ella ──────────── */
+/* ── HARNESS de la rutina ────────────────────────────────────────────────────
+   La personalidad es libre: la rutina puede hablar como quiera, tener su propio
+   tono, sus manías y sus reglas. Pero hay INGREDIENTES que no son negociables,
+   porque sin ellos la demo deja de ser esta demo:
+     1. busca en el corpus (rag:query)          -> no inventa
+     2. escribe ^VOZ("out")                     -> devuelve algo
+     3. escribe ^VOZ("via")                     -> dice por qué camino fue
+     4. (recomendado) deja nota en ^VOZ("notaNueva") -> puede aprender del turno
+   El asistente los exige; si el modelo los quita, se los devuelve y le pide el
+   arreglo antes de aplicar nada.                                                */
+const INGREDIENTES = [
+  { re: /rag:query/, nombre: 'buscar en el corpus con rag:query' },
+  { re: /\^VOZ\("out"\)/, nombre: 'escribir ^VOZ("out")' },
+  { re: /\^VOZ\("via"\)/, nombre: 'escribir ^VOZ("via")' },
+];
+const OPCIONALES = [
+  { re: /\^VOZ\("notaNueva"\)/, nombre: 'dejar una nota de lo aprendido (^VOZ("notaNueva"))' },
+];
+function faltanIngredientes(texto) {
+  return INGREDIENTES.filter((i) => !i.re.test(texto)).map((i) => i.nombre);
+}
+function usaOpcionales(texto) {
+  return OPCIONALES.filter((i) => i.re.test(texto)).map((i) => i.nombre);
+}
+
 const PERFILES_KEY = 'lw_perfiles';
 const leerPerfiles = () => { try { return JSON.parse(localStorage.getItem(PERFILES_KEY) || '{}'); } catch { return {}; } };
 function pintarPerfiles(elegido) {
@@ -896,6 +943,11 @@ $('proponer').onclick = async () => {
     'IMPORTANTE sobre el modelo: con callback, $DEVICE("llm:call",P) devuelve el texto PELADO',
     '(no "1^texto"). Comprueba igualmente $E(X,1,2)="1^" y quita el prefijo si estuviera.',
     'La rutina SIEMPRE debe acabar escribiendo ^VOZ("out") y ^VOZ("via") en todos los caminos.',
+    'INGREDIENTES OBLIGATORIOS (la personalidad es libre, esto NO): (1) buscar en el corpus con',
+    '$DEVICE("rag:query",...); (2) escribir ^VOZ("out"); (3) escribir ^VOZ("via").',
+    'RECOMENDADO: si aprendes algo del turno, guárdalo con S ^VOZ("notaNueva")="lo aprendido"',
+    '(el host lo conserva y te lo devuelve como ^VOZ("nota",1..n) en los siguientes turnos);',
+    'úsalo para mejorar tus respuestas y para pensar antes de contestar.',
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
     'PETICION DEL USUARIO: ' + pedido,
     'RUTINA ACTUAL:' + NL + $('rutina').value,
@@ -933,6 +985,8 @@ $('proponer').onclick = async () => {
     // compilar no es comportarse: se ejecuta en seco y se exige respuesta.
     // Si falla, se le cuenta al modelo QUÉ falló y se le pide el arreglo (2 vueltas).
     const revisar = async (texto) => {
+      const faltan = faltanIngredientes(texto);
+      if (faltan.length) return { motivo: 'le faltan ingredientes: ' + faltan.join(' + ') };
       try { m.m_compile(texto); } catch (e) { return { motivo: 'no compila: ' + String(e).slice(0, 90) }; }
       const pr = await correrSeca(texto);
       if (pr.error) return { motivo: 'falla al ejecutar: ' + String(pr.error).slice(0, 90) };
@@ -966,8 +1020,11 @@ $('proponer').onclick = async () => {
     $('rutina').value = limpia;
     $('avisoEdit').style.display = 'inline-block';
     await validar();
-    $('propuesta').innerHTML = '<span class="chip ok">aplicada · ' + cambian + ' línea(s) distinta(s) · compila y responde</span> «' +
-      pedido + '» · prueba en seco: «' + String(prueba.out).slice(0, 60) + '…» · si no te gusta, restaura.';
+    const extras = usaOpcionales(limpia);
+    $('propuesta').innerHTML = '<span class="chip ok">aplicada · ' + cambian + ' línea(s) distinta(s) · compila y responde</span> ' +
+      '<span class="chip">ingredientes: ' + INGREDIENTES.length + '/' + INGREDIENTES.length + '</span> ' +
+      (extras.length ? '<span class="chip ok">aprende del turno</span> ' : '') +
+      '· «' + pedido + '» · prueba en seco: «' + String(prueba.out).slice(0, 60) + '…» · si no te gusta, restaura.';
   } catch (e) {
     $('propuesta').innerHTML = '<span class="chip bad">no se aplicó</span> ' + String(e.message || e);
   }
@@ -1029,6 +1086,23 @@ if (qs.get('test') === 'mem') {
     '<span class="chip ' + (pB.includes('HISTORIAL') ? 'ok' : 'bad') + '">2º prompt con HISTORIAL</span><br>' +
     '<span class="chip ' + (pB.includes(a.out ? String(a.out).slice(0, 20) : 'zzz') ? 'ok' : 'bad') + '">2º prompt con la respuesta del 1º</span><br>' +
     '<span class="chip ' + (b.out ? 'ok' : 'bad') + '">turno 2: ' + String(b.out || b.error).slice(0, 60) + '</span>';
+}
+if (qs.get('test') === 'harness') {
+  // ¿el harness distingue una rutina completa de una a la que le falta un ingrediente?
+  const buena = $('rutina').value;
+  const sinRag = buena.replace(/rag:query/g, 'llm:call');
+  const sinOut = buena.replace(/\^VOZ\("out"\)/g, '^VOZ("otra")');
+  const filas = [
+    ['la rutina buena', buena],
+    ['sin rag:query', sinRag],
+    ['sin ^VOZ("out")', sinOut],
+  ].map(([n, t]) => {
+    const f = faltanIngredientes(t);
+    return '<span class="chip ' + (f.length ? 'bad' : 'ok') + '">' + (f.length ? 'RECHAZA' : 'PASA') + '</span> ' +
+      n + (f.length ? ' — falta: ' + f.join(' + ') : ' — trae los ' + INGREDIENTES.length + ' ingredientes');
+  });
+  $('pie').innerHTML = filas.join('<br>') + '<br><span class="chip">aprende del turno: ' +
+    (usaOpcionales(buena).length ? 'sí' : 'no (opcional)') + '</span>';
 }
 if (qs.get('test') === 'md') {
   // muestra fija: negritas, codigo, lista y enlace (y un intento de inyeccion)

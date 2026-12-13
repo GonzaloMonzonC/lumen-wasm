@@ -10,13 +10,19 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
  F HH=I2:1:NT D
  . S H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
+ ; espacio propio: lo que la rutina aprendio en turnos anteriores
+ S NI=+$G(^VOZ("nNotas")),NN=""
+ S I3=NI-3 S:I3<1 I3=1
+ I NI>0 D
+ . F HH=I3:1:NI D
+ . . S NN=NN_$C(10)_"- "_$G(^VOZ("nota",HH))
  S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
  K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono"),^VOZ("aviso")
  I Q="" S ^VOZ("out")="No te he oido." Q
@@ -49,6 +55,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
  I F'="" S P=P_" DOCUMENTOS EN FOCO ("_NF_"):"_F
  I H'="" S P=P_" HISTORIAL DE LA CONVERSACION (usalo si la pregunta se refiere a algo ya dicho):"_H
+ I NN'="" S P=P_" LO QUE HAS APRENDIDO en turnos anteriores (usalo para responder mejor):"_NN
  ; la intro llega SOLO si el host la ha puesto (pregunta sobre que es LUMEN):
  ; el idioma se decide en el host, la composicion del prompt en el motor.
  I INT'="" S P=P_" QUE ES LUMEN (documento de entrada; esta es la definicion buena):"_INT
