@@ -26,8 +26,8 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I 'GEN,R="",F="" S ^VOZ("ctx")="",^VOZ("via")="rag-vacio",^VOZ("out")="No encuentro eso en la documentacion." Q
  S ^VOZ("ctx")=R
  ; --- 3) el prompt: foco primero, luego memoria y trozos
- S P="Responde en espanol, en una o dos frases, usando SOLO el material de abajo. Si los TROZOS son fragmentos sueltos que no responden, dilo en media frase y usa el MAPA para explicar que es LUMEN y que secciones hay, invitando a preguntar por una."
- I GEN S P="El usuario pregunta en general. Responde en dos frases con lo que dice el mapa de la documentacion e invítale a preguntar por una seccion concreta."
+ S P="Responde en espanol, en una o dos frases, con los TROZOS. Si los trozos no responden la pregunta, dilo en media frase."
+ I GEN S P="El usuario pregunta en general. Responde en dos frases con el DOCUMENTO DE ENTRADA y el MAPA, e invítale a preguntar por una seccion concreta."
  I F'="" S P=P_" El usuario ha puesto en FOCO estos documentos: responde con ellos primero; si no cubren la pregunta, usa los trozos y dilo."
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
  I F'="" S P=P_" DOCUMENTOS EN FOCO ("_NF_"):"_F
@@ -35,7 +35,8 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; la intro llega SOLO si el host la ha puesto (pregunta sobre que es LUMEN):
  ; el idioma se decide en el host, la composicion del prompt en el motor.
  I INT'="" S P=P_" QUE ES LUMEN (documento de entrada; esta es la definicion buena):"_INT
- I MAP'="" S P=P_" MAPA (que es LUMEN y que documenta):"_MAP
+ ; el mapa es ORIENTACION: solo viaja con la intro, y no se responde con el
+ I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  S P=P_" PREGUNTA:"_Q
  S X=$DEVICE("llm:call",P)
