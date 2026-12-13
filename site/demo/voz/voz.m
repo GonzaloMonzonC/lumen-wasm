@@ -13,8 +13,11 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
+ ; DOM=1 si la pregunta va de LUMEN. Solo sirve para decidir si se avisa en voz alta
+ ; de que algo no esta documentado: en charla ese aviso sobra (medido, 14-dic).
+ S DOM=+$G(^VOZ("dominio"))
  ; (el historial se compone mas abajo, con PUNTUACION y tope de 4 turnos:
  ; aqui se construia una primera version que se tiraba, y confundia al leerlo)
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
@@ -81,9 +84,14 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
  ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.
  S LARGO=$G(^VOZ("largo")),FORMATO="Responde en espanol en 3 a 6 frases"
- I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases, directo"
+ I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle y de forma extensa: 8 a 12 frases, con una lista de puntos o apartados cortos si ayuda. Desarrolla que es, como funciona, para que sirve y que limites tiene"
- S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. Si los TROZOS cubren la pregunta, contestala con ellos. Si NO la cubren (o no hay TROZOS), di en UNA frase que eso no esta en la documentacion de LUMEN y despues CONTESTA igualmente por tu cuenta, con naturalidad y criterio; y si la pregunta no es sobre LUMEN, di que esto no viene de la documentacion y responde como asistente. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM."
+ S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM."
+ ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
+ ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
+ ; dice en pantalla y el aviso repetido suena a disco rayado.
+ I DOM=1 S P=P_" Si los TROZOS no cubren la pregunta (o no hay), di en UNA frase que eso no esta en la documentacion de LUMEN y despues CONTESTA igualmente por tu cuenta, con criterio."
+ I DOM=0 S P=P_" Si no hay TROZOS que la cubran, contesta por tu cuenta con naturalidad, SIN avisar de que falta documentacion: ya se ve en pantalla."
  I GEN S P="El usuario pregunta en general. Responde con el DOCUMENTO DE ENTRADA y el MAPA ("_FORMATO_"), e invitale a preguntar por una seccion concreta."
  I F'="" S P=P_" El usuario ha puesto en FOCO estos documentos: BASE la respuesta en ellos (citalos por su titulo), desarrollala y usa los trozos solo para completar. Si el foco no cubre la pregunta, dilo en una frase."
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."

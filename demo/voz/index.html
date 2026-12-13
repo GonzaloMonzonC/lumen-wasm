@@ -186,6 +186,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 
 <script type="module">
 import { diffLineas, cuentaDiff, conContexto } from './diff.js';
+import { limpiarCitas, paraVoz } from './texto.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -475,6 +476,7 @@ async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable
   const globals = [...base,
     { ns: 'VOZ', subs: ['in'], value: pregunta },
     { ns: 'VOZ', subs: ['gen'], value: '0' },
+    { ns: 'VOZ', subs: ['dominio'], value: '1' },
     { ns: 'VOZ', subs: ['nt'], value: '0' },
     { ns: 'VOZ', subs: ['focotxt'], value: '' },
     { ns: 'VOZ', subs: ['focon'], value: '0' },
@@ -1025,6 +1027,12 @@ function pidenIntro(q) {
   return hablaLumen && (def || resto.length === 0);
 }
 
+/* ¿La pregunta va de LUMEN? Sirve para una sola cosa: decidir si se avisa en voz
+   alta de que algo no está documentado. En charla («la capital de Francia», un
+   insulto) el aviso sobra: el chip ya lo dice y sonaba a disco rayado (2 de 9). */
+const TERMINOS_DOMINIO = /\b(lumen|pdb|m-?light|mvm|mumps|nodo|nodos|flota|corpus|rag|digest|faro|ddp|edge|worker|protocolo|wasm|mesh|kanban)\b/i;
+const esDominio = (q) => TERMINOS_DOMINIO.test(String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+
 function esGenerica(q) {
   const ws = palabras(q);
   const contenido = ws.filter((x) => !VACIAS.has(x));
@@ -1045,6 +1053,7 @@ async function ejecutar(entrada, opciones = {}) {
   const globals = [...base,
     { ns: 'VOZ', subs: ['in'], value: entrada },
     { ns: 'VOZ', subs: ['gen'], value: esGenerica(entrada) ? '1' : '0' },
+    { ns: 'VOZ', subs: ['dominio'], value: esDominio(entrada) ? '1' : '0' },
     { ns: 'VOZ', subs: ['nt'], value: String(turnosAlPrompt.length) },
     ...turnosAlPrompt.flatMap((t, i) => ([
       { ns: 'VOZ', subs: ['turno', String(i + 1), 'u'], value: String(t.u) },
@@ -1342,7 +1351,9 @@ $('va').onclick = async () => {
       'h3{margin:4px 0}ul{margin:4px 0 4px 18px}</style>' + String(r.html);
     RESP.appendChild(f);
   } else {
-    RESP.innerHTML = md(r.out);        // markdown seguro: se escapa el HTML primero
+    // el modelo copia el id del trozo («[architecture/faq-evaluadores#0]») y eso se
+    // leeria en voz alta. Se quita antes de pintar y antes de hablar.
+    RESP.innerHTML = md(limpiarCitas(r.out));   // markdown seguro: se escapa el HTML primero
   }
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
@@ -1370,7 +1381,7 @@ $('va').onclick = async () => {
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
     'memoria ' + leerMemoria().turnos.length + ' turno(s) · host ' +
     String(hostBueno || HOSTS[0]).replace('https://', '') + ' · llamadas ' + llamadas;
-  if (r.out) hablar(r.out, r.tono, { encolar: conVoz && recitando() > 0 });
+  if (r.out) hablar(paraVoz(r.out), r.tono, { encolar: conVoz && recitando() > 0 });
 };
 
 /* ── asistente: pide un cambio de la rutina y la propone (validada) ────────── */
