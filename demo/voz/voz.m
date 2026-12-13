@@ -119,6 +119,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . I $F(X,"TROZOS:")!($F(X,"PREGUNTA:"))!($F(X,"No repitas instrucciones")) S X="NADA"
  I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util (ha devuelto el prompt). Abajo tienes los documentos que he encontrado.",^VOZ("via")="eco-del-prompt" Q
  I $D(P2) S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
+ ; el modelo gratuito a veces arranca repitiendo la etiqueta del prompt ("TROZOS:")
+ I $E(X,1,7)="TROZOS:" S X=$P(X,":",2,99)
+ I $E(X,1,9)="PREGUNTA:" S X=$P(X,":",2,99)
+ I $E(X,1,10)="RESPUESTA:" S X=$P(X,":",2,99)
  ; --- 4) tono aparte de lo que se pronuncia
  ; El modelo escribe el tono como le da la gana: "TONO:", "Tono:", "tono :".
  ; Con $E(X,1,5)="TONO:" solo se quitaba en mayusculas exactas y el prefijo se
@@ -141,32 +145,5 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; miraba el texto de la respuesta, y el modelo menciona "no esta en la documentacion"
  ; como matiz incluso cuando contesta con los trozos: etiquetaba mal todo.
  S ^VOZ("via")=$S(R="":"sin-documentar",F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
- ; --- 4) tono aparte de lo que se pronuncia
- ; El modelo escribe el tono como le da la gana: "TONO:", "Tono:", "tono :".
- ; Con $E(X,1,5)="TONO:" solo se quitaba en mayusculas exactas y el prefijo se
- ; colaba en la respuesta ("Tono: Neutral ..."). Ahora se compara en mayusculas
- ; con $TR (medido: $ZCVT/$ZCONVERT NO existen en M-Light, dan MFUNCTION).
- S TONO="neutral",PRE=""
- S PRE=$TR($TR($P(X,":",1)," ",""),"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
- I PRE="TONO",$L(PRE)<9 D
- . S TONO=$TR($P($P(X,":",2),$C(10),1)," ","")
- . S RESTO=$P(X,$C(10),2,99)
- . S X=RESTO
- ; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
- ; Si el modelo contesta con HTML (empieza por '<'), va a ^VOZ("html") y se pinta
- ; en la pagina dentro de un iframe enjaulado (sin scripts). Se dice una frase corta
- ; para que la voz no lea etiquetas.                                              */
- I $E(X,1,1)="<" S ^VOZ("html")=X,^VOZ("out")="Te lo enseño en una tabla.",^VOZ("tono")=TONO,^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo") Q
- S ^VOZ("tono")=TONO,^VOZ("out")=X
- ; si no habia trozos, o el modelo ha dicho que no esta documentado, el chip lo dice:
- ; asi una respuesta por cuenta propia NUNCA se disfraza de salida de la documentacion.
- S DOC=1
- I R="" S DOC=0
- S QX=$TR(X,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")
- ; sin acentos: "no está" y "no esta" deben caer los dos ("documentaci" vale
- ; para documentacion y documentación)
- I $F(QX,"no est"),$F(QX,"documentaci") S DOC=0
- I $F(QX,"no hay trozos") S DOC=0
- S ^VOZ("via")=$S(DOC=0:"sin-documentar",F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
  Q
