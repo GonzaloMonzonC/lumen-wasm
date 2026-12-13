@@ -33,6 +33,28 @@ Diseño en `lumen-protocol/docs/operations/nodos-experto-diseno.md` (publicado).
 | V7 | una sola rama en la rutina: se contestan los trozos y, si no cubren, el modelo lo dice y contesta por su cuenta | **hecho** (37/47 vs 35/47 y todas contestan) |
 | V8 | marcas `[PASO:…]` del prompt: la página y los bancos las quitan antes de llamar al modelo | **hecho** |
 
+## 2b. IDEA: componente reutilizable de CÓDIGO M (visor + editor)
+
+> Idea de Gonzalo (14-dic): un «módulo» HTML para enseñar código M con colores, como en
+> ecos (`/play/` y `/sim/`), que se pueda editar — pero sin los mil problemas según
+> resolución que dio. En `lumen-wasm` de momento se queda la caja simple.
+
+Estado: **solo anotada, no empezar** sin decidir el enfoque.
+
+El problema real a resolver (por eso el de ecos daba guerra): el patrón actual es
+`<pre>` con el resaltado + `<textarea>` transparente encima, y hay que sincronizar
+scroll, saltos de línea, `white-space`, tamaño de fuente y zoom del navegador. En
+cuanto cambia la resolución o el zoom, el texto de debajo y el de encima se desalinean
+y el cursor «cae» en otro sitio. Un componente nuevo debería evitar el overlay:
+  · opción A: contenteditable con resaltado pintado en el propio DOM (sin overlay),
+  · opción B: canvas/WebGL (como CodeMirror 6 o Monaco hacen por dentro),
+  · opción C: solo lectura con colores + «editar en un textarea aparte» (lo más barato
+    y lo que menos rompe; para demos públicas suele bastar).
+Requisitos mínimos si se hace: resaltador M propio (comentario `;`, global `^`, string,
+función `$$`, comando `S/I/F/D/K/Q/N/E`, etiqueta), números de línea opcionales,
+búsqueda, y que no dependa de fuentes con métricas distintas (usar la misma familia y
+`font-variant-ligatures:none`).
+
 ## 3. Infraestructura
 
 - **Asus**: nodo en LMDB (604 rutinas) servido por la tarea `\lumen-nodo` → `nodo_serve.bat`
