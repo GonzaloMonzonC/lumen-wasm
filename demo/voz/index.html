@@ -531,6 +531,11 @@ const CUOTA_KEY = 'lw_cuota';          // {restantes, limite, dia}
 let proveedor = (() => { try { return localStorage.getItem(PROV_KEY) || 'auto'; } catch { return 'auto'; } })();
 let cuota = (() => { try { return JSON.parse(localStorage.getItem(CUOTA_KEY) || 'null') || { restantes: null, limite: 5, dia: '' }; } catch { return { restantes: null, limite: 5, dia: '' }; } })();
 const WORKER_LLM = 'https://asus-llm.gonzalomonzonc.workers.dev';
+/* ?nodo=tpv23 | ?nodo=repo:owner/name — pide un nodo EXPERTO concreto. El registro
+   de nodos vive en KV del Worker: anadir uno no necesita desplegar nada.          */
+const NODO_KEY = 'lw_nodo';
+let nodoPedido = (() => { try { return localStorage.getItem(NODO_KEY) || ''; } catch { return ''; } })();
+{ const q0 = new URLSearchParams(location.search).get('nodo'); if (q0) { nodoPedido = q0; try { localStorage.setItem(NODO_KEY, q0); } catch {} } }
 const FRONTERA = 'lumen-ds-memory-plus';
 
 $('proveedor').onchange = () => {
@@ -964,7 +969,10 @@ async function ejecutar(entrada, opciones = {}) {
       try {
         const aviso = setTimeout(() => decirPaso('LARGO', true), 7000);
         const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST',
+          headers: nodoPedido
+            ? { 'Content-Type': 'application/json', 'X-Nodo': nodoPedido }
+            : { 'Content-Type': 'application/json' },
           body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(prompt) }], max_tokens: tope }),
         }, 60000).finally(() => clearTimeout(aviso));
         if (r.ok) {
@@ -973,7 +981,7 @@ async function ejecutar(entrada, opciones = {}) {
           if (txt.trim()) {
             cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
             try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
-            proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + ' · ' + (d.model || 'ds');
+            proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + (d.experto ? ' (' + d.experto + ')' : '') + ' · ' + (d.model || 'ds');
             return txt;
           }
         } else if (r.status === 429) {

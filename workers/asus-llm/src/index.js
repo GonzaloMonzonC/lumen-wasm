@@ -32,11 +32,33 @@ const json = (obj, status = 200, o) =>
 
 const dia = () => new Date().toISOString().slice(0, 10);
 
-/** Nodos configurados (si falta la clave, el nodo no entra en el reparto). */
-function nodos(env) {
+/**
+ * Registro de nodos. DOS FUENTES, en este orden:
+ *
+ *  1. KV `NODOS` (clave `registro`) con [{nombre, url, clave, experto}]. Así se añade
+ *     un nodo — `asus-nutrinen`, `asus-gh_moonbase2090-lumen`, el que sea — SIN tocar
+ *     código ni redesplegar: una entrada en KV y su hostname en el túnel.
+ *  2. Los secretos del despliegue (ASUS_URL/ASUS_KEY, NEFERU_URL/NEFERU_KEY), como
+ *     respaldo si el KV está vacío: el Worker nunca se queda sin nodo por un fallo de KV.
+ *
+ * `experto` es la etiqueta de dominio ('tpv23', 'nutrinen', 'repo:owner/name'): la
+ * demo la enseña y, más adelante, servirá para enrutar por tema.
+ */
+async function nodos(env) {
   const lista = [];
-  if (env.ASUS_URL && env.ASUS_KEY) lista.push({ nombre: 'asus', url: env.ASUS_URL, clave: env.ASUS_KEY });
-  if (env.NEFERU_URL && env.NEFERU_KEY) lista.push({ nombre: 'neferu', url: env.NEFERU_URL, clave: env.NEFERU_KEY });
+  try {
+    const reg = await env.CUOTA.get('registro:nodos', 'json');
+    if (Array.isArray(reg)) {
+      for (const n of reg) {
+        if (n && n.nombre && n.url && n.clave) {
+          lista.push({ nombre: n.nombre, url: n.url, clave: n.clave, experto: n.experto || '' });
+        }
+      }
+    }
+  } catch { /* KV caído: se sigue con los secretos */ }
+  if (lista.length) return lista;
+  if (env.ASUS_URL && env.ASUS_KEY) lista.push({ nombre: 'asus', url: env.ASUS_URL, clave: env.ASUS_KEY, experto: 'lumen' });
+  if (env.NEFERU_URL && env.NEFERU_KEY) lista.push({ nombre: 'neferu', url: env.NEFERU_URL, clave: env.NEFERU_KEY, experto: 'libros' });
   return lista;
 }
 
@@ -60,12 +82,12 @@ export default {
     if (!ORIGENES.includes(o)) return json({ error: { message: 'origen no permitido: ' + o } }, 403, o);
 
     const url = new URL(req.url);
-    const disponibles = nodos(env);
+    const disponibles = await nodos(env);
 
     if (url.pathname === '/health' || url.pathname === '/nodos') {
       return json({
         ok: true, servicio: 'asus-llm', limite: Number(env.LIMITE || 5),
-        nodos: disponibles.map((n) => n.nombre),
+        nodos: disponibles.map((n) => ({ nombre: n.nombre, experto: n.experto || null })),
         apagados: ['asus', 'neferu'].filter((n) => !disponibles.some((d) => d.nombre === n)),
       }, 200, o);
     }
@@ -110,7 +132,11 @@ export default {
     const forzado = (req.headers.get('X-Nodo') || '').trim();
     let orden;
     if (forzado) {
-      orden = [...disponibles].sort((a, b) => (a.nombre === forzado ? -1 : b.nombre === forzado ? 1 : 0));
+      orden = [...disponibles].sort((a, b) => {
+        const aOk = a.nombre === forzado || a.experto === forzado;
+        const bOk = b.nombre === forzado || b.experto === forzado;
+        return aOk === bOk ? 0 : aOk ? -1 : 1;
+      });
     } else {
       const n = Number((await env.CUOTA.get('rr')) || 0) + 1;
       await env.CUOTA.put('rr', String(n), { expirationTtl: 60 * 60 * 24 * 7 });
@@ -123,7 +149,7 @@ export default {
         const datos = await preguntar(nodo, cuerpo);
         await env.CUOTA.put(idCuota, String(usados + 1), { expirationTtl: 60 * 60 * 36 });
         return new Response(JSON.stringify({
-          ...datos, nodo: nodo.nombre, restantes: Math.max(0, limite - usados - 1), limite, quien,
+          ...datos, nodo: nodo.nombre, experto: nodo.experto || '', restantes: Math.max(0, limite - usados - 1), limite, quien,
           ...(fallos.length ? { fallos } : {}),
         }), { status: 200, headers: { ...cors(o), 'Content-Type': 'application/json' } });
       } catch (e) {
