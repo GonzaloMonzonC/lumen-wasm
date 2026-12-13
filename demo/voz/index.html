@@ -236,9 +236,9 @@ function textoFoco() {
     if (!docs.length) continue;
     // las tablas del catálogo son ruido como contexto: se cortan y se limpian
     const limpio = docs.map((d) => d.x).join(' ').replace(/\s*\|\s*/g, ' · ').replace(/\s+/g, ' ');
-    partes.push('[' + slug + '] ' + limpio.slice(0, 450));
+    partes.push('[' + slug + '] ' + limpio.slice(0, 900));   // 450 no daba para desarrollar
   }
-  return { txt: partes.join(NL + NL).slice(0, 900), n: partes.length };
+  return { txt: partes.join(NL + NL).slice(0, 2400), n: partes.length };
 }
 
 /* ── memoria de la conversación (sobrevive a la recarga) ───────────────────── */
@@ -819,7 +819,7 @@ async function ejecutar(entrada, opciones = {}) {
     prompts.push(String(prompt));
     if (!usar) return 'NADA';
     const t = performance.now();
-    try { return await cadenaFree(String(prompt), 200); }
+    try { return await cadenaFree(String(prompt), 700); }   // 200 se quedaba corto: respuestas de dos frases
     catch (e) { errorModelo = String(e && e.message ? e.message : e); return 'NADA'; }
     finally { tLLM += performance.now() - t; }
   };
@@ -888,7 +888,11 @@ function abrirMsgbox(slug) {
     (d ? ' <a href="' + d.url + '" target="_blank" rel="noopener">leerlo entero ↗</a>' : '');
   $('mb-temas').innerHTML = temas.map((t) =>
     '<button class="mini" data-tema="' + t.replace(/"/g, '&quot;') + '">' + t + '</button>').join(' ');
-  $('mb-q').value = ultimaPregunta || $('dicho').value.trim();
+  // la pregunta llega ENFOCADA al documento: si repites tal cual, la respuesta
+  // apenas cambia (el trozo del documento ya venía en el contexto de antes).
+  const q0 = ultimaPregunta || $('dicho').value.trim();
+  const tit = String($('mb-titulo').textContent || '').replace(/\s+/g, ' ').slice(0, 60);
+  $('mb-q').value = q0 ? ('Sobre "' + tit + '": ' + q0) : ('Explica "' + tit + '" con detalle');
   $('mb').hidden = false;
   setTimeout(() => $('mb-q').focus(), 30);
 }
