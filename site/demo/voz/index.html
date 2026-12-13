@@ -58,10 +58,12 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
     <select id="motorvoz" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
       padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none">
-      <option value="ecos">voz del ecosistema (mp3)</option>
-      <option value="navegador">voz del navegador (sin red)</option>
+      <option value="navegador">voz del navegador (sin red, al instante)</option>
+      <option value="ecos">voz del ecosistema (mp3, ~1 s de latencia)</option>
       <option value="silencio">sin voz</option>
     </select>
+    <select id="voznav" title="voz del navegador" style="background:#0d0d14;border:1px solid var(--line);
+      border-radius:8px;padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none"></select>
     <select id="voceco" title="voz del TTS del ecosistema" style="background:#0d0d14;border:1px solid var(--line);
       border-radius:8px;padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none"></select>
   </div>
@@ -108,7 +110,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const RESP = $('resp'), META = $('meta'), NL = String.fromCharCode(10);
-let motorVoz = 'ecos';   // se cablea más abajo; declarado aquí o es ReferenceError (TDZ)
+let motorVoz = 'navegador';   // mp3 descartado por latencia (13-dic): sintetiza+descarga+decodifica ANTES de sonar
 /* Todo lo de voz se declara ARRIBA: el cableado de la interfaz corre antes que el
    bloque del TTS, y una 'let' posterior es TDZ (Cannot access before init).      */
 /* Estado del motor de voz: TODO arriba, junto al cableado de la interfaz.     */
@@ -116,6 +118,8 @@ let ttsReal = true;      // mp3 del ecosistema disponible
 let fallosTTS = 0;       // 3 seguidos -> se deja el mp3 por esta sesion
 let motivoTTS = '';      // por que se cayo al navegador
 let motorUsado = '';     // 'mp3' | 'navegador' | ''
+let motorCaliente = false;               // el calentamiento del TTS va UNA vez por sesión
+let vozNav = (() => { try { return localStorage.getItem('lw_voz_nav') || ''; } catch { return ''; } })();
 let vozUsada = '';       // voz del TTS que habló (mp3)
 
 const VOCES = ['nestor', 'carina', 'aquila'];
@@ -235,8 +239,32 @@ $('voceco').onchange = () => {
   cacheTTS.clear();                       // el mismo texto suena distinto con otra voz
   $('meta').textContent = 'voz del ecosistema: ' + vozEco;
 };
-// el selector de voz del ecosistema no pinta nada con la voz del navegador
-function estadoVoceco() { $('voceco').style.display = motorVoz === 'ecos' ? '' : 'none'; }
+// cada motor tiene su selector: el del navegador con la voz del navegador
+function rellenarVocesNav() {
+  const sel = $('voznav');
+  if (!sel) return;
+  const vs = vocesEspanolas();
+  const actual = (vozEspanola() || {}).name || '';
+  sel.innerHTML = '';
+  for (const v of vs) {
+    const o = document.createElement('option');
+    o.value = v.name; o.textContent = v.name.replace(/^Microsoft /, '');
+    sel.appendChild(o);
+  }
+  if (actual && vs.some((v) => v.name === actual)) sel.value = actual;
+}
+function estadoVoceco() {
+  const esEcos = motorVoz === 'ecos';
+  $('voceco').style.display = esEcos ? '' : 'none';
+  $('voznav').style.display = motorVoz === 'navegador' ? '' : 'none';
+}
+$('voznav').onchange = () => {
+  vozNav = $('voznav').value;
+  try { localStorage.setItem('lw_voz_nav', vozNav); } catch {}
+  hablar('Así suena esta voz. Uno, dos, tres.', 'neutral');
+};
+rellenarVocesNav();
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); rellenarVocesNav(); };
 estadoVoceco();
 $('motorvoz').value = motorVoz;
 $('motorvoz').onchange = () => {
@@ -516,9 +544,20 @@ let muletilla = 0;
 const conMuletilla = (t) => MULETILLAS[muletilla++ % MULETILLAS.length] + ' ' + t;
 const TONO_ES = { neutral: 'neutral', entusiasta: 'entusiasta', serio: 'serio', duda: 'duda' };
 
+/* La voz del navegador no se elige: venía la primera en español. En Windows hay
+   varias (Helena, Sabina, Google español…), y la buena no es la primera. */
+function vocesEspanolas() {
+  return (speechSynthesis.getVoices() || []).filter((v) => /^es/i.test(v.lang));
+}
 function vozEspanola() {
-  const vs = speechSynthesis.getVoices() || [];
-  return vs.find((v) => /^es[-_]ES/i.test(v.lang)) || vs.find((v) => /^es/i.test(v.lang));
+  const vs = vocesEspanolas();
+  if (vozNav) { const e = vs.find((v) => v.name === vozNav); if (e) return e; }
+  // preferencia: neural/natural > google > es-ES > cualquier español
+  return vs.find((v) => /natural|neural|premium/i.test(v.name))
+    || vs.find((v) => /google/i.test(v.name))
+    || vs.find((v) => /^es[-_]ES/i.test(v.lang))
+    || vs.find((v) => /^es[-_]MX/i.test(v.lang))
+    || vs[0];
 }
 if (window.speechSynthesis) {
   speechSynthesis.getVoices();
@@ -570,8 +609,11 @@ function hablarNavegador(texto, tono, opciones = {}) {
       speechSynthesis.speak(u);
     };
     if (opciones.encolar) { siguiente(); return; }
-    // calentamiento: una locución completa a volumen casi cero. Con un '.' de 2 ms
-    // el motor no llega a arrancar y la frase de verdad vuelve a cortarse.
+    // calentamiento UNA vez por sesión: una locución completa a volumen casi cero.
+    // Ojo: si se hace en cada respuesta, el habla no empieza hasta que termina y
+    // son ~1,5 s muertos por turno (medido en la demo el 13-dic).
+    if (motorCaliente) { siguiente(); return; }
+    motorCaliente = true;
     const tibio = new SpeechSynthesisUtterance('Preparando la voz del motor.');
     tibio.lang = 'es-ES'; tibio.volume = 0.001; tibio.rate = 1;
     if (voz) tibio.voice = voz;
