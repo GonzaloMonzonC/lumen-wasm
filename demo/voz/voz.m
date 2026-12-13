@@ -83,9 +83,9 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
  ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.
- S LARGO=$G(^VOZ("largo")),FORMATO="Responde en espanol en 3 a 6 frases"
+ S LARGO=$G(^VOZ("largo")),FORMATO="Responde en espanol en 3 a 6 frases, en prosa seguida y sin titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:')"
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
- I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda (que es, como funciona, para que sirve, que limites tiene). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
+ I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo

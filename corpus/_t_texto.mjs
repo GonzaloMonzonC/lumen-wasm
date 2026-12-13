@@ -1,6 +1,6 @@
 // Banco de la limpieza de texto (lo que se pinta y lo que se pronuncia).
 // node _t_texto.mjs
-import { limpiarCitas, paraVoz } from '../demo/voz/texto.js';
+import { limpiarCitas, limpiarTodo, sinEtiquetas, paraVoz } from '../demo/voz/texto.js';
 
 let ok = 0, mal = 0;
 const prueba = (n, cond, extra = '') => { if (cond) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
@@ -29,6 +29,19 @@ const real = 'Cero: el software es MIT, sin suscripción, ni precio por token, n
   prueba('doble espacio colapsado', limpiarCitas('a  b') === 'a b');
   prueba('espacio antes de coma se limpia', limpiarCitas('texto [x/y#1] , sigue') === 'texto, sigue',
     JSON.stringify(limpiarCitas('texto [x/y#1] , sigue')));
+}
+
+// el caso real del hilo tecnico (14-dic): el modelo empieza con la etiqueta del apartado
+{
+  const real = 'Qué es. El digest recalculable es la segunda pieza del diseno. Cómo funciona. Cada nodo recalcula su estado.';
+  const l = sinEtiquetas(real);
+  prueba('quita «Qué es.» del principio', !/^Qué es\./.test(l), l.slice(0, 40));
+  prueba('quita «Cómo funciona.» de en medio', !/Cómo funciona\./.test(l), l.slice(0, 80));
+  prueba('no se come el texto', l.includes('El digest recalculable') && l.includes('Cada nodo recalcula'));
+  prueba('«En resumen:» se respeta',
+    sinEtiquetas('Mucho texto. En resumen: cero coste.') === 'Mucho texto. En resumen: cero coste.');
+  prueba('limpiarTodo hace las dos cosas', limpiarTodo('Qué es. Algo [a/b#2].') === 'Algo.',
+    JSON.stringify(limpiarTodo('Qué es. Algo [a/b#2].')));
 }
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');

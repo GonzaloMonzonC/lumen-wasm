@@ -213,7 +213,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 
 <script type="module">
 import { diffLineas, cuentaDiff, conContexto } from './diff.js';
-import { limpiarCitas, paraVoz } from './texto.js';
+import { limpiarTodo, paraVoz } from './texto.js';
 import { crearSelector } from './frases.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
@@ -1475,7 +1475,7 @@ $('va').onclick = async () => {
   } else {
     // el modelo copia el id del trozo («[architecture/faq-evaluadores#0]») y eso se
     // leeria en voz alta. Se quita antes de pintar y antes de hablar.
-    RESP.innerHTML = md(limpiarCitas(r.out));   // markdown seguro: se escapa el HTML primero
+    RESP.innerHTML = md(limpiarTodo(r.out));   // markdown seguro: se escapa el HTML primero
   }
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
