@@ -31,6 +31,11 @@ pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,mo
  padding:12px;margin:8px 0 0;font:12px/1.55 ui-monospace,Consolas,monospace;color:#cbd5e1;
  resize:vertical;white-space:pre;overflow:auto;outline:none}
 .nota{color:var(--dim);font-size:12.5px;margin-top:12px;max-width:820px}
+.mini{font:10px ui-monospace,monospace;padding:1px 6px;border-radius:6px;margin-left:8px;
+ background:#14141d;border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.mini:hover{border-color:var(--cyan);color:var(--cyan)}
+.foco{font:11px ui-monospace,monospace;color:var(--cyan);border:1px solid #22d3ee55;
+ border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0;cursor:pointer}
 </style></head><body>
 
 <h1>Pregúntale a la documentación, hablando</h1>
@@ -50,6 +55,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
       <input type="checkbox" id="usarLLM" checked> que redacte un modelo (cadena free)</label>
     <span class="chip" id="memchip">memoria: 0 turnos</span>
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
+    <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
   </div>
   <div id="eco" style="margin-top:8px"></div>
 </div>
@@ -59,6 +65,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
   <div id="resp">—</div>
   <div id="via"></div>
   <div id="citas"></div>
+  <div id="foco" style="margin-top:8px"></div>
   <div id="meta" class="nota"></div>
 </div>
 
@@ -119,6 +126,36 @@ function partirEco(oido, linea) {
 const partir = (oido) => (performance.now() - tFinVoz > ECO_VENTANA_MS)
   ? { eco: '', resto: oido, n: 0 } : partirEco(oido, lineaDicha);
 
+/* ── FOCO: documentos fijados por el usuario ───────────────────────────────────
+   Se guardan por slug (adr/adr-001...). Van los PRIMEROS en el prompt, así la
+   conversación sigue sobre ellos aunque la pregunta tire de todo el corpus.    */
+const FOCO_KEY = 'lw_voz_foco';
+let foco = (() => { try { return JSON.parse(localStorage.getItem(FOCO_KEY) || '[]'); } catch { return []; } })();
+let CORPUS = [];
+
+function guardarFoco() { localStorage.setItem(FOCO_KEY, JSON.stringify(foco)); pintarFoco(); }
+function pintarFoco() {
+  const el = $('foco');
+  if (!el) return;
+  if (!foco.length) { el.innerHTML = '<span class="chip">sin foco: se busca en todo el corpus</span>'; return; }
+  el.innerHTML = '<span class="chip on">en foco (' + foco.length + ')</span>' +
+    foco.map((f) => '<span class="foco" data-quitar="' + f + '" title="quitarlo del foco">' +
+      f.split('/').pop().replace('.html', '') + ' ✕</span>').join('');
+  for (const b of el.querySelectorAll('[data-quitar]')) {
+    b.onclick = () => { foco = foco.filter((x) => x !== b.dataset.quitar); guardarFoco(); };
+  }
+}
+function textoFoco() {
+  if (!foco.length) return { txt: '', n: 0 };
+  const partes = [];
+  for (const slug of foco) {
+    const docs = CORPUS.filter((d) => d.id.split('#')[0] === slug).slice(0, 2);
+    if (!docs.length) continue;
+    partes.push('[' + slug + '] ' + docs.map((d) => d.x).join(' ').slice(0, 700));
+  }
+  return { txt: partes.join(NL + NL).slice(0, 1500), n: partes.length };
+}
+
 /* ── memoria de la conversación (sobrevive a la recarga) ───────────────────── */
 const MEM_KEY = 'lw_voz_mem';
 function leerMemoria() {
@@ -141,6 +178,10 @@ function pintarMemoria(m) {
 }
 $('borrar').onclick = () => { localStorage.removeItem(MEM_KEY); pintarMemoria({ hist: '', turno: 0 }); $('ctx').textContent = '—'; };
 pintarMemoria(leerMemoria());
+pintarFoco();
+const qsF = new URLSearchParams(location.search).get('foco');
+if (qsF) { foco = qsF.split(',').filter(Boolean); guardarFoco(); }
+$('probadvoz').onclick = () => hablar('Uno, dos, tres. Esta es la voz del motor, frase a frase.', 'entusiasta');
 
 /* ── motor y corpus ────────────────────────────────────────────────────────── */
 let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms: 0 };
@@ -148,6 +189,7 @@ try {
   const t0 = performance.now();
   const datos = await (await fetch('../rag/corpus.json')).json();
   for (const d of datos.docs) porId.set(d.id, d);
+  CORPUS = datos.docs;
   base = datos.docs.map((d) => ({ ns: 'RAG', subs: ['doc', d.id, 'texto'], value: d.x }));
   rutina = await (await fetch('./voz.m')).text();
   CARGA = { trozos: datos.docs.length, docs: new Set(datos.docs.map((d) => d.url)).size, ms: performance.now() - t0 };
@@ -249,17 +291,19 @@ if (window.speechSynthesis) {
   speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 }
 
-function hablar(texto, tono) {
-  lineaDicha = texto;
+/* Chrome se come la primera sílaba de la primera locución. El remedio que
+   funciona es que la PRIMERA locución sea una tirita de usar y tirar: el motor
+   ya ha sintetizado algo, y la frase de verdad entra detrás sin corte.          */
+function hablar(texto, tono, opciones = {}) {
+  lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + texto;
   const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
   try {
-    speechSynthesis.cancel();
-    // Chrome se come el arranque si se habla justo tras cancel(): por eso el retardo.
+    if (!opciones.encolar) speechSynthesis.cancel();
     const frases = texto.match(/[^.!?…]+[.!?…]*/g) || [texto];
     const voz = vozEspanola();
     let i = 0;
     const siguiente = () => {
-      if (i >= frases.length) { hablando = false; tFinVoz = performance.now(); return; }
+      if (i >= frases.length) { hablando = recitando() > 0; if (!hablando) tFinVoz = performance.now(); return; }
       const u = new SpeechSynthesisUtterance(frases[i++].trim());
       u.lang = 'es-ES'; u.rate = t.rate; u.pitch = t.pitch; u.volume = 1;
       if (voz) u.voice = voz;
@@ -267,10 +311,29 @@ function hablar(texto, tono) {
       hablando = true;
       speechSynthesis.speak(u);
     };
-    setTimeout(siguiente, 200);
+    if (opciones.encolar) { siguiente(); return; }
+    const tibio = new SpeechSynthesisUtterance('.');
+    tibio.lang = 'es-ES'; tibio.volume = 0.01; tibio.rate = 2;
+    if (voz) tibio.voice = voz;
+    tibio.onend = () => siguiente();
+    speechSynthesis.speak(tibio);
     tFinVoz = performance.now();
   } catch { /* sin voz: queda el texto */ }
 }
+const recitando = () => (window.speechSynthesis && speechSynthesis.speaking) ? 1 : 0;
+
+/* Rellenos de espera: frases cortas y dichas al instante, sin red ni modelo.
+   Un relleno NUNCA puede sonar a respuesta: son de forma, no de contenido, y
+   si la respuesta llega antes de terminar, se encola detrás sin cortarlo.      */
+const RELLENOS = [
+  'Déjame mirarlo.',
+  'Voy a ello.',
+  'Un momento, lo busco en la documentación.',
+  'A ver qué dicen los documentos.',
+  'Lo consulto y te digo.',
+];
+let turno = 0;
+const relleno = () => RELLENOS[turno++ % RELLENOS.length];
 
 /* ── ejecutar la rutina en el motor ────────────────────────────────────────── */
 function esGenerica(q) {
@@ -285,10 +348,13 @@ async function ejecutar(entrada, opciones = {}) {
   const m = await instancia();
   const comp = m.m_compile('D ^VOZ');
   const mem = opciones.memoria || leerMemoria();
+  const focoTxt = textoFoco();
   const globals = [...base,
     { ns: 'VOZ', subs: ['in'], value: entrada },
     { ns: 'VOZ', subs: ['gen'], value: esGenerica(entrada) ? '1' : '0' },
     { ns: 'VOZ', subs: ['hist'], value: String(mem.hist || '') },
+    { ns: 'VOZ', subs: ['focotxt'], value: focoTxt.txt },
+    { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
     { ns: 'VOZ', subs: ['turno'], value: String(mem.turno || 0) }];
   const prompts = [];
   let tLLM = 0;
@@ -320,8 +386,11 @@ function citar(ctx) {
   return ids.filter((i) => (vistos.has(i.split('#')[0]) ? false : (vistos.add(i.split('#')[0]), true)))
     .map((id) => {
       const d = porId.get(id);
-      return d ? '<a class="cita" href="' + d.url + '" target="_blank" rel="noopener"><b>' + d.t + '</b> · ' + id + '</a>'
-               : '<span class="cita"><b>' + id + '</b></span>';
+      if (!d) return '<span class="cita"><b>' + id + '</b></span>';
+      const slug = id.split('#')[0];
+      const dentro = foco.includes(slug);
+      return '<span class="cita"><a href="' + d.url + '" target="_blank" rel="noopener"><b>' + d.t + '</b></a> · ' + id +
+        '<button class="mini" data-foco="' + slug + '">' + (dentro ? '− quitar del foco' : '+ hablar de esto') + '</button></span>';
     }).join('');
 }
 
@@ -336,18 +405,33 @@ $('va').onclick = async () => {
   const entrada = p.resto.trim();
   if (!entrada) { RESP.textContent = '(solo he oído mi propia voz)'; return; }
   RESP.innerHTML = '<span class="chip">pensando…</span>';
+  const conVoz = $('usarLLM').checked;
+  if (conVoz) hablar(relleno(), 'neutral');
+  // si tarda, otro aviso encolado (forma, no contenido)
+  const tardio = setTimeout(() => {
+    if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) hablar('Sigo mirando.', 'neutral', { encolar: true });
+  }, 2600);
   const r = await ejecutar(entrada);
-  const etiqueta = { regla: 'la regla, sin modelo', 'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
+  clearTimeout(tardio);
+  const etiqueta = { regla: 'la regla, sin modelo', 'foco+modelo': 'foco + modelo',
+    'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
     'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados' }[r.via] || r.via || '?';
   RESP.textContent = r.error ? 'M: ' + r.error : (r.out || '(sin respuesta)');
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>';
   $('citas').innerHTML = citar(r.ctx);
+  for (const b of $('citas').querySelectorAll('[data-foco]')) {
+    b.onclick = () => {
+      const slug = b.dataset.foco;
+      foco = foco.includes(slug) ? foco.filter((x) => x !== slug) : [...foco, slug];
+      guardarFoco(); b.textContent = foco.includes(slug) ? '− quitar del foco' : '+ hablar de esto';
+    };
+  }
   $('ctx').textContent = r.ctx || '—';
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
     llamadas + ' llamada(s) · memoria ' + leerMemoria().turno + ' turno(s)';
-  if (r.out) hablar(r.out, r.tono);
+  if (r.out) hablar(r.out, r.tono, { encolar: conVoz && recitando() > 0 });
 };
 
 /* ── asistente: pide un cambio de la rutina y la propone (validada) ────────── */
