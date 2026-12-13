@@ -84,8 +84,31 @@ def main() -> int:
         titulo = re.sub(r"[*_`◆]", "", m.group(1)).strip() if m else rel
         titulo = titulo[:90]
         s = slug(rel)
+        # Un indice o un README troceado es una lista de rutas, no contenido:
+        # gana BM25 por repetir nombres de fichero y arruina la respuesta.
+        def sopa(t: str) -> bool:
+            return t.count(".md") >= 5 or t.count("]( ") >= 5
+
         for i, t in enumerate(trozos(texto)):
-            docs.append({"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo, "x": t})
+            if sopa(t):
+                continue
+            # El titulo va DENTRO del texto indexado: para una pregunta generica
+            # ("hablame de Lumen") la unica senal util es el titulo del documento;
+            # "lumen" aparece en todos y su IDF no discrimina nada.
+            docs.append({"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo,
+                         "x": (titulo + ". " + t) if i == 0 else t})
+    # Trozo "mapa": el INDEX de la documentacion. Una pregunta general ("hablame
+    # de Lumen") no es una busqueda: con esto el modelo puede decir que cubre la
+    # documentacion en vez de inventar o rendirse.
+    for nombre in ("INDEX_ES.md", "INDEX.md"):
+        fmapa = raiz / nombre
+        if fmapa.exists():
+            limpio = limpia(fmapa.read_text(encoding="utf-8", errors="replace"))
+            docs.append({"id": "mapa#0", "url": BASE_DOCS + "/",
+                         "t": "Mapa de la documentacion de LUMEN",
+                         "x": ("Mapa de la documentacion de LUMEN. " + limpio)[:1600]})
+            break
+
     destino = pathlib.Path(a.out)
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps({"docs": docs}, ensure_ascii=False),

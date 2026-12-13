@@ -28,8 +28,10 @@ button:hover{background:#22d3ee2e}button:disabled{opacity:.45;cursor:default}
 .cita b{color:var(--tx2,#d1d5db);font-weight:500}
 pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:#9ca3af}
 .nota{color:var(--dim);font-size:12.5px;margin-top:14px;max-width:800px}
-.codigo{background:#08080c;border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0 0;
- font:12px/1.55 ui-monospace,Consolas,monospace;color:#cbd5e1;overflow-x:auto;max-height:220px}
+.codigo{display:block;width:100%;background:#08080c;border:1px solid var(--line);border-radius:9px;
+ padding:12px;margin:8px 0 0;font:12px/1.55 ui-monospace,Consolas,monospace;color:#cbd5e1;
+ resize:vertical;white-space:pre;overflow:auto;outline:none}
+.codigo:focus{border-color:var(--cyan)}
 </style></head><body>
 
 <h1>Pregúntale a la documentación, hablando</h1>
@@ -67,7 +69,8 @@ El micrófono, el altavoz y el modelo los pone la página; el wasm no toca ningu
 
 <div class="card">
   <span class="tag">la rutina M que decide (demo/voz/voz.m)</span>
-  <div class="codigo" id="rutina">cargando…</div>
+  <textarea class="codigo" id="rutina" spellcheck="false" rows="16"></textarea>
+  <p class="nota" style="margin-top:8px"><button id="restaurar" style="font-size:12px;padding:6px 11px">restaurar la de fábrica</button> <span id="avisoEdit" style="color:var(--amber);display:none"> · editada (se usa tal cual)</span></p>
   <p class="nota">El motor hace la búsqueda (<code>rag:query</code>) y arma el contexto; el host solo
   pone micro, altavoz y modelo. Sin modelo, lo que ha encontrado lo dice igual.</p>
 </div>
@@ -127,7 +130,12 @@ try {
   rutina = await (await fetch("./voz.m")).text();
   CARGA.ok = true; CARGA.trozos = datos.docs.length;
   CARGA.docs = new Set(datos.docs.map((d) => d.url)).size; CARGA.ms = performance.now() - t0;
-  $("rutina").textContent = rutina.split(String.fromCharCode(10)).slice(0, 14).join(String.fromCharCode(10));
+  $("rutina").value = rutina;   // editable: saltos de línea de verdad
+  const ORIGINAL = rutina;
+  $("rutina").addEventListener("input", () => {
+    $("avisoEdit").style.display = $("rutina").value === ORIGINAL ? "none" : "inline";
+  });
+  $("restaurar").onclick = () => { $("rutina").value = ORIGINAL; $("avisoEdit").style.display = "none"; };
   META.textContent = `${CARGA.trozos} trozos de ${CARGA.docs} documentos cargados en ${CARGA.ms.toFixed(0)} ms`;
 } catch (e) {
   CARGA.error = String(e);
@@ -200,7 +208,9 @@ async function unModelo(modelo, prompt) {
 async function ejecutar(entrada) {
   const m = await instancia();
   const comp = m.m_compile("D ^VOZ");
-  const globals = [...globalsBase, { ns: "VOZ", subs: ["in"], value: entrada }];
+  const globals = [...globalsBase,
+    { ns: "VOZ", subs: ["in"], value: entrada },
+    { ns: "VOZ", subs: ["gen"], value: esGenerica(entrada) ? "1" : "0" }];
   let tRag = 0, tLLM = 0, pasos = 0;
   const llm_cb = async (id, prov, model, prompt) => {
     pasos++;
@@ -210,7 +220,7 @@ async function ejecutar(entrada) {
   };
   const t0 = performance.now();
   const r = JSON.parse(await m.m_execute_async(
-    comp, JSON.stringify(globals), JSON.stringify({ VOZ: rutina }),
+    comp, JSON.stringify(globals), JSON.stringify({ VOZ: $("rutina").value }),
     $("usarLLM").checked ? llm_cb : null, null));
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === "VOZ" && g.subs?.[0] === k) || {}).value ?? "";
@@ -218,6 +228,17 @@ async function ejecutar(entrada) {
 }
 
 /* pintar */
+/* "háblame de Lumen" no es una búsqueda: es un resumen. Se marca para que la
+   rutina use el MAPA de la documentación en vez de trozos sueltos.            */
+const VACIAS = new Set(["oye", "hablame", "cuentame", "dime", "explica", "explicame", "resume",
+  "de", "del", "la", "el", "los", "las", "un", "una", "unos", "unas", "que", "es", "son",
+  "sobre", "en", "para", "por", "y", "o", "me", "mi", "tu", "lo", "al", "como", "algo",
+  "cosas", "tema", "esto", "eso", "hay", "esta", "este"]);
+function esGenerica(q) {
+  const w = palabras(q).filter((x) => !VACIAS.has(x));
+  return w.length < 2;
+}
+
 function citar(ctx) {
   const ids = [];
   for (const linea of String(ctx || "").split(String.fromCharCode(10))) {
@@ -236,13 +257,25 @@ function citar(ctx) {
 function hablar(texto) {
   lineaDicha = texto;
   try {
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang = "es-ES";
-    u.onend = () => { tFinVoz = performance.now(); };
+    // Chrome corta el arranque si se habla justo después de cancel(); por eso el
+    // retardo. Y la voz hay que elegirla explícitamente: con la lista vacía
+    // (getVoices() aún sin cargar) se pierden las primeras sílabas.
     speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-    tFinVoz = performance.now();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "es-ES"; u.rate = 1; u.volume = 1;
+    const voces = speechSynthesis.getVoices();
+    const es = voces.find((v) => /^es[-_]ES/i.test(v.lang)) ||
+               voces.find((v) => /^es/i.test(v.lang));
+    if (es) u.voice = es;
+    u.onend = () => { tFinVoz = performance.now(); };
+    setTimeout(() => { speechSynthesis.speak(u); tFinVoz = performance.now(); }, 200);
   } catch { /* sin voz: queda el texto */ }
+}
+
+// que el navegador cargue las voces ANTES de la primera respuesta
+if (window.speechSynthesis) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 }
 
 $("va").onclick = async () => {
@@ -261,7 +294,8 @@ $("va").onclick = async () => {
   }
   OUT_RESP.innerHTML = '<span class="chip">pensando…</span>';
   const r = await ejecutar(entrada);
-  const etiqueta = { regla: "la regla, sin modelo", "rag+modelo": "rag + modelo",
+  const etiqueta = { regla: "la regla, sin modelo", "mapa+modelo": "mapa + modelo",
+    "rag+modelo": "rag + modelo",
     "rag-sin-modelo": "rag, sin modelo", "rag-vacio": "sin resultados" }[r.via] || r.via || "?";
   OUT_RESP.textContent = r.error ? "M: " + r.error : (r.out || "(sin respuesta)");
   $("via").innerHTML = `<span class="chip on">${etiqueta}</span>` +

@@ -42,6 +42,7 @@ async function pregunta(q, respuestaModelo) {
 }
 
 const casos = [
+  ['hablame de Lumen', (p) => 'RESUMEN: ' + p.slice(0,40)],
   ['precio del envio', () => 'no deberia llamarse'],
   ['como se detecta una replica divergente', (p) => 'MOCK: ' + (p.includes('[adr') || p.includes('[') ? 'con-contexto' : 'sin-contexto')],
   ['que es el digest recalculable', () => null],   // modelo caido
