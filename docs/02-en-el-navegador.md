@@ -63,6 +63,8 @@ for (let it = 0; it < 30; it++) {
 | **El formato es `"1^" + texto`** | sin el `1^`, M recibe basura; y si no hubo respuesta hay que inyectar `"1^NADA"`, no cadena vacía |
 | **`state` hay que devolverlo tal cual** | si no se pasa, el motor reejecuta desde el principio (o falla) |
 | **Tope de iteraciones** | un yield que nadie resuelve cuelga la página en bucle infinito |
+| **`m_llm_pending()` vacía la cola** | pedirla dos veces en la misma vuelta **pierde el job**: se pide una vez y se guarda |
+| **Reanudar sobre un módulo ya usado** | con `estado=""` el motor reproduce el estado final de la vez anterior en vez de ejecutar: cada ejecución nueva necesita instancia nueva (~11 ms) |
 | **Distinguir «el modelo respondió» de «se cayó»** | una caída disfrazada de respuesta es peor que un fallo declarado: cuenta las llamadas, los fallbacks y el modo sin red por separado |
 
 Ese último punto es una decisión de producto, no de código: la regla debe seguir

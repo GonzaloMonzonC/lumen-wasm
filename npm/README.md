@@ -48,9 +48,40 @@ r.digest     // "75be…"  ← huella del estado, reproducible
 | `motor.ejecutarCompilado(bytecode, globals)` | igual, sin recompilar |
 | `motor.digest(globals)` | digest canónico v1 de un estado |
 | `motor.version()` | versión del motor |
+| `resolverYields(bytecode, globals, {llamarLLM})` | ejecuta un programa que pide turno (`$DEVICE("llm:call")`), llama al modelo y reanuda. Sin `llamarLLM` no toca la red |
 
 `globals` es un array `[{ns, subs, value}]`. Un objeto `{}` **no** vale: el motor
 espera una secuencia (`invalid type: map, expected a sequence`).
+
+## El motor pide, tú resuelves
+
+```js
+import { crearMotor, resolverYields } from "@gonzalomonzonc/lumen-wasm";
+
+const motor = await crearMotor();
+const r = await resolverYields(
+  motor.compilar('S ^x=$DEVICE("llm:call","resume esto") S ^t=$P(^x,"^",2) W ^t,!'),
+  [],
+  { llamarLLM: async (prompt) => (await fetch("/mi-endpoint", {
+      method: "POST", body: JSON.stringify({ prompt }) })).text() }
+);
+
+r.salida   // el texto del modelo ya dentro del flujo M
+r.stats    // {iteraciones, llamadas, fallbacks, apagado, sinResolver}
+```
+
+`stats` separa **respondió** (`llamadas`), **cayó** (`fallbacks`) y **estaba
+apagado** (`apagado`). Un fallo disfrazado de respuesta es peor que un fallo
+declarado.
+
+## Lo que descubrí midiendo (y está resuelto dentro)
+
+| Trampa | Qué pasaba |
+|---|---|
+| `m_llm_pending()` **vacía la cola** | llamarla dos veces pierde el job: se pide una vez y se guarda |
+| El device devuelve `"1^texto"` **entero** | el `1` es el estado; en M se parte con `$P(x,"^",2)` |
+| Reanudar sobre un módulo **ya usado** | con `estado=""` reproduce el estado final y no ejecuta: hace falta instancia nueva (~11 ms) |
+| Volcar globals **antes** de mirar `yielded` | si no, se pierden las escrituras de esa vuelta |
 
 ## Cómo sé que no me miente
 

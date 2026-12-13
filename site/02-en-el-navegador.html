@@ -215,6 +215,14 @@ for (let it = 0; it &lt; 30; it++) {
 <td>un yield que nadie resuelve cuelga la página en bucle infinito</td>
 </tr>
 <tr>
+<td><strong><code>m_llm_pending()</code> vacía la cola</strong></td>
+<td>pedirla dos veces en la misma vuelta <strong>pierde el job</strong>: se pide una vez y se guarda</td>
+</tr>
+<tr>
+<td><strong>Reanudar sobre un módulo ya usado</strong></td>
+<td>con <code>estado=""</code> el motor reproduce el estado final de la vez anterior en vez de ejecutar: cada ejecución nueva necesita instancia nueva (~11 ms)</td>
+</tr>
+<tr>
 <td><strong>Distinguir «el modelo respondió» de «se cayó»</strong></td>
 <td>una caída disfrazada de respuesta es peor que un fallo declarado: cuenta las llamadas, los fallbacks y el modo sin red por separado</td>
 </tr>

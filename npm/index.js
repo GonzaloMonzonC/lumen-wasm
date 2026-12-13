@@ -16,6 +16,25 @@ const VERSION_DIGEST = "v1";
 const SIG = 12;
 
 let _mod = null;
+let _n = 0;
+
+/* Instancia NUEVA. El motor guarda el estado de ejecución DENTRO del módulo:
+   reanudar sobre uno ya usado reproduce el estado final de la vez anterior en
+   lugar de ejecutar. Una ejecución = una instancia (medido: ~11 ms). */
+async function cargarFresco() {
+  _n++;
+  const mod = await import(`./pkg/lumen_mlight.js?n=${_n}`);
+  const esNode = typeof process !== "undefined" && process.versions && process.versions.node;
+  if (esNode) {
+    const { readFile } = await import("node:fs/promises");
+    const { fileURLToPath } = await import("node:url");
+    const bytes = await readFile(fileURLToPath(new URL("./pkg/lumen_mlight_bg.wasm", import.meta.url)));
+    await mod.default({ module_or_path: bytes });
+  } else {
+    await mod.default();
+  }
+  return mod;
+}
 
 async function cargar() {
   if (_mod) return _mod;
@@ -102,4 +121,70 @@ export async function crearMotor() {
     const c = mod.m_compile(codigo);
     return c instanceof Uint8Array ? c : new Uint8Array(c);
   }
+}
+
+/**
+ * Resuelve los yields de un programa: el motor pide (`llm:call`) y esta función
+ * llama a `llamarLLM(prompt)`, inyecta la respuesta y reanuda. Las cinco trampas
+ * del bucle ya están resueltas aquí:
+ *   1. volcar globals ANTES de mirar `yielded` (si no, se pierden las escrituras)
+ *   2. `m_llm_pending()` se llama UNA vez por vuelta: VACÍA la cola
+ *   3. se inyecta "1^"+texto, o "1^NADA" cuando no hay respuesta
+ *   4. el `state` se arrastra entre iteraciones
+ *   5. tope de iteraciones, y contadores separados (llamadas/fallbacks/apagado)
+ *
+ * Sin `llamarLLM` funciona en modo determinista: no toca la red, inyecta el
+ * valor por defecto y lo cuenta como `apagado` (no como fallo).
+ */
+export async function resolverYields(compilado, globals = [], opciones = {}) {
+  const mod = await cargarFresco();
+  const { llamarLLM, maxIteraciones = 30, porDefecto = "1^NADA", estado: estadoIni } = opciones;
+  const stats = { iteraciones: 0, llamadas: 0, fallbacks: 0, apagado: 0, sinResolver: 0 };
+
+  let g = globals || [];
+  // null = ejecución NUEVA. Con "" sobre un módulo ya usado, el motor
+  // reanuda el estado final de la vez anterior y no ejecuta nada.
+  let estado = estadoIni === undefined ? null : estadoIni;
+  let r = JSON.parse(mod.m_execute_resume(compilado, JSON.stringify(g), estado));
+
+  for (;;) {
+    if (r.error) break;
+    g = r.globals || g;              // (1) antes de mirar yielded
+    estado = r.state;
+    if (!r.yielded) break;
+    if (++stats.iteraciones > maxIteraciones) { stats.sinResolver++; break; }
+
+    const jobs = JSON.parse(mod.m_llm_pending());   // (2) una sola vez
+    if (!jobs.length) {
+      r = JSON.parse(mod.m_execute_resume(compilado, JSON.stringify(g), estado));
+      continue;
+    }
+
+    for (const [id, , , prompt] of jobs) {
+      let texto = "";
+      if (!llamarLLM) {
+        stats.apagado++;
+      } else {
+        try {
+          texto = await llamarLLM(String(prompt));
+          if (texto) stats.llamadas++; else stats.fallbacks++;
+        } catch {
+          texto = "";
+          stats.fallbacks++;
+        }
+      }
+      mod.m_llm_inject(id, texto ? "1^" + texto : porDefecto);
+    }
+    r = JSON.parse(mod.m_execute_resume(compilado, JSON.stringify(g), estado));
+  }
+
+  return {
+    ok: !r.error,
+    error: r.error || null,
+    salida: r.output || "",
+    globals: g,
+    estado,
+    stats,
+    digest: await digest(g),
+  };
 }
