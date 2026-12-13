@@ -50,6 +50,25 @@ def limpia(t: str) -> str:
     return re.sub(r"[ \t]+", " ", t).strip()
 
 
+# El device rag:query devuelve solo ~260 caracteres de cada trozo (medido el
+# 13-dic-2026): si el numero esta al final del trozo, se pierde y el modelo
+# contesta que no lo sabe aunque el documento lo diga. Se adelantan los datos
+# que YA estan en el trozo (no se inventa nada): fase 1 paso de 9/12 a 11/12.
+RE_DATO = re.compile(
+    r"(\d[\d.,]*\s*(?:ms|s|%|×|nodos|docs|documentos|devices|trozos|veces|MB|KB))|(\d+\s*×)|(×\s*\d+)",
+    re.I,
+)
+
+
+def datos_de(t: str, tope: int = 8) -> str:
+    vistos = []
+    for m in RE_DATO.finditer(t):
+        d = re.sub(r"\s+", " ", m.group(0)).strip()
+        if len(d) > 2 and d.lower() not in (v.lower() for v in vistos):
+            vistos.append(d)
+    return ("[datos: " + " · ".join(vistos[:tope]) + "] ") if vistos else ""
+
+
 def trozos(texto: str, tope: int = MAX) -> list[str]:
     parrafos = [p.strip() for p in re.split(r"\n\s*\n", texto) if p.strip()]
     salida, buf = [], ""
@@ -95,8 +114,13 @@ def main() -> int:
             # El titulo va DENTRO del texto indexado: para una pregunta generica
             # ("hablame de Lumen") la unica senal util es el titulo del documento;
             # "lumen" aparece en todos y su IDF no discrimina nada.
-            docs.append({"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo,
-                         "x": (titulo + ". " + t) if i == 0 else t})
+            cab = datos_de(t)
+            cuerpo = (titulo + ". " + cab + t) if i == 0 else (cab + t)
+            docs.append({"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo, "x": cuerpo})
+        # (probado y DESCARTADO: una "ficha" con todos los datos del documento por
+        # separado mejora la recuperacion pero el modelo MEZCLA las cifras — contesto
+        # "tarda 11 ms, 5,5 ms y 1.548 ms" —. Las cifras deben viajar con su etiqueta.)
+
     # Trozo "mapa": el INDEX de la documentacion. Una pregunta general ("hablame
     # de Lumen") no es una busqueda: con esto el modelo puede decir que cubre la
     # documentacion en vez de inventar o rendirse.
