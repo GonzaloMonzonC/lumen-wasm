@@ -252,10 +252,20 @@ const FREE_SES = 'https://cadences.pages.dev/api/session';
 const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
 let llamadas = 0;
 
+/* Con la red caída, `fetch` no falla: se queda hasta que Chrome lo aborta (~30 s)
+   y la demo se queda en «pensando…». Aquí se corta a los pocos segundos.       */
+async function fetchTimeout(url, opciones = {}, ms = 12000) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...opciones, signal: c.signal }); }
+  finally { clearTimeout(t); }
+}
+const esRed = (e) => /Failed to fetch|NetworkError|abort/i.test(String(e && e.message ? e.message : e));
+
 async function tokenSesion(forzar) {
   const g = (() => { try { return JSON.parse(localStorage.getItem('lw_ses') || 'null'); } catch { return null; } })();
   if (!forzar && g && g.exp > Date.now()) return g.token;
-  const r = await fetch(FREE_SES);
+  const r = await fetchTimeout(FREE_SES, {}, 8000);
   if (r.status === 403) throw new Error('la cadena free no admite este origen');
   if (!r.ok) throw new Error('sesión HTTP ' + r.status);
   const d = await r.json();
@@ -270,9 +280,9 @@ async function unModelo(modelo, prompt, maxTok) {
     messages: [{ role: 'user', content: prompt }],
     max_tokens: maxTok, temperature: 0.2, freeOnly: true,
   });
-  const pide = (t) => fetch(FREE_URL, {
+  const pide = (t) => fetchTimeout(FREE_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ECOS-Session': t }, body: cuerpo,
-  });
+  }, 15000);
   let r = await pide(tok);
   if (r.status === 401) { tok = await tokenSesion(true); r = await pide(tok); }
   if (r.status === 403) throw new Error('la cadena free no admite este origen');
@@ -291,7 +301,10 @@ async function cadenaFree(prompt, maxTok = 160) {
   let ultimo = '';
   for (const modelo of MODELOS) {
     try { return await unModelo(modelo, prompt, maxTok); }
-    catch (e) { ultimo = String(e && e.message ? e.message : e); }
+    catch (e) {
+      ultimo = String(e && e.message ? e.message : e);
+      if (esRed(e)) throw new Error('sin red: no se pudo llegar a la cadena free');
+    }
   }
   throw new Error(ultimo || 'ningún modelo respondió');
 }
@@ -468,11 +481,13 @@ async function ejecutar(entrada, opciones = {}) {
   const prompts = [];
   let tLLM = 0;
   const usar = opciones.usarLLM ?? $('usarLLM').checked;
+  let errorModelo = '';
   const cb = async (id, prov, model, prompt) => {
     prompts.push(String(prompt));
-    if (!usar) throw new Error('apagado');
+    if (!usar) return 'NADA';
     const t = performance.now();
     try { return await cadenaFree(String(prompt), 200); }
+    catch (e) { errorModelo = String(e && e.message ? e.message : e); return 'NADA'; }
     finally { tLLM += performance.now() - t; }
   };
   const t0 = performance.now();
@@ -481,7 +496,8 @@ async function ejecutar(entrada, opciones = {}) {
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
   guardarMemoria(r.globals);
-  return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), error: r.error, total, tLLM, prompts };
+  return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), error: r.error,
+    total, tLLM, prompts, errorModelo };
 }
 
 /* ── pintar ───────────────────────────────────────────────────────────────── */
@@ -520,7 +536,13 @@ $('va').onclick = async () => {
   const tardio = setTimeout(() => {
     if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) hablar('Sigo mirando.', 'neutral', { encolar: true, sinMuletilla: true });
   }, 2600);
-  const r = await ejecutar(entrada);
+  let r;
+  try { r = await ejecutar(entrada); }
+  catch (e) {
+    clearTimeout(tardio);
+    RESP.innerHTML = '<span class="chip bad">no se pudo ejecutar</span> ' + String(e.message || e);
+    META.textContent = ''; return;
+  }
   clearTimeout(tardio);
   const etiqueta = { regla: 'la regla, sin modelo', 'foco+modelo': 'foco + modelo',
     'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
@@ -528,7 +550,8 @@ $('va').onclick = async () => {
   RESP.textContent = r.error ? 'M: ' + r.error : (r.out || '(sin respuesta)');
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
-    '<span class="chip">' + r.prompts.length + ' llamada(s)</span>';
+    '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
+    (r.errorModelo ? '<span class="chip bad">' + r.errorModelo + '</span>' : '');
   $('citas').innerHTML = citar(r.ctx);
   for (const b of $('citas').querySelectorAll('[data-foco]')) {
     b.onclick = () => {
