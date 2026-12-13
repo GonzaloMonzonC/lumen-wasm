@@ -379,10 +379,12 @@ async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable
     { ns: 'VOZ', subs: ['focoslugs'], value: '' },
     { ns: 'VOZ', subs: ['intro'], value: '' }];
   const cb = async () => 'TONO: neutral' + NL + 'Respuesta de prueba del motor.';
+  // en la prueba en seco, si la rutina pregunta al usuario, se contesta solo
+  const cbUsuario = async (id, pregunta) => { respuestasSecas.push(String(pregunta || '')); return 'sí'; };
   const r = JSON.parse(await m.m_execute_async(
-    m.m_compile('D ^VOZ'), JSON.stringify(globals), JSON.stringify({ VOZ: textoRutina }), cb, null));
+    m.m_compile('D ^VOZ'), JSON.stringify(globals), JSON.stringify({ VOZ: textoRutina }), cb, cbUsuario));
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
-  return { out: v('out'), via: v('via'), ctx: v('ctx'), html: v('html'), error: r.error };
+  return { out: v('out'), via: v('via'), ctx: v('ctx'), html: v('html'), pregunta: respuestasSecas[0] || '', error: r.error };
 }
 try {
   const t0 = performance.now();
@@ -821,8 +823,14 @@ async function ejecutar(entrada, opciones = {}) {
     finally { tLLM += performance.now() - t; }
   };
   const t0 = performance.now();
+  /* Si la rutina pregunta, se abre el modal y se ESPERA (el motor cede aquí).
+     Así una rutina puede tener varios pasos: llm, pregunta, llm, pregunta…      */
+  const cbUsuario = async (id, pregunta) => {
+    const r = await preguntarUsuario(pregunta, { sub: 'La rutina ha parado aquí y espera tu respuesta.' });
+    return String(r || '');
+  };
   const r = JSON.parse(await m.m_execute_async(
-    comp, JSON.stringify(globals), JSON.stringify({ VOZ: $('rutina').value }), cb, null));
+    comp, JSON.stringify(globals), JSON.stringify({ VOZ: $('rutina').value }), cb, cbUsuario));
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
   guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
@@ -851,6 +859,25 @@ function temasDe(slug) {
 /* msgbox para preguntar SOBRE UN DOCUMENTO (patrón de ecos: velo + caja).
    La pregunta anterior viene puesta y los temas del documento están a un clic.  */
 let mbSlug = '';
+let mbResolver = null;   // cuando la RUTINA pregunta ($DEVICE("user:ask")) 
+
+/* La rutina puede preguntar al usuario a mitad de su flujo:
+     S EDAD=$DEVICE("user:ask","¿Cuántos años tienes?")
+   El motor cede y espera aquí. Devuelve una Promise<string>.                    */
+function preguntarUsuario(pregunta, opciones = {}) {
+  return new Promise((resolve) => {
+    mbResolver = resolve;
+    mbSlug = '';
+    $('mb-titulo').textContent = String(pregunta || 'La rutina te pregunta');
+    $('mb-sub').textContent = opciones.sub || 'La rutina ha parado aquí y espera tu respuesta.';
+    $('mb-temas').innerHTML = (opciones.temas || []).map((t) =>
+      '<button class="mini" data-mb="' + String(t).replace(/"/g, '&quot;') + '">' + t + '</button>').join(' ');
+    $('mb-q').value = opciones.valor || '';
+    $('mb').hidden = false;
+    setTimeout(() => $('mb-q').focus(), 30);
+  });
+}
+
 function abrirMsgbox(slug) {
   mbSlug = slug;
   const d = porId.get(slug + '#0') || porId.get(slug);
@@ -864,20 +891,33 @@ function abrirMsgbox(slug) {
   $('mb').hidden = false;
   setTimeout(() => $('mb-q').focus(), 30);
 }
-function cerrarMsgbox() { $('mb').hidden = true; }
+function cerrarMsgbox(valor) {
+  $('mb').hidden = true;
+  if (mbResolver) { const r = mbResolver; mbResolver = null; r(valor === undefined ? '' : valor); }
+}
 
-$('mb-no').onclick = cerrarMsgbox;
-$('mb').addEventListener('click', (e) => { if (e.target === $('mb')) cerrarMsgbox(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('mb').hidden) cerrarMsgbox(); });
+$('mb-no').onclick = () => cerrarMsgbox('');
+$('mb').addEventListener('click', (e) => { if (e.target === $('mb')) cerrarMsgbox(''); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('mb').hidden) cerrarMsgbox(''); });
 $('mb-ok').onclick = () => {
   const q = ($('mb-q').value || '').trim();
-  if (!q) return;
+  if (mbResolver) {            // respuesta PARA LA RUTINA (puede ir vacía)
+    cerrarMsgbox(q);
+    return;
+  }
+  if (!q) return;              // preguntar sobre un documento
   if (mbSlug && !foco.includes(mbSlug)) foco.push(mbSlug);
   guardarFoco();
   cerrarMsgbox();
   $('dicho').value = q;
   $('va').click();
 };
+// Enter contesta; los "temas" del documento rellenan el campo
+$('mb-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('mb-ok').click(); } });
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-mb]');
+  if (t) { $('mb-q').value = t.getAttribute('data-mb'); $('mb-q').focus(); }
+});
 
 /* un clic en los botones de los trozos o en los temas sugeridos */
 document.addEventListener('click', (ev) => {
@@ -1036,6 +1076,7 @@ const INGREDIENTES = [
 const OPCIONALES = [
   { re: /\^VOZ\("notaNueva"\)/, nombre: 'dejar una nota de lo aprendido (^VOZ("notaNueva"))' },
   { re: /\^VOZ\("html"\)/, nombre: 'poder devolver HTML para la pagina (^VOZ("html"))' },
+  { re: /user:ask/, nombre: 'preguntar al usuario a mitad del flujo (user:ask)' },
 ];
 function faltanIngredientes(texto) {
   return INGREDIENTES.filter((i) => !i.re.test(texto)).map((i) => i.nombre);
@@ -1114,6 +1155,10 @@ $('proponer').onclick = async () => {
     'RECOMENDADO: si aprendes algo del turno, guárdalo con S ^VOZ("notaNueva")="lo aprendido"',
     '(el host lo conserva y te lo devuelve como ^VOZ("nota",1..n) en los siguientes turnos);',
     'úsalo para mejorar tus respuestas y para pensar antes de contestar.',
+    'PUEDES PREGUNTAR AL USUARIO a mitad del flujo: $DEVICE("user:ask","pregunta") cede el turno,',
+    'abre un modal y devuelve lo que escriba. Sirve para flujos de varios pasos (preguntar, pensar,',
+    'preguntar otra vez, responder). El motor deduplica la misma pregunta al reanudar, asi que no',
+    'se pregunta dos veces lo mismo.',
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
     'ANTES de la rutina, escribe UNA linea exactamente asi: NOMBRE: <nombre corto del perfil, 2-4 palabras>',
     'PETICION DEL USUARIO: ' + pedido,

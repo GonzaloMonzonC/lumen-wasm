@@ -6,6 +6,9 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ;           ^VOZ("focotxt") texto de los documentos EN FOCO (los pone el host)
  ;           ^VOZ("focon")   cuantos documentos hay en foco (para decirlo)
  ; Salida:   ^VOZ("out") · ^VOZ("tono") · ^VOZ("ctx") · ^VOZ("via")  (la memoria la guarda el host)
+ ; Opcional: ^VOZ("html") para una tabla, ^VOZ("notaNueva") para aprender,
+ ;           y $DEVICE("user:ask","pregunta") para PREGUNTAR al usuario a mitad de
+ ;           flujo (abre un modal y espera; el motor deduplica al reanudar).
  ;
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
