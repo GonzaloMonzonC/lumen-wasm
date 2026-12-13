@@ -78,7 +78,13 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <span class="chip" id="memchip">memoria: 0 turnos</span>
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
-    <select id="motorvoz" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
+    <label class="nota" style="display:block;margin:8px 0 2px">longitud de las respuestas</label>
+  <select id="largo">
+    <option value="extensa">extensa (8-12 frases, con apartados)</option>
+    <option value="normal">normal (3-6 frases)</option>
+    <option value="corta">corta (1-2 frases)</option>
+  </select>
+  <select id="motorvoz" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
       padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none">
       <option value="navegador">voz del navegador (sin red, al instante)</option>
       <option value="silencio">sin voz</option>
@@ -341,6 +347,11 @@ rellenarVocesNav();
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); rellenarVocesNav(); };
 estadoVoceco();
 $('motorvoz').value = motorVoz;
+$('largo').onchange = () => {
+  largo = $('largo').value;
+  try { localStorage.setItem(LARGO_KEY, largo); } catch {}
+  $('meta').textContent = 'longitud: ' + largo;
+};
 $('motorvoz').onchange = () => {
   motorVoz = $('motorvoz').value;
   localStorage.setItem('lw_voz_motor', motorVoz);
@@ -378,7 +389,8 @@ async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable
     { ns: 'VOZ', subs: ['focotxt'], value: '' },
     { ns: 'VOZ', subs: ['focon'], value: '0' },
     { ns: 'VOZ', subs: ['focoslugs'], value: '' },
-    { ns: 'VOZ', subs: ['intro'], value: '' }];
+    { ns: 'VOZ', subs: ['intro'], value: '' },
+    { ns: 'VOZ', subs: ['largo'], value: largo || 'normal' }];
   const cb = async () => 'TONO: neutral' + NL + 'Respuesta de prueba del motor.';
   // en la prueba en seco, si la rutina pregunta al usuario, se contesta solo
   const cbUsuario = async (id, pregunta) => { respuestasSecas.push(String(pregunta || '')); return 'sí'; };
@@ -447,7 +459,11 @@ async function pideApi(ruta, opciones, ms) {
 }
 const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
 let llamadas = 0;
-let ultimaPregunta = '';   // para «Pregunta sobre esto»
+let ultimaPregunta = '';
+/* Longitud de la respuesta: la pide el usuario y la rutina la traduce a formato.
+   Se guarda en el navegador para no elegirla en cada visita.                    */
+const LARGO_KEY = 'lw_largo';
+let largo = (() => { try { return localStorage.getItem(LARGO_KEY) || 'extensa'; } catch { return 'extensa'; } })();   // para «Pregunta sobre esto»
 
 /* Con la red caída, `fetch` no falla: se queda hasta que Chrome lo aborta (~30 s)
    y la demo se queda en «pensando…». Aquí se corta a los pocos segundos.       */
@@ -808,6 +824,7 @@ async function ejecutar(entrada, opciones = {}) {
     { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
     { ns: 'VOZ', subs: ['focoslugs'], value: foco.join('|') },
     { ns: 'VOZ', subs: ['intro'], value: pidenIntro(entrada) ? introTxt : '' },
+    { ns: 'VOZ', subs: ['largo'], value: largo },
     { ns: 'VOZ', subs: ['nNotas'], value: String(leerNotas().length) },
     ...leerNotas().map((nota, i) => ({ ns: 'VOZ', subs: ['nota', String(i + 1)], value: nota })),
   ];
@@ -819,7 +836,8 @@ async function ejecutar(entrada, opciones = {}) {
     prompts.push(String(prompt));
     if (!usar) return 'NADA';
     const t = performance.now();
-    try { return await cadenaFree(String(prompt), 700); }   // 200 se quedaba corto: respuestas de dos frases
+    const tope = largo === 'extensa' ? 1400 : largo === 'corta' ? 400 : 800;
+    try { return await cadenaFree(String(prompt), tope); }
     catch (e) { errorModelo = String(e && e.message ? e.message : e); return 'NADA'; }
     finally { tLLM += performance.now() - t; }
   };
@@ -1039,6 +1057,7 @@ $('va').onclick = async () => {
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
+    '<span class="chip">' + largo + '</span>' +
     (motorVoz === 'ecos' ? '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' : '') +
     (r.aviso ? '<span class="chip amb">' + r.aviso + '</span>' : '') +
     '<span class="chip ' + (motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (motorUsado || '—') +
@@ -1430,6 +1449,7 @@ if (qs.get('test') === 'tts') {
   }
 }
 
+try { $('largo').value = largo; } catch {}
 setTimeout(calentarVozNavegador, 1200);
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { motorCaliente = false; calentarVozNavegador(); };
 

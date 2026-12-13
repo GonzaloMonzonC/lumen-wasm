@@ -13,7 +13,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
@@ -71,8 +71,13 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . I HH>=(NT-1) S ESC=1
  . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  ; --- 3) el prompt: foco primero, luego memoria y trozos
- S P="Responde en espanol, con detalle y en condiciones: 3 a 6 frases si la pregunta lo pide, o una lista breve si son pasos. Usa los TROZOS: di que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. Solo si los TROZOS no tienen NADA que ver con la pregunta, escribe exactamente: Eso no esta documentado. No inventes cifras ni expliques siglas que no aparezcan."
- I GEN S P="El usuario pregunta en general. Responde en dos frases con el DOCUMENTO DE ENTRADA y el MAPA, e invítale a preguntar por una seccion concreta."
+ ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
+ ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.
+ S LARGO=$G(^VOZ("largo")),FORMATO="Responde en espanol en 3 a 6 frases"
+ I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases, directo"
+ I LARGO="extensa" S FORMATO="Responde en espanol con detalle y de forma extensa: 8 a 12 frases, con una lista de puntos o apartados cortos si ayuda. Desarrolla que es, como funciona, para que sirve y que limites tiene"
+ S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. Solo si los TROZOS no tienen NADA que ver con la pregunta, escribe exactamente: Eso no esta documentado. No inventes cifras ni expliques siglas que no aparezcan."
+ I GEN S P="El usuario pregunta en general. Responde con el DOCUMENTO DE ENTRADA y el MAPA ("_FORMATO_"), e invitale a preguntar por una seccion concreta."
  I F'="" S P=P_" El usuario ha puesto en FOCO estos documentos: BASE la respuesta en ellos (citalos por su titulo), desarrollala y usa los trozos solo para completar. Si el foco no cubre la pregunta, dilo en una frase."
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
  I $F($TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"),"TABLA")!($F($TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"),"COMPARATIVA"))!($F($TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"),"COMPARA")) S P=P_" El usuario pide comparar: responde SOLO con HTML minimo empezando por <table> (o <ul>), sin texto fuera del HTML y sin scripts."
@@ -95,7 +100,17 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; ($FIND y no '[' : el operador contiene no funciona en M-Light, da MUNDEF)
  I $F(X,"DOCUMENTOS EN FOCO")!($F(X,"TROZOS DEL RESTO"))!($F(X,"HISTORIAL DE LA CONVERSACION"))!($F(X,"QUE ES LUMEN (")) S X="NADA"
  I $F(X,"PREGUNTA:") S X="NADA"
+ ; si el modelo devuelve el prompt (le pasa al gratuito), UN reintento compacto:
+ ; sin instrucciones largas, solo pregunta + trozos. Es otro paso llm mas y el
+ ; motor deduplica, asi que no cuesta si no hace falta.
+ I X="NADA" D
+ . S P2="Responde solo a la pregunta usando estos trozos. "_FORMATO_". No repitas instrucciones. PREGUNTA:"_Q_" TROZOS:"_R
+ . S X=$DEVICE("llm:call",P2)
+ . I $E(X,1,2)="1^" S X=$P(X,"^",2)
+ . I $E(X,1,9)="LLM_ERROR" S X="NADA"
+ . I $F(X,"TROZOS:")!($F(X,"PREGUNTA:"))!($F(X,"No repitas instrucciones")) S X="NADA"
  I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util (ha devuelto el prompt). Abajo tienes los documentos que he encontrado.",^VOZ("via")="eco-del-prompt" Q
+ I $D(P2) S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
  ; --- 4) tono aparte de lo que se pronuncia
  ; El modelo escribe el tono como le da la gana: "TONO:", "Tono:", "tono :".
  ; Con $E(X,1,5)="TONO:" solo se quitaba en mayusculas exactas y el prefijo se
