@@ -1,5 +1,5 @@
 {
-  "name": "lumen-wasm",
+  "name": "@gonzalomonzonc/lumen-wasm",
   "version": "0.1.0",
   "description": "Motor de reglas determinista (intérprete M) en WebAssembly: mismo resultado que el motor nativo, verificado por digest.",
   "type": "module",
@@ -31,7 +31,14 @@
     "type": "git",
     "url": "git+https://github.com/GonzaloMonzonC/lumen-wasm.git"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=18"
+  },
+  "scripts": {
+    "publicar": "npm pack && npm publish --access public",
+    "probar": "node --input-type=module -e \"const m=await import('./index.js');const k=await m.crearMotor();const r=await k.ejecutar('S ^a=1+1 W \\\"ok \\\",^a,!');console.log(r.salida.trim(), r.digest.slice(0,12))\""
   }
 }

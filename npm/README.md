@@ -5,11 +5,11 @@ un nodo LUMEN, en tu proceso. El resultado es idéntico al del motor nativo,
 comprobado por **digest canónico**.
 
 ```bash
-npm install lumen-wasm
+npm install @gonzalomonzonc/lumen-wasm
 ```
 
 ```js
-import { crearMotor } from "lumen-wasm";
+import { crearMotor } from "@gonzalomonzonc/lumen-wasm";
 
 const motor = await crearMotor();
 
