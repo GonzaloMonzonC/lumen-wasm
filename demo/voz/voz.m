@@ -13,12 +13,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
- ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
- S I2=NT-3 S:I2<1 I2=1
- F HH=I2:1:NT D
- . S H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
+ ; (el historial se compone mas abajo, con PUNTUACION y tope de 4 turnos:
+ ; aqui se construia una primera version que se tiraba, y confundia al leerlo)
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
  ; espacio propio: lo que la rutina aprendio en turnos anteriores
  S NI=+$G(^VOZ("nNotas")),NN=""
@@ -26,7 +24,6 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I NI>0 D
  . F HH=I3:1:NI D
  . . S NN=NN_$C(10)_"- "_$G(^VOZ("nota",HH))
- ; vocabulario del dominio: sirve para separar "no esta documentado" de "charla"
  S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
  K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono"),^VOZ("aviso")
  I Q="" S ^VOZ("out")="No te he oido." Q
@@ -38,12 +35,15 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; mapa, R nunca estaria vacio y el chiste acababa en el modelo (y en su eco).
  S R=$DEVICE("rag:query",Q,,4,,0)
  ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
- ; No es lo mismo "me preguntas algo de LUMEN que no esta" que "me hablas de la
- ; vida". Antes las dos acababan en "Eso no esta documentado" (hasta una pregunta
- ; sobre insultos en mexicano). Ahora:
- ;   · si la pregunta usa vocabulario de LUMEN -> se dice que no esta y se ofrece
- ;   · si no -> CHARLA: otra llamada al modelo, sin trozos, avisando en la primera
- ;     frase de que eso no viene de la documentacion. via="charla-sin-docs".
+ ; Se probaron tres caminos y dos salieron mal (medido, 14-dic):
+ ;   · rama por vocabulario ("si dice lumen -> no esta documentado"): seca, y el
+ ;     modelo ademas confundia LUMEN con el microframework de PHP;
+ ;   · umbral de puntuacion 0.60: PEOR (27/47) — preguntas que SI tienen material
+ ;     ("cuanta ram necesita") se iban a "sin documentar";
+ ;   · lo que hay: UNA sola llamada con los trozos que haya, y el prompt autoriza
+ ;     a decir en una frase que eso no esta en la documentacion y a CONTESTAR
+ ;     despues por cuenta propia. 37/47 y todas contestan. La fase se marca
+ ;     SINDOC cuando no hubo trozos, para no anunciar "lo he encontrado" en falso.
  ; general: el mapa como material (ya sabemos que algo hay)
  I GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0),R=MAP
  S ^VOZ("ctx")=R
@@ -99,7 +99,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  S P=P_" PREGUNTA:"_Q
  ; marca de fase: la pagina la lee para decir en que estamos y la quita
- S X=$DEVICE("llm:call","[PASO:DOCS]"_P)
+ ; sin trozos NO se dice "lo he encontrado": la pagina anuncia la fase y mentia.
+ S PASO="DOCS"
+ I R="" S PASO="SINDOC"
+ S X=$DEVICE("llm:call","[PASO:"_PASO_"]"_P)
  ; Con llm_cb llega el texto pelado; con m_llm_inject, "1^texto"; si cae, "LLM_ERROR: ..."
  I $E(X,1,2)="1^" S X=$P(X,"^",2)
  I $E(X,1,9)="LLM_ERROR" S X="NADA"
@@ -118,7 +121,6 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . I $E(X,1,9)="LLM_ERROR" S X="NADA"
  . I $F(X,"TROZOS:")!($F(X,"PREGUNTA:"))!($F(X,"No repitas instrucciones")) S X="NADA"
  I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util (ha devuelto el prompt). Abajo tienes los documentos que he encontrado.",^VOZ("via")="eco-del-prompt" Q
- I $D(P2) S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
  ; el modelo gratuito a veces arranca repitiendo la etiqueta del prompt ("TROZOS:")
  I $E(X,1,7)="TROZOS:" S X=$P(X,":",2,99)
  I $E(X,1,9)="PREGUNTA:" S X=$P(X,":",2,99)

@@ -446,6 +446,19 @@ setTimeout(() => { try {
   speechSynthesis.speak(u);
 } catch { /* sin voz */ } }, 400);
 
+/* El cartel no servía de nada si nadie lo llama: la función existía y no se invocaba
+   (y el botón no tenía handler). Se prueba al cargar; si el navegador está bloqueado
+   aparece. El PRIMER gesto del usuario en cualquier sitio desbloquea —y como tiene que
+   hablar dentro del gesto, se dice una locución inaudible ahí mismo.               */
+setTimeout(() => { avisarSiMudo(); }, 900);
+const primerGesto = () => {
+  if (!vozDesbloqueada) activarVoz(true);
+  const c = $('avisoVoz'); if (c) c.style.display = 'none';
+};
+document.addEventListener('pointerdown', primerGesto, { once: true });
+document.addEventListener('keydown', primerGesto, { once: true });
+{ const bav = $('activarvoz'); if (bav) bav.onclick = () => activarVoz(false); }
+
 /* ── motor y corpus ────────────────────────────────────────────────────────── */
 let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms: 0 };
 
@@ -809,11 +822,11 @@ async function avisarSiMudo() {
   const caja = $('avisoVoz');
   if (caja) caja.style.display = 'block';
 }
-function activarVoz() {
+function activarVoz(silencioso) {
   // tiene que hablar DENTRO del gesto: si se aplaza, el navegador lo vuelve a bloquear
   try {
-    const u = new SpeechSynthesisUtterance('Voz activada.');
-    u.volume = 0.001; u.rate = 1;
+    const u = new SpeechSynthesisUtterance(silencioso ? '.' : 'Voz activada.');
+    u.volume = 0.001; u.rate = silencioso ? 2 : 1;   /* volumen 0 lo ignoran algunos navegadores */
     u.onstart = () => { vozDesbloqueada = true; };
     speechSynthesis.speak(u);
   } catch {}
@@ -1066,7 +1079,7 @@ async function ejecutar(entrada, opciones = {}) {
      datos personales). Es lo que después dice QUÉ documentar: se lee lo que la gente
      pregunta de verdad, no lo que uno imagina.                                    */
   { const via = String(v('via'));
-    if (via === 'fuera-del-corpus' || via === 'charla-sin-docs') {
+    if (via === 'sin-documentar' || via === 'fuera-del-corpus' || via === 'charla-sin-docs') {
       fetch(WORKER_LLM + '/log', {
         method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'application/json' },
@@ -1262,7 +1275,8 @@ $('va').onclick = async () => {
   clearTimeout(tardio);
   const etiqueta = { regla: 'la regla, sin modelo', 'foco+modelo': 'foco + modelo',
     'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
-    'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados' }[r.via] || r.via || '?';
+    'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados',
+    'sin-documentar': 'sin documentación · a mi criterio' }[r.via] || r.via || '?';
   if (r.error) {
     RESP.textContent = 'M: ' + r.error;
   } else if (!String(r.out || '').trim()) {

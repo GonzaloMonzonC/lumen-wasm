@@ -94,6 +94,12 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
     <button id="pararvoz" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
+    <div id="avisoVoz" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid #f59e0b88;
+         border-radius:9px;background:#f59e0b14;font-size:12.5px;line-height:1.5">
+      🔈 <b>La voz está en silencio hasta que pulses algo</b> — el navegador no deja
+      reproducir audio sin un toque previo. <button id="activarvoz" class="mini"
+      style="margin-left:6px">activar la voz</button>
+    </div>
     <div class="fila" style="margin-top:8px">
       <label class="nota" for="largo" style="margin:0">longitud</label>
       <select id="largo" class="sel">
@@ -242,6 +248,11 @@ let vozNav = (() => { try { return localStorage.getItem('lw_voz_nav') || ''; } c
 let vozUsada = '';       // voz del TTS que habló (mp3)
 
 const VOCES = ['nestor', 'carina', 'aquila'];
+/* El navegador NO deja sonar hasta que el usuario toca algo (política de autoplay).
+   Antes de eso, la respuesta salía muda y parecía rota. Se avisa con un cartel y un
+   botón que desbloquea el audio de verdad (hablar en el gesto, no después).        */
+let vozDesbloqueada = false;
+let avisoVozVisto = false;
 let vozEco = (() => {
   const q = new URLSearchParams(location.search).get('voz');
   if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
@@ -434,6 +445,19 @@ setTimeout(() => { try {
   const v = vozEspanola(); if (v) u.voice = v;
   speechSynthesis.speak(u);
 } catch { /* sin voz */ } }, 400);
+
+/* El cartel no servía de nada si nadie lo llama: la función existía y no se invocaba
+   (y el botón no tenía handler). Se prueba al cargar; si el navegador está bloqueado
+   aparece. El PRIMER gesto del usuario en cualquier sitio desbloquea —y como tiene que
+   hablar dentro del gesto, se dice una locución inaudible ahí mismo.               */
+setTimeout(() => { avisarSiMudo(); }, 900);
+const primerGesto = () => {
+  if (!vozDesbloqueada) activarVoz(true);
+  const c = $('avisoVoz'); if (c) c.style.display = 'none';
+};
+document.addEventListener('pointerdown', primerGesto, { once: true });
+document.addEventListener('keydown', primerGesto, { once: true });
+{ const bav = $('activarvoz'); if (bav) bav.onclick = () => activarVoz(false); }
 
 /* ── motor y corpus ────────────────────────────────────────────────────────── */
 let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms: 0 };
@@ -773,6 +797,44 @@ function decirPaso(clave, forzar) {
   if (m) m.textContent = frase;
 }
 
+/* ¿Puede sonar ya? Se prueba con un susurro inaudible: si el motor no arranca en
+   700 ms es que está bloqueado por falta de gesto. No se usa el volumen 0 (algunos
+   navegadores lo ignoran); se dice un punto y se corta.                          */
+function probarAudio() {
+  if (vozDesbloqueada) return Promise.resolve(true);
+  return new Promise((res) => {
+    let arrancó = false;
+    try {
+      const u = new SpeechSynthesisUtterance('.');
+      u.volume = 0; u.rate = 2;
+      u.onstart = () => { arrancó = true; vozDesbloqueada = true; try { speechSynthesis.cancel(); } catch {} res(true); };
+      u.onerror = () => res(false);
+      speechSynthesis.speak(u);
+    } catch { return res(false); }
+    setTimeout(() => { if (!arrancó) { try { speechSynthesis.cancel(); } catch {} res(false); } }, 700);
+  });
+}
+async function avisarSiMudo() {
+  if (avisoVozVisto || vozDesbloqueada || motorVoz === 'silencio') return;
+  const ok = await probarAudio();
+  if (ok) return;
+  avisoVozVisto = true;
+  const caja = $('avisoVoz');
+  if (caja) caja.style.display = 'block';
+}
+function activarVoz(silencioso) {
+  // tiene que hablar DENTRO del gesto: si se aplaza, el navegador lo vuelve a bloquear
+  try {
+    const u = new SpeechSynthesisUtterance(silencioso ? '.' : 'Voz activada.');
+    u.volume = 0.001; u.rate = silencioso ? 2 : 1;   /* volumen 0 lo ignoran algunos navegadores */
+    u.onstart = () => { vozDesbloqueada = true; };
+    speechSynthesis.speak(u);
+  } catch {}
+  vozDesbloqueada = true;
+  const caja = $('avisoVoz');
+  if (caja) caja.style.display = 'none';
+}
+
 // Chrome arranca con una rampa de ~0,4 s: la muletilla tiene que durar eso
 const MULETILLAS = ['Pues mira,', 'A ver, te digo,', 'Vale, mira,', 'Pues, a ver,'];
 let muletilla = 0;
@@ -1017,7 +1079,7 @@ async function ejecutar(entrada, opciones = {}) {
      datos personales). Es lo que después dice QUÉ documentar: se lee lo que la gente
      pregunta de verdad, no lo que uno imagina.                                    */
   { const via = String(v('via'));
-    if (via === 'fuera-del-corpus' || via === 'charla-sin-docs') {
+    if (via === 'sin-documentar' || via === 'fuera-del-corpus' || via === 'charla-sin-docs') {
       fetch(WORKER_LLM + '/log', {
         method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'application/json' },
@@ -1213,7 +1275,8 @@ $('va').onclick = async () => {
   clearTimeout(tardio);
   const etiqueta = { regla: 'la regla, sin modelo', 'foco+modelo': 'foco + modelo',
     'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
-    'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados' }[r.via] || r.via || '?';
+    'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados',
+    'sin-documentar': 'sin documentación · a mi criterio' }[r.via] || r.via || '?';
   if (r.error) {
     RESP.textContent = 'M: ' + r.error;
   } else if (!String(r.out || '').trim()) {
