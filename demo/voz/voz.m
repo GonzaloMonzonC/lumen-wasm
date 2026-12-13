@@ -13,7 +13,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,DOM,DOMW,QT,TEC,PCH,SC0
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
  S I2=NT-3 S:I2<1 I2=1
@@ -27,7 +27,6 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . F HH=I3:1:NI D
  . . S NN=NN_$C(10)_"- "_$G(^VOZ("nota",HH))
  ; vocabulario del dominio: sirve para separar "no esta documentado" de "charla"
- S DOM=" lumen pdb ddp mvm m-light mlight digest nodo nodos epoch rag trozos rutina rutinas foro faro ed25519 quic lmdb mumps wasm pdb.db lumentasks merkle "
  S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
  K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono"),^VOZ("aviso")
  I Q="" S ^VOZ("out")="No te he oido." Q
@@ -45,29 +44,6 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ;   · si la pregunta usa vocabulario de LUMEN -> se dice que no esta y se ofrece
  ;   · si no -> CHARLA: otra llamada al modelo, sin trozos, avisando en la primera
  ;     frase de que eso no viene de la documentacion. via="charla-sin-docs".
- ; La busqueda SIEMPRE devuelve algo, aunque sea malo (s=0.4): con R vacio nunca
- ; se entraba aqui y el modelo contestaba "no esta documentado" a preguntas de
- ; charla. Se mira la PUNTUACION del mejor trozo (umbral 0.60, medido sobre el
- ; banco: los temas reales dan 1.1-1.6 y una charla da 0.3-0.5).
- S SC0=0
- I R'="" S SC0=+$P($P(R,"(s=",2),")",1)
- I R=""!(SC0<0.6) D
- . S ^VOZ("ctx")=""
- . S QT=$TR(Q,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),TEC=0
- . F KX=1:1:26 S DOMW=$P(DOM," ",KX) I $L(DOMW)>2,$F(QT,DOMW) S TEC=1
- . I TEC S ^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
- . S PCH="[PASO:CHARLA]El usuario hace una pregunta que NO viene de la documentacion de LUMEN. Contesta como asistente util: en la PRIMERA frase di que esto no esta en la documentacion de LUMEN y que hablas por tu cuenta, y despues responde con criterio, con naturalidad. No inventes datos, cifras ni nombres de LUMEN. PREGUNTA:"_Q
- . S X=$DEVICE("llm:call",PCH)
- . I $E(X,1,2)="1^" S X=$P(X,"^",2)
- . I $E(X,1,9)="LLM_ERROR" S X=""
- . I $F(X,"PREGUNTA:") S X=""
- . I X="" S ^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN." Q
- . ; tono aparte, igual que en la rama normal
- . S TONO="neutral",PRE=""
- . S PRE=$TR($TR($P(X,":",1)," ",""),"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
- . I PRE="TONO",$L(PRE)<9 S TONO=$TR($P($P(X,":",2),$C(10),1)," ",""),X=$P(X,$C(10),2,99)
- . S ^VOZ("out")=X,^VOZ("tono")=TONO,^VOZ("via")="charla-sin-docs"
- . Q
  ; general: el mapa como material (ya sabemos que algo hay)
  I GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0),R=MAP
  S ^VOZ("ctx")=R
@@ -107,7 +83,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  S LARGO=$G(^VOZ("largo")),FORMATO="Responde en espanol en 3 a 6 frases"
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases, directo"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle y de forma extensa: 8 a 12 frases, con una lista de puntos o apartados cortos si ayuda. Desarrolla que es, como funciona, para que sirve y que limites tiene"
- S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. Solo si los TROZOS no tienen NADA que ver con la pregunta, escribe exactamente: Eso no esta documentado. No inventes cifras ni expliques siglas que no aparezcan."
+ S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. Si los TROZOS cubren la pregunta, contestala con ellos. Si NO la cubren (o no hay TROZOS), di en UNA frase que eso no esta en la documentacion de LUMEN y despues CONTESTA igualmente por tu cuenta, con naturalidad y criterio; y si la pregunta no es sobre LUMEN, di que esto no viene de la documentacion y responde como asistente. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM."
  I GEN S P="El usuario pregunta en general. Responde con el DOCUMENTO DE ENTRADA y el MAPA ("_FORMATO_"), e invitale a preguntar por una seccion concreta."
  I F'="" S P=P_" El usuario ha puesto en FOCO estos documentos: BASE la respuesta en ellos (citalos por su titulo), desarrollala y usa los trozos solo para completar. Si el foco no cubre la pregunta, dilo en una frase."
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
@@ -160,6 +136,37 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; para que la voz no lea etiquetas.                                              */
  I $E(X,1,1)="<" S ^VOZ("html")=X,^VOZ("out")="Te lo enseño en una tabla.",^VOZ("tono")=TONO,^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo") Q
  S ^VOZ("tono")=TONO,^VOZ("out")=X
- S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
+ ; El chip dice DE DONDE VINO EL MATERIAL, no lo que el modelo escribio: si no hubo
+ ; trozos, "sin-documentar" (es un hecho); si los hubo, de donde salieron. Antes se
+ ; miraba el texto de la respuesta, y el modelo menciona "no esta en la documentacion"
+ ; como matiz incluso cuando contesta con los trozos: etiquetaba mal todo.
+ S ^VOZ("via")=$S(R="":"sin-documentar",F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
+ ; --- 4) tono aparte de lo que se pronuncia
+ ; El modelo escribe el tono como le da la gana: "TONO:", "Tono:", "tono :".
+ ; Con $E(X,1,5)="TONO:" solo se quitaba en mayusculas exactas y el prefijo se
+ ; colaba en la respuesta ("Tono: Neutral ..."). Ahora se compara en mayusculas
+ ; con $TR (medido: $ZCVT/$ZCONVERT NO existen en M-Light, dan MFUNCTION).
+ S TONO="neutral",PRE=""
+ S PRE=$TR($TR($P(X,":",1)," ",""),"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ I PRE="TONO",$L(PRE)<9 D
+ . S TONO=$TR($P($P(X,":",2),$C(10),1)," ","")
+ . S RESTO=$P(X,$C(10),2,99)
+ . S X=RESTO
+ ; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
+ ; Si el modelo contesta con HTML (empieza por '<'), va a ^VOZ("html") y se pinta
+ ; en la pagina dentro de un iframe enjaulado (sin scripts). Se dice una frase corta
+ ; para que la voz no lea etiquetas.                                              */
+ I $E(X,1,1)="<" S ^VOZ("html")=X,^VOZ("out")="Te lo enseño en una tabla.",^VOZ("tono")=TONO,^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo") Q
+ S ^VOZ("tono")=TONO,^VOZ("out")=X
+ ; si no habia trozos, o el modelo ha dicho que no esta documentado, el chip lo dice:
+ ; asi una respuesta por cuenta propia NUNCA se disfraza de salida de la documentacion.
+ S DOC=1
+ I R="" S DOC=0
+ S QX=$TR(X,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")
+ ; sin acentos: "no está" y "no esta" deben caer los dos ("documentaci" vale
+ ; para documentacion y documentación)
+ I $F(QX,"no est"),$F(QX,"documentaci") S DOC=0
+ I $F(QX,"no hay trozos") S DOC=0
+ S ^VOZ("via")=$S(DOC=0:"sin-documentar",F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
  Q

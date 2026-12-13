@@ -55,7 +55,7 @@ for (const per of PERSONAS) {
     try {
       const crudo = await post('https://cadences.app/api/ai-providers/chat-stream-demos', {
         email: 'ecos-free@cadences.ai', provider: 'openrouter', model: 'nvidia/nemotron-3-ultra-550b:free',
-        messages: [{ role: 'user', content: prompt }], max_tokens: 260, temperature: 0.2, freeOnly: true,
+        messages: [{ role: 'user', content: String(prompt).replace(/^\[PASO:[A-Z]+\]/, '') }], max_tokens: 260, temperature: 0.2, freeOnly: true,
       }, { 'X-ECOS-Session': tok });
       for (const l of crudo.split('\n')) {
         if (!l.startsWith('data: ')) continue;

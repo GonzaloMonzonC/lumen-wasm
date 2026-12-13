@@ -13,7 +13,7 @@ const tok = JSON.parse(await post('https://cadences.app/api/session', {})).token
 async function modelo(prompt, tope) {
   const crudo = await post('https://cadences.app/api/ai-providers/chat-stream-demos', {
     email: 'ecos-free@cadences.ai', provider: 'openrouter', model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-    messages: [{ role: 'user', content: prompt }], max_tokens: tope, temperature: 0.2, freeOnly: true,
+    messages: [{ role: 'user', content: String(prompt).replace(/^\[PASO:[A-Z]+\]/, '') }], max_tokens: tope, temperature: 0.2, freeOnly: true,
   }, { 'X-ECOS-Session': tok });
   let t = '';
   for (const l of crudo.split('\n')) { if (!l.startsWith('data: ')) continue; try { const d = JSON.parse(l.slice(6)); if (d.text) t += d.text; } catch {} }

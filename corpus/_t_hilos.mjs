@@ -39,7 +39,7 @@ let llamadas = 0;
 async function modelo(prompt) {
   const crudo = await post('https://cadences.app/api/ai-providers/chat-stream-demos', {
     email: 'ecos-free@cadences.ai', provider: 'openrouter', model: 'nvidia/nemotron-3-ultra-550b:free',
-    messages: [{ role: 'user', content: prompt }], max_tokens: 300, temperature: 0.2, freeOnly: true,
+    messages: [{ role: 'user', content: String(prompt).replace(/^\[PASO:[A-Z]+\]/, '') }], max_tokens: 300, temperature: 0.2, freeOnly: true,
   }, { 'X-ECOS-Session': tok });
   llamadas++;
   let t = '';
