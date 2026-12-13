@@ -369,6 +369,7 @@ let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms:
    DEVUELVE algo: una rutina puede compilar y terminar sin escribir ^VOZ("out"),
    (pasó con una propuesta truncada: 'compila' y luego (sin respuesta)). */
 async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable') {
+  const respuestasSecas = [];
   const m = await instancia();
   const globals = [...base,
     { ns: 'VOZ', subs: ['in'], value: pregunta },
