@@ -1130,7 +1130,13 @@ document.addEventListener('click', (ev) => {
 function trozosHtml(ctx) {
   const lineas = String(ctx || '').split(NL).map((l) => l.trim()).filter(Boolean);
   if (!lineas.length) return '—';
+  // la puntuacion ABSOLUTA no dice nada ("puesto 20/90" en los 4): se muestra el
+  // porcentaje respecto al mejor trozo de ESTA pregunta, que es lo que se interpreta.
+  const punt = lineas.map((l) => { const m = l.match(/\(s=([\d.]+)\)/); return m ? Number(m[1]) : 0; });
+  const mejor = Math.max(...punt, 0.01);
+  let nTrozo = -1;
   return lineas.map((l) => {
+    nTrozo++;
     const mm = l.match(/^\u2014\s+\[([^\]]+)\]\s*\(s=([\d.]+)\)\s*([\s\S]*)$/);
     if (!mm) return '<div class="trozo">' + l.replace(/</g, '&lt;') + '</div>';
     const [, id, sc, texto] = mm;
@@ -1139,7 +1145,7 @@ function trozosHtml(ctx) {
     const enlace = d ? ' <a href="' + d.url + '" target="_blank" rel="noopener">abrir</a>' : '';
     const slug = id.split('#')[0];
     return '<div class="trozo"><div class="trozo-cab"><b>' + titulo + '</b>' +
-      '<span class="chip">puesto ' + (Math.min(9, Number(sc)) * 10).toFixed(0) + '/90</span>' + enlace +
+      '<span class="chip">' + (nTrozo === 0 ? 'mejor · ' : '') + Math.round((Number(sc) / mejor) * 100) + '%</span>' + enlace +
       '<button class="mini" data-sobre="' + slug + '" title="pregunta sobre este documento (entra en foco para este turno)">' +
       'Pregunta sobre esto</button></div>' +
       '<div class="trozo-tx">' + texto.replace(/</g, '&lt;') + '</div></div>';
