@@ -174,9 +174,11 @@ function textoFoco() {
   for (const slug of foco) {
     const docs = CORPUS.filter((d) => d.id.split('#')[0] === slug).slice(0, 2);
     if (!docs.length) continue;
-    partes.push('[' + slug + '] ' + docs.map((d) => d.x).join(' ').slice(0, 700));
+    // las tablas del catálogo son ruido como contexto: se cortan y se limpian
+    const limpio = docs.map((d) => d.x).join(' ').replace(/\s*\|\s*/g, ' · ').replace(/\s+/g, ' ');
+    partes.push('[' + slug + '] ' + limpio.slice(0, 450));
   }
-  return { txt: partes.join(NL + NL).slice(0, 1500), n: partes.length };
+  return { txt: partes.join(NL + NL).slice(0, 900), n: partes.length };
 }
 
 /* ── memoria de la conversación (sobrevive a la recarga) ───────────────────── */
@@ -716,12 +718,21 @@ $('proponer').onclick = async () => {
     const nueva = await cadenaFree(prompt, 900);
     const limpia = nueva.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     if (!limpia.toUpperCase().startsWith('VOZ')) throw new Error('la propuesta no empieza por VOZ');
+    const actual = $('rutina').value.trim();
+    if (limpia === actual) throw new Error('el modelo ha devuelto la rutina igual: no hay cambio que aplicar');
+    // el contrato de la rutina: sin ^VOZ("out") no devuelve nada al host
+    if (limpia.indexOf('^VOZ("out")') < 0) throw new Error('la propuesta no escribe ^VOZ("out"): no devolveria respuesta');
+    if (limpia.length < actual.length * 0.4) throw new Error('la propuesta es demasiado corta (' + limpia.length + ' de ' + actual.length + ' caracteres): parece truncada');
     const m = await instancia();
     try { m.m_compile(limpia); } catch (e) { throw new Error('no compila: ' + String(e).slice(0, 90)); }
+    const antes = actual.split(NL), despues = limpia.split(NL);
+    let cambian = 0;
+    for (let i = 0; i < Math.max(antes.length, despues.length); i++) if ((antes[i] || '') !== (despues[i] || '')) cambian++;
     $('rutina').value = limpia;
     $('avisoEdit').style.display = 'inline-block';
     await validar();
-    $('propuesta').innerHTML = '<span class="chip ok">propuesta aplicada y compila</span> «' + pedido + '» · pruébala arriba; si no te gusta, restaura.';
+    $('propuesta').innerHTML = '<span class="chip ok">aplicada · ' + cambian + ' línea(s) distinta(s) · compila</span> «' +
+      pedido + '» · pruébala arriba; si no te gusta, restaura.';
   } catch (e) {
     $('propuesta').innerHTML = '<span class="chip bad">no se aplicó</span> ' + String(e.message || e);
   }

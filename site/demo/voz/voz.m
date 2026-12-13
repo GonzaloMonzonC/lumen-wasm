@@ -23,7 +23,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; el mapa SIEMPRE: si los trozos son fragmentos sueltos, con esto puede decir que
  ; es LUMEN y que cubre la documentacion, en vez de encogerse de hombros.
  I 'GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0)
- I 'GEN,R="",F="" S ^VOZ("ctx")="",^VOZ("via")="rag-vacio",^VOZ("out")="No encuentro eso en la documentacion." Q
+ ; Si el corpus NO devuelve ni un trozo, el tema no esta documentado: se dice y no
+ ; se llama al modelo. Antes se le mandaba el prompt con el foco entero y un modelo
+ ; flojo lo repetia tal cual: la respuesta era el prompt (paso con "un chiste").
+ I 'GEN,R="" S ^VOZ("ctx")="",^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
  S ^VOZ("ctx")=R
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  S P="Responde en espanol, en una o dos frases, con los TROZOS. Si los trozos no responden la pregunta, dilo en media frase."
@@ -44,6 +47,11 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I $E(X,1,2)="1^" S X=$P(X,"^",2)
  I $E(X,1,9)="LLM_ERROR" S X="NADA"
  I X="NADA" S ^VOZ("out")="Sin modelo. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"los documentos en foco"),^VOZ("via")="rag-sin-modelo" Q
+ ; un modelo flojo a veces DEVUELVE el prompt: se detecta y se declara
+ ; ($FIND y no '[' : el operador contiene no funciona en M-Light, da MUNDEF)
+ I $F(X,"DOCUMENTOS EN FOCO")!($F(X,"TROZOS DEL RESTO")) S X="NADA"
+ I $F(X,"PREGUNTA:") S X="NADA"
+ I X="NADA" S ^VOZ("out")="El modelo no ha respondido nada util. Lo que he encontrado: "_$S(R'="":$P(R,$C(10),1),1:"lo que tienes en foco"),^VOZ("via")="eco-del-prompt" Q
  ; --- 4) tono aparte de lo que se pronuncia
  S TONO="neutral"
  I $E(X,1,5)="TONO:" S TONO=$P($P(X,":",2),$C(10),1) S X=$P(X,$C(10),2,99)
