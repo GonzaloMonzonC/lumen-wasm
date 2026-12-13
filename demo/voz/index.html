@@ -1030,6 +1030,14 @@ if (qs.get('test') === 'mem') {
     '<span class="chip ' + (pB.includes(a.out ? String(a.out).slice(0, 20) : 'zzz') ? 'ok' : 'bad') + '">2º prompt con la respuesta del 1º</span><br>' +
     '<span class="chip ' + (b.out ? 'ok' : 'bad') + '">turno 2: ' + String(b.out || b.error).slice(0, 60) + '</span>';
 }
+if (qs.get('test') === 'md') {
+  // muestra fija: negritas, codigo, lista y enlace (y un intento de inyeccion)
+  const muestra = 'El motor tarda **11 ms** con `instancia nueva`.' + NL + NL +
+    '- primero' + NL + '- segundo' + NL + NL +
+    'Ver [la doc](https://lumen-protocol-site.pages.dev) o <img src=x onerror=alert(1)>';
+  $('pie').innerHTML = '<div id="mdm" style="color:var(--tx)"></div>';
+  $('mdm').innerHTML = md(muestra);
+}
 if (qs.get('test') === 'humo') {
   /* PRUEBA DE HUMO: ¿está sana la demo AHORA, en este navegador?
      Distingue 'el corpus no cargó' de 'no lo encuentro' — que es justo la
