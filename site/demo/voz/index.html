@@ -979,7 +979,9 @@ $('proponer').onclick = async () => {
     // lista de 200 terminos en el prompt y la respuesta tardo 7 s).
     const lineaLarga = limpia.split(NL).find((l) => l.length > 1200);
     if (lineaLarga) throw new Error('hay una línea de ' + lineaLarga.length + ' caracteres: eso no es una rutina, el modelo se ha ido');
-    if (limpia.length > actual.length * 1.8) throw new Error('la propuesta crece un ' + Math.round((limpia.length / actual.length - 1) * 100) + '% (' + limpia.length + ' vs ' + actual.length + '): un cambio de estilo no debe inflar la rutina');
+    // LARGA SE ACEPTA: si compila, trae los ingredientes y responde, vale. Solo se
+    // rechaza la linea desbocada (eso no es longitud, es basura) y lo truncado.
+    // (Gonzalo, 13-dic: "si sale una rutina larga, aceptala si compila".)
     const m = await instancia();
     try { m.m_compile(limpia); } catch (e) { throw new Error('no compila: ' + String(e).slice(0, 90)); }
     // compilar no es comportarse: se ejecuta en seco y se exige respuesta.

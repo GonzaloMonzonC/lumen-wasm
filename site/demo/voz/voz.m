@@ -49,7 +49,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . . I $F(R,HH2) S AJS=0
  I AJS S F="",^VOZ("aviso")="Los documentos en foco no tienen que ver con esta pregunta: se han apartado para este turno."
  ; --- 3) el prompt: foco primero, luego memoria y trozos
- S P="Responde en espanol, en una o dos frases, con los TROZOS. Si los trozos no responden la pregunta, dilo en media frase."
+ S P="Responde en espanol, en una o dos frases, con los TROZOS. Si los TROZOS no responden, escribe exactamente: Eso no esta documentado. NO inventes, NO infieras y NO expliques siglas que no aparezcan en los TROZOS."
  I GEN S P="El usuario pregunta en general. Responde en dos frases con el DOCUMENTO DE ENTRADA y el MAPA, e invítale a preguntar por una seccion concreta."
  I F'="" S P=P_" El usuario ha puesto en FOCO estos documentos: responde con ellos primero; si no cubren la pregunta, usa los trozos y dilo."
  S P=P_" Empieza SIEMPRE con una linea con exactamente este formato: TONO: neutral (o entusiasta, o serio, o duda). Despues, la respuesta."
