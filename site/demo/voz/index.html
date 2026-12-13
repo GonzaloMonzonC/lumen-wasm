@@ -81,6 +81,52 @@ W ^VOZ("out"),!</div>
 const $ = (id) => document.getElementById(id);
 const OUT = $("out"), META = $("meta");
 
+
+/* ── Anti-eco, portado de zaelar (voice/echo_text.py) ────────────────────────
+   El micro oye nuestra propia voz. Se decide por TIEMPO (acabamos de hablar) y
+   luego por CONTENCIÓN: >=70% de las palabras oidas, EN ORDEN, dentro de nuestra
+   frase, y al menos 2 palabras. Nunca por parecido global: unas pocas palabras
+   de una frase larga son una parte pequeña de ella.                          */
+const ECO_SHARE = 0.7, ECO_MIN_WORDS = 2, ECO_VENTANA_MS = 6000;
+let lineaDicha = "", tFinVoz = 0;
+
+function palabras(t) {
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+}
+function contenido(oidas, linea) {
+  const h = palabras(oidas), s = palabras(linea);
+  if (h.length < ECO_MIN_WORDS || !s.length) return false;
+  let i = 0, halladas = 0;
+  for (const w of h) {
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === w || (j === s.length - 1 && w.length >= 2 && s[j].startsWith(w))) {
+        i = j + 1; halladas++; break;
+      }
+    }
+  }
+  return halladas / h.length >= ECO_SHARE;
+}
+function esEco(oido) {
+  if (!lineaDicha) return false;
+  if (performance.now() - tFinVoz > ECO_VENTANA_MS) return false;
+  return contenido(oido, lineaDicha);
+}
+/* autoprueba visible: tres casos que la regla tiene que acertar */
+function pruebaEco() {
+  lineaDicha = "el precio lo fija la regla, no el modelo";
+  tFinVoz = performance.now();
+  const casos = [
+    ["precio lo fija la regla", true, "subconjunto de mi frase"],
+    ["quiero comprar una lavadora", false, "otra cosa"],
+    ["precio", false, "una sola palabra no dice nada"],
+  ];
+  return casos.map(([o, esp, nota]) => {
+    const got = esEco(o);
+    return { o, esp, got, ok: got === esp, nota };
+  });
+}
+
 let wasm;
 try {
   wasm = await import("../pkg/lumen_mlight.js");
@@ -160,12 +206,15 @@ async function ejecutarVoz(dicho) {
 }
 
 function hablar(texto) {
+  lineaDicha = texto;            // lo que el micro va a oír de nosotros
   try {
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = "es-ES";
+    u.onend = () => { tFinVoz = performance.now(); };
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-  } catch { /* sin voz en este navegador: queda el texto */ }
+    tFinVoz = performance.now();  // sin onend (headless), la ventana empieza ya
+  } catch { /* sin voz: queda el texto */ }
 }
 
 let ultimo = "";
@@ -193,16 +242,37 @@ else {
   const rec = new SR();
   rec.lang = "es-ES"; rec.interimResults = false; rec.maxAlternatives = 1;
   $("mic").onclick = () => { $("mic").textContent = "… escuchando"; rec.start(); };
-  rec.onresult = (e) => { $("dicho").value = e.results[0][0].transcript; $("mic").textContent = "🎤 Hablar"; $("va").click(); };
+  rec.onresult = (e) => {
+    const oido = e.results[0][0].transcript;
+    $("mic").textContent = "🎤 Hablar";
+    if (esEco(oido)) { META.innerHTML = '<span class="chip amb">ignorado: era mi propia voz</span>'; return; }
+    $("dicho").value = oido; $("va").click();
+  };
   rec.onerror = () => { $("mic").textContent = "🎤 Hablar"; };
   rec.onend = () => { if ($("mic").textContent.startsWith("…")) $("mic").textContent = "🎤 Hablar"; };
 }
 
 $("dicho").addEventListener("keydown", (e) => { if (e.key === "Enter") $("va").click(); });
 
+const bt = document.createElement("button");
+bt.textContent = "probar la regla anti-eco";
+bt.style.marginTop = "10px";
+bt.onclick = () => {
+  const r = pruebaEco();
+  $("pie").innerHTML = r.map((c) =>
+    `<span class="chip ${c.ok ? "ok" : "bad"}">${c.ok ? "✓" : "✗"}</span> «${c.o}» → ${c.got} (esperado ${c.esp}: ${c.nota})`
+  ).join("<br>");
+};
+document.body.appendChild(bt);
+
 $("pie").textContent = "En el nodo nativo esta misma idea usa $DEVICE(\"audio:rec\") → STT → " +
   "llm:call → $DEVICE(\"audio:say\") + audio:play, con espeak/aplay/arecord. En wasm esos devices no " +
   "existen (necesitan el sistema), así que el micrófono y la voz los pone el navegador y el motor solo decide.";
+
+if (new URLSearchParams(location.search).get("test") === "eco") {
+  const r = pruebaEco();
+  $("pie").innerHTML = r.map((c) => `<span class="chip ${c.ok ? "ok" : "bad"}">${c.ok ? "OK" : "FALLO"}</span> ${c.o} -> ${c.got}`).join("<br>");
+}
 
 const ini = new URLSearchParams(location.search).get("dicho");
 if (ini) { $("dicho").value = ini; $("va").click(); }
