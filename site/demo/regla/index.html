@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El motor a la vista · LUMEN WASM</title>
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1e1e2a;--tx:#f3f4f6;--dim:#9ca3af;
+--cyan:#22d3ee;--ok:#34d399;--bad:#f87171;--amber:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);
+ font:15px/1.55 Inter,system-ui,-apple-system,sans-serif;padding:22px}
+a{color:var(--cyan)}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--dim);margin:0 0 18px;font-size:.92rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tag{font:600 10px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--dim);display:block;margin-bottom:8px}
+textarea{width:100%;min-height:232px;background:#08080c;color:#e5e7eb;border:1px solid var(--line);
+ border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+textarea:focus{outline:1px solid var(--cyan)}
+button{background:#22d3ee1a;border:1px solid #22d3ee55;color:var(--cyan);border-radius:8px;
+ padding:9px 14px;font:600 13px/1 inherit;cursor:pointer;margin:10px 8px 0 0}
+button:hover{background:#22d3ee2e}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Consolas,monospace;color:#e5e7eb}
+.digest{font:12px/1.5 ui-monospace,monospace;color:var(--dim);word-break:break-all;margin-top:10px}
+.digest b{color:var(--tx);font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+td.mono{font-family:ui-monospace,Consolas,monospace;color:var(--dim);font-size:11.5px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.na{color:var(--amber)}
+.note{color:var(--dim);font-size:.85rem;margin-top:10px}
+.verdict{margin-top:12px;font-weight:600}
+</style></head><body>
+
+<h1>El motor a la vista</h1>
+<p class="sub">La regla de la izquierda es código M. Se ejecuta en tu navegador y devuelve
+su estado. El <b>digest</b> es una huella de ese estado: si el motor nativo produce la misma,
+el resultado es el mismo. Cámbiala y vuelve a ejecutar. <a href="/">← volver</a></p>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag">la regla (editable)</span>
+    <textarea id="code" spellcheck="false">; Tarifa de envío de un pedido
+S importe=42.10,peso=7.4
+S envio=3.5
+I peso>5 S envio=3.5+(peso-5)*0.8
+I importe>=50 S envio=0
+S ^PEDIDO("importe")=importe
+S ^PEDIDO("peso")=peso
+S ^PEDIDO("envio")=envio
+S ^PEDIDO("total")=importe+envio
+W "envio ",envio," EUR  total ",importe+envio," EUR",!</textarea>
+    <button id="run">Ejecutar ▶</button>
+    <button id="verify">Verificar los 11 casos contra el motor nativo</button>
+  </div>
+
+  <div class="card">
+    <span class="tag">lo que devuelve el motor</span>
+    <pre id="out">—</pre>
+    <div class="digest" id="dg"></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px" id="panel" hidden>
+  <span class="tag">determinismo: wasm frente a nativo</span>
+  <div id="tabla"></div>
+  <div class="verdict" id="veredicto"></div>
+  <p class="note" id="nota"></p>
+</div>
+
+<script type="module">
+import * as wasm from "../pkg/lumen_mlight.js";
+await wasm.default();
+
+const $ = (id) => document.getElementById(id);
+const OUT = $("out"), DG = $("dg");
+
+/* ── digest canónico v1: el MISMO algoritmo que digest_canonico.py ──────
+   sha256( "v1\x1e" + por cada línea ordenada: "ns\x1fsubs\x1fvalor\x1e" )  */
+const SIG = 12;
+function num(v) {
+  if (typeof v !== "number") return String(v);
+  if (Number.isNaN(v)) return "nan";
+  if (v === Infinity) return "inf";
+  if (v === -Infinity) return "-inf";
+  if (v === 0) return "0";
+  if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+  let s = v.toPrecision(SIG);
+  if (s.includes(".")) s = s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  return s;
+}
+function valor(v) {
+  if (v === null || v === undefined) return "\u0000none";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") return num(v);
+  if (typeof v === "string") return v;
+  return JSON.stringify(v);
+}
+function subs(s) {
+  if (!s || !s.length) return "";
+  return s.map((x) => (typeof x === "number" ? num(x) : String(x))).join("|");
+}
+async function digestGlobals(globals) {
+  const lineas = (globals || []).map((g) => g.ns + "\x1f" + subs(g.subs) + "\x1f" + valor(g.value));
+  lineas.sort();
+  let texto = "v1\x1e";
+  for (const l of lineas) texto += l + "\x1e";
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ── ejecutar ─────────────────────────────────────────────────────────── */
+function ejecutar(codigo) {
+  const crudo = wasm.m_compile(codigo);
+  const bytes = crudo instanceof Uint8Array ? crudo : new Uint8Array(crudo);
+  let r = null;
+  try { r = JSON.parse(wasm.m_execute_raw(bytes, "[]")); } catch (e) { r = null; }
+  if (!r || typeof r !== "object" || !("globals" in r)) {
+    const salida = wasm.m_execute(bytes, "[]");   // devuelve la salida del programa
+    return { ok: true, output: String(salida || ""), globals: [] };
+  }
+  return r;
+}
+
+function pintaGlobals(r) {
+  const gs = r.globals || [];
+  if (!gs.length) return "(sin globals)";
+  return gs.map((g) => {
+    const clave = "^" + g.ns + (g.subs || []).map((s) => "(" + (typeof s === "number" ? num(s) : '"' + s + '"') + ")").join("");
+    return clave + " = " + valor(g.value);
+  }).join("\n");
+}
+
+$("run").onclick = async () => {
+  OUT.textContent = "ejecutando…"; DG.textContent = "";
+  try {
+    const r = ejecutar($("code").value);
+    const salida = (r.output || "").trim();
+    OUT.textContent = (salida ? salida + "\n\n" : "") + pintaGlobals(r);
+    const d = await digestGlobals(r.globals || []);
+    DG.innerHTML = "digest <b>" + d.slice(0, 32) + "…</b> · " + (r.globals || []).length + " globals · motor v" + wasm.m_version();
+  } catch (e) {
+    OUT.textContent = "ERROR: " + String(e).slice(0, 300);
+  }
+};
+
+/* ── verificar contra el nativo ───────────────────────────────────────── */
+$("verify").onclick = async () => {
+  $("panel").hidden = false;
+  $("tabla").innerHTML = "<p class='note'>Calculando…</p>";
+  let datos;
+  try {
+    const res = await fetch("../casos-digest.json");
+    datos = await res.json();
+  } catch (e) {
+    $("tabla").innerHTML = "<p class='bad'>No se pudo cargar casos-digest.json</p>";
+    return;
+  }
+  const filas = [];
+  let iguales = 0, total = 0;
+  for (const c of datos.casos) {
+    total++;
+    let d = "", est = "<span class='na'>error</span>";
+    try {
+      const r = ejecutar(c.codigo);
+      d = await digestGlobals(r.globals || []);
+      if (d === c.digest) { iguales++; est = "<span class='ok'>idéntico</span>"; }
+      else est = "<span class='bad'>DISTINTO</span>";
+    } catch (e) { d = String(e).slice(0, 40); }
+    filas.push("<tr><td>" + c.nombre + "</td><td class='mono'>" + d.slice(0, 16) +
+      "…</td><td class='mono'>" + c.digest.slice(0, 16) + "…</td><td>" + est + "</td></tr>");
+  }
+  $("tabla").innerHTML = "<table><tr><th>caso</th><th>wasm (aquí)</th><th>nativo</th><th></th></tr>" +
+    filas.join("") + "</table>";
+  const bien = iguales === total;
+  $("veredicto").innerHTML = bien
+    ? "<span class='ok'>" + iguales + "/" + total + " idénticos.</span> Mismo código, mismo resultado en el navegador y en el motor nativo."
+    : "<span class='bad'>" + iguales + "/" + total + ".</span> Hay divergencia: esto invalida la promesa de determinismo.";
+  $("nota").textContent = "Los digests de la columna «nativo» se calcularon el " + datos.fecha +
+    " ejecutando los mismos programas en " + datos.motor + ", con el mismo algoritmo (v1).";
+};
+
+$("run").click();
+// ?verificar=1 ejecuta la comprobación sola: sirve para enlazarla y para probarla
+if (new URLSearchParams(location.search).has("verificar")) $("verify").click();
+</script>
+</body></html>

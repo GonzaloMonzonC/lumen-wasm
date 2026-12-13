@@ -1,0 +1,72 @@
+{
+ "motor": "nativo (lumen-m-light DLL)",
+ "fecha": "2026-12-13",
+ "casos": [
+  {
+   "nombre": "entero",
+   "codigo": "S ^A(1)=1",
+   "digest": "a652cdfa6a2cd4597d017b0412b5f4452b4724916de1a660d33543c99164ae44",
+   "n": 1
+  },
+  {
+   "nombre": "string",
+   "codigo": "S ^N(1)=\"hola\"",
+   "digest": "5266cb0bb36334dfe04d514b44b88efb633953d7e32310a2028df4c3dc73ff1d",
+   "n": 1
+  },
+  {
+   "nombre": "decimal exacto",
+   "codigo": "S ^F=0.5",
+   "digest": "259ed13ed7d4023908eb8c1f9b00a0d88d45d87ad1ea85caf9d82ea0bc74a1ff",
+   "n": 1
+  },
+  {
+   "nombre": "division 1/3",
+   "codigo": "S ^F=1/3",
+   "digest": "2642a2f7acba6c1dd0c75d13b64a18288c782046dff0c2f7474396b34496cb0c",
+   "n": 1
+  },
+  {
+   "nombre": "0.1+0.2 (ULP)",
+   "codigo": "S ^F=0.1+0.2",
+   "digest": "b71c1b59e374d0b37ab8bd7a510dd502abf5f43bbbfd2f5d433d47f5ced61bf9",
+   "n": 1
+  },
+  {
+   "nombre": "negativo",
+   "codigo": "S ^F=-42",
+   "digest": "2c35a800448febad780b096a3f722ab0faef213eb4f88e705d8945da07c0d955",
+   "n": 1
+  },
+  {
+   "nombre": "bucle + ramas",
+   "codigo": "S i=0\nF  S i=i+1 Q:i>5  D\n. S ^P(i)=i*2",
+   "digest": "bfee8c066f4522477c02724276a3a2eb92d7d5b82e8d4e357c19cc26ed94895e",
+   "n": 5
+  },
+  {
+   "nombre": "anidado",
+   "codigo": "S ^T(1,2,3)=\"x\"\nS ^T(1,2,4)=\"y\"",
+   "digest": "740145dc793dd33d5680bfdd135c573866d3b29502655e39309054fd959bc96f",
+   "n": 2
+  },
+  {
+   "nombre": "varios ns",
+   "codigo": "S ^A=1\nS ^B=2\nS ^C(9)=\"z\"",
+   "digest": "fe0a1399fdf30adbf82bd79c14973b81e2773c0c00beccd0dc2f02a92612a725",
+   "n": 3
+  },
+  {
+   "nombre": "sobrescritura",
+   "codigo": "S ^X=1\nS ^X=2\nS ^X=3",
+   "digest": "dbec9c56c5c5f2fa9e8a5629b1ad8d43265cfa8b5a771fd5b36c2d8cc9170904",
+   "n": 1
+  },
+  {
+   "nombre": "string largo",
+   "codigo": "S ^S=\"linea1\"_\"linea2\"_\"linea3\"",
+   "digest": "9639daab2e6fad26689a36dcb47c6486d8f316c75fe6e11feb5eee39716a1207",
+   "n": 1
+  }
+ ]
+}
