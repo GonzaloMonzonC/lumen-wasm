@@ -285,6 +285,12 @@ const VOCES = ['nestor', 'carina', 'aquila'];
    botón que desbloquea el audio de verdad (hablar en el gesto, no después).        */
 let vozDesbloqueada = false;
 let avisoVozVisto = false;
+/* La banca de frases de espera se construye ARRIBA: el cableado de los controles lee
+   `cultura` más abajo y con `let` en mitad del módulo da TDZ («Cannot access
+   'cultura' before initialization» — medido al desplegar). */
+const CULTURA_KEY = 'lw_cultura';
+let cultura = (() => { try { return localStorage.getItem(CULTURA_KEY) || 'es'; } catch { return 'es'; } })();
+const FRASES = crearSelector(undefined, { cultura });
 let vozEco = (() => {
   const q = new URLSearchParams(location.search).get('voz');
   if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
@@ -875,12 +881,7 @@ const TONOS = {
    se puede dejar el silencio. La rutina marca la fase en el prompt ([PASO:DOCS],
    [PASO:CHARLA], [PASO:REINTENTO]) y aqui se dice algo coherente con ELLA:
    no es relleno al azar, es lo que esta pasando.                                 */
-/* La banca vive en frases.js: 16 frases para «ya tengo…», con variantes de cultura,
-   BM25 contra la pregunta y bolsa barajada (no repite hasta agotarla). Antes eran 2
-   frases fijas por fase y salía «ya tengo los trozos», que es jerga interna. */
-const CULTURA_KEY = 'lw_cultura';
-let cultura = (() => { try { return localStorage.getItem(CULTURA_KEY) || 'es'; } catch { return 'es'; } })();
-const FRASES = crearSelector(undefined, { cultura });
+/* La banca de frases vive en frases.js (ver ARRIBA la construcción del selector). */
 let pasoDicho = '';
 function decirPaso(clave, forzar) {
   if (motorVoz === 'silencio') return;
