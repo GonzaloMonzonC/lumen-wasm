@@ -481,7 +481,12 @@ function esGenerica(q) {
     'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'que', 'es', 'son',
     'sobre', 'en', 'para', 'por', 'y', 'o', 'me', 'mi', 'tu', 'lo', 'al', 'como', 'algo',
     'cosas', 'tema', 'esto', 'eso', 'hay', 'esta', 'este']);
-  return palabras(q).filter((x) => !VACIAS.has(x)).length < 2;
+  const ws = palabras(q);
+  const contenido = ws.filter((x) => !VACIAS.has(x));
+  const deHablar = ws.some((w) => ['hablame', 'cuentame', 'explica', 'explicame', 'resume', 'describe', 'dime'].includes(w));
+  // "qué es el digest" es una pregunta CONCRETA (una palabra de contenido basta);
+  // "háblame de Lumen" no: es un resumen, y ahí sí se usa el mapa.
+  return contenido.length === 0 || (deHablar && contenido.length <= 2);
 }
 
 async function ejecutar(entrada, opciones = {}) {
