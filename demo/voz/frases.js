@@ -43,6 +43,18 @@ const BANCA = {
     { t: 'Dale, ya lo tengo.', ej: 'dale listo', cult: 'ar' },
     { t: 'Ya está, te lo cuento.', ej: 'ya está listo', cult: 'ar' },
   ],
+  /* CHARLA: pregunta que NO va del dominio y sin trozos. Aquí no se avisa de nada
+     (el chip ya lo dice): solo se hace tiempo con naturalidad. */
+  CHARLA: [
+    { t: 'Ya veo…', ej: 'charla conversación opinión' },
+    { t: 'A ver, te digo…', ej: 'charla opinión decir' },
+    { t: 'Pues mira…', ej: 'charla opinión mirar' },
+    { t: 'Ah, pues…', ej: 'charla sorpresa opinión' },
+    { t: 'Vale, te cuento…', ej: 'charla contar' },
+    { t: 'Mmm, déjame pensar…', ej: 'charla pensar opinión' },
+    { t: 'Va, a ver qué te digo…', ej: 'charla decir', cult: 'mx' },
+    { t: 'Y bueno, che…', ej: 'charla decir', cult: 'ar' },
+  ],
   SINDOC: [
     { t: 'Eso no está en la documentación; te lo contesto por mi cuenta.', ej: 'no está documentado no aparece' },
     { t: 'No lo tengo documentado, pero te digo lo que sé.', ej: 'no documentado no sé' },

@@ -71,6 +71,12 @@ console.log('— fases sin banca no rompen —');
   prueba('fase desconocida devuelve cadena vacía', sel.siguiente('NOEXISTE', 'x') === '');
   prueba('BUSCA tiene frases', sel.siguiente('BUSCA', 'buscar') !== '');
   prueba('LARGO tiene frases', sel.siguiente('LARGO', 'tarda') !== '');
+  prueba('CHARLA tiene frases', sel.siguiente('CHARLA', 'qué opinas') !== '');
+  // la clave: en charla NO se avisa de documentacion (era la queja)
+  const charla = [];
+  for (let i = 0; i < 6; i++) charla.push(sel.siguiente('CHARLA', 'qué opinas de esto'));
+  prueba('CHARLA no habla de documentacion', !charla.some((t) => /document/i.test(t)), charla.join(' | '));
+  prueba('CHARLA cambia de frase', new Set(charla).size >= 5, charla.join(' | '));
 }
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');

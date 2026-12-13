@@ -109,7 +109,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; marca de fase: la pagina la lee para decir en que estamos y la quita
  ; sin trozos NO se dice "lo he encontrado": la pagina anuncia la fase y mentia.
  S PASO="DOCS"
- I R="" S PASO="SINDOC"
+ ; sin trozos: si la pregunta va del dominio se avisa (SINDOC); si es charla, NO se
+ ; avisa de nada (el chip lo dice) -> fase CHARLA, con frases neutras.
+ I R="",DOM=1 S PASO="SINDOC"
+ I R="",DOM=0 S PASO="CHARLA"
  S X=$DEVICE("llm:call","[PASO:"_PASO_"]"_P)
  ; Con llm_cb llega el texto pelado; con m_llm_inject, "1^texto"; si cae, "LLM_ERROR: ..."
  I $E(X,1,2)="1^" S X=$P(X,"^",2)
