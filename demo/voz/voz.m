@@ -1,22 +1,32 @@
 VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
- ;           ^VOZ("hist")    historial de turnos anteriores
+ ;           ^VOZ("nt")      cuantos turnos hay en la memoria
+ ;           ^VOZ("turno",i,"u") / ("a")  los turnos (los pone el host)
  ;           ^VOZ("focotxt") texto de los documentos EN FOCO (los pone el host)
  ;           ^VOZ("focon")   cuantos documentos hay en foco (para decirlo)
- ; Salida:   ^VOZ("out") · ^VOZ("tono") · ^VOZ("ctx") · ^VOZ("via") · ^VOZ("hist")
+ ; Salida:   ^VOZ("out") · ^VOZ("tono") · ^VOZ("ctx") · ^VOZ("via")  (la memoria la guarda el host)
  ;
- ; Límites del motor (M-Light v3.0.0-rust, medidos el 13-dic-2026): `G` a una
- ; etiqueta da MLABEL; I y D como variables dan MUNDEF; y al reanudar tras una
- ; cesión se RE-EJECUTA el prólogo (nada de contadores antes del llm:call).
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT
- S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H=$G(^VOZ("hist"))
+ ; Límites del motor (M-Light v3.0.0-rust, MEDIDOS el 13-dic-2026):
+ ;  - `G` a una etiqueta -> MLABEL (no hay saltos; usa bloques D).
+ ;  - `F I=1:1:N S ...` con el cuerpo en la MISMA linea -> UNA sola vuelta.
+ ;    Con bloque `D` si itera:  F I=1:1:N D  /  . S ...
+ ;  - el operador contiene `[` -> MUNDEF; usa $FIND.
+ ;  - I, D y K como nombres de variable -> MUNDEF (son comandos).
+ ;  - al reanudar tras una cesión se RE-EJECUTA el prólogo (nada de contadores
+ ;    antes del llm:call).
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH
+ S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
+ ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""
+ S I2=NT-3 S:I2<1 I2=1
+ F HH=I2:1:NT D
+ . S H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
  S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
  K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono")
  I Q="" S ^VOZ("out")="No te he oido." Q
  ; --- 1) la regla manda: esto no lo decide un modelo
- I $P(Q,"precio",1)'=Q S ^VOZ("out")="El precio lo fija la regla, no el modelo.",^VOZ("via")="regla",^VOZ("tono")="serio",^VOZ("hist")=H_$C(10)_"U: "_Q_$C(10)_"A: "_^VOZ("out") Q
+ I $P(Q,"precio",1)'=Q S ^VOZ("out")="El precio lo fija la regla, no el modelo.",^VOZ("via")="regla",^VOZ("tono")="serio" Q
  ; --- 2) buscar: el foco manda, luego el mapa o el corpus
  ; SIEMPRE se busca la PREGUNTA (no el mapa): asi se sabe si el tema esta o no.
  ; "hablame de un chiste" se marca general por el verbo "hablame"; si se buscara el
@@ -55,8 +65,5 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I $E(X,1,5)="TONO:" S TONO=$P($P(X,":",2),$C(10),1) S X=$P(X,$C(10),2,99)
  S ^VOZ("tono")=TONO,^VOZ("out")=X
  S ^VOZ("via")=$S(F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
- ; --- 5) memoria del turno
- S H=H_$C(10)_"U: "_Q_$C(10)_"A: "_X
- I $L(H)>1200 S H=$E(H,$L(H)-1199,$L(H))
- S ^VOZ("hist")=H
+ ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
  Q

@@ -116,6 +116,7 @@ let ttsReal = true;      // mp3 del ecosistema disponible
 let fallosTTS = 0;       // 3 seguidos -> se deja el mp3 por esta sesion
 let motivoTTS = '';      // por que se cayo al navegador
 let motorUsado = '';     // 'mp3' | 'navegador' | ''
+let vozUsada = '';       // voz del TTS que habló (mp3)
 
 const VOCES = ['nestor', 'carina', 'aquila'];
 let vozEco = (() => {
@@ -183,26 +184,41 @@ function textoFoco() {
 
 /* ── memoria de la conversación (sobrevive a la recarga) ───────────────────── */
 const MEM_KEY = 'lw_voz_mem';
+const MAX_TURNOS = 8;      // se guardan 8, al prompt van los 4 últimos
+const AL_PROMPT = 4;
+
+/* La memoria son TURNOS {u,a}. Antes era un bloque de texto que se cortaba a 1200
+   caracteres: partía una línea por la mitad y el modelo recibía media frase. Aquí
+   nunca se corta un turno: se tiran los viejos enteros (lección de zaelar: la capa
+   de voz no guarda transcripción, guarda lo justo).                             */
 function leerMemoria() {
-  try { return JSON.parse(localStorage.getItem(MEM_KEY) || '{"hist":"","turno":0}'); }
-  catch { return { hist: '', turno: 0 }; }
+  try {
+    const m = JSON.parse(localStorage.getItem(MEM_KEY) || '{}');
+    if (Array.isArray(m.turnos)) return { turnos: m.turnos };
+    // migración del formato viejo {hist} -> turnos
+    const turnos = [];
+    let u = null;
+    for (const linea of String(m.hist || '').split(NL)) {
+      if (linea.startsWith('U: ')) u = linea.slice(3);
+      else if (linea.startsWith('A: ') && u !== null) { turnos.push({ u, a: linea.slice(3) }); u = null; }
+    }
+    return { turnos };
+  } catch { return { turnos: [] }; }
 }
-function guardarMemoria(globals) {
-  const v = (k) => (globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value;
-  const hist = v('hist'), turno = v('turno');
-  if (hist !== undefined || turno !== undefined) {
-    const lineas = String(hist ?? '').split(NL).filter((x) => x.startsWith('A: ')).length;
-    const m = { hist: String(hist ?? ''), turno: lineas };
-    localStorage.setItem(MEM_KEY, JSON.stringify(m));
-    pintarMemoria(m); return m;
-  }
-  return leerMemoria();
+function guardarMemoria(entrada, respuesta) {
+  const { turnos } = leerMemoria();
+  if (entrada && respuesta) turnos.push({ u: String(entrada), a: String(respuesta) });
+  const recortados = turnos.slice(-MAX_TURNOS);
+  const m = { turnos: recortados };
+  try { localStorage.setItem(MEM_KEY, JSON.stringify(m)); } catch {}
+  pintarMemoria(m);
+  return m;
 }
 function pintarMemoria(m) {
-  const lineas = String(m.hist || '').split(NL).filter((x) => x.startsWith('A: '));
-  $('memchip').textContent = 'memoria: ' + lineas.length + ' turno(s)';
+  const n = (m.turnos || []).length;
+  $('memchip').textContent = 'memoria: ' + n + ' turno(s)';
 }
-$('borrar').onclick = () => { localStorage.removeItem(MEM_KEY); pintarMemoria({ hist: '', turno: 0 }); $('ctx').textContent = '—'; };
+$('borrar').onclick = () => { localStorage.removeItem(MEM_KEY); pintarMemoria({ turnos: [] }); $('ctx').textContent = '—'; };
 pintarMemoria(leerMemoria());
 pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
@@ -379,12 +395,21 @@ async function cadenaFree(prompt, maxTok = 160) {
 const TTS_URL = '/api/ecos/voz';
 const cacheTTS = new Map();   // (voz + texto) -> {url, kb, ...}
 
-async function audioDe(texto) {
-  const clave = vozEco + '|' + texto.trim();
+/* gTTS no tiene tono: cambiar el ritmo y llamarlo «serio» es mentir. El tono se
+   consigue cambiando de VOZ, que es lo que hace un humano al cambiar de registro. */
+const VOZ_POR_TONO = { entusiasta: 'carina', serio: 'nestor', duda: 'aquila' };
+function vozParaTono(tono) {
+  const t = String(tono || '').trim().toLowerCase();
+  return VOZ_POR_TONO[t] || vozEco;      // neutral/duda desconocido -> la voz elegida
+}
+
+async function audioDe(texto, voz) {
+  const v = voz || vozEco;
+  const clave = v + '|' + texto.trim();
   if (cacheTTS.has(clave)) return cacheTTS.get(clave);
   const r = await pideApi(TTS_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: texto.trim(), speaker: vozEco, formato: 'mp3' }),
+    body: JSON.stringify({ text: texto.trim(), speaker: v, formato: 'mp3' }),
   }, 20000);
   if (!r.ok) throw new Error('tts HTTP ' + r.status);
   const tipo = (r.headers.get('content-type') || '').toLowerCase();
@@ -401,7 +426,7 @@ async function audioDe(texto) {
     const blob = await r.blob();
     url = URL.createObjectURL(blob); kb = Math.round(blob.size / 1024);
   }
-  const res = { url, seg, kb, prov };
+  const res = { url, seg, kb, prov, voz: v };
   cacheTTS.set(clave, res);
   return res;
 }
@@ -453,9 +478,12 @@ async function reproducirConColchon(url, rate) {
 }
 
 async function hablarReal(texto, tono) {
-  const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
+  const tt = String(tono || '').trim();
+  const t = TONOS[tt] || TONOS.neutral;
   const rate = Math.max(0.9, Math.min(1.1, t.rate));
-  const { url } = await audioDe(texto);
+  const vozTurno = vozParaTono(tt);
+  vozUsada = vozTurno;
+  const { url } = await audioDe(texto, vozTurno);
   try {
     return await reproducirConColchon(url, rate);
   } catch (e) {
@@ -601,17 +629,22 @@ async function ejecutar(entrada, opciones = {}) {
   const m = await instancia();
   const comp = m.m_compile('D ^VOZ');
   const mem = opciones.memoria || leerMemoria();
+  const turnosAlPrompt = (mem.turnos || []).slice(-AL_PROMPT);
   const focoTxt = textoFoco();
   // el documento de entrada no se busca: se sabe cuál es
   const introTxt = (CORPUS.find((d) => d.id.startsWith('architecture/que-es-lumen#')) || {}).x || '';
   const globals = [...base,
     { ns: 'VOZ', subs: ['in'], value: entrada },
     { ns: 'VOZ', subs: ['gen'], value: esGenerica(entrada) ? '1' : '0' },
-    { ns: 'VOZ', subs: ['hist'], value: String(mem.hist || '') },
+    { ns: 'VOZ', subs: ['nt'], value: String(turnosAlPrompt.length) },
+    ...turnosAlPrompt.flatMap((t, i) => ([
+      { ns: 'VOZ', subs: ['turno', String(i + 1), 'u'], value: String(t.u) },
+      { ns: 'VOZ', subs: ['turno', String(i + 1), 'a'], value: String(t.a) },
+    ])),
     { ns: 'VOZ', subs: ['focotxt'], value: focoTxt.txt },
     { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
     { ns: 'VOZ', subs: ['intro'], value: pidenIntro(entrada) ? introTxt : '' },
-    { ns: 'VOZ', subs: ['turno'], value: String(mem.turno || 0) }];
+  ];
   const prompts = [];
   let tLLM = 0;
   const usar = opciones.usarLLM ?? $('usarLLM').checked;
@@ -629,7 +662,7 @@ async function ejecutar(entrada, opciones = {}) {
     comp, JSON.stringify(globals), JSON.stringify({ VOZ: $('rutina').value }), cb, null));
   const total = performance.now() - t0;
   const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
-  guardarMemoria(r.globals);
+  guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
   return { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), error: r.error,
     total, tLLM, prompts, errorModelo };
 }
@@ -687,6 +720,7 @@ $('va').onclick = async () => {
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
     '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' +
     '<span class="chip ' + (motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (motorUsado || '—') +
+      (motorUsado === 'mp3' && vozUsada ? ' · ' + vozUsada + (vozUsada !== vozEco ? ' (tono)' : '') : '') +
       (motorUsado === 'navegador' && motivoTTS ? ' (' + motivoTTS + ')' : '') + '</span>' +
     (r.errorModelo ? '<span class="chip bad">' + r.errorModelo + '</span>' : '');
   $('citas').innerHTML = citar(r.ctx);
@@ -699,7 +733,7 @@ $('va').onclick = async () => {
   }
   $('ctx').textContent = r.ctx || '—';
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
-    'memoria ' + leerMemoria().turno + ' turno(s) · host ' +
+    'memoria ' + leerMemoria().turnos.length + ' turno(s) · host ' +
     String(hostBueno || HOSTS[0]).replace('https://', '') + ' · llamadas ' + llamadas;
   if (r.out) hablar(r.out, r.tono, { encolar: conVoz && recitando() > 0 });
 };
@@ -790,7 +824,7 @@ if (qs.get('test') === 'eco') {
 }
 if (qs.get('test') === 'mem') {
   // dos turnos seguidos: el segundo prompt DEBE llevar el historial del primero
-  const a = await ejecutar('que es el digest recalculable', { memoria: { hist: '', turno: 0 } });
+  const a = await ejecutar('que es el digest recalculable', { memoria: { turnos: [] } });
   const b = await ejecutar('y para que sirve eso', {});
   const pB = b.prompts[b.prompts.length - 1] || '';
   $('pie').innerHTML =
