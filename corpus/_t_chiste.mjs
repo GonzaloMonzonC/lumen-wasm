@@ -46,6 +46,21 @@ console.log('A) "hablame de un chiste" con foco');
 console.log('   via:', a.via, '| llamadas al modelo:', a.llamadas);
 console.log('   out:', String(a.out).slice(0, 130));
 
+// A2) el caso real: el host la marca GENERICA por el verbo "hablame"
+const m = await import(pathToFileURL(RAIZ + 'npm/pkg/lumen_mlight.js').href + '?n=' + Math.random());
+await m.default({ module_or_path: readFileSync(RAIZ + 'npm/pkg/lumen_mlight_bg.wasm') });
+let llam2 = 0;
+const g2 = [...base, { ns: 'VOZ', subs: ['in'], value: 'hablame de un chiste' },
+  { ns: 'VOZ', subs: ['gen'], value: '1' }, { ns: 'VOZ', subs: ['focotxt'], value: F.txt },
+  { ns: 'VOZ', subs: ['focon'], value: String(F.n) }];
+const r2 = JSON.parse(await m.m_execute_async(m.m_compile('D ^VOZ'), JSON.stringify(g2), rutinas,
+  async () => { llam2++; return 'x'; }, null));
+const gs2 = r2.globals || g2;
+console.log("");
+console.log('A2) "hablame de un chiste" marcado GENERICO');
+console.log('   via:', v(gs2, 'via'), '| llamadas:', llam2);
+console.log('   out:', String(v(gs2, 'out')).slice(0, 110));
+
 // B) pregunta del corpus con foco
 const b = await pregunta('que es un digest recalculable', (p) => 'TONO: serio\nEl digest es una huella que se recalcula.', F);
 console.log('\nB) pregunta con respuesta en el corpus, con foco');

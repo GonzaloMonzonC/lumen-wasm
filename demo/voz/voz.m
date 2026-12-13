@@ -18,15 +18,13 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; --- 1) la regla manda: esto no lo decide un modelo
  I $P(Q,"precio",1)'=Q S ^VOZ("out")="El precio lo fija la regla, no el modelo.",^VOZ("via")="regla",^VOZ("tono")="serio",^VOZ("hist")=H_$C(10)_"U: "_Q_$C(10)_"A: "_^VOZ("out") Q
  ; --- 2) buscar: el foco manda, luego el mapa o el corpus
- I GEN S R=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0)
- I 'GEN S R=$DEVICE("rag:query",Q,,4,,0)
- ; el mapa SIEMPRE: si los trozos son fragmentos sueltos, con esto puede decir que
- ; es LUMEN y que cubre la documentacion, en vez de encogerse de hombros.
- I 'GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0)
- ; Si el corpus NO devuelve ni un trozo, el tema no esta documentado: se dice y no
- ; se llama al modelo. Antes se le mandaba el prompt con el foco entero y un modelo
- ; flojo lo repetia tal cual: la respuesta era el prompt (paso con "un chiste").
- I 'GEN,R="" S ^VOZ("ctx")="",^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
+ ; SIEMPRE se busca la PREGUNTA (no el mapa): asi se sabe si el tema esta o no.
+ ; "hablame de un chiste" se marca general por el verbo "hablame"; si se buscara el
+ ; mapa, R nunca estaria vacio y el chiste acababa en el modelo (y en su eco).
+ S R=$DEVICE("rag:query",Q,,4,,0)
+ I R="" S ^VOZ("ctx")="",^VOZ("via")="fuera-del-corpus",^VOZ("out")="Eso no esta en la documentacion de LUMEN. Puedo hablarte de lo que si esta: la arquitectura, el protocolo, la flota o el motor." Q
+ ; general: el mapa como material (ya sabemos que algo hay)
+ I GEN S MAP=$DEVICE("rag:query","mapa de la documentacion de LUMEN",,1,,0),R=MAP
  S ^VOZ("ctx")=R
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  S P="Responde en espanol, en una o dos frases, con los TROZOS. Si los trozos no responden la pregunta, dilo en media frase."
