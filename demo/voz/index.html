@@ -109,6 +109,14 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 const $ = (id) => document.getElementById(id);
 const RESP = $('resp'), META = $('meta'), NL = String.fromCharCode(10);
 let motorVoz = 'ecos';   // se cablea más abajo; declarado aquí o es ReferenceError (TDZ)
+/* Todo lo de voz se declara ARRIBA: el cableado de la interfaz corre antes que el
+   bloque del TTS, y una 'let' posterior es TDZ (Cannot access before init).      */
+const VOCES = ['nestor', 'carina', 'aquila'];
+let vozEco = (() => {
+  const q = new URLSearchParams(location.search).get('voz');
+  if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
+  try { return localStorage.getItem('lw_voz_eco') || 'nestor'; } catch { return 'nestor'; }
+})();
 
 /* ── anti-eco POR PARTES ───────────────────────────────────────────────────── */
 const ECO_MIN = 2, ECO_VENTANA_MS = 8000;
@@ -357,12 +365,7 @@ async function cadenaFree(prompt, maxTok = 160) {
    camino. Aqui el speaker SI cambia el audio (verificado: nestor/carina/aquila
    dan ficheros distintos).                                                      */
 const TTS_URL = '/api/ecos/voz';
-const VOCES = ['nestor', 'carina', 'aquila'];
-let vozEco = (() => {
-  const q = new URLSearchParams(location.search).get('voz');
-  if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
-  try { return localStorage.getItem('lw_voz_eco') || 'nestor'; } catch { return 'nestor'; }
-})();
+const cacheTTS = new Map();   // (voz + texto) -> {url, kb, ...}
 
 async function audioDe(texto) {
   const clave = vozEco + '|' + texto.trim();
