@@ -1,0 +1,61 @@
+{
+  "_nota": "Ejemplos de PREGUNTA por familia de intención. No son las frases de relleno: son el patrón contra el que se mide la intención de lo que pide el usuario. Cada documento empieza con la familia y sus sinónimos para que el motor tenga señal léxica de la intención, no solo del tema.",
+  "familias": {
+    "definicion": [
+      "qué es el digest recalculable",
+      "explícame en qué consiste la PDB",
+      "qué significa determinista en este motor",
+      "define qué es un nodo LUMEN",
+      "a qué se dedica el protocolo DDP",
+      "qué es M-Light exactamente"
+    ],
+    "procedimiento": [
+      "cómo se detecta una réplica divergente",
+      "cómo se levanta un nodo desde cero",
+      "qué pasos hay que seguir para publicar el wasm",
+      "cómo se construye el índice del buscador",
+      "de qué manera se firma un hecho",
+      "cómo se arranca el gateway"
+    ],
+    "dato": [
+      "cuántos documentos tiene la documentación",
+      "cuánto tarda el motor en el navegador",
+      "cuántas herramientas MCP hay disponibles",
+      "qué cifra de latencia tiene el RAG",
+      "cuántos nodos forman la flota",
+      "cuánto pesa el fichero wasm"
+    ],
+    "comparacion": [
+      "en qué se diferencia de un framework de agentes",
+      "qué diferencia hay entre la PDB y una base vectorial",
+      "es mejor BM25 o los embeddings",
+      "frente a MCP pelado, qué aporta",
+      "qué ventaja tiene correr en el navegador",
+      "comparado con una base de datos normal"
+    ],
+    "opinion": [
+      "qué te parece este enfoque",
+      "merece la pena usarlo en una PYME",
+      "crees que el determinismo es exagerado",
+      "qué opinas del diseño de la flota",
+      "es buena idea recalcular el digest",
+      "te convence el modelo de hechos firmados"
+    ],
+    "fueracorpus": [
+      "cuéntame un chiste",
+      "quién ganó el partido del domingo",
+      "háblame de una película de vaqueros",
+      "dame una receta de cocina rápida",
+      "qué tiempo hace mañana en Tarragona",
+      "escribe un poema de amor"
+    ]
+  },
+  "sinonimos": {
+    "definicion": "que es explicame en que consiste que significa define a que se dedica definicion",
+    "procedimiento": "como se hace como se detecta como se construye como se levanta que pasos procedimiento de que manera",
+    "dato": "cuantos cuantas cuanto cuanta cifra numero tarda pesa mide estadistica",
+    "comparacion": "diferencia mejor peor frente a comparado ventaja versus o",
+    "opinion": "que te parece opinas crees merece la pena buena idea convence recomendarias valoracion",
+    "fueracorpus": "chiste partido pelicula receta poema tiempo cancion cotilleo ajeno"
+  }
+}

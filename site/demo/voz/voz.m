@@ -7,14 +7,9 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ;           ^VOZ("focon")   cuantos documentos hay en foco (para decirlo)
  ; Salida:   ^VOZ("out") · ^VOZ("tono") · ^VOZ("ctx") · ^VOZ("via")  (la memoria la guarda el host)
  ;
- ; Límites del motor (M-Light v3.0.0-rust, MEDIDOS el 13-dic-2026):
- ;  - `G` a una etiqueta -> MLABEL (no hay saltos; usa bloques D).
- ;  - `F I=1:1:N S ...` con el cuerpo en la MISMA linea -> UNA sola vuelta.
- ;    Con bloque `D` si itera:  F I=1:1:N D  /  . S ...
- ;  - el operador contiene `[` -> MUNDEF; usa $FIND.
- ;  - I, D y K como nombres de variable -> MUNDEF (son comandos).
- ;  - al reanudar tras una cesión se RE-EJECUTA el prólogo (nada de contadores
- ;    antes del llm:call).
+ ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
+ ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
+ ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
  N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; los ultimos 4 turnos, ya en globals (los pone el host): si no hay, H queda ""

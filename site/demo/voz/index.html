@@ -878,9 +878,22 @@ $('proponer').onclick = async () => {
     'RUTINA ACTUAL:' + NL + $('rutina').value,
   ].join(NL);
   try {
-    const nueva = await cadenaFree(prompt, 1600);   // 900 truncaba la rutina
-    const limpia = nueva.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
+    /* 3000 tokens: MEDIDO con la cadena free y la rutina real (5.392 chars) —
+       con 1600 devuelve 4.322 y corta a mitad de frase; con 3000 llega a 5.388 y
+       termina en Q. Y aun así se comprueba: si no acaba en Q, se reintenta pidiendo
+       la versión compacta antes de darla por buena.                            */
+    const pedir = async (peticion) => {
+      const cruda = await cadenaFree(peticion, 3000);
+      return cruda.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
+    };
+    let limpia = await pedir(prompt);
+    for (let intento = 1; intento <= 2 && !/Q\s*$/.test(limpia); intento++) {
+      limpia = await pedir(prompt +
+        NL + 'IMPORTANTE: tu respuesta anterior se corto. Devuelve la rutina COMPLETA pero COMPACTA: ' +
+        'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.');
+    }
     if (!limpia.toUpperCase().startsWith('VOZ')) throw new Error('la propuesta no empieza por VOZ');
+    if (!/Q\s*$/.test(limpia)) throw new Error('el modelo no termina la rutina (se corta): ' + limpia.length + ' caracteres');
     const actual = $('rutina').value.trim();
     if (limpia === actual) throw new Error('el modelo ha devuelto la rutina igual: no hay cambio que aplicar');
     // el contrato de la rutina: sin ^VOZ("out") no devuelve nada al host
