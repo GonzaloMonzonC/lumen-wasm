@@ -94,6 +94,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <span class="chip" id="memchip">memoria: 0 turnos</span>
     <button id="borrar" style="font-size:12px;padding:7px 11px">borrar memoria</button>
     <button id="probadvoz" style="font-size:12px;padding:7px 11px">probar la voz</button>
+    <button id="pausarvoz" style="font-size:12px;padding:7px 11px" title="pausa la voz y la reanuda donde se quedó">⏸ pausar</button>
     <button id="pararvoz" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
     <div id="avisoVoz" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid #f59e0b88;
          border-radius:9px;background:#f59e0b14;font-size:12.5px;line-height:1.5">
@@ -419,6 +420,7 @@ if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynt
 estadoVoceco();
 $('motorvoz').value = motorVoz;
 $('pararvoz').onclick = pararLaVoz;
+$('pausarvoz').onclick = pausarLaVoz;
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('mb').hidden && hablando) { pararLaVoz(); }
 });
@@ -684,6 +686,43 @@ async function audioDe(texto, voz) {
 }
 
 let reproductor = null;
+let pausada = false;
+function pintarPausa() {
+  const b = $('pausarvoz');
+  if (!b) return;
+  b.textContent = pausada ? '▶ reanudar' : '⏸ pausar';
+  b.classList.toggle('on', pausada);
+  // el boton no lleva class="sec", asi que .on no le pinta nada: se ve a mano
+  b.style.background = pausada ? 'rgba(34,211,238,.18)' : '';
+  b.style.borderColor = pausada ? 'rgba(34,211,238,.6)' : '';
+}
+function reiniciarPausa() { pausada = false; pintarPausa(); }
+/* PAUSA: cortar y volver donde estabas. Al pausar, speechSynthesis CONSERVA la cola
+   de frases, así que al reanudar sigue por donde iba (no reinicia la respuesta).
+   Se comprueba que de verdad pausó: algunos Chrome ignoran pause() — entonces se
+   dice en «meta» en vez de dejar el botón mintiendo.                              */
+function pausarLaVoz() {
+  const ss = window.speechSynthesis;
+  if (reproductor) {                       // voz del ecosistema (mp3)
+    if (reproductor.paused) { const p = reproductor.play(); if (p && p.catch) p.catch(() => {}); pausada = false; }
+    else { try { reproductor.pause(); } catch {} pausada = true; }
+    pintarPausa(); return;
+  }
+  if (!ss) return;
+  if (pausada) { try { ss.resume(); } catch {} pausada = false; pintarPausa(); return; }
+  if (!ss.speaking) {
+    const m = $('meta'); if (m) m.textContent = 'No hay voz sonando: no hay nada que pausar.';
+    return;
+  }
+  try { ss.pause(); } catch {}
+  pausada = true; pintarPausa();
+  setTimeout(() => {
+    if (pausada && !ss.paused) {          // no surtió efecto: se declara
+      pausada = false; pintarPausa();
+      const m = $('meta'); if (m) m.textContent = 'Este navegador no deja pausar la voz: usa «parar la voz».';
+    }
+  }, 450);
+}
 /* PARAR LA VOZ: con respuestas largas la locucion cansa. Corta lo que este sonando
    (voz del navegador o audio) y deja el estado limpio.                            */
 function pararLaVoz() {
@@ -693,6 +732,7 @@ function pararLaVoz() {
   tFinVoz = performance.now();
   const b = $('pararvoz');
   if (b) b.classList.remove('on');
+  reiniciarPausa();
 }
 
 function pararAudio() { if (reproductor) { try { reproductor.pause(); } catch {} reproductor = null; } }
@@ -907,6 +947,10 @@ function hablarNavegador(texto, tono, opciones = {}) {
     try {
       const frases = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto]).map((f) => f.trim()).filter(Boolean);
       if (!frases.length) { hablando = false; tFinVoz = performance.now(); return; }
+      // si quedó pausado de la respuesta anterior, cancel()+speak no suenan nunca:
+      // Chromium se queda en pausa. Se reanuda antes de encolar.
+      if (window.speechSynthesis && speechSynthesis.paused) { try { speechSynthesis.resume(); } catch {} }
+      reiniciarPausa();
       const voz = vozEspanola();
       hablando = true;
       if ($('pararvoz')) $('pararvoz').classList.add('on');
@@ -915,7 +959,7 @@ function hablarNavegador(texto, tono, opciones = {}) {
         u.lang = 'es-ES'; u.rate = t.rate; u.pitch = t.pitch; u.volume = 1;
         if (voz) u.voice = voz;
         if (k === frases.length - 1) {
-          u.onend = () => { hablando = false; tFinVoz = performance.now(); if ($('pararvoz')) $('pararvoz').classList.remove('on'); };
+          u.onend = () => { hablando = false; tFinVoz = performance.now(); if ($('pararvoz')) $('pararvoz').classList.remove('on'); reiniciarPausa(); };
         }
         speechSynthesis.speak(u);      // todas a la cola, sin esperar a la anterior
       });
