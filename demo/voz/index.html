@@ -156,10 +156,24 @@ async function tokenSesion(forzar) {
   localStorage.setItem("lw_ses", JSON.stringify({ token: d.token, exp: Date.now() + 5 * 3600e3 }));
   return d.token;
 }
+/* El registro de la cadena free (GET /api/llmfree, 13-dic-2026) pone primero
+   openrouter/free, pero ese dijo "No lo se" con cuatro trozos buenos delante.
+   nemotron-3-ultra-550b contesto lo correcto. Se prueban en orden. */
+const MODELOS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"];
+
 async function cadenaFree(prompt) {
+  let ultimo = "";
+  for (const modelo of MODELOS) {
+    try { return await unModelo(modelo, prompt); }
+    catch (e) { ultimo = String(e && e.message ? e.message : e); }
+  }
+  throw new Error(ultimo || "ningun modelo de la cadena respondio");
+}
+
+async function unModelo(modelo, prompt) {
   let tok = await tokenSesion(false);
   const cuerpo = JSON.stringify({
-    email: "ecos-free@cadences.ai", provider: "openrouter", model: "minimax/minimax-m3:free",
+    email: "ecos-free@cadences.ai", provider: "openrouter", model: modelo,
     messages: [{ role: "user", content: prompt }], max_tokens: 160, temperature: 0.2, freeOnly: true,
   });
   const pide = (t) => fetch(FREE_URL, {
