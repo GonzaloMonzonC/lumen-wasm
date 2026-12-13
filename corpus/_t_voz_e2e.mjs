@@ -39,6 +39,14 @@ async function unaPregunta(page, q) {
     document.querySelector('#via').textContent = '';
   });
   await page.$eval('#dicho', (el, v) => { el.value = v; }, q);
+  // recoge las frases de espera que van apareciendo en #meta mientras piensa
+  await page.evaluate(() => {
+    window.__pasos = [];
+    window.__int = setInterval(() => {
+      const t = (document.querySelector('#meta').textContent || '').trim();
+      if (t && !window.__pasos.includes(t)) window.__pasos.push(t);
+    }, 120);
+  });
   const t0 = Date.now();
   await page.click('#va');
   await page.waitForFunction(() => {
@@ -48,12 +56,15 @@ async function unaPregunta(page, q) {
   }, { timeout: 120000 });
   const ms = Date.now() - t0;
   const d = await page.evaluate(() => {
+    clearInterval(window.__int);
+    const pasos = (window.__pasos || []).filter((t) => !/^total /.test(t));
     const r = document.querySelector('#resp');
     return {
       resp: (r.innerText || r.textContent || '').trim(),
       via: document.querySelector('#via').innerText.replace(/\s+/g, ' ').trim(),
       meta: document.querySelector('#meta').textContent.trim(),
       tabla: !!r.querySelector('iframe'),
+      pasos,
     };
   });
   return { ...d, ms };
@@ -95,6 +106,7 @@ for (const cfg of configs) {
         ' chars · ' + r.ms + ' ms' + (cuota ? ' · cuota ' + r.via.match(/· (\d+\/\d+)/)[1] : '') +
         (aviso ? ' · AVISO de no-documentado' : ''));
       console.log('   via: ' + r.via.slice(0, 120));
+      if (r.pasos?.length) console.log('   espera: ' + r.pasos.join(' | '));
       console.log('   dice: ' + r.resp.replace(/\s+/g, ' ').slice(0, 230) + '…');
       console.log('');
     } catch (e) {

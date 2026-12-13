@@ -123,6 +123,12 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
         <option value="normal">normal · 3-6 frases</option>
         <option value="corta">corta · 1-2 frases</option>
       </select>
+      <label class="nota" for="cultura" style="margin:0" title="variante de las frases de espera">habla</label>
+      <select id="cultura" class="sel">
+        <option value="es">español (España)</option>
+        <option value="mx">español (México)</option>
+        <option value="ar">español (Argentina)</option>
+      </select>
       <label class="nota" for="proveedor" style="margin:0">modelo</label>
       <select id="proveedor" class="sel">
         <option value="auto">automático · frontera y luego free</option>
@@ -208,6 +214,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 <script type="module">
 import { diffLineas, cuentaDiff, conContexto } from './diff.js';
 import { limpiarCitas, paraVoz } from './texto.js';
+import { crearSelector } from './frases.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -441,6 +448,12 @@ rellenarVocesNav();
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); rellenarVocesNav(); };
 estadoVoceco();
 $('motorvoz').value = motorVoz;
+$('cultura').value = cultura;
+$('cultura').onchange = () => {
+  cultura = $('cultura').value;
+  try { localStorage.setItem(CULTURA_KEY, cultura); } catch {}
+  FRASES.setCultura(cultura);
+};
 $('pararvoz').onclick = pararLaVoz;
 $('pausarvoz').onclick = pausarLaVoz;
 document.addEventListener('keydown', (e) => {
@@ -862,23 +875,20 @@ const TONOS = {
    se puede dejar el silencio. La rutina marca la fase en el prompt ([PASO:DOCS],
    [PASO:CHARLA], [PASO:REINTENTO]) y aqui se dice algo coherente con ELLA:
    no es relleno al azar, es lo que esta pasando.                                 */
-const PASOS = {
-  BUSCA: ['Buscando en la documentación…', 'Voy a mirar los documentos…'],
-  DOCS: ['Lo he encontrado. Lo estoy redactando…', 'Ya tengo los trozos, dame un segundo…'],
-  SINDOC: ['Eso no está en la documentación; te contesto con lo que sé…',
-           'Esto no viene de la documentación: te respondo por mi cuenta…'],
-  REINTENTO: ['El modelo se ha liado; lo intento otra vez más corto…',
-              'Voy a repetirlo de forma más directa…'],
-  LARGO: ['El nodo está tardando un poco; sigo esperando…',
-          'Esto tarda un poco más de lo normal, no se ha colgado…'],
-};
+/* La banca vive en frases.js: 16 frases para «ya tengo…», con variantes de cultura,
+   BM25 contra la pregunta y bolsa barajada (no repite hasta agotarla). Antes eran 2
+   frases fijas por fase y salía «ya tengo los trozos», que es jerga interna. */
+const CULTURA_KEY = 'lw_cultura';
+let cultura = (() => { try { return localStorage.getItem(CULTURA_KEY) || 'es'; } catch { return 'es'; } })();
+const FRASES = crearSelector(undefined, { cultura });
 let pasoDicho = '';
 function decirPaso(clave, forzar) {
   if (motorVoz === 'silencio') return;
-  const lista = PASOS[clave];
-  if (!lista || (!forzar && pasoDicho === clave)) return;
+  if (!forzar && pasoDicho === clave) return;
   pasoDicho = clave;
-  const frase = lista[Math.floor(Math.random() * lista.length)];
+  // la pregunta manda en la elección: BM25 ordena y la bolsa evita repetir
+  const frase = FRASES.siguiente(clave, ultimaPregunta || (($('dicho') || {}).value || ''));
+  if (!frase) return;
   try { hablarNavegador(frase, 'neutral', { sinMuletilla: true, encolar: false }); } catch {}
   const m = $('meta');
   if (m) m.textContent = frase;
