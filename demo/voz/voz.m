@@ -12,7 +12,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H=$G(^VOZ("hist"))
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
- S ^VOZ("via")=""
+ S ^VOZ("via")="",MAP="",P=""   ; NEW deja sin definir: usar MAP sin valor es MUNDEF
  K ^VOZ("out"),^VOZ("ctx"),^VOZ("tono")
  I Q="" S ^VOZ("out")="No te he oido." Q
  ; --- 1) la regla manda: esto no lo decide un modelo
