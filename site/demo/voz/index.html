@@ -758,12 +758,12 @@ const unirSinSolape = (a, b) => {
   if (!n.trim()) return t;
   return t + (t.endsWith(' ') || /^[\s,;:.!?]/.test(n) ? '' : ' ') + n;
 };
-const completar = async (texto, topeBase) => {
+const completar = async (texto, topeBase, pedir) => {
   let t = String(texto || '').trim();
   for (let i = 0; i < 2 && t && !terminada(t); i++) {
     const cola = t.slice(-700);
     try {
-      const mas = String(await cadenaFree(
+      const mas = String(await pedir(
         'Continúa EXACTAMENTE donde se cortó este texto. No repitas nada de lo ya escrito, '
         + 'no saludes, no expliques y no empieces de cero: sigue la frase y termínala.' + NL + NL
         + 'TEXTO HASTA EL CORTE:' + NL + cola, 500)).trim();
@@ -1492,45 +1492,54 @@ async function ejecutar(entrada, opciones = {}) {
     if (!usar) return 'NADA';
     const t = performance.now();
     /* El tope de tokens es la UNICA longitud que se cumple: pedirle "8 a 12 frases" al
-       modelo no basta (medido: mismo prompt -> 19 frases / 2.109 chars; y 1 frase si el
-       nodo falla). 700 tokens ≈ 1.200-1.800 chars, que es lo que ocupan 8-12 frases. */
+       modelo no basta (medido: mismo prompt -> 19 frases / 2.109 chars). 700 tokens ≈
+       1.200-1.800 chars, que es lo que ocupan 8-12 frases. */
     const tope = largo === 'extensa' ? 700 : largo === 'corta' ? 400 : 800;
-    // 1) frontera (nodo del Asus a través del Worker), si queda cuota
-    if (proveedor === 'auto') {
-      try {
-        const aviso = setTimeout(() => decirPaso('LARGO', true), 7000);
-        const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
-          method: 'POST',
-          headers: nodoPedido
-            ? { 'Content-Type': 'application/json', 'X-Nodo': nodoPedido }
-            : { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(prompt) }], max_tokens: tope }),
-        }, 60000).finally(() => clearTimeout(aviso));
-        if (r.ok) {
-          const d = await r.json();
-          const txt = (d.choices || [{}])[0].message?.content || '';
-          if (txt.trim()) {
-            cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
+    /* Llamada CRUDA (frontera y, si no, free) SIN continuación. La continuación la hace
+       completar() con ESTA misma función: antes la pedía siempre a la cadena free, y si
+       esa fallaba se rendía en silencio dejando la frase a medias.                    */
+    const crudo = async (p, tp) => {
+      if (proveedor === 'auto') {
+        try {
+          const aviso = setTimeout(() => decirPaso('LARGO', true), 7000);
+          const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
+            method: 'POST',
+            headers: nodoPedido
+              ? { 'Content-Type': 'application/json', 'X-Nodo': nodoPedido }
+              : { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(p) }], max_tokens: tp }),
+          }, 60000).finally(() => clearTimeout(aviso));
+          if (r.ok) {
+            const d = await r.json();
+            const txt = (d.choices || [{}])[0].message?.content || '';
+            if (txt.trim()) {
+              cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
+              try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
+              proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + (d.experto ? ' (' + d.experto + ')' : '') + ' · ' + (d.model || 'ds');
+              return txt;
+            }
+          } else if (r.status === 429) {
+            cuota = { restantes: 0, limite: cuota.limite || 5, dia: new Date().toISOString().slice(0, 10) };
             try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
-            proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + (d.experto ? ' (' + d.experto + ')' : '') + ' · ' + (d.model || 'ds');
-            return await completar(txt, tope);
+            motivoProveedor = 'cuota de frontera agotada: sigo en free';
+          } else {
+            motivoProveedor = 'la frontera no contestó (' + r.status + '): sigo en free';
           }
-        } else if (r.status === 429) {
-          cuota = { restantes: 0, limite: cuota.limite || 5, dia: new Date().toISOString().slice(0, 10) };
-          try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
-          motivoProveedor = 'cuota de frontera agotada: sigo en free';
-        } else {
-          motivoProveedor = 'la frontera no contestó (' + r.status + '): sigo en free';
+        } catch (e) {
+          motivoProveedor = esRed(e) ? 'sin red para la frontera: sigo en free' : 'frontera: ' + String(e.message || e).slice(0, 60);
         }
-      } catch (e) {
-        motivoProveedor = esRed(e) ? 'sin red para la frontera: sigo en free' : 'frontera: ' + String(e.message || e).slice(0, 60);
       }
-    }
-    // 2) free (siempre disponible)
-    proveedorUsado = 'free';
-    try { return await completar(await cadenaFree(String(prompt), tope), tope); }
-    catch (e) { errorModelo = String(e && e.message ? e.message : e); return 'NADA'; }
-    finally { tLLM += performance.now() - t; }
+      proveedorUsado = 'free';
+      return await cadenaFree(String(p), tp);
+    };
+    try {
+      const txt = await crudo(prompt, tope);
+      if (!String(txt || '').trim()) { errorModelo = 'respuesta vacía'; return 'NADA'; }
+      return await completar(String(txt), tope, crudo);
+    } catch (e) {
+      errorModelo = String(e && e.message ? e.message : e);
+      return 'NADA';
+    } finally { tLLM += performance.now() - t; }
   };
   const t0 = performance.now();
   nLocuciones = 0;
