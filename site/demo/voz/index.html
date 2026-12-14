@@ -1912,8 +1912,11 @@ async function proponerRutina(pedido, aclaraciones) {
       const cruda = await cadenaFree(peticion, 4000);
       return cruda.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     };
+    const aviso = (t) => { $('propuesta').innerHTML = '<span class="chip">' + t + '</span>'; };
+    aviso('escribiendo la rutina…');
     let limpia = comentarCharla(await pedir(prompt));
     for (let intento = 1; intento <= 2 && !/Q\s*$/.test(limpia); intento++) {
+      aviso('se cortó: pidiendo una versión compacta (' + intento + '/2)…');
       limpia = comentarCharla(await pedir(prompt +
         NL + 'IMPORTANTE: tu respuesta anterior se corto. Devuelve la rutina COMPLETA pero COMPACTA: ' +
         'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.'));
@@ -1966,6 +1969,7 @@ async function proponerRutina(pedido, aclaraciones) {
     };
     let revision = await revisar(limpia);
     for (let vuelta = 1; vuelta <= 2 && !revision.ok; vuelta++) {
+      aviso('corrigiendo (' + vuelta + '/2): ' + String(revision.motivo || '').slice(0, 60) + '…');
       const arreglo = comentarCharla(await pedir(prompt +
         NL + NL + 'TU PROPUESTA ANTERIOR FALLA: ' + revision.motivo +
         NL + 'Corrigela y devuelve la rutina COMPLETA. Recuerda: el texto del modelo llega pelado' +
@@ -2052,8 +2056,15 @@ const escHtml = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace
 
 async function aclararCambio(pedido) {
   const prompt = [
-    'Vas a modificar la rutina M de un motor llamado M-Light.',
+    'Eres un asistente que va a modificar una rutina M (MUMPS) del motor M-Light.',
+    'YA SABES lo que es M-Light, que hay un corpus, que existe $DEVICE("rag:query",...) y',
+    '$DEVICE("llm:call",...) y que la salida va en ^VOZ("out"). NO preguntes nada de eso:',
+    'seria una pregunta inutil y el usuario se cansaria.',
+    'Pregunta SOLO por la INTENCION del usuario: que debe hacer el asistente en un caso',
+    'concreto, en que tono, con que limite, si debe pedir un dato antes de responder...',
     'PETICION DEL USUARIO: ' + pedido,
+    'LA RUTINA ACTUAL TIENE ' + $('rutina').value.split(NL).length + ' lineas; empieza asi: ' +
+      $('rutina').value.slice(0, 240).split(NL).join(' / '),
     'Responde SOLO una de estas dos cosas:',
     ' a) la palabra LISTO, si con la petición se puede escribir el cambio sin adivinar nada;',
     ' b) como máximo DOS preguntas cortas para afinar la idea o el código, una por línea,',

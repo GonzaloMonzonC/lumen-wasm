@@ -18,7 +18,7 @@ const rutinaAntes = await page.evaluate(() => document.getElementById('rutina').
 
 // petición VAGA a propósito: debería pedir aclaración
 await page.evaluate(() => {
-  document.getElementById('peticion').value = 'haz que la rutina sea más interesante y pregunte cosas';
+  document.getElementById('peticion').value = 'responde siempre en tono serio y en una sola frase';
   document.getElementById('proponer').click();
 });
 
@@ -41,8 +41,7 @@ if (hayPreguntas) {
   prueba('nada se ha aplicado todavía', await page.evaluate(() => document.getElementById('rutina').value) === rutinaAntes);
 
   await page.evaluate(() => {
-    const i = document.getElementById('acl0');
-    if (i) i.value = 'tono serio, y como mucho dos frases';
+    document.querySelectorAll('input[id^="acl"]').forEach((el) => { el.value = 'tono serio y breve'; });
     document.getElementById('conAcl').click();
   });
 } else {
