@@ -106,7 +106,7 @@ export function crearSesion({
       if (!usar) return 'NADA';
       const paso = (clave, forzar) => { if (voz) voz.decirPaso(clave, forzar); };
       const res = flujo
-        ? await cadena.responderFlujo(prompt, { tope: tope(), paso, alTrozo: flujo })
+        ? await cadena.responderFlujo(prompt, { tope: tope(), paso, alTrozo: flujo, ...(opciones.tiemposFlujo || {}) })
         : await cadena.responder(prompt, { tope: tope(), paso });
       tLLM += res.ms || 0;
       if (res.error) errorModelo = res.error;

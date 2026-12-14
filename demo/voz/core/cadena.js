@@ -220,7 +220,19 @@ export function crearCadena({
    * Solo por la frontera: la cadena free no tiene streaming; si `proveedor` es
    * 'free' se responde de la forma normal y se llama a alTrozo una vez al final.
    * Devuelve la MISMA forma que `responder`: { texto, error, ms, prompt }.     */
-  async function responderFlujo(promptCrudo, { tope = 800, paso = alPaso, alTrozo = null } = {}) {
+  /* ── FLUJO (streaming SSE) — CON TIEMPOS MÁXIMOS (15-dic-2026) ─────────────
+   * Si el nodo se cuelga (ni cabeceras, ni datos, ni fin) la página no puede quedarse
+   * en «preguntando…» para siempre. Tres límites con AbortController:
+   *   primerByteMs (45 s) · atascoMs (30 s sin NINGÚN dato entre trozos) · totalMs (150 s).
+   * Al cortar: si aún no había texto -> caída a la cadena free (igual que un fallo de
+   * frontera); si ya había texto -> se devuelve lo recibido con `error` marcando el corte.
+   * Pide al worker con stream:true y llama a `alTrozo(delta, acumulado)`. Solo por la
+   * frontera: si `proveedor` no es 'auto' responde `responder` y avisa una vez al final.
+   * Devuelve la MISMA forma que `responder`: { texto, error, ms, prompt }.       */
+  async function responderFlujo(promptCrudo, {
+    tope = 800, paso = alPaso, alTrozo = null,
+    primerByteMs = 45000, atascoMs = 30000, totalMs = 150000,
+  } = {}) {
     let prompt = String(promptCrudo || '');
     const mm = prompt.match(/^\[PASO:([A-Z]+)\]/);
     if (mm) { if (paso) paso(mm[1]); prompt = prompt.slice(mm[0].length); }
@@ -230,15 +242,40 @@ export function crearCadena({
       if (alTrozo && r.texto && r.texto !== 'NADA') alTrozo(r.texto, r.texto);
       return r;
     }
+    let texto = '';
+    let ctl = null;
+    let bomba = null;
+    let corte = '';
+    const queda = () => totalMs - (performance.now() - t0);
+    const armar = (ms, etiqueta) => {
+      if (bomba) clearTimeout(bomba);
+      const restante = queda();
+      const m = Math.max(0, Math.min(ms, restante));
+      const etq = restante <= ms ? 'tiempo total agotado' : etiqueta;
+      bomba = setTimeout(() => { corte = etq + ' tras ' + Math.round(m) + ' ms'; try { if (ctl) ctl.abort(); } catch { /* nada */ } }, m);
+    };
+    const desarmar = () => { if (bomba) { clearTimeout(bomba); bomba = null; } };
     try {
+      ctl = new AbortController();
+      // promesa que se rechaza al abortar: la espera del lector no se queda colgada
+      // (en el navegador aborta también el fetch; con flujos de mentira en Node, no)
+      let alAbortar = null;
+      const esperaAborto = new Promise((_, rech) => {
+        alAbortar = () => rech(Object.assign(new Error('abortado'), { name: 'AbortError' }));
+        ctl.signal.addEventListener('abort', alAbortar);
+      });
+      esperaAborto.catch(() => {});
+      armar(primerByteMs, 'sin cabeceras');
       const r = await fetchImpl(worker + '/v1/chat/completions', {
         method: 'POST',
         headers: nodo
           ? { 'Content-Type': 'application/json', 'X-Nodo': nodo }
           : { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: prompt }], max_tokens: tope, stream: true }),
+        signal: ctl.signal,
       });
       if (!r.ok || !r.body) {
+        desarmar();
         // sin flujo no hay nada que reemitir: se intenta la cadena free igual que hace
         // `responder()` (si también falla, ahí acaba). Solo se avisa UNA vez, al final.
         const alt = await responder(prompt, { tope, paso });
@@ -250,10 +287,12 @@ export function crearCadena({
       }
       const lector = r.body.getReader();
       const dec = new TextDecoder();
-      let resto = '', texto = '';
+      let resto = '';
+      armar(atascoMs, 'atasco');
       for (;;) {
-        const { done, value } = await lector.read();
+        const { done, value } = await Promise.race([lector.read(), esperaAborto]);
         if (done) break;
+        armar(atascoMs, 'atasco');
         resto += dec.decode(value, { stream: true });
         let nl;
         while ((nl = resto.indexOf('\n')) >= 0) {
@@ -268,20 +307,30 @@ export function crearCadena({
           if (d) { texto += d; if (alTrozo) alTrozo(d, sinFirma(texto)); }
         }
       }
+      desarmar();
       proveedorUsado = 'frontera · flujo';
       const limpio = sinFirma(texto);
       if (!limpio.trim()) return { texto: 'NADA', error: 'respuesta vacía', ms: performance.now() - t0, prompt };
       if (alTrozo) alTrozo('', limpio);
       return { texto: limpio, error: '', ms: performance.now() - t0, prompt };
     } catch (e) {
-      // red caída antes del primer byte: misma caída a la cadena free que arriba
+      desarmar();
+      try { if (ctl) ctl.abort(); } catch { /* nada */ }
+      const esCorte = e && e.name === 'AbortError';
+      if (texto.trim()) {
+        // corte A MITAD: ya hay texto en pantalla -> se devuelve lo recibido y se marca
+        const parcial = sinFirma(texto);
+        if (alTrozo) alTrozo('', parcial);
+        return { texto: parcial, error: 'flujo cortado (' + (corte || 'tiempo excedido') + ')', ms: performance.now() - t0, prompt };
+      }
+      // sin texto todavía: como un fallo de frontera -> cadena free
       let alt = null;
       try { alt = await responder(prompt, { tope, paso }); } catch { alt = null; }
       if (alt && alt.texto && alt.texto !== 'NADA') {
         if (alTrozo) alTrozo(alt.texto, alt.texto);
         return alt;
       }
-      return { texto: 'NADA', error: String(e && e.message ? e.message : e), ms: performance.now() - t0, prompt };
+      return { texto: 'NADA', error: esCorte ? ('flujo: ' + (corte || 'tiempo excedido')) : String(e && e.message ? e.message : e), ms: performance.now() - t0, prompt };
     }
   }
 

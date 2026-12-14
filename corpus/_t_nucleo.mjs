@@ -128,5 +128,55 @@ const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } e
   prueba('flujo: estado = frontera · flujo', cadena.estado.proveedorUsado === 'frontera · flujo', cadena.estado.proveedorUsado);
 }
 
+/* ── flujo: TIEMPOS MÁXIMOS (corte y caída) ──────────────────────────────── */
+{
+  // 1) sin cabeceras -> salta el primer límite -> caída a la cadena free
+  const al = crearAlmacen(almacenDeMemoria());
+  const fetchColgado = async (url, op) => {
+    if (url.includes('/api/session')) return { ok: true, status: 200, json: async () => ({ token: 'tok' }) };
+    if (url.includes('chat-stream-demos')) return { ok: true, status: 200, text: async () => 'data: {"text":"Respuesta de la cadena free."}\n\n' };
+    const body = JSON.parse(op.body || '{}');
+    if (body.stream) {
+      return new Promise((_, rech) => {
+        if (op.signal) op.signal.addEventListener('abort', () => rech(Object.assign(new Error('x'), { name: 'AbortError' })));
+      });
+    }
+    return { ok: false, status: 500, text: async () => 'x' };
+  };
+  const c1 = crearCadena({ almacen: al, fetchImpl: fetchColgado });
+  const t1 = Date.now();
+  const r1 = await c1.responderFlujo('pregunta', { tope: 200, primerByteMs: 80, atascoMs: 80, totalMs: 3000 });
+  prueba('flujo: sin cabeceras corta y cae a la cadena free', r1.texto === 'Respuesta de la cadena free.' && (Date.now() - t1) < 2500, r1.texto.slice(0, 40));
+}
+{
+  // 2) atasco a mitad: llega un trozo y luego nada -> se devuelve lo recibido con error
+  const al = crearAlmacen(almacenDeMemoria());
+  const fetchAtasco = async () => {
+    let enviado = false;
+    const stream = new ReadableStream({ pull(c) { if (!enviado) { enviado = true; c.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"Hola "}}]}\n\n')); } /* luego nunca más */ } });
+    return { ok: true, status: 200, body: stream };
+  };
+  const c2 = crearCadena({ almacen: al, fetchImpl: fetchAtasco });
+  const r2 = await c2.responderFlujo('pregunta', { tope: 200, primerByteMs: 300, atascoMs: 90, totalMs: 3000 });
+  prueba('flujo: atasco a mitad devuelve lo recibido', r2.texto === 'Hola', JSON.stringify(r2.texto));
+  prueba('flujo: y marca el corte en error', /cortado/.test(r2.error), r2.error);
+}
+{
+  // 3) total agotado aunque sigan llegando trozos lentos
+  const al = crearAlmacen(almacenDeMemoria());
+  const fetchLento = async () => {
+    let timer = null;
+    const stream = new ReadableStream({
+      start(c) { timer = setInterval(() => { c.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"x"}}]}\n\n')); }, 40); },
+      cancel() { clearInterval(timer); },
+    });
+    return { ok: true, status: 200, body: stream };
+  };
+  const c3 = crearCadena({ almacen: al, fetchImpl: fetchLento });
+  const r3 = await c3.responderFlujo('pregunta', { tope: 200, primerByteMs: 500, atascoMs: 500, totalMs: 250 });
+  prueba('flujo: total agotado corta aunque lleguen trozos', /total/.test(r3.error), r3.error);
+  prueba('flujo: con el texto parcial recibido', r3.texto.length >= 1, 'len=' + r3.texto.length);
+}
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

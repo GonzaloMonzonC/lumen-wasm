@@ -50,6 +50,12 @@ async function abrir({ query = '?e2e=1', modo = 'normal', estado }) {
           return req.respond({ status: 429, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
             body: JSON.stringify({ error: { type: 'cuota', message: 'cuota de frontera agotada (prueba)' } }) });
         }
+        if (modo === 'colgado') {
+          estado.n = (estado.n || 0) + 1;
+          if (estado.n === 1) return;   // el 1er intento se queda COLGADO a propósito (sin respuesta)
+          return req.respond({ status: 503, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+            body: JSON.stringify({ error: { message: 'nodo colgado (prueba)' } }) });
+        }
       }
       req.continue();
     });
@@ -154,6 +160,23 @@ const leer = (page) => page.evaluate(() => ({
   await esperarFin(page);
   prueba('T6 clic durante el stream no manda otra petición (sigue vivo)', typeof est.modelo === 'string' && Boolean(cuenta));
   prueba('T6 acaba con texto', (await leer(page)).texto.length > 20);
+  await page.close();
+}
+
+/* ── T7: nodo colgado (sin cabeceras) → corta por primerByteMs y cae a la cadena free ─ */
+{
+  const est = {};
+  const { page, errores } = await abrir({ query: '?e2e=1&primer_ms=1200', modo: 'colgado', estado: est });
+  const t0 = Date.now();
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await esperarFin(page, 120000);
+  const r = await leer(page);
+  const ms = Date.now() - t0;
+  console.log('  T7: len=' + r.texto.length + ' · ' + ms + ' ms · POST al worker=' + est.n + ' · via=' + JSON.stringify(r.via.slice(0, 60)));
+  prueba('T7 nodo colgado: corta por el primer límite y contesta (cadena free)', r.texto.length > 100, 'len=' + r.texto.length);
+  prueba('T7 hubo el intento colgado y llegó al fallback (POST al worker >= 2)', (est.n || 0) >= 2, 'n=' + est.n);
+  prueba('T7 no se queda colgada la página (termina en < 90 s)', ms < 90000, ms + ' ms');
+  prueba('T7 sin pageerrors', errores.length === 0, errores.join('|'));
   await page.close();
 }
 
