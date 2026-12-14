@@ -74,7 +74,9 @@ const leer = (page) => page.evaluate(() => ({
   await esperarFin(page);
   const r = await leer(page);
   prueba('T1 ?dicho= pregunta sola y contesta', r.texto.length > 200, 'len=' + r.texto.length);
-  prueba('T1 voz con encolar NO corta lo que ya habla (cancel<=1)', r.cancel <= 1, 'cancel=' + r.cancel + ' · voces=' + r.voz);
+  // cancel: 1 de voz.pararLaVoz() al empezar + 1 de la frase de espera (encolar:false la
+  // cancela, por diseno). Lo que NO debe pasar es que cada frase del stream cancele.
+  prueba('T1 no se cancela la voz en cada frase (cancel<=2)', r.cancel <= 2, 'cancel=' + r.cancel + ' · voces=' + r.voz);
   prueba('T1 sin pageerrors', errores.length === 0, errores.join('|'));
   await page.close();
 }

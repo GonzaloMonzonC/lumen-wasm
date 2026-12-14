@@ -72,7 +72,7 @@ const nucleo = crearNucleo({
   urlRutina: '../voz.m',
   voz: vozCallbacks,
   largo: () => 'normal',
-  usarLLM: () => $('usarLLM').checked,
+  usarLLM: () => true,   // el checkbox #usarLLM es de VOZ (voz.motor), no del modelo
   rutina: () => nucleo.motor.rutina,
 });
 const { motor, voz, sesion } = nucleo;
@@ -129,6 +129,7 @@ async function preguntar() {
   $('via').textContent = 'preguntando…';
   voz.pararLaVoz();
   const conVoz = $('usarLLM').checked;
+  voz.motor = conVoz ? 'navegador' : 'silencio';   // sin voz: ni frase de espera ni nada
   const t0 = performance.now();
   let primeraFraseMs = null;
   try {
@@ -166,6 +167,7 @@ async function preguntar() {
 $('va').onclick = preguntar;
 $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar(); });
 $('parar').onclick = () => voz.pararLaVoz();
+$('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (new URLSearchParams(location.search).get('e2e')) {
   window.__live = { nucleo, preguntar, estado: () => ({ habladas, dichoHasta }) };
