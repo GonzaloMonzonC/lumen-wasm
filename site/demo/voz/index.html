@@ -533,6 +533,7 @@ async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable
     { ns: 'VOZ', subs: ['in'], value: pregunta },
     { ns: 'VOZ', subs: ['gen'], value: '0' },
     { ns: 'VOZ', subs: ['dominio'], value: '1' },
+    { ns: 'VOZ', subs: ['dominioq'], value: '1' },
     { ns: 'VOZ', subs: ['nt'], value: '0' },
     { ns: 'VOZ', subs: ['focotxt'], value: '' },
     { ns: 'VOZ', subs: ['focon'], value: '0' },
@@ -1178,6 +1179,8 @@ async function ejecutar(entrada, opciones = {}) {
     { ns: 'VOZ', subs: ['in'], value: entrada },
     { ns: 'VOZ', subs: ['gen'], value: esGenerica(entrada) ? '1' : '0' },
     { ns: 'VOZ', subs: ['dominio'], value: esDominioHilo(entrada, mem) ? '1' : '0' },
+    // dominio de la pregunta SOLA (sin herencia): solo decide la FRASE de espera
+    { ns: 'VOZ', subs: ['dominioq'], value: esDominio(entrada) ? '1' : '0' },
     { ns: 'VOZ', subs: ['nt'], value: String(turnosAlPrompt.length) },
     ...turnosAlPrompt.flatMap((t, i) => ([
       { ns: 'VOZ', subs: ['turno', String(i + 1), 'u'], value: String(t.u) },

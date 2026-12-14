@@ -21,6 +21,8 @@ const g = [...base,
   { ns: 'VOZ', subs: ['focoslugs'], value: '' },
   { ns: 'VOZ', subs: ['intro'], value: '' },
   { ns: 'VOZ', subs: ['dominio'], value: process.env.DOM === '1' ? '1' : '0' },
+  // DOMQ explicito manda; si no se pasa, hereda de DOM (como antes de separarlos)
+  { ns: 'VOZ', subs: ['dominioq'], value: process.env.DOMQ !== undefined ? (process.env.DOMQ === '1' ? '1' : '0') : (process.env.DOM === '1' ? '1' : '0') },
   { ns: 'VOZ', subs: ['largo'], value: 'normal' }];
 const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: voz }), cb, null));
 const v = (k) => (r.globals.find((x) => x.ns === 'VOZ' && x.subs?.[0] === k) || {}).value ?? '';

@@ -13,11 +13,11 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; DOM=1 si la pregunta va de LUMEN. Solo sirve para decidir si se avisa en voz alta
  ; de que algo no esta documentado: en charla ese aviso sobra (medido, 14-dic).
- S DOM=+$G(^VOZ("dominio"))
+ S DOM=+$G(^VOZ("dominio")),DOMQ=+$G(^VOZ("dominioq"))
  ; (el historial se compone mas abajo, con PUNTUACION y tope de 4 turnos:
  ; aqui se construia una primera version que se tiraba, y confundia al leerlo)
  S F=$G(^VOZ("focotxt")),NF=+$G(^VOZ("focon")),INT=$G(^VOZ("intro"))
@@ -111,14 +111,17 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  S PASO="DOCS"
  ; sin trozos: si la pregunta va del dominio se avisa (SINDOC); si es charla, NO se
  ; avisa de nada (el chip lo dice) -> fase CHARLA, con frases neutras.
- I R="",DOM=1 S PASO="SINDOC"
- I R="",DOM=0 S PASO="CHARLA"
+ ; la FASE mira la pregunta SOLA (DOMQ): 'si te insulto en mexicano' tras una pregunta
+ ; tecnica hereda el dominio (y el aviso, por seguridad), pero no debe decir 'no lo he
+ ; encontrado escrito' — eso es de dominio y aqui suena a reproche.
+ I R="",DOMQ=1 S PASO="SINDOC"
+ I R="",DOMQ=0 S PASO="CHARLA"
  ; En CHARLA la fase es SIEMPRE charla, aunque rag:query devuelva algo: devuelve casi
  ; siempre, y su puntuacion ABSOLUTA no es comparable entre preguntas (medido: a "un
  ; chiste malo de informaticos" le da 1.05 con un trozo de "hecho de conflicto").
  ; Un umbral aqui volveria a fallar como fallo el 0.6 en la respuesta. Solo cambia la
  ; frase que se dice mientras piensa, no la respuesta.
- I DOM=0 S PASO="CHARLA"
+ I DOMQ=0 S PASO="CHARLA"
  S X=$DEVICE("llm:call","[PASO:"_PASO_"]"_P)
  ; Con llm_cb llega el texto pelado; con m_llm_inject, "1^texto"; si cae, "LLM_ERROR: ..."
  I $E(X,1,2)="1^" S X=$P(X,"^",2)
