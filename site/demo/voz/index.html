@@ -309,7 +309,7 @@ let cadenaVoz = 0;
    menos arranques = menos palabras a medias. */
 const MODO_TTS = (() => {
   const q = new URLSearchParams(location.search).get('tts');
-  if (q && /^(frase|bloque|bloque-lead)$/.test(q)) { try { localStorage.setItem('lw_tts', q); } catch {} return q; }
+  if (q && /^(frase|frase-lead|bloque|bloque-lead)$/.test(q)) { try { localStorage.setItem('lw_tts', q); } catch {} return q; }
   try { const g = localStorage.getItem('lw_tts'); if (g) return g; } catch {}
   return 'frase';
 })();
@@ -1100,7 +1100,10 @@ function hablarBloques(bloques, i, token) {
   const voz = vCita || vozEspanola();
   // si no hay segunda voz, la cita se distingue bajando el tono (si no, sonaría igual)
   const ajustePitch = esCita && !vCita ? PITCH_CITA_SIN_VOZ : 1;
-  const piezas = MODO_TTS === 'frase' ? b.frases.slice() : [b.frases.join(' ')];
+  let piezas;
+  if (MODO_TTS === 'frase' || MODO_TTS === 'frase-lead') piezas = b.frases.slice();
+  else piezas = [b.frases.join(' ')];
+  if (MODO_TTS === 'frase-lead') piezas = piezas.map((f) => '… ' + f);   // rampa por frase
   if (MODO_TTS === 'bloque-lead' && piezas[0]) piezas[0] = '… ' + piezas[0];
   nLocuciones += piezas.length;
   const ultima = piezas.length - 1;
