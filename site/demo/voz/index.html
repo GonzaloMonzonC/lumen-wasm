@@ -1898,6 +1898,10 @@ async function proponerRutina(pedido, aclaraciones) {
     'se pregunta dos veces lo mismo.',
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
     'ANTES de la rutina, escribe UNA linea exactamente asi: NOMBRE: <nombre corto del perfil, 2-4 palabras>',
+    'PUEDES REESCRIBIR Y AMPLIAR lo que haga falta, pero la rutina COMPLETA tiene que caber',
+    'en unos 6500 caracteres (la actual tiene ' + $('rutina').value.length + '). Si te pasas,',
+    'la respuesta se corta y la propuesta no vale: prioriza el cambio pedido y no repitas',
+    'comentarios largos ni bloques que ya existen.',
     'PETICION DEL USUARIO: ' + pedido,
     ...(aclaraciones ? ['ACLARACIONES DEL USUARIO (respétalas al pie de la letra, son parte del encargo):' + NL + aclaraciones] : []),
     'RUTINA ACTUAL:' + NL + $('rutina').value,
@@ -1915,10 +1919,11 @@ async function proponerRutina(pedido, aclaraciones) {
     const aviso = (t) => { $('propuesta').innerHTML = '<span class="chip">' + t + '</span>'; };
     aviso('escribiendo la rutina…');
     let limpia = comentarCharla(await pedir(prompt));
-    for (let intento = 1; intento <= 2 && !/Q\s*$/.test(limpia); intento++) {
+    for (let intento = 1; intento <= 2 && (!/Q\s*$/.test(limpia) || limpia.length > 7200); intento++) {
       aviso('se cortó: pidiendo una versión compacta (' + intento + '/2)…');
       limpia = comentarCharla(await pedir(prompt +
-        NL + 'IMPORTANTE: tu respuesta anterior se corto. Devuelve la rutina COMPLETA pero COMPACTA: ' +
+        NL + 'IMPORTANTE: tu respuesta anterior se ' + (/Q\s*$/.test(limpia) ? 'paso de largo (' + limpia.length + ' caracteres)' : 'corto') +
+        '. Devuelve la rutina COMPLETA pero COMPACTA (menos de 6500 caracteres): ' +
         'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.'));
     }
     // el modelo propone nombre de perfil: NOMBRE: dos o tres palabras
