@@ -490,7 +490,21 @@ function pintarMemoria(m) {
   const n = (m.turnos || []).length;
   $('memchip').textContent = 'memoria: ' + n + ' turno(s)';
 }
-$('borrar').onclick = () => { localStorage.removeItem(MEM_KEY); pintarMemoria({ turnos: [] }); $('ctx').innerHTML = '—'; };
+/* Borrar la memoria dejaba el INFORME intacto (el registro vive en otra clave), así que
+   el informe seguía contando todos los turnos. Ahora se pregunta una vez y se borran
+   las dos cosas: memoria (8 turnos de contexto) y registro (hasta 50 turnos). */
+$('borrar').onclick = () => {
+  const nMem = (leerMemoria().turnos || []).length;
+  const nLog = leerLog().length;
+  const aviso = '¿Borrar la memoria de la conversación (' + nMem + ' turno(s))?'
+    + (nLog ? ' También se borrará el registro del informe (' + nLog + ' turno(s)).' : '')
+    + ' No se puede deshacer.';
+  if (!confirm(aviso)) return;
+  try { localStorage.removeItem(MEM_KEY); } catch {}
+  try { localStorage.removeItem(LOG_KEY); } catch {}
+  pintarMemoria({ turnos: [] });
+  $('ctx').innerHTML = '—';
+};
 pintarMemoria(leerMemoria());
 pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
