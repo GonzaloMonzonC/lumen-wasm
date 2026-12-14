@@ -11,18 +11,20 @@ const real = 'Cero: el software es MIT, sin suscripción, ni precio por token, n
   const l = limpiarCitas(real);
   prueba('quita la cita del trozo', !/#0\]/.test(l) && !/architecture/.test(l), l.slice(0, 80));
   prueba('no se come el texto de al lado', l.includes('binario de ~4 MB'), l.slice(-60));
-  prueba('cierra bien la frase', /MB\.$/.test(l), JSON.stringify(l.slice(-20)));
+  prueba('cierra bien la frase y conserva el paréntesis en pantalla', /MB\)\.$/.test(l), JSON.stringify(l.slice(-24)));
 }
 {
-  // POLITICA NUEVA (14-dic): los corchetes y parentesis se quitan porque el sintetizador
-  // se queda muy pausado en ellos; el contenido se conserva.
-  prueba('los corchetes se quitan, el contenido queda',
-    limpiarCitas('el formato [datos:x] sigue') === 'el formato  datos:x  sigue' ||
-    limpiarCitas('el formato [datos:x] sigue').replace(/\s+/g, ' ') === 'el formato datos:x sigue',
+  // POLITICA (14-dic): en PANTALLA se conservan; solo se quitan para el OIDO (paraVoz).
+  prueba('en pantalla se conservan los corchetes',
+    limpiarCitas('el formato [datos:x] sigue') === 'el formato [datos:x] sigue',
     JSON.stringify(limpiarCitas('el formato [datos:x] sigue')));
-  prueba('un [texto] normal pierde los corchetes',
-    limpiarCitas('mira [esto] aquí').replace(/\s+/g, ' ') === 'mira esto aquí',
-    JSON.stringify(limpiarCitas('mira [esto] aquí')));
+  prueba('para el oido se quitan los corchetes',
+    paraVoz('el formato [datos:x] sigue').replace(/\s+/g, ' ') === 'el formato datos:x sigue',
+    JSON.stringify(paraVoz('el formato [datos:x] sigue')));
+  prueba('un [texto] normal sigue igual en pantalla', limpiarCitas('mira [esto] aquí') === 'mira [esto] aquí');
+  prueba('y pierde los corchetes para el oído',
+    paraVoz('mira [esto] aquí').replace(/\s+/g, ' ') === 'mira esto aquí',
+    JSON.stringify(paraVoz('mira [esto] aquí')));
 }
 {
   const v = paraVoz('## Título\n- punto uno **fuerte**\n> cita y `código`\n[enlace](https://x.y)');

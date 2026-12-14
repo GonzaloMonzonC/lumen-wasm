@@ -33,11 +33,6 @@ export function limpiarCitas(t) {
   return String(t)
     .replace(/\[\s*[^\]\s#]{1,120}#\d{1,3}\s*\]/g, '')   // [ruta/doc#12]
     .replace(/\[\s*(?:docs?|fuente|ref)\s*:\s*[^\]]{1,120}\]/gi, '')  // [doc: ...]
-    // El sintetizador (Aura-2) se queda muy pausado en «(» y en «»»: en el texto que se
-    // dice se quitan los signos y se deja el contenido.
-    .replace(/[()]/g, ' ')                              // Aura-2 se queda pausado en (
-    .split('[').join(' ').split(']').join(' ')           // y en los corchetes
-    .split('«').join(' ').split('»').join(' ').split('“').join(' ').split('”').join(' ')
     .replace(/[ \t]{2,}/g, ' ')                          // huecos que deja al quitar
     .replace(/[ \t]+([.,;:])/g, '$1')
     .replace(/\.\s*\./g, '.')
@@ -61,7 +56,12 @@ export function limpiarTodo(t) {
 
 /** Para la voz: además quita markdown que se leería raro (**, __, `, #, >, viñetas). */
 export function paraVoz(t) {
+  /* Aura-2 se queda muy pausado en «(» y en «»»: para el OÍDO se quitan los signos y se
+     conserva el contenido. En pantalla se quedan (ahí sí ayudan a leer). */
   return limpiarTodo(t)
+    .replace(/[()]/g, ' ')
+    .split('[').join(' ').split(']').join(' ')
+    .split('«').join(' ').split('»').join(' ').split('“').join(' ').split('”').join(' ')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/(^|\s)[*_]([^*_]+)[*_](?=\s|$)/g, '$1$2')
     .replace(/`([^`]+)`/g, '$1')
