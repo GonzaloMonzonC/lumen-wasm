@@ -30,7 +30,7 @@ button:hover{border-color:#2c2c3c}
   empieza en cuanto hay la primera frase. Si la frontera no está, se contesta de la forma normal.</p>
 
   <div class="barra">
-    <input id="dicho" type="text" placeholder="pregunta algo… (p.ej. ¿qué es el digest recalculable?)" autocomplete="off">
+    <input id="dicho" type="text" aria-label="Pregunta" placeholder="pregunta algo… (p.ej. ¿qué es el digest recalculable?)" autocomplete="off">
     <button id="va">Preguntar</button>
     <button id="parar">Parar voz</button>
     <label class="nosotros"><input type="checkbox" id="usarLLM" checked> voz</label>
@@ -148,8 +148,12 @@ async function preguntar() {
     $('resp').classList.add('lleno');
     if (conVoz && salida) hablarHasta(salida, r.tono || 'neutral', true);   // cola final
     const totalMs = Math.round(performance.now() - t0);
-    $('via').innerHTML = '<span class="chip">' + (r.via || '?') + '</span> · ' + r.prompts.length +
-      ' llamada(s) · ' + totalMs + ' ms' + (r.error ? ' · error: ' + r.error : '');
+    // DOM seguro: `via` y `error` pueden venir de fuera (nodo/red) — nada de innerHTML
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = r.via || '?';
+    $('via').replaceChildren(chip, document.createTextNode(' · ' + r.prompts.length + ' llamada(s) · ' +
+      totalMs + ' ms' + (r.error ? ' · error: ' + r.error : '')));
     $('estado').textContent = 'primera frase pintada: ' + (primeraFraseMs === null ? '—' : primeraFraseMs + ' ms') +
       ' · frases mandadas a la voz: ' + habladas;
   } catch (e) {

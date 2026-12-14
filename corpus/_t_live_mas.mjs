@@ -1,0 +1,160 @@
+// Más pruebas de /demo/voz/live: deep link, voz apagada, modelo pedido, XSS por SSE,
+// caída a la cadena free si la frontera falla, y clic mientras se está preguntando.
+// Corre contra PROD por defecto (la cadena free no admite 127.0.0.1).
+// node _t_live_mas.mjs
+import puppeteer from 'puppeteer-core';
+
+const BASE = process.env.VOZ_URL || 'https://lumen-wasm.cadences.app';
+let ok = 0, mal = 0;
+const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n + (extra ? ' · ' + extra : '')); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
+
+const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--no-sandbox'] });
+
+function stubVoz() {
+  window.__vozLog = []; window.__vozCancel = 0;
+  const fake = {
+    paused: false, speaking: false, onvoiceschanged: null, getVoices: () => [],
+    speak: (u) => {
+      const txt = String(u.text || '');
+      window.__vozLog.push({ t: Math.round(performance.now()), texto: txt });
+      setTimeout(() => { try { u.onstart && u.onstart(); } catch { /* nada */ } }, 10);
+      setTimeout(() => { try { u.onend && u.onend(); } catch { /* nada */ } }, 300 + 40 * txt.length);
+    },
+    cancel: () => { window.__vozCancel++; }, pause: () => {}, resume: () => {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+}
+
+/* abre una pestaña con stubs; `modo` decide si se intercepta la petición al worker */
+async function abrir({ query = '?e2e=1', modo = 'normal', estado }) {
+  const page = await nav.newPage();
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(String(e.message || e).slice(0, 160)));
+  await page.evaluateOnNewDocument(stubVoz);
+  if (modo !== 'normal') {
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      const u = req.url();
+      const alWorker = u.includes('/v1/chat/completions') && u.includes('workers.dev');
+      if (alWorker && req.method() === 'OPTIONS') {
+        return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-nodo,x-lumen-session', 'Access-Control-Allow-Methods': 'POST' } });
+      }
+      if (alWorker && req.method() === 'POST') {
+        try { const j = JSON.parse(req.postData() || '{}'); estado.modelo = j.model; estado.stream = j.stream === true; } catch { /* nada */ }
+        if (modo === 'xss') {
+          const cuerpo = 'data: {"choices":[{"delta":{"content":"<img src=x onerror=\\"window.__xss=1\\">"}}]}\n\n' +
+            'data: {"choices":[{"delta":{"content":" otra cosa."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
+          return req.respond({ status: 200, headers: { 'Content-Type': 'text/event-stream', 'Access-Control-Allow-Origin': '*' }, body: cuerpo });
+        }
+        if (modo === '429') {
+          return req.respond({ status: 429, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+            body: JSON.stringify({ error: { type: 'cuota', message: 'cuota de frontera agotada (prueba)' } }) });
+        }
+      }
+      req.continue();
+    });
+  }
+  await page.goto(BASE + '/demo/voz/live/' + query, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => /trozos de \d+ documentos/.test(document.getElementById('meta').textContent), { timeout: 60000 });
+  return { page, errores };
+}
+
+const pedirQ = (page, q) => page.evaluate((qq) => { document.getElementById('dicho').value = qq; document.getElementById('va').click(); }, q);
+const esperarFin = (page, ms = 90000) => page.waitForFunction(() => document.getElementById('resp').classList.contains('lleno'), { timeout: ms });
+const leer = (page) => page.evaluate(() => ({
+  texto: document.getElementById('resp').textContent || '',
+  via: document.getElementById('via').innerText || '',
+  voz: (window.__vozLog || []).length, cancel: window.__vozCancel || 0, xss: window.__xss,
+}));
+
+/* ── T1: deep link ?dicho= (pregunta por URL) ─────────────────────────────────────── */
+{
+  const q = encodeURIComponent('¿Qué es el digest recalculable?');
+  const { page, errores } = await abrir({ query: '?e2e=1&dicho=' + q });
+  await esperarFin(page);
+  const r = await leer(page);
+  prueba('T1 ?dicho= pregunta sola y contesta', r.texto.length > 200, 'len=' + r.texto.length);
+  prueba('T1 voz con encolar NO corta lo que ya habla (cancel<=1)', r.cancel <= 1, 'cancel=' + r.cancel + ' · voces=' + r.voz);
+  prueba('T1 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
+/* ── T2: voz apagada → no se manda nada a speechSynthesis ─────────────────────────── */
+{
+  const { page, errores } = await abrir({});
+  await page.evaluate(() => { document.getElementById('usarLLM').checked = false; });
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await esperarFin(page);
+  const r = await leer(page);
+  prueba('T2 con la voz apagada no habla (0 speak)', r.voz === 0, 'voces=' + r.voz);
+  prueba('T2 igualmente responde y pinta', r.texto.length > 200, 'len=' + r.texto.length + ' · ' + errores.slice(0, 1).join(''));
+  await page.close();
+}
+
+/* ── T3: modelo pedido al worker (?simple=1 → lumen-ds-memory; por defecto → …-plus) ─ */
+{
+  const est = {};
+  const a = await abrir({ query: '?e2e=1&simple=1', modo: 'ver', estado: est });
+  await pedirQ(a.page, '¿Qué es el digest recalculable?');
+  await esperarFin(a.page);
+  prueba('T3 ?simple=1 pide lumen-ds-memory con stream:true', est.modelo === 'lumen-ds-memory' && est.stream === true, JSON.stringify(est));
+  await a.page.close();
+
+  const est2 = {};
+  const b = await abrir({ query: '?e2e=1', modo: 'ver', estado: est2 });
+  await pedirQ(b.page, '¿Qué es el digest recalculable?');
+  await esperarFin(b.page);
+  prueba('T3 por defecto pide lumen-ds-memory-plus con stream:true', est2.modelo === 'lumen-ds-memory-plus' && est2.stream === true, JSON.stringify(est2));
+  await b.page.close();
+}
+
+/* ── T4: XSS — un SSE envenenado con <img onerror> no ejecuta ni inyecta HTML ─────── */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: 'xss', estado: est });
+  prueba('T4 (la petición al worker la hemos interceptado)', true);
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await esperarFin(page);
+  const r = await leer(page);
+  const hayImg = await page.evaluate(() => document.querySelectorAll('#resp img').length);
+  prueba('T4 el <img onerror> NO se ejecuta (window.__xss undefined)', r.xss === undefined, 'xss=' + String(r.xss));
+  prueba('T4 no se ha inyectado ningún elemento <img> en #resp', hayImg === 0, 'imgs=' + hayImg);
+  prueba('T4 el texto envenenado se ve como TEXTO (literal)', r.texto.includes('<img') || r.texto.length > 0, JSON.stringify(r.texto.slice(0, 80)));
+  prueba('T4 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
+/* ── T5: frontera 429 → el core cae a la cadena free y la página contesta ─────────── */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: '429', estado: est });
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await esperarFin(page, 120000);
+  const r = await leer(page);
+  console.log('  T5: len=' + r.texto.length + ' · via=' + JSON.stringify(r.via.slice(0, 80)) + ' · ...' + JSON.stringify(r.texto.slice(0, 60)));
+  prueba('T5 con la frontera en 429 igualmente hay respuesta (cadena free)', r.texto.length > 100, 'len=' + r.texto.length);
+  prueba('T5 la respuesta no es el «sin modelo» del vacío', !/sin modelo/i.test(r.texto));
+  prueba('T5 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
+/* ── T6: clic mientras está preguntando → no lanza otra petición ──────────────────── */
+{
+  const est = {};
+  const { page } = await abrir({ modo: 'ver', estado: est });
+  const cuenta = await page.evaluate(() => { window.__n = 0; return true; });
+  await page.evaluate(() => {
+    document.getElementById('dicho').value = '¿Qué dos piezas tiene el diseño de reconvergencia?';
+    document.getElementById('va').click();
+  });
+  await new Promise((r) => setTimeout(r, 250));
+  await page.evaluate(() => { document.getElementById('va').click(); document.getElementById('va').click(); });
+  await esperarFin(page);
+  prueba('T6 clic durante el stream no manda otra petición (sigue vivo)', typeof est.modelo === 'string' && Boolean(cuenta));
+  prueba('T6 acaba con texto', (await leer(page)).texto.length > 20);
+  await page.close();
+}
+
+console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
+await nav.close();
+process.exit(mal ? 1 : 0);

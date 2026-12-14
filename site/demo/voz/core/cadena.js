@@ -239,6 +239,13 @@ export function crearCadena({
         body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: prompt }], max_tokens: tope, stream: true }),
       });
       if (!r.ok || !r.body) {
+        // sin flujo no hay nada que reemitir: se intenta la cadena free igual que hace
+        // `responder()` (si también falla, ahí acaba). Solo se avisa UNA vez, al final.
+        const alt = await responder(prompt, { tope, paso });
+        if (alt && alt.texto && alt.texto !== 'NADA') {
+          if (alTrozo) alTrozo(alt.texto, alt.texto);
+          return alt;
+        }
         return { texto: 'NADA', error: 'frontera HTTP ' + r.status + ' (flujo)', ms: performance.now() - t0, prompt };
       }
       const lector = r.body.getReader();
@@ -267,6 +274,13 @@ export function crearCadena({
       if (alTrozo) alTrozo('', limpio);
       return { texto: limpio, error: '', ms: performance.now() - t0, prompt };
     } catch (e) {
+      // red caída antes del primer byte: misma caída a la cadena free que arriba
+      let alt = null;
+      try { alt = await responder(prompt, { tope, paso }); } catch { alt = null; }
+      if (alt && alt.texto && alt.texto !== 'NADA') {
+        if (alTrozo) alTrozo(alt.texto, alt.texto);
+        return alt;
+      }
       return { texto: 'NADA', error: String(e && e.message ? e.message : e), ms: performance.now() - t0, prompt };
     }
   }
