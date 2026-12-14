@@ -60,10 +60,12 @@ const nucleo = crearNucleo({
   // UNA LLAMADA al modelo ANTES de la principal y tarda ~2,5 s (log del nodo:
   // expansion 2513 ms de memoria 2611 ms) → primer trozo a 4,2 s. Con «lumen-ds-memory»
   // (sin expansión) el primer trozo llega a 1,3 s y la respuesta del demo sigue citando
-  // el documento. Para live manda la latencia: aquí se usa sin expansión.
-  // (?plus=1 usa lumen-ds-memory-plus: la 1.ª vez de cada pregunta paga la expansión y
-  //  las siguientes NO — el nodo cachea la reescritura por pregunta, 14-dic-2026.)
-  frontera: new URLSearchParams(location.search).get('plus') ? 'lumen-ds-memory-plus' : 'lumen-ds-memory',
+  // el documento. Para live manda la latencia.
+  // 14-dic-2026: la reescritura ya NO razona (reasoning_effort none en el nodo): 543 ms
+  // en vez de 2,5-3,3 s y además no falla por finish=length. Con eso se vuelve al modelo
+  // con expansión (mejor recuperación medida: unión +4 arregladas, 0 rotas) por defecto;
+  // ?simple=1 usa lumen-ds-memory (sin expansión) para comparar.
+  frontera: new URLSearchParams(location.search).get('simple') ? 'lumen-ds-memory' : 'lumen-ds-memory-plus',
   wasm: async () => import('../../pkg/lumen_mlight.js?n=' + Math.random()),
   urlCorpus: '../../rag/corpus.json',
   urlRutina: '../voz.m',
