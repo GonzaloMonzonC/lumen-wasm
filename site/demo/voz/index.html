@@ -300,6 +300,20 @@ let avisoVozVisto = false;
 /* Encadenado de bloques del DIRECTOR: cada bloque se encola entero (sin huecos por
    dentro) y entre bloques se espera su pausa. `cadenaVoz` invalida cadenas viejas. */
 let cadenaVoz = 0;
+/* COMO SE MANDA CADA BLOQUE AL MOTOR DE VOZ (se elige por URL para comparar de oido):
+   · frase       = una locucion por frase (lo de antes; mas arranques de audio)
+   · bloque      = TODO el bloque en UNA locucion (menos arranques)
+   · bloque-lead = igual, pero con '… ' delante: la pausa del principio se come la
+                   rampa del dispositivo y la primera palabra entra entera.
+   Cada arranque de audio en Windows reinicia una rampa que se come el principio:
+   menos arranques = menos palabras a medias. */
+const MODO_TTS = (() => {
+  const q = new URLSearchParams(location.search).get('tts');
+  if (q && /^(frase|bloque|bloque-lead)$/.test(q)) { try { localStorage.setItem('lw_tts', q); } catch {} return q; }
+  try { const g = localStorage.getItem('lw_tts'); if (g) return g; } catch {}
+  return 'frase';
+})();
+let nLocuciones = 0;
 let colaPendiente = null;   // {bloques, i, token} cuando se quedó esperando
 /* La banca de frases de espera se construye ARRIBA: el cableado de los controles lee
    `cultura` más abajo y con `let` en mitad del módulo da TDZ («Cannot access
@@ -1086,9 +1100,12 @@ function hablarBloques(bloques, i, token) {
   const voz = vCita || vozEspanola();
   // si no hay segunda voz, la cita se distingue bajando el tono (si no, sonaría igual)
   const ajustePitch = esCita && !vCita ? PITCH_CITA_SIN_VOZ : 1;
-  const ultima = b.frases.length - 1;
-  b.frases.forEach((f, k) => {
-    const pr = prosodiaFrase(b, k);        // la primera frase del bloque entra más lenta
+  const piezas = MODO_TTS === 'frase' ? b.frases.slice() : [b.frases.join(' ')];
+  if (MODO_TTS === 'bloque-lead' && piezas[0]) piezas[0] = '… ' + piezas[0];
+  nLocuciones += piezas.length;
+  const ultima = piezas.length - 1;
+  piezas.forEach((f, k) => {
+    const pr = prosodiaFrase(b, (k > 0 && MODO_TTS !== 'frase') ? 1 : k);        // la primera frase del bloque entra más lenta
     const u = new SpeechSynthesisUtterance(f);
     u.lang = (voz && voz.lang) || 'es-ES';
     u.rate = pr.rate;
@@ -1284,6 +1301,7 @@ async function ejecutar(entrada, opciones = {}) {
     finally { tLLM += performance.now() - t; }
   };
   const t0 = performance.now();
+  nLocuciones = 0;
   /* Si la rutina pregunta, se abre el modal y se ESPERA (el motor cede aquí).
      Así una rutina puede tener varios pasos: llm, pregunta, llm, pregunta…      */
   const cbUsuario = async (id, pregunta) => {
@@ -1580,6 +1598,7 @@ $('va').onclick = async () => {
     RESP.innerHTML = md(limpiarTodo(r.out));   // markdown seguro: se escapa el HTML primero
   }
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
+    '<span class="chip" title="locuciones mandadas al motor (menos = menos arranques de audio)">tts: ' + MODO_TTS + ' · ' + nLocuciones + ' loc.</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
     '<span class="chip">' + largo + '</span>' +
