@@ -738,6 +738,43 @@ try { $('proveedor').value = proveedor; } catch {}
 const LARGO_KEY = 'lw_largo';
 let largo = (() => { try { return localStorage.getItem(LARGO_KEY) || 'extensa'; } catch { return 'extensa'; } })();   // para «Pregunta sobre esto»
 
+/* CORTE DE RESPUESTA: el tope de tokens manda, así que una respuesta larga se corta a
+   media frase ("...y me cae bien el"). Antes se quedaba así, en pantalla y en voz.
+   Aquí se DETECTA (no acaba en signo de cierre) y se le pide al modelo que CONTINÚE
+   desde el corte, sin repetir. Hasta 2 continuaciones.                            */
+let continuaciones = 0;          // cuántas veces hubo que continuar una respuesta cortada
+const terminada = (t) => /[.!?…»”")\]]\s*$/.test(String(t || '').trim());
+const PALABRA_FIN = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})[\s,;:.!?]*$/;   // 2+: «el», «la», «de» tambien se duplican
+const PALABRA_INI = /^[\s,;:]*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/;
+const unirSinSolape = (a, b) => {
+  let t = String(a || '');
+  let n = String(b || '');
+  for (let k = Math.min(120, t.length, n.length); k >= 12; k--) {   // trozo repetido
+    if (t.slice(-k) === n.slice(0, k)) { n = n.slice(k); break; }
+  }
+  const fin = (t.match(PALABRA_FIN) || [])[1];                     // última palabra
+  const ini = (n.match(PALABRA_INI) || [])[1];
+  if (fin && ini && fin.toLowerCase() === ini.toLowerCase()) n = n.slice(n.indexOf(ini) + ini.length);
+  if (!n.trim()) return t;
+  return t + (t.endsWith(' ') || /^[\s,;:.!?]/.test(n) ? '' : ' ') + n;
+};
+const completar = async (texto, topeBase) => {
+  let t = String(texto || '').trim();
+  for (let i = 0; i < 2 && t && !terminada(t); i++) {
+    const cola = t.slice(-700);
+    try {
+      const mas = String(await cadenaFree(
+        'Continúa EXACTAMENTE donde se cortó este texto. No repitas nada de lo ya escrito, '
+        + 'no saludes, no expliques y no empieces de cero: sigue la frase y termínala.' + NL + NL
+        + 'TEXTO HASTA EL CORTE:' + NL + cola, 500)).trim();
+      if (!mas) break;
+      t = unirSinSolape(t, mas);
+      continuaciones++;
+    } catch { break; }
+  }
+  return t;
+};
+
 /* Con la red caída, `fetch` no falla: se queda hasta que Chrome lo aborta (~30 s)
    y la demo se queda en «pensando…». Aquí se corta a los pocos segundos.       */
 async function fetchTimeout(url, opciones = {}, ms = 12000) {
@@ -1476,7 +1513,7 @@ async function ejecutar(entrada, opciones = {}) {
             cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
             try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
             proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + (d.experto ? ' (' + d.experto + ')' : '') + ' · ' + (d.model || 'ds');
-            return txt;
+            return await completar(txt, tope);
           }
         } else if (r.status === 429) {
           cuota = { restantes: 0, limite: cuota.limite || 5, dia: new Date().toISOString().slice(0, 10) };
@@ -1491,12 +1528,13 @@ async function ejecutar(entrada, opciones = {}) {
     }
     // 2) free (siempre disponible)
     proveedorUsado = 'free';
-    try { return await cadenaFree(String(prompt), tope); }
+    try { return await completar(await cadenaFree(String(prompt), tope), tope); }
     catch (e) { errorModelo = String(e && e.message ? e.message : e); return 'NADA'; }
     finally { tLLM += performance.now() - t; }
   };
   const t0 = performance.now();
   nLocuciones = 0;
+  continuaciones = 0;
   /* Si la rutina pregunta, se abre el modal y se ESPERA (el motor cede aquí).
      Así una rutina puede tener varios pasos: llm, pregunta, llm, pregunta…      */
   const cbUsuario = async (id, pregunta) => {
@@ -1521,7 +1559,7 @@ async function ejecutar(entrada, opciones = {}) {
     } }
   guardarNota(v('notaNueva'));         // si la rutina aprendió algo, se conserva
   const salida = { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), html: v('html'), error: r.error,
-    total, tLLM, prompts, errorModelo };
+    total, tLLM, prompts, errorModelo, continuaciones };
   try { registrarTurno(entrada, salida); } catch (e) {}
   return salida;
 }
@@ -1798,6 +1836,7 @@ $('va').onclick = async () => {
     '<span class="chip" title="locuciones mandadas al motor (menos = menos arranques de audio)">tts: ' + MODO_TTS + ' · ' + nLocuciones + ' loc.</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
+    (Number(r.continuaciones) ? '<span class="chip ok">continuada ×' + r.continuaciones + '</span>' : '') +
     '<span class="chip">' + largo + '</span>' +
     '<span class="chip ' + (proveedorUsado === 'free' ? '' : 'ok') + '">' + (proveedorUsado || '?') +
       (cuota.restantes !== null && proveedorUsado !== 'free' ? ' · ' + cuota.restantes + '/' + cuota.limite : '') + '</span>' +
@@ -2167,7 +2206,8 @@ if (new URLSearchParams(location.search).get('e2e')) {
   window.__mb = { abrir: abrirMsgbox, sugerir: sugerirPreguntas };
   window.__asist = { aclarar: aclararCambio, pintar: pintarAclaraciones, proponer: proponerRutina, comentar: comentarCharla };
   window.__voz = {
-  estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)) };
+  estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)),
+  corte: { terminada, unir: unirSinSolape } };
 }
 
 /* ── micrófono ────────────────────────────────────────────────────────────── */
