@@ -1,0 +1,76 @@
+
+════ HILO tecnico (larga: normal) ════
+· ¿qué es el digest recalculable?
+   7 frases · 1135 ch · 7505 ms · rag + modelotono neutral
+   espera: A ver qué encuentro… | Ya veo, déjame que te lo cuente.
+   dice: El digest recalculable es la segunda pieza del diseño de reconvergencia, con código en lumen-nodo/src/digest.rs, y existe para detectar que dos réplicas materializaron distinto. La razón es la frase d
+   memoria: memoria: 1 turno(s)
+· ¿y para qué sirve en la práctica?
+   7 frases · 1159 ch · 7214 ms · rag + modelotono neutral
+   espera: Déjame que busque… | Ah, pues…
+   dice: En la práctica sirve para lo que está probado en integración, pero no para lo que de verdad importa: en la tabla de la flota el digest recalculable figura construido y cableado, con 290 tests verdes e
+   memoria: memoria: 2 turno(s)
+· ¿cómo se detecta un fallo con eso?
+   8 frases · 1036 ch · 7001 ms · rag + modelotono neutral
+   espera: Voy a mirar los documentos… | Mmm, déjame pensar…
+   dice: Se detecta comparando, no previniendo: cada nodo recalcula el estado desde los hechos y desde cero, publica el digest del resultado y otro nodo lo compara, de modo que si los dos digests difieren hay 
+   memoria: memoria: 3 turno(s)
+
+════ HILO negocio (larga: normal) ════
+· ¿cuánto cuesta LUMEN al mes?
+   6 frases · 1021 ch · 7482 ms · rag + modelotono neutral
+   espera: Voy a mirar los documentos… | Ya tengo las cifras.
+   dice: Cero: el software es MIT, así que no hay suscripción, ni precio por token, ni precio por usuario. El único coste es la máquina donde corre, y basta un equipo pequeño, con un binario de ~4 MB y la base
+   memoria: memoria: 1 turno(s)
+· ¿y si somos cincuenta personas en la empresa?
+   6 frases · 1426 ch · 7876 ms · rag + modelotono neutral
+   espera: Buscando en la documentación… | Ah, pues… | El nodo está tardando un poco; sigo esperando…
+   dice: Con cincuenta personas la pregunta deja de ser el precio por usuario —que sigue siendo cero, MIT— y pasa a ser si el producto aguanta la frontera entre organizaciones: la conclusión del estudio es que
+   memoria: memoria: 2 turno(s)
+· ¿qué pasa si se cae internet?
+   11 frases · 1487 ch · 10598 ms · rag + modelotono neutral
+   espera: A ver qué encuentro… | A ver, te digo…
+   dice: LUMEN es un motor cognitivo que utiliza PDB (Persistent Database) y M-Light para almacenar y recuperar información de manera eficiente. Funciona mediante la creación de un modelo de aprendizaje automá
+   memoria: memoria: 3 turno(s)
+
+════ HILO charla (larga: normal) ════
+· oye, si te insulto en mexicano ¿qué opinas? dame dos ejemplos
+   5 frases · 657 ch · 7765 ms · rag + modelotono entusiast
+   espera: A ver qué encuentro… | Ah, pues… | El nodo está tardando un poco; sigo esperando…
+   dice: Me da igual, de verdad: si me insultas en mexicano lo tomo como un gesto de confianza y hasta te sigo el juego, que para eso me pides ejemplos. Ahí van dos de cosecha propia, sin que nadie salga herid
+   memoria: memoria: 1 turno(s)
+· cuéntame un chiste malo de informáticos
+   8 frases · 594 ch · 6582 ms · rag + modelotono entusiast
+   espera: Déjame que busque… | Mmm, déjame pensar…
+   dice: Van dos, que uno solo sabe a poco: ¿por qué el informático se murió de frío? Porque dejó la ventana abierta.. y el Windows también. Y el clásico: hay dos tipos de personas, las que entienden binario y
+   memoria: memoria: 2 turno(s)
+· y otro más corto
+   2 frases · 194 ch · 5885 ms · rag + modelotono entusiast
+   espera: Un segundo, que lo miro… | A ver, te digo…
+   dice: Va corto: ¿por qué el programador se metió a la ducha con el portátil? Porque le dijeron que hiciera un backup. — modelo: deepseek-flash · 4977 ms (llamada 1063 ms · pacing 389 ms · PDB 912 ms)
+   memoria: memoria: 3 turno(s)
+
+════ HILO mixto (larga: extensa) ════
+· ¿qué es M-Light?
+   7 frases · 1022 ch · 14389 ms · rag + modelotono neutral
+   espera: A ver qué encuentro… | Ya veo, déjame que te lo cuente. | Dame un segundo más, que está pensando…
+   dice: M-Light es el intérprete del lenguaje M que ejecuta las rutinas: la decisión. La distinción importa, porque un modelo de lenguaje puede redactar, pero aquí no decide nada: decide una rutina M, que es 
+   memoria: memoria: 1 turno(s)
+· cambiemos de tema: ¿cuál es la capital de Francia?
+   5 frases · 701 ch · 8387 ms · rag + modelotono neutral · AVISO
+   espera: Buscando en la documentación… | Mmm, déjame pensar… | Esto tarda un poco más de lo normal, no se ha colgado…
+   dice: Eso no está en la documentación de LUMEN, así que te contesto por mi cuenta: la capital de Francia es París. Está en el centro-norte del país, a orillas del Sena, y es también la ciudad más poblada de
+   memoria: memoria: 2 turno(s)
+· volviendo a lo de antes, ¿M-Light corre en el navegador?
+   2 frases · 407 ch · 8626 ms · rag + modelotono neutral
+   espera: Un segundo, que lo miro… | Ya tengo las cifras. | El nodo está tardando un poco; sigo esperando…
+   dice: Sí: el motor compila a dos destinos y uno de ellos es el navegador, así que el mismo M-Light corre ahí en formato WASM. La comparación de tamaños es la que mejor lo sitúa: el WASM ocupa 1,2 MB frente 
+   memoria: memoria: 3 turno(s)
+
+═══ RESUMEN ═══
+turnos: 12 · ok 12 · fallos 0
+latencia: mediana 7765 ms · min 5885 · max 14389
+avisos de no-documentado: 1/12
+jerga interna o citas en la respuesta: 0/12
+aperturas repetidas: ninguna
+por hilo: tecnico 7240ms med · negocio 8652ms med · charla 6744ms med · mixto 10467ms med
