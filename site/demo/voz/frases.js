@@ -12,6 +12,9 @@
  *  · CULTURA: cada frase puede marcar para qué variantes vale (es / mx / ar).
  *
  * No inventa fuentes: la banca es curada, y el BM25 solo ordena dentro de ella.
+ * Regla de estilo: frases CORTAS (se dicen por voz), sin jerga y con algo de carácter.
+ * LARGO es la que más se oye (salta a los 7 s de CADA respuesta): por eso es la más
+ * larga en número y en gracias — «el nodo está tardando» a la tercera vez cansa.
  */
 
 const CULTURAS = ['es', 'mx', 'ar'];
@@ -19,11 +22,24 @@ const CULTURAS = ['es', 'mx', 'ar'];
 /** t: lo que se dice · ej: ejemplo de pregunta donde pega (para BM25) · cult: variantes */
 const BANCA = {
   BUSCA: [
-    { t: 'Buscando en la documentación…', ej: 'buscar en la documentación del motor' },
-    { t: 'Voy a mirar los documentos…', ej: 'mirar los documentos y los papeles' },
-    { t: 'Déjame que busque…', ej: 'déjame buscar la información' },
-    { t: 'Un segundo, que lo miro…', ej: 'un segundo mientras lo miro' },
-    { t: 'A ver qué encuentro…', ej: 'a ver qué encuentro en la documentación' },
+    { t: 'Voy a mirar los papeles…', ej: 'mirar los documentos y los papeles' },
+    { t: 'Abriendo el índice…', ej: 'índice buscar documentación' },
+    { t: 'Dame un segundo, que busco…', ej: 'buscar información documentación' },
+    { t: 'A ver qué hay escrito de esto…', ej: 'escrito documentación qué hay' },
+    { t: 'Voy a comprobar que no me lo invento…', ej: 'comprobar inventar cierto' },
+    { t: 'Un momento, que hojeo…', ej: 'hojear documentos leer' },
+    { t: 'Pregunto a los documentos…', ej: 'preguntar documentos buscar' },
+    { t: 'Mirando debajo de las piedras…', ej: 'buscar a fondo encontrar' },
+    { t: 'Consultando el archivo…', ej: 'archivo documentos consultar' },
+    { t: 'Voy a ver qué dicen los documentos…', ej: 'documentos dicen buscar' },
+    { t: 'Paso las páginas…', ej: 'páginas leer documento' },
+    { t: 'Buscando sin inventar, que es la gracia…', ej: 'inventar buscar cierto' },
+    { t: 'A ver si está escrito o me lo tengo que pensar…', ej: 'escrito pensar documentación' },
+    { t: 'Rastreando la documentación…', ej: 'buscar documentación rastrear' },
+    { t: 'Ya vuelvo, que estoy leyendo…', ej: 'leer documentos volver' },
+    { t: 'Un segundo, que voy al índice…', ej: 'índice buscar' },
+    { t: 'Voy a mirarlo bien, no de memoria…', ej: 'mirar memoria comprobar documentación' },
+    { t: 'Déjame ver qué está documentado…', ej: 'documentado ver comprobar' },
   ],
   DOCS: [
     { t: 'Ya tengo los datos.', ej: 'datos cifras números del documento' },
@@ -38,6 +54,12 @@ const BANCA = {
     { t: 'Ya tengo las cifras.', ej: 'cifras números cuánto cuesta precio dinero' },
     { t: 'Ya está, un segundo.', ej: 'ya está listo' },
     { t: '¡Ya lo tengo!', ej: 'encontrado lo tengo' },
+    { t: 'Aparece, y bien claro.', ej: 'aparece claro documento' },
+    { t: 'Está escrito, y con detalle.', ej: 'escrito detalle documentación' },
+    { t: 'Encontrado. Te lo cuento.', ej: 'encontrado contar' },
+    { t: 'Aquí está: dame un segundo.', ej: 'aquí está' },
+    { t: 'Ya lo tengo delante.', ej: 'delante tengo' },
+    { t: 'Lo tengo fresco.', ej: 'fresco tengo' },
     { t: 'Ya quedó, te lo digo.', ej: 'listo terminado', cult: 'mx' },
     { t: 'Va, ya lo tengo.', ej: 'va listo', cult: 'mx' },
     { t: 'Dale, ya lo tengo.', ej: 'dale listo', cult: 'ar' },
@@ -52,6 +74,10 @@ const BANCA = {
     { t: 'Ah, pues…', ej: 'charla sorpresa opinión' },
     { t: 'Vale, te cuento…', ej: 'charla contar' },
     { t: 'Mmm, déjame pensar…', ej: 'charla pensar opinión' },
+    { t: 'Interesante…', ej: 'charla interés curiosidad' },
+    { t: 'Buena esa…', ej: 'charla gracia ocurrencia' },
+    { t: 'A ver cómo te lo digo…', ej: 'charla explicar decir' },
+    { t: 'Pues yo diría…', ej: 'charla opinión decir' },
     { t: 'Va, a ver qué te digo…', ej: 'charla decir', cult: 'mx' },
     { t: 'Y bueno, che…', ej: 'charla decir', cult: 'ar' },
   ],
@@ -60,16 +86,39 @@ const BANCA = {
     { t: 'No lo tengo documentado, pero te digo lo que sé.', ej: 'no documentado no sé' },
     { t: 'Esto no viene en los documentos: te respondo con lo mío.', ej: 'no viene en los documentos' },
     { t: 'No lo he encontrado escrito; te contesto igual.', ej: 'no encontrado escrito' },
+    { t: 'De esto no hay papel: te lo digo de memoria.', ej: 'no hay papel memoria' },
+    { t: 'No aparece en la documentación; te doy mi versión.', ej: 'no aparece versión' },
   ],
   REINTENTO: [
     { t: 'El modelo se ha liado; lo intento otra vez más corto.', ej: 'liado repetir corto' },
     { t: 'Voy a repetirlo más directo.', ej: 'repetir directo' },
     { t: 'Me lo ha devuelto mal; lo pruebo de nuevo.', ej: 'mal devuelto probar' },
+    { t: 'Se ha enredado; le doy otra vuelta.', ej: 'enredado otra vuelta' },
+    { t: 'Voy a preguntarlo de otra forma.', ej: 'otra forma preguntar' },
   ],
+  /* LARGO: la que más se oye (7 s en CADA respuesta). Aquí el carácter importa.
+     Nada de quejarse del nodo: se puede tardar con gracia. */
   LARGO: [
-    { t: 'El nodo está tardando un poco; sigo esperando…', ej: 'tarda lento esperar' },
-    { t: 'Esto tarda un poco más de lo normal, no se ha colgado…', ej: 'tarda más lento colgado' },
-    { t: 'Dame un segundo más, que está pensando…', ej: 'pensando segundo esperar' },
+    { t: 'Sigue pensando; yo no me he ido.', ej: 'tarda esperar pensando' },
+    { t: 'Va lento, pero va.', ej: 'lento tarda' },
+    { t: 'Está masticando la respuesta…', ej: 'pensando tarda respuesta' },
+    { t: 'Paciencia: la máquina es pequeña y la pregunta es grande.', ej: 'tarda paciencia máquina' },
+    { t: 'Todavía nada; sigo con la oreja puesta.', ej: 'tarda esperar' },
+    { t: 'El nodo cuenta despacio, pero cuenta.', ej: 'nodo tarda lento' },
+    { t: 'Tarda, pero no se ha dormido.', ej: 'tarda colgado' },
+    { t: 'Esto va con calma, como todo lo que se piensa bien.', ej: 'calma pensar bien' },
+    { t: 'Un poco más; ya casi.', ej: 'tarda casi' },
+    { t: 'Sigo aquí, con paciencia de máquina.', ej: 'esperar paciencia máquina' },
+    { t: 'La respuesta viene en burro, pero viene.', ej: 'tarda lento viene' },
+    { t: 'Espera, que se está cociendo.', ej: 'espera cociendo tarda' },
+    { t: 'Prefiero tardar a inventarme algo.', ej: 'tardar inventar' },
+    { t: 'Tarda porque lo está mirando de verdad.', ej: 'tarda mirar verdad' },
+    { t: 'Aguanta, que esto tiene miga.', ej: 'aguanta miga complicado' },
+    { t: 'Ya llega; va a su ritmo.', ej: 'llega ritmo' },
+    { t: 'Está pensando despacio, que es como se piensa.', ej: 'pensar despacio' },
+    { t: 'Nada todavía… pero el nodo respira.', ej: 'tarda vivo nodo' },
+    { t: 'Dame otro segundo, que no quiero contestarte a medias.', ej: 'segundo medias esperar' },
+    { t: 'Que no cunda el pánico: sigue trabajando.', ej: 'tarda trabajando' },
   ],
 };
 

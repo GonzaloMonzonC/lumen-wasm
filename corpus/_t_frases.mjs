@@ -26,6 +26,28 @@ console.log('— variedad: 20 seguidos sin repetir —');
   prueba('usa TODA la banca antes de reciclar (' + enBanca + ' frases)', distintas >= enBanca, distintas + ' de ' + enBanca);
 }
 
+console.log('— banca amplia: LARGO es la que mas se oye —');
+{
+  const sel = crearSelector();
+  const largo = [];
+  for (let i = 0; i < 12; i++) largo.push(sel.siguiente('LARGO', '¿qué es el digest?'));
+  prueba('LARGO: 12 seguidos muy variados', new Set(largo).size >= 10, new Set(largo).size + ' distintas');
+  let rep = 0;
+  for (let i = 1; i < largo.length; i++) if (largo[i] === largo[i - 1]) rep++;
+  prueba('LARGO: nunca dos seguidas', rep === 0, rep + ' repeticiones');
+
+  const busca = [];
+  for (let i = 0; i < 18; i++) busca.push(sel.siguiente('BUSCA', 'buscar'));
+  prueba('BUSCA: agota 18 sin repetir', new Set(busca).size >= 17, new Set(busca).size + ' distintas');
+
+  // de voz: nada larguisimo (se hace eterno esperando)
+  const largas = Object.values(BANCA).flat().filter((f) => f.t.length > 90);
+  prueba('ninguna frase pasa de 90 caracteres', largas.length === 0, largas.map((f) => f.t.length).join(','));
+  const total = Object.values(BANCA).flat().length;
+  prueba('la banca tiene al menos 70 frases', total >= 70, String(total));
+  console.log('     (banca: ' + Object.entries(BANCA).map(([k, v]) => k + ' ' + v.length).join(' · ') + ')');
+}
+
 console.log('— BM25: primero la frase que pega con la pregunta —');
 {
   const docs = BANCA.DOCS.map((f) => f.ej);
