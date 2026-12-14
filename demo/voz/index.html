@@ -1864,12 +1864,17 @@ $('borrarperfil').onclick = () => {
 
 /* PASO 2 del asistente: escribir la rutina. `aclaraciones` son las respuestas del
    usuario a las preguntas del paso 1 (si las hubo).                              */
-/* El modelo a veces antepone charla («Aquí tienes la rutina:»). Antes eso hacía fallar
-   la propuesta entera con «no empieza por VOZ». Se corta hasta la primera línea VOZ. */
-function recortarAVoz(t) {
+/* El modelo a veces antepone charla («Aquí tienes la rutina:»). Gonzalo: en vez de
+   borrarla, se deja COMENTADA (en M una línea que empieza por ; es comentario), así se
+   conserva lo que razonó y no se pierde nada. Las vallas ``` se tiran (no son texto). */
+function comentarCharla(t) {
   const lineas = String(t == null ? '' : t).split(NL);
-  const i = lineas.findIndex((l) => /^\s*VOZ/i.test(l));
-  return (i > 0 ? lineas.slice(i).join(NL) : lineas.join(NL)).trim();
+  const i = lineas.findIndex((l) => /^\s*VOZ\b/i.test(l));
+  if (i <= 0) return lineas.join(NL).trim();
+  const charla = lineas.slice(0, i)
+    .filter((l) => l.trim() && !/^\s*```/.test(l))
+    .map((l) => '; ' + l.trim());
+  return charla.concat(lineas.slice(i)).join(NL).trim();
 }
 
 async function proponerRutina(pedido, aclaraciones) {
@@ -1893,9 +1898,6 @@ async function proponerRutina(pedido, aclaraciones) {
     'se pregunta dos veces lo mismo.',
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
     'ANTES de la rutina, escribe UNA linea exactamente asi: NOMBRE: <nombre corto del perfil, 2-4 palabras>',
-    'Haz el CAMBIO MINIMO que cumpla la peticion: no añadas secciones, ni funciones nuevas,',
-    'ni comentarios nuevos, ni reescribas lo que ya funciona. La rutina debe seguir igual',
-    'salvo lo necesario para el cambio (asi no se pasa de longitud y no se corta).',
     'PETICION DEL USUARIO: ' + pedido,
     ...(aclaraciones ? ['ACLARACIONES DEL USUARIO (respétalas al pie de la letra, son parte del encargo):' + NL + aclaraciones] : []),
     'RUTINA ACTUAL:' + NL + $('rutina').value,
@@ -1910,9 +1912,9 @@ async function proponerRutina(pedido, aclaraciones) {
       const cruda = await cadenaFree(peticion, 4000);
       return cruda.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     };
-    let limpia = recortarAVoz(await pedir(prompt));
+    let limpia = comentarCharla(await pedir(prompt));
     for (let intento = 1; intento <= 2 && !/Q\s*$/.test(limpia); intento++) {
-      limpia = recortarAVoz(await pedir(prompt +
+      limpia = comentarCharla(await pedir(prompt +
         NL + 'IMPORTANTE: tu respuesta anterior se corto. Devuelve la rutina COMPLETA pero COMPACTA: ' +
         'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.'));
     }
@@ -1923,7 +1925,8 @@ async function proponerRutina(pedido, aclaraciones) {
       nombreSugerido = mn[1].trim().replace(/[.。]+$/, '').slice(0, 48);
       limpia = limpia.replace(/^NOMBRE\s*:.*\n?/im, '').trim();
     }
-    if (!limpia.toUpperCase().startsWith('VOZ')) throw new Error('la propuesta no empieza por VOZ');
+    const primeraUtil = limpia.split(NL).find((l) => l.trim() && !/^\s*;/.test(l)) || '';
+    if (!/^\s*VOZ\b/i.test(primeraUtil)) throw new Error('la propuesta no empieza por VOZ');
     if (!/Q\s*$/.test(limpia)) throw new Error('el modelo no termina la rutina (se corta): ' + limpia.length + ' caracteres');
     const actual = $('rutina').value.trim();
     if (limpia === actual) throw new Error('el modelo ha devuelto la rutina igual: no hay cambio que aplicar');
@@ -1950,7 +1953,7 @@ async function proponerRutina(pedido, aclaraciones) {
          quedarse con menos del 80 % de las líneas: si pasa de ahí, se devuelve al modelo. */
       const nAhora = $('rutina').value.split(NL).filter((l) => l.trim()).length;
       const nProp = String(texto).split(NL).filter((l) => l.trim()).length;
-      if (nAhora > 10 && nProp < nAhora * 0.8) {
+      if (nAhora > 10 && nProp < nAhora * 0.6) {
         return { motivo: 'has borrado demasiadas líneas (' + nProp + ' de ' + nAhora +
           '): devuelve el cambio MINIMO y conserva todo lo que ya funcionaba' };
       }
@@ -1963,7 +1966,7 @@ async function proponerRutina(pedido, aclaraciones) {
     };
     let revision = await revisar(limpia);
     for (let vuelta = 1; vuelta <= 2 && !revision.ok; vuelta++) {
-      const arreglo = recortarAVoz(await pedir(prompt +
+      const arreglo = comentarCharla(await pedir(prompt +
         NL + NL + 'TU PROPUESTA ANTERIOR FALLA: ' + revision.motivo +
         NL + 'Corrigela y devuelve la rutina COMPLETA. Recuerda: el texto del modelo llega pelado' +
         ' y todos los caminos deben escribir ^VOZ("out") y ^VOZ("via").' +
@@ -2102,7 +2105,7 @@ $('proponer').onclick = async () => {
 // gancho del banco E2E: abrir el modal sin gastar una pregunta antes
 if (new URLSearchParams(location.search).get('e2e')) {
   window.__mb = { abrir: abrirMsgbox, sugerir: sugerirPreguntas };
-  window.__asist = { aclarar: aclararCambio, pintar: pintarAclaraciones, proponer: proponerRutina };
+  window.__asist = { aclarar: aclararCambio, pintar: pintarAclaraciones, proponer: proponerRutina, comentar: comentarCharla };
   window.__voz = {
   estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)) };
 }
