@@ -1,0 +1,100 @@
+// Banco del NÚCLEO en Node (sin Chrome, sin DOM): prueba que core/ es reutilizable.
+// node _t_nucleo.mjs
+import { crearAlmacen, almacenDeMemoria } from '../demo/voz/core/almacen.js';
+import { crearMemoria, crearNotas, crearActa } from '../demo/voz/core/memoria.js';
+import { crearCadena } from '../demo/voz/core/cadena.js';
+import { crearSesion, esGenerica, esDominio, esDominioHilo, pidenIntro } from '../demo/voz/core/sesion.js';
+
+let ok = 0, mal = 0;
+const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
+
+/* ── almacén ─────────────────────────────────────────────────────────────── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  al.escribir('k', { a: 1 }); prueba('almacén: escribe y lee JSON', al.leer('k').a === 1);
+  prueba('almacén: defecto si no hay clave', al.leer('nada', 'x') === 'x');
+  al.borrar('k'); prueba('almacén: borra', al.leer('k') === null);
+  al.escribirTexto('t', 'hola'); prueba('almacén: texto', al.leerTexto('t') === 'hola');
+}
+
+/* ── memoria / notas / acta ──────────────────────────────────────────────── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  const mem = crearMemoria({ almacen: al, max: 3, alPrompt: 2 });
+  for (let i = 0; i < 5; i++) mem.guardar('u' + i, 'a' + i);
+  prueba('memoria: recorta a max', mem.leer().turnos.length === 3 && mem.leer().turnos[0].u === 'u2');
+  prueba('memoria: turnosAlPrompt coge los últimos', mem.turnosAlPrompt().length === 2 && mem.turnosAlPrompt()[1].u === 'u4');
+  al.escribir('lw_voz_mem', { hist: 'U: vieja\nA: respuesta vieja' });
+  prueba('memoria: migra el formato {hist}', mem.leer().turnos[0].u === 'vieja' && mem.leer().turnos[0].a === 'respuesta vieja');
+
+  const notas = crearNotas({ almacen: al, max: 2 });
+  notas.guardar('n1'); notas.guardar('n2'); notas.guardar('n2'); notas.guardar('n3');
+  prueba('notas: sin duplicados y tope', JSON.stringify(notas.leer()) === '["n2","n3"]');
+
+  const acta = crearActa({ almacen: al, docsDe: (id) => (id === 'adr/adr-006#0' ? { t: 'ADR-006' } : null) });
+  const ctx = '— [adr/adr-006#0] (s=1.5) texto\n— [otro#3] (s=0.75) más';
+  const docs = acta.docsDelCtx(ctx);
+  prueba('acta: docsDelCtx saca título y % del mejor', docs[0].titulo === 'ADR-006' && docs[0].pct === 100 && docs[1].pct === 50);
+  acta.registrar('¿qué?', { out: 'hola', via: 'rag+modelo', tono: 'neutral', ctx, total: 1200, tLLM: 800, prompts: ['p'], html: false }, { modelo: 'frontera', voz: 'navegador', locuciones: 3 });
+  const l = acta.leer();
+  prueba('acta: registra el turno', l.length === 1 && l[0].u === '¿qué?' && l[0].ms === 1200 && l[0].llamadas === 1 && l[0].docs.length === 2);
+}
+
+/* ── cadena: frontera, cuota, continuación (fetch de mentira) ────────────── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  let llamadas = 0;
+  const fetchFake = async (url, op) => {
+    llamadas++;
+    if (String(url).includes('/v1/chat/completions')) {
+      const body = JSON.parse(op.body);
+      const esContinua = /Continúa EXACTAMENTE/.test(body.messages[0].content);
+      const txt = esContinua ? 'y se termina aquí.' : 'Esto es una respuesta que se corta sin';
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: txt } }], restantes: 7, limite: 5, nodo: 'asus', model: 'ds' }) };
+    }
+    throw new Error('no debería llamar a la cadena free');
+  };
+  const cadena = crearCadena({ almacen: al, fetchImpl: fetchFake });
+  prueba('cadena: terminada() detecta cortes', cadena.terminada('hola que tal') === false && cadena.terminada('hola.') === true);
+  const r = await cadena.responder('[PASO:DOCS]pregunta', { tope: 500 });
+  prueba('cadena: quita la marca [PASO:] del prompt', r.prompt === 'pregunta');
+  prueba('cadena: responde por la frontera y CONTINÚA el corte', /aquí\.$/.test(r.texto) && cadena.estado.continuaciones === 1, r.texto);
+  prueba('cadena: anota proveedor y cuota', /^frontera · asus/.test(cadena.estado.proveedorUsado) && cadena.estado.cuota.restantes === 7);
+}
+
+/* ── sesión: un turno completo con motor de mentira ──────────────────────── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  const memoria = crearMemoria({ almacen: al });
+  const notas = crearNotas({ almacen: al });
+  const acta = crearActa({ almacen: al });
+  let vistos = null;
+  const motor = {
+    ns: 'VOZ', corpus: [{ id: 'architecture/que-es-lumen#0', x: 'LUMEN es...' }], base: [],
+    globals: (extra) => extra,
+    rutina: 'D ^VOZ',
+
+    correr: async (rutina, gl, cb, cbUsuario) => {
+      vistos = gl;
+      const resp = await cb('id', 'prov', 'model', '[PASO:DOCS]prompt de prueba');
+      return { r: { error: '' }, v: (k) => ({ out: 'respuesta de la rutina (' + resp + ')', via: 'rag+modelo', tono: 'neutral', ctx: '', html: '', notaNueva: 'aprendido' }[k] ?? '') };
+    },
+  };
+  const cadenaStub = { responder: async () => ({ texto: 'NADA', error: '', ms: 5, prompt: 'p' }), estado: { proveedorUsado: 'frontera', continuaciones: 0 }, reiniciarContinuaciones() {} };
+  const sesion = crearSesion({ motor, cadena: cadenaStub, memoria, notas, acta, voz: null, largo: () => 'normal', usarLLM: () => true, rutina: () => 'D ^VOZ' });
+  const r = await sesion.preguntar('¿qué es LUMEN?');
+  prueba('sesión: pasa la pregunta y la memoria a los globals', vistos.find((g) => g.subs[0] === 'in').value === '¿qué es LUMEN?' && vistos.find((g) => g.subs[0] === 'nt').value === '0');
+  prueba('sesión: detecta dominio e intro de LUMEN', vistos.find((g) => g.subs[0] === 'dominio').value === '1' && vistos.find((g) => g.subs[0] === 'intro').value.includes('LUMEN es'));
+  prueba('sesión: devuelve la salida de la rutina', r.out.startsWith('respuesta de la rutina') && r.via === 'rag+modelo');
+  prueba('sesión: guarda memoria y nota', memoria.leer().turnos.length === 1 && notas.leer().includes('aprendido'));
+  prueba('sesión: registra el acta', acta.leer().length === 1 && acta.leer()[0].u === '¿qué es LUMEN?');
+
+  prueba('sesión: esGenerica', esGenerica('háblame de Lumen') === true && esGenerica('qué es el digest') === false);
+  prueba('sesión: esDominio', esDominio('¿qué es la PDB?') === true && esDominio('capital de Francia') === false);
+  prueba('sesión: pidenIntro solo con LUMEN', pidenIntro('¿qué es LUMEN?') === true && pidenIntro('¿qué es el digest?') === false);
+  prueba('sesión: herencia solo con anáfora', esDominioHilo('¿y cómo se arregla eso?', { turnos: [{ u: 'qué es la PDB', a: 'x' }] }) === true
+    && esDominioHilo('¿y cómo se arregla eso?', { turnos: [{ u: 'capital de Francia', a: 'x' }] }) === false);
+}
+
+console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
+process.exit(mal ? 1 : 0);

@@ -233,10 +233,144 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 
 <script type="module">
 import { diffLineas, cuentaDiff, conContexto } from './diff.js';
-import { limpiarTodo, paraVoz, sinFirma } from './texto.js';
-import { crearSelector } from './frases.js';
+import { limpiarTodo, paraVoz } from './texto.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
-import { segmentar, prosodiaFrase, paraElOido, PITCH_CITA_SIN_VOZ, configurarDiccionario } from './director.js';
+import { segmentar, paraElOido, configurarDiccionario } from './director.js';
+import { crearAlmacen, crearNucleo } from './core/index.js';
+
+const $ = (id) => document.getElementById(id);
+const RESP = $('resp'), META = $('meta');
+const NL = String.fromCharCode(10);
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * EL NÚCLEO VIVE EN ./core/ (motor, cadena, voz, memoria, acta y turno).
+ * Aquí solo se crea UNA vez, se le inyectan las piezas de la página (DOM,
+ * almacén, wasm y callbacks de pintado) y se cablea la interfaz.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const almacen = crearAlmacen(localStorage);
+const VOCES = ['nestor', 'carina', 'aquila'];
+const FOCO_KEY = 'lw_voz_foco';
+const LARGO_KEY = 'lw_largo';
+const WORKER_LLM = 'https://asus-llm.gonzalomonzonc.workers.dev';
+
+let ultimaPregunta = '';
+let proveedorUsado = '', motivoProveedor = '';
+let cuota = { restantes: null, limite: 5, dia: '' };
+let largo = (() => { const g = almacen.leerTexto(LARGO_KEY, ''); return ['corta', 'normal', 'extensa'].includes(g) ? g : 'extensa'; })();
+let foco = (() => { const f = almacen.leer(FOCO_KEY, []); return Array.isArray(f) ? f : []; })();
+let CORPUS = [], porId = new Map();
+
+/* ── FOCO: documentos fijados por el usuario (van los primeros en el prompt) ── */
+function guardarFoco() { almacen.escribir(FOCO_KEY, foco); pintarFoco(); }
+function pintarFoco() {
+  const el = $('foco');
+  if (!el) return;
+  if (!foco.length) { el.innerHTML = '<span class="chip">sin foco: se busca en todo el corpus</span>'; return; }
+  el.innerHTML = '<span class="chip on">en foco (' + foco.length + ')</span>' +
+    foco.map((f) => '<span class="foco" data-quitar="' + f + '" title="quitarlo del foco">' +
+      f.split('/').pop().replace('.html', '') + ' ✕</span>').join('');
+  for (const b of el.querySelectorAll('[data-quitar]')) {
+    b.onclick = () => { foco = foco.filter((x) => x !== b.dataset.quitar); guardarFoco(); };
+  }
+}
+function textoFoco() {
+  if (!foco.length) return { txt: '', n: 0 };
+  const partes = [];
+  for (const slug of foco) {
+    const docs = CORPUS.filter((d) => d.id.split('#')[0] === slug).slice(0, 2);
+    if (!docs.length) continue;
+    const limpio = docs.map((d) => d.x).join(' ').replace(/\s*\|\s*/g, ' · ').replace(/\s+/g, ' ');
+    partes.push('[' + slug + '] ' + limpio.slice(0, 900));
+  }
+  return { txt: partes.join(NL + NL).slice(0, 2400), n: partes.length };
+}
+
+const nucleo = crearNucleo({
+  almacen,
+  /* wasm puro: instancia NUEVA por ejecución (~11 ms) */
+  wasm: async () => import('../pkg/lumen_mlight.js?n=' + Math.random()),
+  urlCorpus: '../rag/corpus.json',
+  urlRutina: './voz.m',
+  voz: {
+    speech: window.speechSynthesis,
+    Utterance: window.SpeechSynthesisUtterance,
+    onMeta: (t) => { META.textContent = t; },
+    onPausa: (p) => {
+      const b = $('pausarvoz'); if (!b) return;
+      b.textContent = p ? '▶ reanudar' : '⏸ pausar';
+      b.classList.toggle('on', p);
+      b.style.background = p ? 'rgba(34,211,238,.18)' : '';
+      b.style.borderColor = p ? 'rgba(34,211,238,.6)' : '';
+    },
+    onHablando: (v) => { const b = $('pararvoz'); if (b) b.classList.toggle('on', !!v); },
+    onAvisoVoz: (mostrar) => { const c = $('avisoVoz'); if (c) c.style.display = mostrar ? 'block' : 'none'; },
+    dicho: () => { const d = $('dicho'); return d ? d.value : ''; },
+    pregunta: () => ultimaPregunta,
+  },
+  foco: () => { const f = textoFoco(); return { txt: f.txt, n: f.n, slugs: foco.join('|') }; },
+  largo: () => largo,
+  usarLLM: () => { const u = $('usarLLM'); return u ? u.checked : true; },
+  rutina: () => ($('rutina') ? $('rutina').value : ''),
+  preguntarUsuario: (pregunta, opciones) => preguntarUsuario(pregunta, opciones),
+  registrarHueco: (entrada, via) => {
+    fetch(WORKER_LLM + '/log', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pregunta: entrada, via, nodo: cadena.nodo || 'lumen' }),
+    }).catch(() => {});
+  },
+});
+const { motor, cadena, voz, memoria, notas, acta, sesion } = nucleo;
+
+/* Espejos de estado que la UI lee tras cada turno (el núcleo manda). */
+function sincronizarEstado() {
+  const e = cadena.estado;
+  proveedorUsado = e.proveedorUsado;
+  motivoProveedor = e.motivoProveedor;
+  cuota = e.cuota;
+}
+async function ejecutar(entrada, opciones = {}) {
+  const r = await sesion.preguntar(entrada, opciones);
+  sincronizarEstado();
+  return r;
+}
+
+$('proveedor').onchange = () => {
+  cadena.proveedor = $('proveedor').value;
+  $('meta').textContent = cadena.proveedor === 'auto' ? 'modelo: frontera y luego free' : 'modelo: solo free';
+};
+try { $('proveedor').value = cadena.proveedor; } catch {}
+{ const q0 = new URLSearchParams(location.search).get('nodo'); if (q0) cadena.nodo = q0; }
+
+const correrSeca = (texto, pregunta) => motor.correrSeca(texto, pregunta);
+const recitando = () => (window.speechSynthesis && window.speechSynthesis.speaking) ? 1 : 0;
+/* ¿compila lo que hay en el textarea? Así un cambio del asistente no se aplica a ciegas. */
+async function validar() {
+  try {
+    await motor.compila($('rutina').value);
+    if ($('valida')) { $('valida').className = 'chip ok'; $('valida').textContent = 'compila'; }
+    return true;
+  } catch (e) {
+    if ($('valida')) { $('valida').className = 'chip bad'; $('valida').textContent = 'no compila: ' + String(e).slice(0, 60); }
+    return false;
+  }
+}
+
+try {
+  const c = await motor.cargar();
+  CORPUS = motor.corpus; porId = motor.porId;
+  if ($('rutina')) $('rutina').value = motor.rutina;
+  META.textContent = c.trozos + ' trozos de ' + c.docs + ' documentos en ' + c.ms.toFixed(0) + ' ms';
+} catch (e) {
+  RESP.innerHTML = '<span class="chip bad">no se pudo cargar el corpus</span> ' + e;
+}
+const ORIGINAL = $('rutina') ? $('rutina').value : '';
+$('restaurar').onclick = () => { $('rutina').value = ORIGINAL; $('avisoEdit').style.display = 'none'; validar(); };
+$('rutina').addEventListener('input', () => {
+  $('avisoEdit').style.display = $('rutina').value === ORIGINAL ? 'none' : 'inline-block';
+  validar();
+});
+
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -287,202 +421,8 @@ function md(t) {
   return salida.join('\n');
 }
 
-const $ = (id) => document.getElementById(id);
-const RESP = $('resp'), META = $('meta'), NL = String.fromCharCode(10);
-let motorVoz = 'navegador';   // unico motor: mp3 retirado (latencia, 13-dic)   // mp3 descartado por latencia (13-dic): sintetiza+descarga+decodifica ANTES de sonar
-/* Todo lo de voz se declara ARRIBA: el cableado de la interfaz corre antes que el
-   bloque del TTS, y una 'let' posterior es TDZ (Cannot access before init).      */
-/* Estado del motor de voz: TODO arriba, junto al cableado de la interfaz.     */
-let ttsReal = true;      // mp3 del ecosistema disponible
-let fallosTTS = 0;       // 3 seguidos -> se deja el mp3 por esta sesion
-let motivoTTS = '';      // por que se cayo al navegador
-let motorUsado = '';     // 'mp3' | 'navegador' | ''
-let motorCaliente = false;               // el calentamiento del TTS va UNA vez por sesión
-let vozNav = (() => { try { return localStorage.getItem('lw_voz_nav') || ''; } catch { return ''; } })();
-let vozUsada = '';       // voz del TTS que habló (mp3)
-
-const VOCES = ['nestor', 'carina', 'aquila'];
-/* El navegador NO deja sonar hasta que el usuario toca algo (política de autoplay).
-   Antes de eso, la respuesta salía muda y parecía rota. Se avisa con un cartel y un
-   botón que desbloquea el audio de verdad (hablar en el gesto, no después).        */
-let vozDesbloqueada = false;
-let avisoVozVisto = false;
-/* Encadenado de bloques del DIRECTOR: cada bloque se encola entero (sin huecos por
-   dentro) y entre bloques se espera su pausa. `cadenaVoz` invalida cadenas viejas. */
-let cadenaVoz = 0;
-/* COMO SE MANDA CADA BLOQUE AL MOTOR DE VOZ (se elige por URL para comparar de oido):
-   · frase       = una locucion por frase (lo de antes; mas arranques de audio)
-   · bloque      = TODO el bloque en UNA locucion (menos arranques)
-   · bloque-lead = igual, pero con '… ' delante: la pausa del principio se come la
-                   rampa del dispositivo y la primera palabra entra entera.
-   Cada arranque de audio en Windows reinicia una rampa que se come el principio:
-   menos arranques = menos palabras a medias. */
-const MODO_TTS = (() => {
-  const q = new URLSearchParams(location.search).get('tts');
-  if (q && /^(frase|frase-lead|eco|bloque|bloque-lead)$/.test(q)) { try { localStorage.setItem('lw_tts', q); } catch {} return q; }
-  try { const g = localStorage.getItem('lw_tts'); if (g) return g; } catch {}
-  return 'frase';
-})();
-let nLocuciones = 0;
-let colaPendiente = null;   // {bloques, i, token} cuando se quedó esperando
-/* La banca de frases de espera se construye ARRIBA: el cableado de los controles lee
-   `cultura` más abajo y con `let` en mitad del módulo da TDZ («Cannot access
-   'cultura' before initialization» — medido al desplegar). */
-const CULTURA_KEY = 'lw_cultura';
-let cultura = (() => { try { return localStorage.getItem(CULTURA_KEY) || 'es'; } catch { return 'es'; } })();
-const FRASES = crearSelector(undefined, { cultura });
-let vozEco = (() => {
-  const q = new URLSearchParams(location.search).get('voz');
-  if (q) { try { localStorage.setItem('lw_voz_eco', q); } catch {} return q; }
-  try { return localStorage.getItem('lw_voz_eco') || 'nestor'; } catch { return 'nestor'; }
-})();
-
-/* ── anti-eco POR PARTES ───────────────────────────────────────────────────── */
-const ECO_MIN = 2, ECO_VENTANA_MS = 8000;
-let lineaDicha = '', tFinVoz = 0, hablando = false;
-
-function palabras(t) {
-  return String(t || '').toLowerCase().normalize('NFD')
-    .split('').filter((c) => { const n = c.codePointAt(0); return n < 0x300 || n > 0x36f; })
-    .join('').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-}
-function partirEco(oido, linea) {
-  const h = palabras(oido), s = palabras(linea);
-  if (h.length < ECO_MIN || !s.length) return { eco: '', resto: oido, n: 0 };
-  let idx = 0, casan = 0;
-  for (const w of h) {
-    let j = idx, hit = -1;
-    for (; j < s.length; j++) if (s[j] === w) { hit = j; break; }
-    if (hit < 0) break;
-    idx = hit + 1; casan++;
-  }
-  if (casan < ECO_MIN) return { eco: '', resto: oido, n: 0 };
-  return { eco: h.slice(0, casan).join(' '), resto: h.slice(casan).join(' '), n: casan, oidas: h.length };
-}
-const partir = (oido) => (performance.now() - tFinVoz > ECO_VENTANA_MS)
-  ? { eco: '', resto: oido, n: 0 } : partirEco(oido, lineaDicha);
-
-/* ── FOCO: documentos fijados por el usuario ───────────────────────────────────
-   Se guardan por slug (adr/adr-001...). Van los PRIMEROS en el prompt, así la
-   conversación sigue sobre ellos aunque la pregunta tire de todo el corpus.    */
-const FOCO_KEY = 'lw_voz_foco';
-let foco = (() => { try { return JSON.parse(localStorage.getItem(FOCO_KEY) || '[]'); } catch { return []; } })();
-let CORPUS = [];
-
-function guardarFoco() { localStorage.setItem(FOCO_KEY, JSON.stringify(foco)); pintarFoco(); }
-function pintarFoco() {
-  const el = $('foco');
-  if (!el) return;
-  if (!foco.length) { el.innerHTML = '<span class="chip">sin foco: se busca en todo el corpus</span>'; return; }
-  el.innerHTML = '<span class="chip on">en foco (' + foco.length + ')</span>' +
-    foco.map((f) => '<span class="foco" data-quitar="' + f + '" title="quitarlo del foco">' +
-      f.split('/').pop().replace('.html', '') + ' ✕</span>').join('');
-  for (const b of el.querySelectorAll('[data-quitar]')) {
-    b.onclick = () => { foco = foco.filter((x) => x !== b.dataset.quitar); guardarFoco(); };
-  }
-}
-function textoFoco() {
-  if (!foco.length) return { txt: '', n: 0 };
-  const partes = [];
-  for (const slug of foco) {
-    const docs = CORPUS.filter((d) => d.id.split('#')[0] === slug).slice(0, 2);
-    if (!docs.length) continue;
-    // las tablas del catálogo son ruido como contexto: se cortan y se limpian
-    const limpio = docs.map((d) => d.x).join(' ').replace(/\s*\|\s*/g, ' · ').replace(/\s+/g, ' ');
-    partes.push('[' + slug + '] ' + limpio.slice(0, 900));   // 450 no daba para desarrollar
-  }
-  return { txt: partes.join(NL + NL).slice(0, 2400), n: partes.length };
-}
-
-/* ── memoria de la conversación (sobrevive a la recarga) ───────────────────── */
-const MEM_KEY = 'lw_voz_mem';
-/* REGISTRO DE LA CONVERSACIÓN, para el informe (demo/voz/informe.html).
-   Guarda SOLO lo que ya existe al cerrar el turno: no llama al modelo ni toca el motor.
-   La memoria de contexto son 8 turnos {u,a}; esto es el acta: 50 turnos con metadatos. */
-const LOG_KEY = 'lw_voz_log';
-const MAX_LOG = 50;
-function leerLog() {
-  try { const l = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; }
-}
-/* Los trozos del contexto: id, título del documento y % respecto al mejor de ESE turno. */
-function docsDelCtx(ctx) {
-  const lineas = String(ctx || '').split(NL).map((l) => l.trim()).filter(Boolean);
-  const punt = lineas.map((l) => { const m = l.match(/\(s=([\d.]+)\)/); return m ? Number(m[1]) : 0; });
-  const mejor = Math.max(...punt, 0.01);
-  return lineas.map((l, k) => {
-    const mm = l.match(/^—\s+\[([^\]]+)\]/);
-    const id = mm ? mm[1] : '';
-    const d = porId.get(id) || porId.get(String(id).split('#')[0] + '#0');
-    return { slug: String(id).split('#')[0], titulo: d ? d.t : '', pct: Math.round((punt[k] / mejor) * 100) };
-  }).filter((x) => x.slug);
-}
-function registrarTurno(entrada, r) {
-  const log = leerLog();
-  log.push({
-    i: log.length + 1,
-    t: new Date().toISOString(),
-    u: String(entrada || ''),
-    a: String(r.out || ''),
-    via: String(r.via || ''),
-    tono: String(r.tono || ''),
-    modelo: proveedorUsado || '',
-    ms: Math.round(r.total || 0),
-    msLLM: Math.round(r.tLLM || 0),
-    llamadas: (r.prompts || []).length,
-    error: r.error ? String(r.error).slice(0, 120) : '',
-    html: !!r.html,
-    voz: motorVoz + (motorVoz === 'ecos' ? ' · ' + vozEco : ''),
-    locuciones: nLocuciones,
-    docs: docsDelCtx(r.ctx),
-  });
-  try { localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-MAX_LOG))); } catch {}
-}
-const MAX_TURNOS = 8;      // se guardan 8, al prompt van los 4 últimos
-const NOTAS_KEY = 'lw_notas';   // espacio propio de la rutina: lo que ha aprendido
-const MAX_NOTAS = 6;
-const AL_PROMPT = 4;
-
-/* La memoria son TURNOS {u,a}. Antes era un bloque de texto que se cortaba a 1200
-   caracteres: partía una línea por la mitad y el modelo recibía media frase. Aquí
-   nunca se corta un turno: se tiran los viejos enteros (lección de zaelar: la capa
-   de voz no guarda transcripción, guarda lo justo).                             */
-function leerMemoria() {
-  try {
-    const m = JSON.parse(localStorage.getItem(MEM_KEY) || '{}');
-    if (Array.isArray(m.turnos)) return { turnos: m.turnos };
-    // migración del formato viejo {hist} -> turnos
-    const turnos = [];
-    let u = null;
-    for (const linea of String(m.hist || '').split(NL)) {
-      if (linea.startsWith('U: ')) u = linea.slice(3);
-      else if (linea.startsWith('A: ') && u !== null) { turnos.push({ u, a: linea.slice(3) }); u = null; }
-    }
-    return { turnos };
-  } catch { return { turnos: [] }; }
-}
-function guardarMemoria(entrada, respuesta) {
-  const { turnos } = leerMemoria();
-  if (entrada && respuesta) turnos.push({ u: String(entrada), a: String(respuesta) });
-  const recortados = turnos.slice(-MAX_TURNOS);
-  const m = { turnos: recortados };
-  try { localStorage.setItem(MEM_KEY, JSON.stringify(m)); } catch {}
-  pintarMemoria(m);
-  return m;
-}
-function leerNotas() {
-  try { const n = JSON.parse(localStorage.getItem(NOTAS_KEY) || '[]'); return Array.isArray(n) ? n : []; }
-  catch { return []; }
-}
-function guardarNota(nota) {
-  const t = String(nota || '').trim();
-  if (!t) return;
-  const notas = leerNotas().filter((x) => x !== t);
-  notas.push(t);
-  try { localStorage.setItem(NOTAS_KEY, JSON.stringify(notas.slice(-MAX_NOTAS))); } catch {}
-  pintarNotas();
-}
 function pintarNotas() {
-  const n = leerNotas();
+  const n = notas.leer();
   if ($('notachip')) $('notachip').textContent = n.length ? 'aprendido: ' + n.length : '';
 }
 
@@ -494,18 +434,18 @@ function pintarMemoria(m) {
    el informe seguía contando todos los turnos. Ahora se pregunta una vez y se borran
    las dos cosas: memoria (8 turnos de contexto) y registro (hasta 50 turnos). */
 $('borrar').onclick = () => {
-  const nMem = (leerMemoria().turnos || []).length;
-  const nLog = leerLog().length;
+  const nMem = (memoria.leer().turnos || []).length;
+  const nLog = acta.leer().length;
   const aviso = '¿Borrar la memoria de la conversación (' + nMem + ' turno(s))?'
     + (nLog ? ' También se borrará el registro del informe (' + nLog + ' turno(s)).' : '')
     + ' No se puede deshacer.';
   if (!confirm(aviso)) return;
-  try { localStorage.removeItem(MEM_KEY); } catch {}
-  try { localStorage.removeItem(LOG_KEY); } catch {}
+  almacen.borrar(memoria.clave);
+  almacen.borrar(acta.clave);
   pintarMemoria({ turnos: [] });
   $('ctx').innerHTML = '—';
 };
-pintarMemoria(leerMemoria());
+pintarMemoria(memoria.leer());
 pintarFoco();
 const qsF = new URLSearchParams(location.search).get('foco');
 if (qsF) { foco = qsF.split(',').filter(Boolean); guardarFoco(); }
@@ -514,19 +454,19 @@ for (const v of VOCES) {
   o.value = v; o.textContent = 'voz: ' + v;
   $('voceco').appendChild(o);
 }
-$('voceco').value = vozEco;
+$('voceco').value = voz.vozEco;
 $('voceco').onchange = () => {
-  vozEco = $('voceco').value;
-  localStorage.setItem('lw_voz_eco', vozEco);
+  voz.vozEco = $('voceco').value;
+  localStorage.setItem('lw_voz_eco', voz.vozEco);
   cacheTTS.clear();                       // el mismo texto suena distinto con otra voz
-  $('meta').textContent = 'voz del ecosistema: ' + vozEco;
+  $('meta').textContent = 'voz del ecosistema: ' + voz.vozEco;
 };
 // cada motor tiene su selector: el del navegador con la voz del navegador
 function rellenarVocesNav() {
   const sel = $('voznav');
   if (!sel) return;
-  const vs = vocesEspanolas();
-  const actual = (vozEspanola() || {}).name || '';
+  const vs = voz.vocesEspanolas();
+  const actual = (voz.vozEspanola() || {}).name || '';
   sel.innerHTML = '';
   for (const v of vs) {
     const o = document.createElement('option');
@@ -536,19 +476,19 @@ function rellenarVocesNav() {
   if (actual && vs.some((v) => v.name === actual)) sel.value = actual;
 }
 function estadoVoceco() {
-  const esEcos = motorVoz === 'ecos';
+  const esEcos = voz.motor === 'ecos';
   $('voceco').style.display = esEcos ? '' : 'none';
-  $('voznav').style.display = motorVoz === 'navegador' ? '' : 'none';
+  $('voznav').style.display = voz.motor === 'navegador' ? '' : 'none';
 }
 $('voznav').onchange = () => {
-  vozNav = $('voznav').value;
-  try { localStorage.setItem('lw_voz_nav', vozNav); } catch {}
-  hablar('Así suena esta voz. Uno, dos, tres.', 'neutral');
+  voz.vozNav = $('voznav').value;
+  try { localStorage.setItem('lw_voz_nav', voz.vozNav); } catch {}
+  voz.hablar('Así suena esta voz. Uno, dos, tres.', 'neutral');
 };
 rellenarVocesNav();
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); rellenarVocesNav(); };
 estadoVoceco();
-$('motorvoz').value = motorVoz;
+$('motorvoz').value = voz.motor;
 /* Diccionario de pronunciación: cómo se DICE cada término del corpus (RAG -> rag,
    PDB -> P D B). Lo genera tools/diccionario_voz.py y se cura a mano. */
 fetch('pronunciacion.json')
@@ -559,21 +499,19 @@ fetch('pronunciacion.json')
   })
   .catch(() => {});
 
-$('vozecos').value = vozEco;
+$('vozecos').value = voz.vozEco;
 $('vozecos').onchange = () => {
-  vozEco = $('vozecos').value;
-  try { localStorage.setItem('lw_voz_eco', vozEco); } catch {}
+  voz.vozEco = $('vozecos').value;
+  try { localStorage.setItem('lw_voz_eco', voz.vozEco); } catch {}
 };
-$('cultura').value = cultura;
+$('cultura').value = voz.cultura;
 $('cultura').onchange = () => {
-  cultura = $('cultura').value;
-  try { localStorage.setItem(CULTURA_KEY, cultura); } catch {}
-  FRASES.setCultura(cultura);
+  voz.setCultura($('cultura').value);
 };
-$('pararvoz').onclick = pararLaVoz;
-$('pausarvoz').onclick = pausarLaVoz;
+$('pararvoz').onclick = () => voz.pararLaVoz();
+$('pausarvoz').onclick = () => voz.pausarLaVoz();
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && $('mb').hidden && hablando) { pararLaVoz(); }
+  if (e.key === 'Escape' && $('mb').hidden && voz.estado.hablando) { voz.pararLaVoz(); }
 });
 $('largo').onchange = () => {
   largo = $('largo').value;
@@ -581,1015 +519,29 @@ $('largo').onchange = () => {
   $('meta').textContent = 'longitud: ' + largo;
 };
 $('motorvoz').onchange = () => {
-  motorVoz = $('motorvoz').value;
-  localStorage.setItem('lw_voz_motor', motorVoz);
-  pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel();
+  voz.motor = $('motorvoz').value;
+  localStorage.setItem('lw_voz_motor', voz.motor);
+  voz.pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel();
   estadoVoceco();
-  $('meta').textContent = motorVoz === 'navegador'
+  $('meta').textContent = voz.motor === 'navegador'
     ? 'voz del navegador: 0 peticiones de audio (el tono se aplica a ritmo y altura)'
-    : (motorVoz === 'silencio' ? 'sin voz: solo texto' : 'voz del ecosistema (mp3)');
+    : (voz.motor === 'silencio' ? 'sin voz: solo texto' : 'voz del ecosistema (mp3)');
 };
 $('probadvoz').onclick = () => {
-  ttsReal = true; fallosTTS = 0; motivoTTS = '';   // rearmar: el clic es un gesto válido
-  hablar('Uno, dos, tres. Esta es la voz del motor, frase a frase.', 'entusiasta');
+  ttsReal = true; fallosTTS = 0; voz.estado.motivoTTS = '';   // rearmar: el clic es un gesto válido
+  voz.hablar('Uno, dos, tres. Esta es la voz del motor, frase a frase.', 'entusiasta');
 };
 // calentamiento silencioso al cargar: la primera locución real ya no es la primera
-setTimeout(() => { try {
-  const u = new SpeechSynthesisUtterance('Preparando la voz del motor.');
-  u.volume = 0.001; u.rate = 1; u.lang = 'es-ES';
-  const v = vozEspanola(); if (v) u.voice = v;
-  speechSynthesis.speak(u);
-} catch { /* sin voz */ } }, 400);
+setTimeout(() => voz.calentarVozNavegador(), 400);
 
 /* El cartel no servía de nada si nadie lo llama: la función existía y no se invocaba
    (y el botón no tenía handler). Se prueba al cargar; si el navegador está bloqueado
    aparece. El PRIMER gesto del usuario en cualquier sitio desbloquea —y como tiene que
    hablar dentro del gesto, se dice una locución inaudible ahí mismo.               */
-setTimeout(() => { avisarSiMudo(); }, 900);
-const primerGesto = () => {
-  if (!vozDesbloqueada) activarVoz(true);
-  const c = $('avisoVoz'); if (c) c.style.display = 'none';
-};
-document.addEventListener('pointerdown', primerGesto, { once: true });
-document.addEventListener('keydown', primerGesto, { once: true });
-{ const bav = $('activarvoz'); if (bav) bav.onclick = () => activarVoz(false); }
-
-/* ── motor y corpus ────────────────────────────────────────────────────────── */
-let rutina = '', porId = new Map(), base = [], CARGA = { trozos: 0, docs: 0, ms: 0 };
-
-/* Ejecuta una rutina sin voz ni UI, con un modelo de mentira. Sirve para saber si
-   DEVUELVE algo: una rutina puede compilar y terminar sin escribir ^VOZ("out"),
-   (pasó con una propuesta truncada: 'compila' y luego (sin respuesta)). */
-async function correrSeca(textoRutina, pregunta = 'que es el digest recalculable') {
-  const respuestasSecas = [];
-  const m = await instancia();
-  const globals = [...base,
-    { ns: 'VOZ', subs: ['in'], value: pregunta },
-    { ns: 'VOZ', subs: ['gen'], value: '0' },
-    { ns: 'VOZ', subs: ['dominio'], value: '1' },
-    { ns: 'VOZ', subs: ['dominioq'], value: '1' },
-    { ns: 'VOZ', subs: ['nt'], value: '0' },
-    { ns: 'VOZ', subs: ['focotxt'], value: '' },
-    { ns: 'VOZ', subs: ['focon'], value: '0' },
-    { ns: 'VOZ', subs: ['focoslugs'], value: '' },
-    { ns: 'VOZ', subs: ['intro'], value: '' },
-    { ns: 'VOZ', subs: ['largo'], value: largo || 'normal' }];
-  const cb = async () => 'TONO: neutral' + NL + 'Respuesta de prueba del motor.';
-  // en la prueba en seco, si la rutina pregunta al usuario, se contesta solo
-  const cbUsuario = async (id, pregunta) => { respuestasSecas.push(String(pregunta || '')); return 'sí'; };
-  const r = JSON.parse(await m.m_execute_async(
-    m.m_compile('D ^VOZ'), JSON.stringify(globals), JSON.stringify({ VOZ: textoRutina }), cb, cbUsuario));
-  const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
-  return { out: v('out'), via: v('via'), ctx: v('ctx'), html: v('html'), pregunta: respuestasSecas[0] || '', error: r.error };
-}
-try {
-  const t0 = performance.now();
-  const datos = await (await fetch('../rag/corpus.json', { cache: 'no-cache' })).json();
-  for (const d of datos.docs) porId.set(d.id, d);
-  CORPUS = datos.docs;
-  base = datos.docs.map((d) => ({ ns: 'RAG', subs: ['doc', d.id, 'texto'], value: d.x }));
-  rutina = await (await fetch('./voz.m', { cache: 'no-cache' })).text();   // sin caché: la rutina cambia y se quedaba la vieja
-  CARGA = { trozos: datos.docs.length, docs: new Set(datos.docs.map((d) => d.url)).size, ms: performance.now() - t0 };
-  $('rutina').value = rutina;
-  META.textContent = CARGA.trozos + ' trozos de ' + CARGA.docs + ' documentos en ' + CARGA.ms.toFixed(0) + ' ms';
-} catch (e) {
-  RESP.innerHTML = '<span class="chip bad">no se pudo cargar el corpus</span> ' + e;
-}
-const ORIGINAL = rutina;
-$('restaurar').onclick = () => { $('rutina').value = ORIGINAL; $('avisoEdit').style.display = 'none'; validar(); };
-$('rutina').addEventListener('input', () => {
-  $('avisoEdit').style.display = $('rutina').value === ORIGINAL ? 'none' : 'inline-block';
-  validar();
-});
-
-async function instancia() {
-  const m = await import('../pkg/lumen_mlight.js?n=' + Math.random());
-  await m.default();
-  return m;
-}
-/* ¿compila lo que hay en el textarea? Así un cambio del asistente no se aplica a ciegas. */
-async function validar() {
-  try {
-    const m = await instancia();
-    m.m_compile($('rutina').value);
-    if ($('valida')) { $('valida').className = 'chip ok'; $('valida').textContent = 'compila'; }
-    return true;
-  } catch (e) {
-    if ($('valida')) { $('valida').className = 'chip bad'; $('valida').textContent = 'no compila: ' + String(e).slice(0, 60); }
-    return false;
-  }
-}
-
-/* ── cadena free (sesión + SSE + orden de modelos medido) ──────────────────── */
-/* `cadences.pages.dev` se cae (o lo bloquean) mientras el dominio propio sigue
-   en pie: comprobado el 13-dic-2026 — pages.dev 000, cadences.app 200. Se prueban
-   en orden y se recuerda el que funcione.                                       */
-const HOSTS = ['https://cadences.app', 'https://cadences.pages.dev'];
-let hostBueno = (() => { try { return localStorage.getItem('lw_host') || ''; } catch { return ''; } })();
-const api = (ruta) => (hostBueno || HOSTS[0]) + ruta;
-
-/* Llamada corta de apoyo (sugerencias, títulos): frontera primero y, si no hay
-   cuota o falla, la cadena free. No toca el contador de llamadas de la respuesta. */
-async function modeloRapido(prompt, tope = 260) {
-  if (proveedor === 'auto') {
-    try {
-      const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(prompt) }], max_tokens: tope }),
-      }, 25000);
-      if (r.ok) {
-        const d = await r.json();
-        const t = (d.choices || [{}])[0].message?.content || '';
-        if (t.trim()) {
-          cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
-          return t;
-        }
-      }
-    } catch { /* cae a free */ }
-  }
-  return await cadenaFree(String(prompt), tope);
-}
-
-async function pideApi(ruta, opciones, ms) {
-  const orden = hostBueno ? [hostBueno, ...HOSTS.filter((h) => h !== hostBueno)] : HOSTS;
-  let ultimo = null;
-  for (const host of orden) {
-    try {
-      const r = await fetchTimeout(host + ruta, opciones, ms);
-      if (host !== hostBueno) { hostBueno = host; localStorage.setItem('lw_host', host); }
-      return r;
-    } catch (e) { ultimo = e; }
-  }
-  throw ultimo || new Error('sin red');
-}
-const MODELOS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
-let llamadas = 0;
-let proveedorUsado = '';
-let motivoProveedor = '';
-let ultimaPregunta = '';
-/* Frontera: el Worker asus-llm guarda la clave del nodo y cuenta 5 turnos al día por
-   visitante. Cuando se acaban (429) se cae a la cadena free sin que se note.       */
-const PROV_KEY = 'lw_proveedor';
-const CUOTA_KEY = 'lw_cuota';          // {restantes, limite, dia}
-let proveedor = (() => { try { return localStorage.getItem(PROV_KEY) || 'auto'; } catch { return 'auto'; } })();
-let cuota = (() => { try { return JSON.parse(localStorage.getItem(CUOTA_KEY) || 'null') || { restantes: null, limite: 5, dia: '' }; } catch { return { restantes: null, limite: 5, dia: '' }; } })();
-const WORKER_LLM = 'https://asus-llm.gonzalomonzonc.workers.dev';
-/* ?nodo=tpv23 | ?nodo=repo:owner/name — pide un nodo EXPERTO concreto. El registro
-   de nodos vive en KV del Worker: anadir uno no necesita desplegar nada.          */
-const NODO_KEY = 'lw_nodo';
-let nodoPedido = (() => { try { return localStorage.getItem(NODO_KEY) || ''; } catch { return ''; } })();
-{ const q0 = new URLSearchParams(location.search).get('nodo'); if (q0) { nodoPedido = q0; try { localStorage.setItem(NODO_KEY, q0); } catch {} } }
-const FRONTERA = 'lumen-ds-memory-plus';
-
-$('proveedor').onchange = () => {
-  proveedor = $('proveedor').value;
-  try { localStorage.setItem(PROV_KEY, proveedor); } catch {}
-  $('meta').textContent = proveedor === 'auto' ? 'modelo: frontera y luego free' : 'modelo: solo free';
-};
-try { $('proveedor').value = proveedor; } catch {}
-/* Longitud de la respuesta: la pide el usuario y la rutina la traduce a formato.
-   Se guarda en el navegador para no elegirla en cada visita.                    */
-const LARGO_KEY = 'lw_largo';
-let largo = (() => { try { return localStorage.getItem(LARGO_KEY) || 'extensa'; } catch { return 'extensa'; } })();   // para «Pregunta sobre esto»
-
-/* CORTE DE RESPUESTA: el tope de tokens manda, así que una respuesta larga se corta a
-   media frase ("...y me cae bien el"). Antes se quedaba así, en pantalla y en voz.
-   Aquí se DETECTA (no acaba en signo de cierre) y se le pide al modelo que CONTINÚE
-   desde el corte, sin repetir. Hasta 2 continuaciones.                            */
-let continuaciones = 0;
-let cbDiag = null;      // qué vio el callback del modelo (para el banco y para depurar)          // cuántas veces hubo que continuar una respuesta cortada
-const terminada = (t) => /[.!?…»”")\]]\s*$/.test(String(t || '').trim());
-const PALABRA_FIN = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})[\s,;:.!?]*$/;   // 2+: «el», «la», «de» tambien se duplican
-const PALABRA_INI = /^[\s,;:]*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/;
-const unirSinSolape = (a, b) => {
-  let t = String(a || '');
-  let n = String(b || '');
-  for (let k = Math.min(120, t.length, n.length); k >= 12; k--) {   // trozo repetido
-    if (t.slice(-k) === n.slice(0, k)) { n = n.slice(k); break; }
-  }
-  const fin = (t.match(PALABRA_FIN) || [])[1];                     // última palabra
-  const ini = (n.match(PALABRA_INI) || [])[1];
-  if (fin && ini && fin.toLowerCase() === ini.toLowerCase()) n = n.slice(n.indexOf(ini) + ini.length);
-  if (!n.trim()) return t;
-  return t + (t.endsWith(' ') || /^[\s,;:.!?]/.test(n) ? '' : ' ') + n;
-};
-const completar = async (texto, topeBase, pedir) => {
-  let t = String(texto || '').trim();
-  for (let i = 0; i < 2 && t && !terminada(t); i++) {
-    const cola = t.slice(-700);
-    try {
-      const mas = sinFirma(String(await pedir(
-        'Continúa EXACTAMENTE donde se cortó este texto. No repitas nada de lo ya escrito, '
-        + 'no saludes, no expliques y no empieces de cero: sigue la frase y termínala.' + NL + NL
-        + 'TEXTO HASTA EL CORTE:' + NL + cola, 500)).trim());
-      if (!mas) break;
-      t = unirSinSolape(t, mas);
-      continuaciones++;
-    } catch { break; }
-  }
-  return t;
-};
-
-/* Con la red caída, `fetch` no falla: se queda hasta que Chrome lo aborta (~30 s)
-   y la demo se queda en «pensando…». Aquí se corta a los pocos segundos.       */
-async function fetchTimeout(url, opciones = {}, ms = 12000) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
-  try { return await fetch(url, { ...opciones, signal: c.signal }); }
-  finally { clearTimeout(t); }
-}
-const esRed = (e) => /Failed to fetch|NetworkError|abort/i.test(String(e && e.message ? e.message : e));
-
-async function tokenSesion(forzar) {
-  const g = (() => { try { return JSON.parse(localStorage.getItem('lw_ses') || 'null'); } catch { return null; } })();
-  if (!forzar && g && g.exp > Date.now()) return g.token;
-  const r = await pideApi('/api/session', {}, 8000);
-  if (r.status === 403) throw new Error('la cadena free no admite este origen');
-  if (!r.ok) throw new Error('sesión HTTP ' + r.status);
-  const d = await r.json();
-  if (!d.token) throw new Error('sesión sin token');
-  localStorage.setItem('lw_ses', JSON.stringify({ token: d.token, exp: Date.now() + 5 * 3600e3 }));
-  return d.token;
-}
-async function unModelo(modelo, prompt, maxTok) {
-  let tok = await tokenSesion(false);
-  const cuerpo = JSON.stringify({
-    email: 'ecos-free@cadences.ai', provider: 'openrouter', model: modelo,
-    messages: [{ role: 'user', content: prompt }],
-    max_tokens: maxTok, temperature: 0.2, freeOnly: true,
-  });
-  const pide = (t) => pideApi('/api/ai-providers/chat-stream-demos', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ECOS-Session': t }, body: cuerpo,
-  }, 15000);
-  let r = await pide(tok);
-  if (r.status === 401) { tok = await tokenSesion(true); r = await pide(tok); }
-  if (r.status === 403) throw new Error('la cadena free no admite este origen');
-  if (r.status === 428 || r.status === 429) throw new Error('cupo agotado para tu IP: prueba en un rato');
-  if (!r.ok) throw new Error('modelo HTTP ' + r.status);
-  llamadas++;
-  const crudo = await r.text();
-  let out = '';
-  for (const linea of crudo.split(NL)) {
-    if (!linea.startsWith('data: ')) continue;
-    try { const d = JSON.parse(linea.slice(6)); if (d.text) out += d.text; } catch { /* event: */ }
-  }
-  return out.trim();
-}
-async function cadenaFree(prompt, maxTok = 160) {
-  let ultimo = '';
-  for (const modelo of MODELOS) {
-    try { return await unModelo(modelo, prompt, maxTok); }
-    catch (e) {
-      ultimo = String(e && e.message ? e.message : e);
-      if (esRed(e)) throw new Error('sin red: no se pudo llegar a la cadena free');
-    }
-  }
-  throw new Error(ultimo || 'ningún modelo respondió');
-}
-
-
-/* ── VOZ REAL: el TTS del ecosistema (mp3), no el motor del navegador ─────────
-   `speechSynthesis` corta el arranque (~0,5 s) y no deja tocar el búfer: es la
-   causa de que se comiera la primera palabra. El endpoint del ecosistema
-   (Workers AI / gTTS) devuelve mp3 y CORS abierto, así que el audio se reproduce
-   con un <audio> y manda el reproductor, no el sintetizador del navegador.
-   Los rellenos se piden UNA vez al cargar y se cachean (como hace zaelar con sus
-   "ready words": sintetizar una vez y guardar).                                  */
-/* El endpoint de ecos: POST /api/ecos/voz -> mp3 EN CRUDO (audio/mpeg, CORS
-   abierto). /api/tts devolvia gTTS con voz "es" plana y lenta: no era el mismo
-   camino. Aqui el speaker SI cambia el audio (verificado: nestor/carina/aquila
-   dan ficheros distintos).                                                      */
-const TTS_URL = '/api/ecos/voz';
-const cacheTTS = new Map();   // (voz + texto) -> {url, kb, ...}
-
-/* gTTS no tiene tono: cambiar el ritmo y llamarlo «serio» es mentir. El tono se
-   consigue cambiando de VOZ, que es lo que hace un humano al cambiar de registro. */
-/* Antes el TONO cambiaba de voz (entusiasta -> carina): la misma respuesta sonaba con
-   otro acento según el tono y sorprendía ("va tropical"). Ahora manda siempre la voz
-   elegida; el tono solo cambia el ritmo. */
-const VOZ_POR_TONO = {};
-function vozParaTono(tono) {
-  const t = String(tono || '').trim().toLowerCase();
-  return VOZ_POR_TONO[t] || vozEco;      // neutral/duda desconocido -> la voz elegida
-}
-
-async function audioDe(texto, voz) {
-  const v = voz || vozEco;
-  const clave = v + '|' + texto.trim();
-  if (cacheTTS.has(clave)) return cacheTTS.get(clave);
-  const r = await pideApi(TTS_URL, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: texto.trim(), speaker: v, formato: 'mp3' }),
-  }, 20000);
-  if (!r.ok) throw new Error('tts HTTP ' + r.status);
-  const tipo = (r.headers.get('content-type') || '').toLowerCase();
-  let url, seg = 0, prov = 'ecos', kb;
-  if (tipo.includes('json')) {                  // por si algún día devuelve JSON
-    const d = await r.json();
-    if (!d.audio_data) throw new Error('tts sin audio');
-    const bin = atob(d.audio_data);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
-    seg = d.duration_seconds || 0; prov = d.provider || 'ecos'; kb = Math.round(bytes.length / 1024);
-  } else {                                       // mp3 crudo: el camino normal
-    const blob = await r.blob();
-    url = URL.createObjectURL(blob); kb = Math.round(blob.size / 1024);
-  }
-  const res = { url, seg, kb, prov, voz: v };
-  cacheTTS.set(clave, res);
-  return res;
-}
-
-let reproductor = null;
-let pausada = false;
-function pintarPausa() {
-  const b = $('pausarvoz');
-  if (!b) return;
-  b.textContent = pausada ? '▶ reanudar' : '⏸ pausar';
-  b.classList.toggle('on', pausada);
-  // el boton no lleva class="sec", asi que .on no le pinta nada: se ve a mano
-  b.style.background = pausada ? 'rgba(34,211,238,.18)' : '';
-  b.style.borderColor = pausada ? 'rgba(34,211,238,.6)' : '';
-}
-function reiniciarPausa() { pausada = false; pintarPausa(); }
-/* PAUSA: cortar y volver donde estabas. Al pausar, speechSynthesis CONSERVA la cola
-   de frases, así que al reanudar sigue por donde iba (no reinicia la respuesta).
-   Se comprueba que de verdad pausó: algunos Chrome ignoran pause() — entonces se
-   dice en «meta» en vez de dejar el botón mintiendo.                              */
-function pausarLaVoz() {
-  const ss = window.speechSynthesis;
-  if (reproductor) {                       // voz del ecosistema (mp3)
-    if (reproductor.paused) { const p = reproductor.play(); if (p && p.catch) p.catch(() => {}); pausada = false; }
-    else { try { reproductor.pause(); } catch {} pausada = true; }
-    pintarPausa(); return;
-  }
-  if (!ss) return;
-  if (pausada) {
-    try { ss.resume(); } catch {}
-    pausada = false; pintarPausa();
-    if (colaPendiente) {                    // se quedó a mitad de bloque: sigue
-      const p = colaPendiente; colaPendiente = null;
-      hablarBloques(p.bloques, p.i, p.token);
-    }
-    return;
-  }
-  if (!ss.speaking) {
-    const m = $('meta'); if (m) m.textContent = 'No hay voz sonando: no hay nada que pausar.';
-    return;
-  }
-  try { ss.pause(); } catch {}
-  pausada = true; pintarPausa();
-  setTimeout(() => {
-    if (pausada && !ss.paused) {          // no surtió efecto: se declara
-      pausada = false; pintarPausa();
-      const m = $('meta'); if (m) m.textContent = 'Este navegador no deja pausar la voz: usa «parar la voz».';
-    }
-  }, 450);
-}
-/* PARAR LA VOZ: con respuestas largas la locucion cansa. Corta lo que este sonando
-   (voz del navegador o audio) y deja el estado limpio.                            */
-function pararLaVoz() {
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
-  cadenaVoz++;            // corta la cadena de bloques pendiente
-  colaPendiente = null;
-  pararAudio();
-  hablando = false;
-  tFinVoz = performance.now();
-  const b = $('pararvoz');
-  if (b) b.classList.remove('on');
-  reiniciarPausa();
-}
-
-function pararAudio() { if (reproductor) { try { reproductor.pause(); } catch {} reproductor = null; } }
-
-/* El arranque que se oye como "fade in" no es del sintetizador: es la RAMPA DEL
-   DISPOSITIVO de audio (Windows, altavoz, Bluetooth). Afecta igual al mp3 y a la
-   voz del navegador, y por eso las dos suenan con el mismo corte.
-   Aquí se decodifica el mp3 y se le mete DELANTE un colchón de silencio: la rampa
-   se come el silencio y la primera palabra entra entera.                        */
-// ajustable sin desplegar: ?colchon=600 (se recuerda). 400 ms tapa la rampa de
-// la mayoría de equipos; con Bluetooth suele hacer falta más.
-/* Ritmo del mp3: se oía pausado. ?rate=1.15 lo cambia y se recuerda (por encima de
-   1.25 empieza a sonar a pito). */
-const RATE_ECOS = (() => {
-  const q = Number(new URLSearchParams(location.search).get('rate'));
-  if (q >= 0.8 && q <= 1.3) { try { localStorage.setItem('lw_rate_ecos', String(q)); } catch {} return q; }
-  try { const g = Number(localStorage.getItem('lw_rate_ecos')); if (g >= 0.8 && g <= 1.3) return g; } catch {}
-  return 1.12;
-})();
-const COLCHON_MS = (() => {
-  const q = Number(new URLSearchParams(location.search).get('colchon'));
-  if (q > 0) { try { localStorage.setItem('lw_colchon', String(q)); } catch {} return q; }
-  try { const g = Number(localStorage.getItem('lw_colchon')); if (g > 0) return g; } catch {}
-  return 400;
-})();
-let ctxAudio = null;
-
-async function reproducirConColchon(url, rate) {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) throw new Error('sin Web Audio');
-  ctxAudio = ctxAudio || new Ctx();
-  if (ctxAudio.state === 'suspended') await ctxAudio.resume();
-  const crudo = await (await fetch(url)).arrayBuffer();
-  const audio = await ctxAudio.decodeAudioData(crudo);
-  const silencio = ctxAudio.createBuffer(1, Math.ceil(ctxAudio.sampleRate * COLCHON_MS / 1000), ctxAudio.sampleRate);
-
-  const arranca = ctxAudio.currentTime + 0.05;          // margen de reloj
-  const colchon = ctxAudio.createBufferSource();
-  colchon.buffer = silencio;
-  colchon.connect(ctxAudio.destination);
-  colchon.start(arranca);
-
-  const fuente = ctxAudio.createBufferSource();
-  fuente.buffer = audio;
-  fuente.playbackRate.value = rate;
-  fuente.connect(ctxAudio.destination);
-  fuente.start(arranca + silencio.duration);
-
-  return new Promise((resolve) => {
-    fuente.onended = () => { hablando = false; tFinVoz = performance.now(); resolve(true); };
-    hablando = true;
-    reproductor = { pause: () => { try { fuente.stop(); colchon.stop(); } catch {} } };
-  });
-}
-
-async function hablarReal(texto, tono) {
-  const tt = String(tono || '').trim();
-  const t = TONOS[tt] || TONOS.neutral;
-  const rate = Math.max(0.9, Math.min(1.1, t.rate));
-  const vozTurno = vozParaTono(tt);
-  vozUsada = vozTurno;
-  const { url } = await audioDe(texto, vozTurno);
-  try {
-    return await reproducirConColchon(url, rate);
-  } catch (e) {
-    // sin Web Audio (o decode falló): reproductor normal, con su rampa
-    return new Promise((resolve, reject) => {
-      const a = new Audio(url);
-      reproductor = a;
-      a.playbackRate = rate;
-      a.onended = () => { hablando = false; tFinVoz = performance.now(); resolve(true); };
-      a.onerror = () => { hablando = false; reject(new Error('no se pudo reproducir')); };
-      hablando = true;
-      a.play().catch(() => reject(new Error('el navegador bloqueó el audio')));
-    });
-  }
-}
-
-/* ── voz del navegador (reserva) ──────────────────────────────────────────── */
-const TONOS = {
-  neutral:    { rate: 1.0,  pitch: 1.0,  pausa: 140 },
-  entusiasta: { rate: 1.04, pitch: 1.14, pausa: 110 },
-  serio:      { rate: 0.96, pitch: 0.90, pausa: 180 },
-  duda:       { rate: 0.94, pitch: 1.05, pausa: 220 },
-};
-/* El motor del navegador se come el arranque (~0,5 s) y no deja tocar el búfer.
-   Lo que sí se puede: que lo cortado sea una palabra que sobre. Cada locución
-   empieza por una muletilla corta, y el corte cae ahí.                         */
-/* PASOS INTERMEDIOS: mientras el nodo o el modelo piensan (3-16 s con frontera) no
-   se puede dejar el silencio. La rutina marca la fase en el prompt ([PASO:DOCS],
-   [PASO:CHARLA], [PASO:REINTENTO]) y aqui se dice algo coherente con ELLA:
-   no es relleno al azar, es lo que esta pasando.                                 */
-/* La banca de frases vive en frases.js (ver ARRIBA la construcción del selector). */
-let pasoDicho = '';
-function decirPaso(clave, forzar) {
-  if (motorVoz === 'silencio') return;
-  if (!forzar && pasoDicho === clave) return;
-  pasoDicho = clave;
-  // la pregunta manda en la elección: BM25 ordena y la bolsa evita repetir
-  const frase = FRASES.siguiente(clave, ultimaPregunta || (($('dicho') || {}).value || ''));
-  if (!frase) return;
-  try { hablarNavegador(frase, 'neutral', { sinMuletilla: true, encolar: false, refuerzo: true }); } catch {}
-  const m = $('meta');
-  if (m) m.textContent = frase;
-}
-
-/* ¿Puede sonar ya? Se prueba con un susurro inaudible: si el motor no arranca en
-   700 ms es que está bloqueado por falta de gesto. No se usa el volumen 0 (algunos
-   navegadores lo ignoran); se dice un punto y se corta.                          */
-function probarAudio() {
-  if (vozDesbloqueada) return Promise.resolve(true);
-  return new Promise((res) => {
-    let arrancó = false;
-    try {
-      const u = new SpeechSynthesisUtterance('.');
-      u.volume = 0; u.rate = 2;
-      u.onstart = () => { arrancó = true; vozDesbloqueada = true; try { speechSynthesis.cancel(); } catch {} res(true); };
-      u.onerror = () => res(false);
-      speechSynthesis.speak(u);
-    } catch { return res(false); }
-    setTimeout(() => { if (!arrancó) { try { speechSynthesis.cancel(); } catch {} res(false); } }, 700);
-  });
-}
-async function avisarSiMudo() {
-  if (avisoVozVisto || vozDesbloqueada || motorVoz === 'silencio') return;
-  const ok = await probarAudio();
-  if (ok) return;
-  avisoVozVisto = true;
-  const caja = $('avisoVoz');
-  if (caja) caja.style.display = 'block';
-}
-function activarVoz(silencioso) {
-  // tiene que hablar DENTRO del gesto: si se aplaza, el navegador lo vuelve a bloquear
-  try {
-    const u = new SpeechSynthesisUtterance(silencioso ? '.' : 'Voz activada.');
-    u.volume = 0.001; u.rate = silencioso ? 2 : 1;   /* volumen 0 lo ignoran algunos navegadores */
-    u.onstart = () => { vozDesbloqueada = true; };
-    speechSynthesis.speak(u);
-  } catch {}
-  vozDesbloqueada = true;
-  const caja = $('avisoVoz');
-  if (caja) caja.style.display = 'none';
-}
-
-// Chrome arranca con una rampa de ~0,4 s: la muletilla tiene que durar eso
-const MULETILLAS = ['Pues mira,', 'A ver, te digo,', 'Vale, mira,', 'Pues, a ver,'];
-let muletilla = 0;
-const conMuletilla = (t) => MULETILLAS[muletilla++ % MULETILLAS.length] + ' ' + t;
-const TONO_ES = { neutral: 'neutral', entusiasta: 'entusiasta', serio: 'serio', duda: 'duda' };
-
-/* La voz del navegador no se elige: venía la primera en español. En Windows hay
-   varias (Helena, Sabina, Google español…), y la buena no es la primera. */
-function vocesEspanolas() {
-  return (speechSynthesis.getVoices() || []).filter((v) => /^es/i.test(v.lang));
-}
-/* VOZ DE CITA: la segunda voz con la que se leen las citas « » — el papel que en los
-   audiolibros hace la voz de la máquina. Se prefiere una voz MASCULINA o latinoamericana
-   distinta de la principal; si solo hay una voz en español, se devuelve null y la cita
-   se distingue bajando el tono (PITCH_CITA_SIN_VOZ). */
-const NOMBRES_MASC = /pablo|jorge|diego|álvaro|alvaro|raúl|raul|carlos|miguel|enrique|juan|gonzalo|aquila|néstor|nestor|javier|sirio|alex|alonso|mateo|andres|andrés|felipe|joaquin|joaquín/i;
-const LATAM = /^es[-_](MX|AR|US|CO|CL|PE|VE|UY|SV|NI|PA|GQ|PR|DO|EC|BO|CR|GT|HN|PY|CU)/i;
-let vozCitaNombre = (() => { try { return localStorage.getItem('lw_voz_cita') || ''; } catch { return ''; } })();
-function vozCita() {
-  const principal = vozEspanola();
-  const otras = vocesEspanolas().filter((v) => !principal || v.name !== principal.name);
-  if (!otras.length) return null;
-  if (vozCitaNombre) { const e = otras.find((v) => v.name === vozCitaNombre); if (e) return e; }
-  return otras.find((v) => NOMBRES_MASC.test(v.name)) || otras.find((v) => LATAM.test(v.lang)) || otras[0];
-}
-
-function vozEspanola() {
-  const vs = vocesEspanolas();
-  if (vozNav) { const e = vs.find((v) => v.name === vozNav); if (e) return e; }
-  // preferencia: neural/natural > google > es-ES > cualquier español
-  return vs.find((v) => /natural|neural|premium/i.test(v.name))
-    || vs.find((v) => /google/i.test(v.name))
-    || vs.find((v) => /^es[-_]ES/i.test(v.lang))
-    || vs.find((v) => /^es[-_]MX/i.test(v.lang))
-    || vs[0];
-}
-if (window.speechSynthesis) {
-  speechSynthesis.getVoices();
-  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
-}
-
-/* Chrome se come la primera sílaba de la primera locución. El remedio que
-   funciona es que la PRIMERA locución sea una tirita de usar y tirar: el motor
-   ya ha sintetizado algo, y la frase de verdad entra detrás sin corte.          */
-function hablar(texto, tono, opciones = {}) {
-  if (motorVoz === 'silencio') { lineaDicha = texto; hablando = false; tFinVoz = performance.now(); return; }
-  if (motorVoz === 'ecos' && ttsReal && !opciones.forzarNavegador) {
-    /* Antes se mandaba LA RESPUESTA ENTERA al endpoint (>700 chars → error → silencio
-       y ninguna opción en la UI para volver). Ahora: misma cadena de bloques que la voz
-       del navegador, un mp3 por bloque, con colchón y precarga.                       */
-    const dicho = texto;
-    lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
-    const bloques = trocearBloques(segmentar(paraElOido(dicho), {}));
-    if (!bloques.length) { hablando = false; tFinVoz = performance.now(); return; }
-    cadenaVoz++;                       // invalida cadenas anteriores
-    colaPendiente = null;
-    motorUsado = 'mp3';
-    if (!opciones.encolar) pararAudio();
-    hablarBloquesEcos(bloques, 0, cadenaVoz, tono);
-    return;
-  }
-  hablarNavegador(texto, tono, opciones);
-}
-
-function hablarNavegador(texto, tono, opciones = {}) {
-  motorUsado = 'navegador';
-  const dicho = opciones.sinMuletilla ? texto : conMuletilla(texto);
-  texto = dicho;
-  lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
-  const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
-
-  /* ENCOLAR DE GOLPE, no encadenar con onend.
-     Medido e investigado (13-dic): encadenar frase a frase mete ~0,2 s de pausa
-     propia + el arranque de cada locución; en Chrome eso se siente como un
-     segundo por frase. Encolando todas seguidas el motor sintetiza sin parar y el
-     hueco desaparece. El troceado por frases se MANTIENE porque Chrome de
-     escritorio corta en silencio las locuciones de más de ~15 s (bug de Chromium
-     abierto desde 2014). Referencias: micdrop.dev/blog/text-to-speech-javascript,
-     textintoaudio.com/speechsynthesis-developer-guide.                        */
-  const arrancar = () => {
-    try {
-      /* DIRECTOR (fase 1): el texto se trocea en BLOQUES con su prosodia y su pausa.
-         Dentro de un bloque se encola todo de golpe (medido: encadenar frase a frase
-         mete ~0,2 s de pausa por frase); entre bloques se respira de verdad.          */
-      /* REFUERZO (frases de espera): son la PRIMERA locución tras un cancel(), que es la
-         que más arranque pierde. Se repite la primera palabra ENTERA, no un trozo. */
-      let textoVoz = texto;
-      if (opciones.refuerzo) {
-        const corte = textoVoz.indexOf(' ');
-        const w = corte > 0 ? textoVoz.slice(0, corte) : textoVoz;
-        textoVoz = w + ' ' + textoVoz;
-      }
-      const bloques = segmentar(paraElOido(textoVoz), { rate: t.rate, pitch: t.pitch });
-      if (!bloques.length) { hablando = false; tFinVoz = performance.now(); return; }
-      // si quedó pausado de la respuesta anterior, cancel()+speak no suenan nunca:
-      // Chromium se queda en pausa. Se reanuda antes de encolar.
-      if (window.speechSynthesis && speechSynthesis.paused) { try { speechSynthesis.resume(); } catch {} }
-      reiniciarPausa();
-      hablando = true;
-      if ($('pararvoz')) $('pararvoz').classList.add('on');
-      cadenaVoz++;                        // invalida cualquier cadena anterior
-      colaPendiente = null;
-      hablarBloques(bloques, 0, cadenaVoz, !!opciones.refuerzo);
-    } catch (e) { hablando = false; }
-  };
-
-  if (opciones.encolar) { arrancar(); return; }
-  speechSynthesis.cancel();
-  // 60 ms tras cancel(): en Chromium la primera locución se pierde si se encola en
-  // el mismo tick (bug conocido). El calentamiento ya se hizo al cargar la página.
-  setTimeout(arrancar, 60);
-  tFinVoz = performance.now();
-}
-
-/* Copia redundante del arranque, para que la rampa del dispositivo se coma ESA. */
-function ecoPrimera(frase) {
-  const t = String(frase);
-  const corte = t.indexOf(" ");
-  if (corte < 1) return t;                     // una sola palabra: no hay nada que copiar
-  const w = t.slice(0, corte);
-  const frag = w.length <= 5 ? w : w.slice(0, 4);   // 3 letras se quedaba corto a veces
-  return frag + " " + t;
-}
-
-/* Encadena bloques: en cola las frases del bloque y, al acabar la última, espera la
-   pausa del bloque antes de seguir. Si la voz está en pausa, la cadena se queda
-   esperando y se reanuda al pulsar «reanudar». */
-/* El endpoint de voz tiene tope (~700 chars): si un bloque es más largo, se parte por
-   frases en trozos de como mucho 600 caracteres. */
-const MAX_TROZO_TTS = 600;
-function trocearBloques(bloques) {
-  const salida = [];
-  for (const b of bloques) {
-    let actual = [], largo = 0;
-    const cerrar = () => {
-      if (actual.length) salida.push({ ...b, frases: actual });
-      actual = []; largo = 0;
-    };
-    for (const f of b.frases) {
-      if (largo && largo + f.length > MAX_TROZO_TTS) cerrar();
-      actual.push(f); largo += f.length + 1;
-    }
-    cerrar();
-  }
-  return salida;
-}
-
-/* VOZ DEL ECOSISTEMA: misma cadena de bloques, pero cada bloque es un mp3 sintetizado
-   en el servidor y reproducido con COLCHON_MS de silencio delante (la rampa se come el
-   silencio, no la palabra). Se PRECARGA el bloque siguiente mientras suena el actual,
-   así la espera de red se nota una sola vez. */
-/* El endpoint de voz limita por IP: 3-4 bloques seguidos + precarga lo agotaban y la
-   respuesta caia a la voz del navegador (la que corta palabras). Ahora las peticiones
-   van EN COLA (una detras de otra, con separacion) y un 429 se reintenta esperando,
-   en vez de degradar. */
-let turnoTTS = Promise.resolve();
-let ultimaPeticionTTS = 0;
-const SEPARACION_TTS = 700;      // ms entre peticiones
-async function pedirAudio(texto, voz, intento = 1) {
-  const hueco = Math.max(0, SEPARACION_TTS - (performance.now() - ultimaPeticionTTS));
-  if (hueco) await new Promise((r) => setTimeout(r, hueco));
-  ultimaPeticionTTS = performance.now();
-  try {
-    return await audioDe(texto, voz);
-  } catch (e) {
-    const m = String(e && e.message ? e.message : e);
-    if (/429|limite/.test(m) && intento < 2) {
-      await new Promise((r) => setTimeout(r, 2000 * intento));
-      ultimaPeticionTTS = performance.now();
-      return pedirAudio(texto, voz, intento + 1);
-    }
-    throw e;
-  }
-}
-function pedirAudioEnCola(texto, voz) {
-  const siguiente = turnoTTS.then(() => pedirAudio(texto, voz));
-  turnoTTS = siguiente.catch(() => {});
-  return siguiente;
-}
-
-async function hablarBloquesEcos(bloques, i, token, tono, reintento = 0) {
-  if (token !== cadenaVoz) return;
-  if (i >= bloques.length) {
-    hablando = false; tFinVoz = performance.now();
-    if ($('pararvoz')) $('pararvoz').classList.remove('on');
-    reiniciarPausa();
-    return;
-  }
-  const b = bloques[i];
-  const texto = b.frases.join(' ');
-  const tt = String(tono || '').trim();
-  const t = TONOS[tt] || TONOS.neutral;
-  const rate = Math.max(0.85, Math.min(1.2, t.rate)) * RATE_ECOS;
-  const vozBloque = vozEco;          // la voz elegida, sin sorpresas de casting
-  hablando = true;
-  if ($('pararvoz')) $('pararvoz').classList.add('on');
-  try {
-    const { url } = await pedirAudioEnCola(texto, vozBloque);
-    const sig = bloques[i + 1];
-    if (sig) {   // precarga: entra en la misma cola, no en paralelo
-      pedirAudioEnCola(sig.frases.join(' '), vozEco).catch(() => {});
-    }
-    if (token !== cadenaVoz) return;
-    await reproducirConColchon(url, rate);
-    if (token !== cadenaVoz) return;
-    setTimeout(() => hablarBloquesEcos(bloques, i + 1, token, tono), b.pausaMs);
-  } catch (e) {
-    const motivo = String(e && e.message ? e.message : e);
-    motivoTTS = motivo;
-    if (/429|limite/.test(motivo) && reintento < 1) {   // limite: se espera y se reintenta (max 1)
-      motorUsado = 'mp3';
-      setTimeout(() => hablarBloquesEcos(bloques, i, token, tono, reintento + 1), 3000 * (reintento + 1));
-      return;
-    }
-    fallosTTS++;
-    if (fallosTTS >= 3) ttsReal = false;      // tres fallos de verdad: se deja el mp3
-    motorUsado = 'navegador';
-    hablarBloques(bloques, i, token);         // sigue con la voz del navegador
-  }
-}
-
-function hablarBloques(bloques, i, token, sinEco) {
-  if (token !== cadenaVoz) return;
-  if (i >= bloques.length) {
-    hablando = false;
-    tFinVoz = performance.now();
-    if ($('pararvoz')) $('pararvoz').classList.remove('on');
-    reiniciarPausa();
-    return;
-  }
-  const b = bloques[i];
-  const esCita = b.voz === 'cita';
-  const vCita = esCita ? vozCita() : null;
-  const voz = vCita || vozEspanola();
-  // si no hay segunda voz, la cita se distingue bajando el tono (si no, sonaría igual)
-  const ajustePitch = esCita && !vCita ? PITCH_CITA_SIN_VOZ : 1;
-  let piezas;
-  if (MODO_TTS === 'frase' || MODO_TTS === 'frase-lead' || MODO_TTS === 'eco') piezas = b.frases.slice();
-  else piezas = [b.frases.join(' ')];
-  if (MODO_TTS === 'frase-lead') piezas = piezas.map((f) => '… ' + f);   // rampa por frase
-  /* ECO (idea de Gonzalo): si la rampa se come el arranque, que se coma una COPIA.
-     Se repite el primer trozo de la frase y solo se oye entera la segunda vez.
-     Palabras cortas se repiten enteras ("El El digest…"); las largas, por su arranque
-     ("dig digest…"), que es lo que dura la rampa. */
-  if (MODO_TTS === 'eco' && !sinEco) piezas = piezas.map((f) => ecoPrimera(f));
-  if (MODO_TTS === 'bloque-lead' && piezas[0]) piezas[0] = '… ' + piezas[0];
-  nLocuciones += piezas.length;
-  const ultima = piezas.length - 1;
-  piezas.forEach((f, k) => {
-    const pr = prosodiaFrase(b, (k > 0 && MODO_TTS !== 'frase') ? 1 : k);        // la primera frase del bloque entra más lenta
-    const u = new SpeechSynthesisUtterance(f);
-    u.lang = (voz && voz.lang) || 'es-ES';
-    u.rate = pr.rate;
-    u.pitch = Math.max(0.1, Math.min(2, pr.pitch * ajustePitch));
-    u.volume = 1;
-    if (voz) u.voice = voz;
-    if (k === ultima) {
-      u.onend = () => {
-        if (token !== cadenaVoz) return;
-        colaPendiente = { bloques, i: i + 1, token };   // por si pausan aquí
-        setTimeout(() => {
-          if (token !== cadenaVoz) return;
-          if (pausada) return;                            // se reanuda desde pausarLaVoz
-          colaPendiente = null;
-          hablarBloques(bloques, i + 1, token);
-        }, b.pausaMs);
-      };
-    }
-    speechSynthesis.speak(u);
-  });
-}
-
-/* Calentamiento del motor de voz UNA vez, al cargar la página y en silencio.
-   Antes se hacía en la primera respuesta y bloqueaba el habla ~1,5 s (medido).  */
-function calentarVozNavegador() {
-  if (motorCaliente || !window.speechSynthesis) return;
-  motorCaliente = true;
-  try {
-    const u = new SpeechSynthesisUtterance('Preparando la voz.');
-    u.lang = 'es-ES'; u.volume = 0.001; u.rate = 1;
-    speechSynthesis.speak(u);
-  } catch {}
-}
-
-const recitando = () => (window.speechSynthesis && speechSynthesis.speaking) ? 1 : 0;
-
-/* Rellenos de espera: frases cortas y dichas al instante, sin red ni modelo.
-   Un relleno NUNCA puede sonar a respuesta: son de forma, no de contenido, y
-   si la respuesta llega antes de terminar, se encola detrás sin cortarlo.      */
-const RELLENOS = [
-  'Déjame mirarlo.',
-  'Voy a ello.',
-  'Un momento, lo busco en la documentación.',
-  'A ver qué dicen los documentos.',
-  'Lo consulto y te digo.',
-];
-let turno = 0;
-const relleno = () => RELLENOS[turno++ % RELLENOS.length];
-// sintetizar los rellenos una vez y cachearlos: cuando se necesitan, suenan ya
-/* 13-dic: aqui se precargaban los rellenos con el endpoint del mp3 (audioDe) en
-   CADA carga: 5 POST a /api/ecos/voz que acababan en 429 (Too Many Requests) y
-   dejaban la voz del navegador sin rellenos. El mp3 esta retirado: no se precarga
-   nada. Los rellenos los dice la voz del navegador, que no pide red.            */
-
-/* ── ejecutar la rutina en el motor ────────────────────────────────────────── */
-/* Palabras sin contenido: las usa pidenIntro y esGenerica. */
-const VACIAS = new Set(['oye', 'hablame', 'cuentame', 'dime', 'explica', 'explicame', 'resume',
-    'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'que', 'es', 'son',
-    'sobre', 'en', 'para', 'por', 'y', 'o', 'me', 'mi', 'tu', 'lo', 'al', 'como', 'algo',
-    'cosas', 'tema', 'esto', 'eso', 'hay', 'esta', 'este']);
-
-/* La intro de LUMEN solo se mete cuando la pregunta va de QUÉ ES LUMEN. Si se
-   mete siempre, "qué es el digest" acaba contestando con la definición de LUMEN
-   (pasó el 13-dic: la respuesta se comía la pregunta).                          */
-function pidenIntro(q) {
-  const ws = palabras(q);
-  const hablaLumen = ws.includes('lumen');
-  const resto = ws.filter((x) => !VACIAS.has(x) && x !== 'lumen' && x !== 'protocol' && x !== 'protocolo');
-  const def = /que es|lo que es|what is|define|defineme|definicion/.test(
-    String(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
-  return hablaLumen && (def || resto.length === 0);
-}
-
-/* ¿La pregunta va de LUMEN? Sirve para una sola cosa: decidir si se avisa en voz
-   alta de que algo no está documentado. En charla («la capital de Francia», un
-   insulto) el aviso sobra: el chip ya lo dice y sonaba a disco rayado (2 de 9). */
-const TERMINOS_DOMINIO = /\b(lumen|pdb|m-?light|mvm|mumps|nodo|nodos|flota|corpus|rag|digest|faro|ddp|edge|worker|protocolo|wasm|mesh|kanban)\b/i;
-const esDominio = (q) => TERMINOS_DOMINIO.test(String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-/* El tema se HEREDA del hilo: «¿qué pasa si se cae internet?» no lleva la palabra LUMEN,
-   pero es una continuación. Sin esto se clasificaba como charla y el modelo se sentía
-   libre de inventar una definición del producto («utiliza un modelo de aprendizaje
-   automático»), que es justo lo que no puede pasar.
-   Pero un CAMBIO DE TEMA explícito corta la herencia: «cambiemos de tema: ¿la capital
-   de Francia?» no es del dominio aunque el turno anterior fuera de M-Light. */
-const CAMBIA_TEMA = /cambi(?:emos|a|ando) de tema|otra (?:cosa|pregunta|historia)|dejando (?:eso|esto) a un lado|hablando de otra cosa|(?:nuevo|otro) tema/i;
-/* Herencia SOLO para seguimientos de verdad: la pregunta tiene que apoyarse en lo
-   anterior (anáfora) o ser una continuación explícita («¿y si…?», «¿y cómo…?»).
-   Antes heredaba por estar cerca de un turno del dominio, y entonces «¿cuál es la
-   capital de Francia?» heredaba y soltaba el aviso de no-documentado. */
-const ANAFORAS = new Set(['eso', 'esto', 'aquello', 'mismo', 'ahi', 'entonces', 'esos', 'esas', 'ese', 'esa']);
-const esAnafora = (q) => {
-  const ws = palabras(String(q || ''));
-  if (ws.some((w) => ANAFORAS.has(w))) return true;
-  const t = String(q || '').trim().toLowerCase().replace(/^[¿? ]+/, '');
-  return /^y +(si|como|que|por|para|cuando|donde)/.test(t) || /^y +si +/.test(t);
-};
-const esDominioHilo = (q, mem) => {
-  if (esDominio(q)) return true;
-  const texto = String(q || '');
-  if (!esAnafora(texto)) return false;             // pregunta con tema propio: no hereda
-  if (CAMBIA_TEMA.test(texto)) return false;       // cambio de tema explicito: corta
-  return mem && mem.turnos ? mem.turnos.slice(-2).some((t) => esDominio(t.u)) : false;
-};
-
-function esGenerica(q) {
-  const ws = palabras(q);
-  const contenido = ws.filter((x) => !VACIAS.has(x));
-  const deHablar = ws.some((w) => ['hablame', 'cuentame', 'explica', 'explicame', 'resume', 'describe', 'dime'].includes(w));
-  // "qué es el digest" es una pregunta CONCRETA (una palabra de contenido basta);
-  // "háblame de Lumen" no: es un resumen, y ahí sí se usa el mapa.
-  return contenido.length === 0 || (deHablar && contenido.length <= 2);
-}
-
-async function ejecutar(entrada, opciones = {}) {
-  const m = await instancia();
-  const comp = m.m_compile('D ^VOZ');
-  const mem = opciones.memoria || leerMemoria();
-  const turnosAlPrompt = (mem.turnos || []).slice(-AL_PROMPT);
-  const focoTxt = textoFoco();
-  // el documento de entrada no se busca: se sabe cuál es
-  const introTxt = (CORPUS.find((d) => d.id.startsWith('architecture/que-es-lumen#')) || {}).x || '';
-  const globals = [...base,
-    { ns: 'VOZ', subs: ['in'], value: entrada },
-    { ns: 'VOZ', subs: ['gen'], value: esGenerica(entrada) ? '1' : '0' },
-    { ns: 'VOZ', subs: ['dominio'], value: esDominioHilo(entrada, mem) ? '1' : '0' },
-    // dominio de la pregunta SOLA (sin herencia): solo decide la FRASE de espera
-    { ns: 'VOZ', subs: ['dominioq'], value: esDominio(entrada) ? '1' : '0' },
-    { ns: 'VOZ', subs: ['nt'], value: String(turnosAlPrompt.length) },
-    ...turnosAlPrompt.flatMap((t, i) => ([
-      { ns: 'VOZ', subs: ['turno', String(i + 1), 'u'], value: String(t.u) },
-      { ns: 'VOZ', subs: ['turno', String(i + 1), 'a'], value: String(t.a) },
-    ])),
-    { ns: 'VOZ', subs: ['focotxt'], value: focoTxt.txt },
-    { ns: 'VOZ', subs: ['focon'], value: String(focoTxt.n) },
-    { ns: 'VOZ', subs: ['focoslugs'], value: foco.join('|') },
-    { ns: 'VOZ', subs: ['intro'], value: pidenIntro(entrada) ? introTxt : '' },
-    { ns: 'VOZ', subs: ['largo'], value: largo },
-    { ns: 'VOZ', subs: ['nNotas'], value: String(leerNotas().length) },
-    ...leerNotas().map((nota, i) => ({ ns: 'VOZ', subs: ['nota', String(i + 1)], value: nota })),
-  ];
-  const prompts = [];
-  let tLLM = 0;
-  const usar = opciones.usarLLM ?? $('usarLLM').checked;
-  let errorModelo = '';
-  const cb = async (id, prov, model, promptCrudo) => {
-    // la marca de fase la pone el MOTOR al principio del prompt: aqui se quita (el
-    // modelo no debe verla) y se usa para decir en voz alta en que estamos.
-    let prompt = String(promptCrudo || '');
-    const mm = prompt.match(/^\[PASO:([A-Z]+)\]/);
-    if (mm) { decirPaso(mm[1]); prompt = prompt.slice(mm[0].length); }
-    prompts.push(prompt);
-    if (!usar) return 'NADA';
-    const t = performance.now();
-    /* El tope de tokens es la UNICA longitud que se cumple: pedirle "8 a 12 frases" al
-       modelo no basta (medido: mismo prompt -> 19 frases / 2.109 chars). 700 tokens ≈
-       1.200-1.800 chars, que es lo que ocupan 8-12 frases. */
-    const tope = largo === 'extensa' ? 700 : largo === 'corta' ? 400 : 800;
-    /* Llamada CRUDA (frontera y, si no, free) SIN continuación. La continuación la hace
-       completar() con ESTA misma función: antes la pedía siempre a la cadena free, y si
-       esa fallaba se rendía en silencio dejando la frase a medias.                    */
-    const crudo = async (p, tp) => {
-      if (proveedor === 'auto') {
-        try {
-          const aviso = setTimeout(() => decirPaso('LARGO', true), 7000);
-          const r = await fetchTimeout(WORKER_LLM + '/v1/chat/completions', {
-            method: 'POST',
-            headers: nodoPedido
-              ? { 'Content-Type': 'application/json', 'X-Nodo': nodoPedido }
-              : { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: FRONTERA, messages: [{ role: 'user', content: String(p) }], max_tokens: tp }),
-          }, 60000).finally(() => clearTimeout(aviso));
-          if (r.ok) {
-            const d = await r.json();
-            const txt = (d.choices || [{}])[0].message?.content || '';
-            if (txt.trim()) {
-              cuota = { restantes: d.restantes, limite: d.limite, dia: new Date().toISOString().slice(0, 10) };
-              try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
-              proveedorUsado = 'frontera · ' + (d.nodo || 'nodo') + (d.experto ? ' (' + d.experto + ')' : '') + ' · ' + (d.model || 'ds');
-              return txt;
-            }
-          } else if (r.status === 429) {
-            cuota = { restantes: 0, limite: cuota.limite || 5, dia: new Date().toISOString().slice(0, 10) };
-            try { localStorage.setItem(CUOTA_KEY, JSON.stringify(cuota)); } catch {}
-            motivoProveedor = 'cuota de frontera agotada: sigo en free';
-          } else {
-            motivoProveedor = 'la frontera no contestó (' + r.status + '): sigo en free';
-          }
-        } catch (e) {
-          motivoProveedor = esRed(e) ? 'sin red para la frontera: sigo en free' : 'frontera: ' + String(e.message || e).slice(0, 60);
-        }
-      }
-      proveedorUsado = 'free';
-      return await cadenaFree(String(p), tp);
-    };
-    try {
-      const txt = sinFirma(await crudo(prompt, tope));
-      if (!String(txt || '').trim()) { errorModelo = 'respuesta vacía'; return 'NADA'; }
-      cbDiag = { largo: String(txt).length, acaba: terminada(txt), antes: continuaciones };
-      const final = await completar(String(txt), tope, crudo);
-      cbDiag = { ...cbDiag, final: String(final).length, continuaciones };
-      return final;
-    } catch (e) {
-      errorModelo = String(e && e.message ? e.message : e);
-      return 'NADA';
-    } finally { tLLM += performance.now() - t; }
-  };
-  const t0 = performance.now();
-  nLocuciones = 0;
-  continuaciones = 0;
-  /* Si la rutina pregunta, se abre el modal y se ESPERA (el motor cede aquí).
-     Así una rutina puede tener varios pasos: llm, pregunta, llm, pregunta…      */
-  const cbUsuario = async (id, pregunta) => {
-    const r = await preguntarUsuario(pregunta, { sub: 'La rutina ha parado aquí y espera tu respuesta.' });
-    return String(r || '');
-  };
-  const r = JSON.parse(await m.m_execute_async(
-    comp, JSON.stringify(globals), JSON.stringify({ VOZ: $('rutina').value }), cb, cbUsuario));
-  const total = performance.now() - t0;
-  const v = (k) => (r.globals.find((g) => g.ns === 'VOZ' && g.subs?.[0] === k) || {}).value ?? '';
-  guardarMemoria(entrada, v('out'));   // la respuesta vive en los globals, no en r.out
-  /* HUECO: si la pregunta no la cubre el corpus, se registra (sin bloquear y sin
-     datos personales). Es lo que después dice QUÉ documentar: se lee lo que la gente
-     pregunta de verdad, no lo que uno imagina.                                    */
-  { const via = String(v('via'));
-    if (via === 'sin-documentar' || via === 'fuera-del-corpus' || via === 'charla-sin-docs') {
-      fetch(WORKER_LLM + '/log', {
-        method: 'POST', keepalive: true,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pregunta: entrada, via, nodo: nodoPedido || 'lumen' }),
-      }).catch(() => {});
-    } }
-  guardarNota(v('notaNueva'));         // si la rutina aprendió algo, se conserva
-  const salida = { out: v('out'), ctx: v('ctx'), via: v('via'), tono: v('tono'), aviso: v('aviso'), html: v('html'), error: r.error,
-    total, tLLM, prompts, errorModelo, continuaciones };
-  try { registrarTurno(entrada, salida); } catch (e) {}
-  return salida;
-}
+setTimeout(() => voz.avisarSiMudo(), 900);
+document.addEventListener('pointerdown', () => voz.primerGesto(), { once: true });
+document.addEventListener('keydown', () => voz.primerGesto(), { once: true });
+{ const bav = $('activarvoz'); if (bav) bav.onclick = () => voz.activarVoz(false); }
 
 /* ── pintar ───────────────────────────────────────────────────────────────── */
 /* Temas de un documento: los saca de las cabeceras de sus propios trozos (desde
@@ -1638,7 +590,7 @@ async function sugerirPreguntas(titulo, texto) {
   const prompt = 'Ayudas a un lector a preguntar sobre un documento. DOCUMENTO: "' + titulo +
     '". FRAGMENTO: "' + recorte + '". Propón 4 preguntas CORTAS (máximo 12 palabras) que un lector haría sobre ESTE fragmento, en español, que se puedan contestar con el documento. Una por línea, sin numerar, sin comillas y sin explicaciones.';
   try {
-    const t = await modeloRapido(prompt, 260);
+    const t = await cadena.modeloRapido(prompt, 260);
     if (mio !== sugToken) return;                       // llegó tarde: manda la última
     const preguntas = String(t).split('\n')
       .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/^["«“]|["»”]$/g, '').trim())
@@ -1811,12 +763,12 @@ $('va').onclick = async () => {
     $('pie').innerHTML = '<span class="chip">pidiendo el cambio a la rutina…</span>';
     return;
   }
-  const p = partir(crudo);
+  const p = voz.partir(crudo);
   ultimaPregunta = crudo;
   motivoProveedor = '';
   proveedorUsado = '';
-  pasoDicho = '';
-  decirPaso('BUSCA', true);
+  voz.reiniciarPaso();
+  voz.decirPaso('BUSCA', true);
   $('eco').innerHTML = p.n
     ? '<span class="chip amb">eco descartado: «' + p.eco + '» (' + p.n + '/' + p.oidas + ')</span>' +
       '<span class="chip on">tuyo: «' + (p.resto || '(nada)') + '»</span>'
@@ -1825,10 +777,10 @@ $('va').onclick = async () => {
   if (!entrada) { RESP.textContent = '(solo he oído mi propia voz)'; return; }
   RESP.innerHTML = '<span class="chip">pensando…</span>';
   const conVoz = $('usarLLM').checked;
-  if (conVoz) hablar(relleno(), 'neutral');   // ya lleva muletilla: el corte cae ahí
+  if (conVoz) voz.hablar(voz.relleno(), 'neutral');   // ya lleva muletilla: el corte cae ahí
   // si tarda, otro aviso encolado (forma, no contenido)
   const tardio = setTimeout(() => {
-    if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) hablar('Sigo mirando.', 'neutral', { encolar: true, sinMuletilla: true });
+    if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) voz.hablar('Sigo mirando.', 'neutral', { encolar: true, sinMuletilla: true });
   }, 2600);
   let r;
   try { r = await ejecutar(entrada); }
@@ -1860,7 +812,7 @@ $('va').onclick = async () => {
     RESP.innerHTML = md(limpiarTodo(r.out));   // markdown seguro: se escapa el HTML primero
   }
   $('via').innerHTML = '<span class="chip on">' + etiqueta + '</span>' +
-    '<span class="chip" title="locuciones mandadas al motor (menos = menos arranques de audio)">tts: ' + MODO_TTS + ' · ' + nLocuciones + ' loc.</span>' +
+    '<span class="chip" title="locuciones mandadas al motor (menos = menos arranques de audio)">tts: ' + voz.modoTts + ' · ' + voz.nLocuciones + ' loc.</span>' +
     '<span class="chip">' + (r.tono ? 'tono ' + String(r.tono).trim() : '') + '</span>' +
     '<span class="chip">' + r.prompts.length + ' llamada(s)</span>' +
     (Number(r.continuaciones) ? '<span class="chip ok">continuada ×' + r.continuaciones + '</span>' : '') +
@@ -1868,11 +820,11 @@ $('va').onclick = async () => {
     '<span class="chip ' + (proveedorUsado === 'free' ? '' : 'ok') + '">' + (proveedorUsado || '?') +
       (cuota.restantes !== null && proveedorUsado !== 'free' ? ' · ' + cuota.restantes + '/' + cuota.limite : '') + '</span>' +
     (motivoProveedor ? '<span class="chip amb">' + motivoProveedor + '</span>' : '') +
-    (motorVoz === 'ecos' ? '<span class="chip">colchón ' + COLCHON_MS + ' ms</span>' : '') +
+    (voz.motor === 'ecos' ? '<span class="chip">colchón ' + voz.estado.colchonMs + ' ms</span>' : '') +
     (r.aviso ? '<span class="chip amb">' + r.aviso + '</span>' : '') +
-    '<span class="chip ' + (motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (motorUsado || '—') +
-      (motorUsado === 'mp3' && vozUsada ? ' · ' + vozUsada + (vozUsada !== vozEco ? ' (tono)' : '') : '') +
-      (motorUsado === 'navegador' && motivoTTS ? ' (' + motivoTTS + ')' : '') + '</span>' +
+    '<span class="chip ' + (voz.estado.motorUsado === 'mp3' ? 'ok' : 'amb') + '">voz: ' + (voz.estado.motorUsado || '—') +
+      (voz.estado.motorUsado === 'mp3' && voz.estado.vozUsada ? ' · ' + voz.estado.vozUsada + (voz.estado.vozUsada !== voz.vozEco ? ' (tono)' : '') : '') +
+      (voz.estado.motorUsado === 'navegador' && voz.estado.motivoTTS ? ' (' + voz.estado.motivoTTS + ')' : '') + '</span>' +
     (r.errorModelo ? '<span class="chip bad">' + r.errorModelo + '</span>' : '');
   $('citas').innerHTML = citar(r.ctx);
   for (const b of $('citas').querySelectorAll('[data-foco]')) {
@@ -1885,9 +837,9 @@ $('va').onclick = async () => {
   $('ctx').innerHTML = trozosHtml(r.ctx);
   if (r.html) $('via').insertAdjacentHTML('beforeend', '<span class="chip ok">html integrado (lista blanca)</span>');
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
-    'memoria ' + leerMemoria().turnos.length + ' turno(s) · host ' +
-    String(hostBueno || HOSTS[0]).replace('https://', '') + ' · llamadas ' + llamadas;
-  if (r.out) hablar(paraVoz(r.out), r.tono, { encolar: conVoz && recitando() > 0 });
+    'memoria ' + memoria.leer().turnos.length + ' turno(s) · host ' +
+    String(cadena.estado.host || cadena.hosts[0]).replace('https://', '') + ' · llamadas ' + cadena.estado.llamadas;
+  if (r.out) voz.hablar(paraVoz(r.out), r.tono, { encolar: conVoz && recitando() > 0 });
 };
 
 /* ── asistente: pide un cambio de la rutina y la propone (validada) ────────── */
@@ -1948,8 +900,7 @@ $('perfiles').onchange = async () => {
   if (!txt) return;
   // un perfil guardado también se prueba antes de cargarlo: guardar no es validar
   try {
-    const m = await instancia();
-    m.m_compile(txt);
+    await motor.compila(txt);
     const pr = await correrSeca(txt);
     if (!String(pr.out || '').trim()) throw new Error('no devuelve respuesta (^VOZ("out") vacío)');
     $('rutina').value = txt;
@@ -2023,7 +974,7 @@ async function proponerRutina(pedido, aclaraciones) {
        termina en Q. Y aun así se comprueba: si no acaba en Q, se reintenta pidiendo
        la versión compacta antes de darla por buena.                            */
     const pedir = async (peticion) => {
-      const cruda = await cadenaFree(peticion, 4000);
+      const cruda = await cadena.cadenaFree(peticion, 4000);
       return cruda.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     };
     const aviso = (t) => { $('propuesta').innerHTML = '<span class="chip">' + t + '</span>'; };
@@ -2059,8 +1010,7 @@ async function proponerRutina(pedido, aclaraciones) {
     // LARGA SE ACEPTA: si compila, trae los ingredientes y responde, vale. Solo se
     // rechaza la linea desbocada (eso no es longitud, es basura) y lo truncado.
     // (Gonzalo, 13-dic: "si sale una rutina larga, aceptala si compila".)
-    const m = await instancia();
-    try { m.m_compile(limpia); } catch (e) { throw new Error('no compila: ' + String(e).slice(0, 90)); }
+    try { await motor.compila(limpia); } catch (e) { throw new Error('no compila: ' + String(e).slice(0, 90)); }
     // compilar no es comportarse: se ejecuta en seco y se exige respuesta.
     // Si falla, se le cuenta al modelo QUÉ falló y se le pide el arreglo (2 vueltas).
     const revisar = async (texto) => {
@@ -2075,7 +1025,7 @@ async function proponerRutina(pedido, aclaraciones) {
         return { motivo: 'has borrado demasiadas líneas (' + nProp + ' de ' + nAhora +
           '): devuelve el cambio MINIMO y conserva todo lo que ya funcionaba' };
       }
-      try { m.m_compile(texto); } catch (e) { return { motivo: 'no compila: ' + String(e).slice(0, 90) }; }
+      try { await motor.compila(texto); } catch (e) { return { motivo: 'no compila: ' + String(e).slice(0, 90) }; }
       const pr = await correrSeca(texto);
       if (pr.error) return { motivo: 'falla al ejecutar: ' + String(pr.error).slice(0, 90) };
       if (!String(pr.out || '').trim()) return { motivo: 'no escribe ^VOZ("out") o lo deja vacío' };
@@ -2187,7 +1137,7 @@ async function aclararCambio(pedido) {
     '    en qué tono, con qué límite, si debe preguntar algo al usuario).',
     'Sin saludos, sin explicaciones, sin la rutina.',
   ].join(NL);
-  const cruda = await cadenaFree(prompt, 1000);   // <800 tokens da 502 en deepseek-flash
+  const cruda = await cadena.cadenaFree(prompt, 1000);   // <800 tokens da 502 en deepseek-flash
   const txt = String(cruda || '').trim();
   if (/^LISTO/i.test(txt)) return [];
   return txt.split(NL)
@@ -2233,8 +1183,8 @@ if (new URLSearchParams(location.search).get('e2e')) {
   window.__mb = { abrir: abrirMsgbox, sugerir: sugerirPreguntas };
   window.__asist = { aclarar: aclararCambio, pintar: pintarAclaraciones, proponer: proponerRutina, comentar: comentarCharla };
   window.__voz = {
-  estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)),
-  corte: { terminada, unir: unirSinSolape, diag: () => cbDiag } };
+  estado: () => voz.estado, hablar: voz.hablar, segmentar: (t) => segmentar(paraElOido(t)),
+  corte: { terminada: cadena.terminada, unir: cadena.unirSinSolape, diag: () => null } };
 }
 
 /* ── micrófono ────────────────────────────────────────────────────────────── */
@@ -2246,7 +1196,7 @@ else {
   let escuchando = false;
   $('mic').onclick = () => {
     if (escuchando) { try { rec.stop(); } catch {} return; }   // segundo clic = parar
-    if (hablando) { pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel(); hablando = false; }
+    if (voz.estado.hablando) voz.pararLaVoz();
     $('mic').textContent = '… escuchando';
     try { rec.start(); escuchando = true; }
     catch (e) { escuchando = false; $('mic').textContent = '🎤 Hablar'; }
@@ -2255,7 +1205,7 @@ else {
     escuchando = false;
     const oido = e.results[0][0].transcript;
     $('mic').textContent = '🎤 Hablar';
-    const p = partir(oido);
+    const p = voz.partir(oido);
     if (p.n && !p.resto.trim()) { $('eco').innerHTML = '<span class="chip amb">ignorado: era mi propia voz</span>'; return; }
     $('dicho').value = p.resto || oido;
     if (p.n) $('eco').innerHTML = '<span class="chip amb">eco descartado: «' + p.eco + '»</span>' +
@@ -2269,11 +1219,11 @@ $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('va').c
 
 /* ── autopruebas por URL ──────────────────────────────────────────────────── */
 function pruebaEco() {
-  lineaDicha = 'el precio lo fija la regla no el modelo'; tFinVoz = performance.now();
+  voz.simularDicho('el precio lo fija la regla no el modelo');
   return [['precio lo fija la regla quiero devolverlo', 'quiero devolverlo'],
           ['precio lo fija la regla', ''], ['quiero devolverlo', 'quiero devolverlo'],
           ['precio', 'precio']].map(([oido, resto]) => {
-    const p = partir(oido);
+    const p = voz.partir(oido);
     return { oido, eco: p.eco, resto: p.resto, ok: (p.resto || '') === resto };
   });
 }
@@ -2334,8 +1284,7 @@ if (qs.get('test') === 'humo') {
   // 2) motor
   let motorOk = false, motorTxt = '';
   try {
-    const m = await instancia();
-    m.m_compile('D ^VOZ');
+    await motor.compila('D ^VOZ');
     motorOk = true; motorTxt = 'wasm cargado y compila';
   } catch (e) { motorTxt = 'wasm: ' + String(e.message || e).slice(0, 60); }
   chip(motorOk, 'motor: ' + motorTxt);
@@ -2350,15 +1299,15 @@ if (qs.get('test') === 'humo') {
   // 5) modelo (una llamada de verdad)
   try {
     const t0 = performance.now();
-    const r = await cadenaFree('Responde solo: OK', 40);
+    const r = await cadena.cadenaFree('Responde solo: OK', 40);
     chip(Boolean(r), 'modelo: respondió «' + String(r).slice(0, 20) + '» en ' + Math.round(performance.now() - t0) + ' ms');
   } catch (e) { chip(false, 'modelo: ' + String(e.message || e).slice(0, 70)); }
   // 6) estado guardado en este navegador
   const perfiles = leerPerfiles();
   const nombres = Object.keys(perfiles);
   chip(true, 'perfiles guardados: ' + (nombres.length ? nombres.join(', ') : 'ninguno') +
-    ' · memoria: ' + leerMemoria().turnos.length + ' turno(s) · foco: ' + foco.length +
-    ' · voz: ' + motorVoz);
+    ' · memoria: ' + memoria.leer().turnos.length + ' turno(s) · foco: ' + foco.length +
+    ' · voz: ' + voz.motor);
   $('pie').innerHTML = filas.join('<br>') +
     '<br><span class="chip">si algo falla, Ctrl+F5 (recarga dura) antes de darlo por roto</span>';
 }
@@ -2373,18 +1322,18 @@ if (qs.get('test') === 'puerta') {
 }
 if (qs.get('test') === 'tts') {
   // ya no hay mp3: se prueba la voz del navegador, que es la unica
-  if (motorVoz === 'silencio') {
+  if (voz.motor === 'silencio') {
     $('pie').innerHTML = '<span class="chip amb">voz en silencio</span> elige «voz del navegador» para oírla';
   } else {
-    hablarNavegador('Uno, dos, tres. Esta es la voz del navegador. Si me oyes, todo bien.', 'neutral');
+    voz.hablarNavegador('Uno, dos, tres. Esta es la voz del navegador. Si me oyes, todo bien.', 'neutral');
     $('pie').innerHTML = '<span class="chip ok">voz del navegador</span> ' +
-      (vozNav || 'voz por defecto del sistema') + ' · 0 peticiones de red';
+      (voz.vozNav || 'voz por defecto del sistema') + ' · 0 peticiones de red';
   }
 }
 
 try { $('largo').value = largo; } catch {}
-setTimeout(calentarVozNavegador, 1200);
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { motorCaliente = false; calentarVozNavegador(); };
+setTimeout(() => voz.calentarVozNavegador(), 1200);
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { rellenarVocesNav(); };
 
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; $('va').click(); }
