@@ -17,7 +17,11 @@ await page.setViewport({ width: 1280, height: 900 });
 const errores = [];
 page.on('pageerror', (e) => errores.push(String(e.message || e).slice(0, 200)));
 let nWorker = 0;
-page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/v1/chat/completions') && r.url().includes('workers.dev')) nWorker++; });
+page.on('request', (r) => {   // solo las peticiones con stream:true (un fallback va sin stream y no debe contar)
+  if (r.method() === 'POST' && r.url().includes('/v1/chat/completions') && r.url().includes('workers.dev')) {
+    try { if (JSON.parse(r.postData() || '{}').stream === true) nWorker++; } catch { /* nada */ }
+  }
+});
 
 await page.evaluateOnNewDocument(() => {
   window.__vozLog = []; window.__vozCancel = 0;
