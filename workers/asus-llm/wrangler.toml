@@ -4,7 +4,7 @@ compatibility_date = "2026-06-01"
 workers_dev = true
 
 [vars]
-LIMITE = "120"
+LIMITE = "600"
 ASUS_URL = "https://asus-llm.cadences.app"
 # NEFERU_URL/NEFERU_KEY: se activan cuando haya clave del nodo Neferu (secret)
 NEFERU_URL = "https://neferu-llm.cadences.app"

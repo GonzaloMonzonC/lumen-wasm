@@ -62,10 +62,13 @@ async function nodos(env) {
   return lista;
 }
 
-async function preguntar(nodo, cuerpo) {
+async function preguntar(nodo, cuerpo, extra) {
+  // `extra`: cabeceras de identidad de la conversacion que se reenvian al nodo
+  // (X-Lumen-Session / X-LLM-Client). Sin esto, TODA llamada cae en la sesion
+  // `default` del cliente y las pruebas del banco ensuciaban la memoria de la demo.
   const r = await fetch(new URL('/v1/chat/completions', nodo.url), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + nodo.clave },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + nodo.clave, ...(extra || {}) },
     body: JSON.stringify(cuerpo),
   });
   if (!r.ok) {
@@ -182,7 +185,12 @@ export default {
     const fallos = [];
     for (const nodo of orden) {
       try {
-        const datos = await preguntar(nodo, cuerpo);
+        const extra = {};
+        const ses = (req.headers.get('X-Lumen-Session') || '').trim();
+        const cli = (req.headers.get('X-LLM-Client') || '').trim();
+        if (ses) extra['X-Lumen-Session'] = ses.slice(0, 64);
+        if (cli) extra['X-LLM-Client'] = cli.slice(0, 40);
+        const datos = await preguntar(nodo, cuerpo, extra);
         await env.CUOTA.put(idCuota, String(usados + 1), { expirationTtl: 60 * 60 * 36 });
         return new Response(JSON.stringify({
           ...datos, nodo: nodo.nombre, experto: nodo.experto || '', restantes: Math.max(0, limite - usados - 1), limite, quien,
