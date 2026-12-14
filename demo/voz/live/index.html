@@ -56,6 +56,12 @@ const vozCallbacks = {
 
 const nucleo = crearNucleo({
   almacen,
+  // Medido (14-dic-2026): «lumen-ds-memory-plus» añade la reescritura de consulta, que es
+  // UNA LLAMADA al modelo ANTES de la principal y tarda ~2,5 s (log del nodo:
+  // expansion 2513 ms de memoria 2611 ms) → primer trozo a 4,2 s. Con «lumen-ds-memory»
+  // (sin expansión) el primer trozo llega a 1,3 s y la respuesta del demo sigue citando
+  // el documento. Para live manda la latencia: aquí se usa sin expansión.
+  frontera: 'lumen-ds-memory',
   wasm: async () => import('../../pkg/lumen_mlight.js?n=' + Math.random()),
   urlCorpus: '../../rag/corpus.json',
   urlRutina: '../voz.m',
