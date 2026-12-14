@@ -312,6 +312,9 @@ const nucleo = crearNucleo({
   usarLLM: () => { const u = $('usarLLM'); return u ? u.checked : true; },
   rutina: () => ($('rutina') ? $('rutina').value : ''),
   preguntarUsuario: (pregunta, opciones) => preguntarUsuario(pregunta, opciones),
+  /* el núcleo repinta los chips de memoria/notas al cambiarlas (antes lo hacía guardar*) */
+  memoria: { alCambiar: (m) => { try { pintarMemoria(m); } catch { /* la UI no rompe el turno */ } } },
+  notas: { alCambiar: () => { try { pintarNotas(); } catch { /* nada */ } } },
   registrarHueco: (entrada, via) => {
     fetch(WORKER_LLM + '/log', {
       method: 'POST', keepalive: true,
@@ -456,9 +459,8 @@ for (const v of VOCES) {
 }
 $('voceco').value = voz.vozEco;
 $('voceco').onchange = () => {
-  voz.vozEco = $('voceco').value;
-  localStorage.setItem('lw_voz_eco', voz.vozEco);
-  cacheTTS.clear();                       // el mismo texto suena distinto con otra voz
+  voz.vozEco = $('voceco').value;         // el setter ya persistía lw_voz_eco
+  voz.limpiarCacheTts();                  // el mismo texto suena distinto con otra voz
   $('meta').textContent = 'voz del ecosistema: ' + voz.vozEco;
 };
 // cada motor tiene su selector: el del navegador con la voz del navegador
@@ -528,7 +530,7 @@ $('motorvoz').onchange = () => {
     : (voz.motor === 'silencio' ? 'sin voz: solo texto' : 'voz del ecosistema (mp3)');
 };
 $('probadvoz').onclick = () => {
-  ttsReal = true; fallosTTS = 0; voz.estado.motivoTTS = '';   // rearmar: el clic es un gesto válido
+  voz.rearmarTts();   // rearmar: el clic es un gesto válido
   voz.hablar('Uno, dos, tres. Esta es la voz del motor, frase a frase.', 'entusiasta');
 };
 // calentamiento silencioso al cargar: la primera locución real ya no es la primera
