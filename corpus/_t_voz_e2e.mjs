@@ -20,6 +20,9 @@ const PREGUNTAS = {
     ['insultos', 'oye, si te insulto en mexicano ¿qué opinas? dame tres ejemplos'],
     ['chiste', 'cuéntame un chiste malo de informáticos'],
   ],
+  html: [
+    ['comparativa', 'compárame PDB y SQL en una tabla'],
+  ],
   verificar: [
     ['dominio-sin-doc', '¿cuántos empleados tiene LUMEN?'],
     ['charla', 'oye, si te insulto en mexicano ¿qué opinas?'],
@@ -67,7 +70,11 @@ async function unaPregunta(page, q) {
       resp: (r.innerText || r.textContent || '').trim(),
       via: document.querySelector('#via').innerText.replace(/\s+/g, ' ').trim(),
       meta: document.querySelector('#meta').textContent.trim(),
-      tabla: !!r.querySelector('iframe'),
+      tabla: !!r.querySelector('table'),
+      iframe: !!r.querySelector('iframe'),
+      fuenteTabla: (() => { const t = r.querySelector('table'); return t ? getComputedStyle(t).fontFamily : ''; })(),
+      fuentePagina: getComputedStyle(document.body).fontFamily,
+      sucio: (() => { const t = r.querySelector('table'); return t ? /<script|on\w+=/i.test(t.outerHTML) : false; })(),
       pasos,
     };
   });
@@ -94,11 +101,14 @@ const voces = await page.evaluate(() => {
 console.log('voces del navegador: ' + voces.n + ' · pause() disponible: ' + voces.puede + '\n');
 
 let total = 0, conAviso = 0;
+const LARGOS = new Set(['corta', 'normal', 'extensa']);
 for (const cfg of configs) {
-  await page.evaluate((v) => localStorage.setItem('lw_largo', v), cfg);
+  // el nombre del juego no es la longitud: 'html' o 'verificar' son juegos, no largos
+  const largoCfg = LARGOS.has(cfg) ? cfg : 'normal';
+  await page.evaluate((v) => localStorage.setItem('lw_largo', v), largoCfg);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await listo();
-  console.log('════ larga: ' + cfg + ' ════');
+  console.log('════ juego: ' + cfg + ' (larga: ' + largoCfg + ') ════');
   for (const [tipo, q] of PREGUNTAS[cfg]) {
     try {
       const r = await unaPregunta(page, q);
@@ -106,6 +116,11 @@ for (const cfg of configs) {
       total++; if (aviso) conAviso++;
       const cuota = (r.via.match(/· (\d+)\/(\d+)/) || [])[1] || '';
       console.log('[' + tipo + '] ' + q);
+      if (r.tabla) {
+        console.log('   TABLA integrada · iframe: ' + (r.iframe ? 'SI (mal)' : 'no') +
+          ' · hereda tipografía: ' + (r.fuenteTabla === r.fuentePagina ? 'SI' : 'NO («' + r.fuenteTabla.slice(0, 30) + '» vs «' + r.fuentePagina.slice(0, 30) + '»)') +
+          ' · sucio: ' + (r.sucio ? 'SI (mal)' : 'no'));
+      }
       console.log('   ' + (r.tabla ? 'TABLA HTML' : frases(r.resp) + ' frases') + ' · ' + r.resp.length +
         ' chars · ' + r.ms + ' ms' + (cuota ? ' · cuota ' + r.via.match(/· (\d+\/\d+)/)[1] : '') +
         (aviso ? ' · AVISO de no-documentado' : ''));

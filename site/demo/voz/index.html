@@ -61,8 +61,18 @@ pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,mo
   .diff .del { color: #ff7b72; }
   .diff .add { color: #56d364; }
   .diff .eq { color: var(--dim); }
-  .htmlresp { width: 100%; min-height: 220px; border: 1px solid var(--line,#2a2f3a);
-    border-radius: 8px; background: rgba(255,255,255,.02); }
+  /* V1: el HTML del motor ya NO va en iframe; se integra y hereda el tema. */
+  #resp table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; }
+  #resp caption { text-align: left; color: var(--dim); font-size: 12px; padding-bottom: 4px; }
+  #resp th, #resp td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  #resp th { background: rgba(34,211,238,.09); color: var(--tx); font-weight: 600; }
+  #resp tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  #resp ul, #resp ol { margin: 8px 0 8px 22px; }
+  #resp li { margin: 3px 0; }
+  #resp h3, #resp h4, #resp h5 { margin: 12px 0 6px; color: var(--tx); font-size: 14px; }
+  #resp blockquote { margin: 8px 0; padding: 6px 12px; border-left: 2px solid var(--line); color: var(--dim); }
+  #resp a { color: #7dd3fc; }
+  #resp code { background: rgba(34,211,238,.12); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
   /* msgbox (patrón de ecos/play: velo + caja centrada) */
   .mb { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center;
     justify-content: center; z-index: 100; padding: 16px; backdrop-filter: blur(3px); }
@@ -215,6 +225,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 import { diffLineas, cuentaDiff, conContexto } from './diff.js';
 import { limpiarTodo, paraVoz } from './texto.js';
 import { crearSelector } from './frases.js';
+import { sanearHtml, tieneContenido } from './html-seguro.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -1471,19 +1482,13 @@ $('va').onclick = async () => {
   } else if (!String(r.out || '').trim()) {
     RESP.textContent = '(sin respuesta) — la rutina compiló pero terminó sin escribir ^VOZ("out"); via=' + (r.via || 'vacío');
   } else if (r.html) {
-    /* HTML del motor: se pinta en un IFRAME CON SANDBOX (sin scripts, sin forms,
-       sin same-origin). Es la única forma segura de enseñar HTML que no has escrito
-       tú: si el modelo mete un <script>, no se ejecuta.                          */
-    RESP.innerHTML = '';
-    const f = document.createElement('iframe');
-    f.className = 'htmlresp';
-    f.setAttribute('sandbox', '');          // nada de allow-scripts
-    f.setAttribute('referrerpolicy', 'no-referrer');
-    f.srcdoc = '<!doctype html><meta charset="utf-8"><style>body{font:13px/1.5 system-ui;' +
-      'background:transparent;color:#e6e6e6;margin:6px}table{border-collapse:collapse;width:100%}' +
-      'td,th{border:1px solid #3a4150;padding:4px 7px;text-align:left}th{background:#222835}' +
-      'h3{margin:4px 0}ul{margin:4px 0 4px 18px}</style>' + String(r.html);
-    RESP.appendChild(f);
+    /* V1: el HTML del motor se INTEGRA en la página (heredaba cero estilo dentro de un
+       iframe: otra tipografía, otro borde, otro color). Antes de tocarlo pasa por una
+       LISTA BLANCA (html-seguro.js): solo tablas, listas y texto; fuera scripts,
+       estilos, formularios, imágenes y cualquier atributo que no sea colspan/rowspan.
+       Si al sanear no queda nada legible, se pinta el texto normal.               */
+    const seguro = sanearHtml(r.html);
+    RESP.innerHTML = tieneContenido(seguro) ? seguro : md(limpiarTodo(r.out));
   } else {
     // el modelo copia el id del trozo («[architecture/faq-evaluadores#0]») y eso se
     // leeria en voz alta. Se quita antes de pintar y antes de hablar.
@@ -1511,7 +1516,7 @@ $('va').onclick = async () => {
     };
   }
   $('ctx').innerHTML = trozosHtml(r.ctx);
-  if (r.html) $('via').insertAdjacentHTML('beforeend', '<span class="chip ok">html en tabla segura</span>');
+  if (r.html) $('via').insertAdjacentHTML('beforeend', '<span class="chip ok">html integrado (lista blanca)</span>');
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
     'memoria ' + leerMemoria().turnos.length + ' turno(s) · host ' +
     String(hostBueno || HOSTS[0]).replace('https://', '') + ' · llamadas ' + llamadas;
