@@ -43,6 +43,19 @@ console.log('— segmentación y pausas —');
   prueba('texto vacío → sin bloques', segmentar('').length === 0);
   prueba('null → sin bloques', segmentar(null).length === 0);
 }
+console.log('— citas « »: otra voz —');
+{
+  const b = segmentar('El faro es «un nodo público donde los demás se registran». Y eso permite saltar el NAT.');
+  prueba('la cita sale como bloque aparte', b.some((x) => x.tipo === 'cita'), b.map((x) => x.tipo).join(','));
+  const cita = b.find((x) => x.tipo === 'cita');
+  prueba('la cita va marcada con voz propia', cita && cita.voz === 'cita', cita && cita.voz);
+  prueba('las comillas NO se dicen', cita && !/[«»]/.test(cita.frases.join(' ')), cita && cita.frases.join(' '));
+  prueba('la cita va más grave que el párrafo', cita && cita.pitch < 1, cita && String(cita.pitch));
+  prueba('el texto de fuera se conserva', b.filter((x) => x.voz === 'principal').map((x) => x.frases.join(' ')).join(' ').includes('El faro es'));
+  const sin = segmentar('Un texto sin citas.');
+  prueba('sin citas no hay bloque de cita', !sin.some((x) => x.tipo === 'cita'));
+}
+
 console.log('— prosodia por frase —');
 {
   const bl = { rate: 1, pitch: 1 };

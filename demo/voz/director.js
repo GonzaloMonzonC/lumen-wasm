@@ -47,7 +47,10 @@ export function paraElOido(t) {
 
 /* ── segmentación con prosodia y pausas ──────────────────────────────────── */
 
-const PAUSA = { parrafo: 520, titulo: 420, lista: 260, corto: 300 };
+const PAUSA = { parrafo: 520, titulo: 420, lista: 260, corto: 300, cita: 380 };
+/* Si el navegador solo tiene UNA voz en español, la cita se distingue bajando el tono:
+   sin esto, la cita sonaría igual que la respuesta y no se notaría dónde empieza. */
+export const PITCH_CITA_SIN_VOZ = 0.82;
 
 /** Corta un párrafo en frases (respeta abreviaturas corrientes). */
 function frases(texto) {
@@ -55,10 +58,23 @@ function frases(texto) {
   return trozos.map((f) => f.trim()).filter((f) => f.length > 1);
 }
 
+/** Parte un texto en trozos alternos: lo de fuera de « » y lo de dentro (cita). */
+function trozosConCita(texto) {
+  const partes = String(texto).split(/[«“]([^»”]*)[»”]/g);
+  const salida = [];
+  for (let i = 0; i < partes.length; i++) {
+    const t = (partes[i] || '').trim();
+    if (!t) continue;
+    salida.push({ cita: i % 2 === 1, texto: t });   // los impares son el contenido citado
+  }
+  return salida;
+}
+
 /**
  * Devuelve los BLOQUES que hay que decir, cada uno con su prosodia y la pausa
  * que va DESPUÉS. Dentro de un bloque las frases se encolan de golpe (sin huecos).
- * @returns {{tipo:string, frases:string[], rate:number, pitch:number, pausaMs:number}[]}
+ * `voz`: 'principal' o 'cita' (lo que va entre « » — la «voz de máquina» de los libros).
+ * @returns {{tipo:string, voz:string, frases:string[], rate:number, pitch:number, pausaMs:number}[]}
  */
 export function segmentar(texto, opciones = {}) {
   const base = Number(opciones.rate) || 1;
@@ -75,7 +91,7 @@ export function segmentar(texto, opciones = {}) {
 
     if (esTitulo) {
       const t = frases(limpio.replace(/^#{1,6}\s*/, '').replace(/\s*#+\s*$/, ''));
-      if (t.length) bloques.push({ tipo: 'titulo', frases: t, rate: base * 0.95, pitch: pitchBase * 0.95, pausaMs: PAUSA.titulo });
+      if (t.length) bloques.push({ tipo: 'titulo', voz: 'principal', frases: t, rate: base * 0.95, pitch: pitchBase * 0.95, pausaMs: PAUSA.titulo });
       continue;
     }
 
@@ -84,14 +100,22 @@ export function segmentar(texto, opciones = {}) {
     if (esLista) {
       for (const l of lineas) {
         const t = frases(l.replace(/^[-*•]\s+/, '').replace(/^\d+[.)]\s+/, ''));
-        if (t.length) bloques.push({ tipo: 'lista', frases: t, rate: base * 1.05, pitch: pitchBase, pausaMs: PAUSA.lista });
+        if (t.length) bloques.push({ tipo: 'lista', voz: 'principal', frases: t, rate: base * 1.05, pitch: pitchBase, pausaMs: PAUSA.lista });
       }
       continue;
     }
 
-    // párrafo normal (puede llevar saltos de línea simples dentro)
-    const t = frases(lineas.join(' '));
-    if (t.length) bloques.push({ tipo: 'parrafo', frases: t, rate: base, pitch: pitchBase, pausaMs: PAUSA.parrafo });
+    // párrafo normal: puede llevar CITAS « » dentro -> se parten en bloques aparte,
+    // que la página lee con otra voz (la «voz de máquina» de los audiolibros).
+    for (const trozo of trozosConCita(lineas.join(' '))) {
+      const t = frases(trozo.texto);
+      if (!t.length) continue;
+      if (trozo.cita) {
+        bloques.push({ tipo: 'cita', voz: 'cita', frases: t, rate: base * 0.96, pitch: pitchBase * 0.92, pausaMs: PAUSA.cita });
+      } else {
+        bloques.push({ tipo: 'parrafo', voz: 'principal', frases: t, rate: base, pitch: pitchBase, pausaMs: PAUSA.parrafo });
+      }
+    }
   }
 
   return bloques;

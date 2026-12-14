@@ -226,7 +226,7 @@ import { diffLineas, cuentaDiff, conContexto } from './diff.js';
 import { limpiarTodo, paraVoz } from './texto.js';
 import { crearSelector } from './frases.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
-import { segmentar, prosodiaFrase, paraElOido } from './director.js';
+import { segmentar, prosodiaFrase, paraElOido, PITCH_CITA_SIN_VOZ } from './director.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -971,6 +971,21 @@ const TONO_ES = { neutral: 'neutral', entusiasta: 'entusiasta', serio: 'serio', 
 function vocesEspanolas() {
   return (speechSynthesis.getVoices() || []).filter((v) => /^es/i.test(v.lang));
 }
+/* VOZ DE CITA: la segunda voz con la que se leen las citas « » — el papel que en los
+   audiolibros hace la voz de la máquina. Se prefiere una voz MASCULINA o latinoamericana
+   distinta de la principal; si solo hay una voz en español, se devuelve null y la cita
+   se distingue bajando el tono (PITCH_CITA_SIN_VOZ). */
+const NOMBRES_MASC = /pablo|jorge|diego|álvaro|alvaro|raúl|raul|carlos|miguel|enrique|juan|gonzalo|aquila|néstor|nestor|javier|sirio|alex|alonso|mateo|andres|andrés|felipe|joaquin|joaquín/i;
+const LATAM = /^es[-_](MX|AR|US|CO|CL|PE|VE|UY|SV|NI|PA|GQ|PR|DO|EC|BO|CR|GT|HN|PY|CU)/i;
+let vozCitaNombre = (() => { try { return localStorage.getItem('lw_voz_cita') || ''; } catch { return ''; } })();
+function vozCita() {
+  const principal = vozEspanola();
+  const otras = vocesEspanolas().filter((v) => !principal || v.name !== principal.name);
+  if (!otras.length) return null;
+  if (vozCitaNombre) { const e = otras.find((v) => v.name === vozCitaNombre); if (e) return e; }
+  return otras.find((v) => NOMBRES_MASC.test(v.name)) || otras.find((v) => LATAM.test(v.lang)) || otras[0];
+}
+
 function vozEspanola() {
   const vs = vocesEspanolas();
   if (vozNav) { const e = vs.find((v) => v.name === vozNav); if (e) return e; }
@@ -1066,12 +1081,19 @@ function hablarBloques(bloques, i, token) {
     return;
   }
   const b = bloques[i];
-  const voz = vozEspanola();
+  const esCita = b.voz === 'cita';
+  const vCita = esCita ? vozCita() : null;
+  const voz = vCita || vozEspanola();
+  // si no hay segunda voz, la cita se distingue bajando el tono (si no, sonaría igual)
+  const ajustePitch = esCita && !vCita ? PITCH_CITA_SIN_VOZ : 1;
   const ultima = b.frases.length - 1;
   b.frases.forEach((f, k) => {
     const pr = prosodiaFrase(b, k);        // la primera frase del bloque entra más lenta
     const u = new SpeechSynthesisUtterance(f);
-    u.lang = 'es-ES'; u.rate = pr.rate; u.pitch = pr.pitch; u.volume = 1;
+    u.lang = (voz && voz.lang) || 'es-ES';
+    u.rate = pr.rate;
+    u.pitch = Math.max(0.1, Math.min(2, pr.pitch * ajustePitch));
+    u.volume = 1;
     if (voz) u.voice = voz;
     if (k === ultima) {
       u.onend = () => {

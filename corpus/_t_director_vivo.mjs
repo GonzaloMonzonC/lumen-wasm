@@ -21,7 +21,8 @@ await page.evaluate(() => {
   window.__log = [];
   const ss = window.speechSynthesis;
   ss.speak = (u) => {
-    window.__log.push({ t: performance.now(), texto: u.text, rate: Number(u.rate.toFixed(3)) });
+    window.__log.push({ t: performance.now(), texto: u.text, rate: Number(u.rate.toFixed(3)),
+      pitch: Number(u.pitch.toFixed(3)), voz: u.voice ? u.voice.name : '' });
     setTimeout(() => { try { u.onend && u.onend(); } catch {} }, 40);
   };
   ss.cancel = () => {};
@@ -64,6 +65,21 @@ if (lista.length >= 3) {
   prueba('entre puntos de lista la pausa es más corta que entre párrafos', h > 120 && h < 500, Math.round(h) + ' ms');
   prueba('los puntos de lista van algo más rápidos', lista[2].rate > lista[0].rate,
     lista.map((l) => l.rate).join(','));
+}
+
+// ── citas « »: otra voz (o, si solo hay una, más graves) ──────────────────
+const cita = await habla('El faro es «un nodo público donde los demás se registran». Y eso permite saltar el NAT.', 2600);
+console.log('  cita: ' + cita.map((l) => '«' + l.texto.slice(0, 16) + '» voz=' + (l.voz || '-') + ' pitch=' + l.pitch).join(' | '));
+const iCita = cita.findIndex((l) => /nodo público/.test(l.texto));
+prueba('la cita se dice', iCita > 0, String(iCita));
+if (iCita > 0) {
+  const antes = cita[0];
+  const enCita = cita[iCita];
+  const otraVoz = enCita.voz && antes.voz && enCita.voz !== antes.voz;
+  const masGrave = enCita.pitch < antes.pitch - 0.02;
+  prueba('la cita va con otra voz o más grave', !!(otraVoz || masGrave),
+    'voz ' + antes.voz + ' -> ' + enCita.voz + ' · pitch ' + antes.pitch + ' -> ' + enCita.pitch);
+  prueba('las comillas no se dicen', !/[«»]/.test(cita.map((l) => l.texto).join(' ')));
 }
 
 // ── texto para el OÍDO ────────────────────────────────────────────────────
