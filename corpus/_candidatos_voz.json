@@ -1,0 +1,5336 @@
+[
+ {
+  "termino": "LUMEN",
+  "n": 399,
+  "tipo": "SIGLA",
+  "contexto": "…ión de: Gonzalo  Ámbito: cadences.app ( ProjectOS ) × nodos LUMEN/Hermes  ---  Contexto  cadences.app ya tiene projects y tas…"
+ },
+ {
+  "termino": "MVM",
+  "n": 258,
+  "tipo": "SIGLA",
+  "contexto": "…vegador ya no sólo pinta: puede ejecutar el intérprete . El MVM compila a WASM. Eso permite pedirle a un nodo algo que en 2…"
+ },
+ {
+  "termino": "PDB",
+  "n": 228,
+  "tipo": "SIGLA",
+  "contexto": "…erfil de nodo: un binario, varias filas La tabla vive en la PDB, bajo ^SYS(\"NET\",...) . Solo puede contener valores cuyo có…"
+ },
+ {
+  "termino": "DDP",
+  "n": 219,
+  "tipo": "SIGLA",
+  "contexto": "…en-znet/tests/pin e2e.rs ): con la huella correcta el frame DDP viaja y vuelve intacto; con la huella de otro nodo, el hand…"
+ },
+ {
+  "termino": "MB",
+  "n": 128,
+  "tipo": "SIGLA",
+  "contexto": "…ADR-006 — El faro como foro de nodos [datos: 256 MB · 4 KB] Sobre las claves de agentes: el skill como puerta d…"
+ },
+ {
+  "termino": "M-Light",
+  "n": 128,
+  "tipo": "SEPARADO",
+  "contexto": "…DEVICE gpu: — cómputo en GPU desde M-Light DEVICE gpu: — cómputo en GPU desde M-Light. [datos: 1,3 MB …"
+ },
+ {
+  "termino": "NAS",
+  "n": 120,
+  "tipo": "SIGLA",
+  "contexto": "…cisión  Existe un solo producto de nodo ( lumen-nodo ). PC, NAS y barco son el mismo binario con distinta fila de configura…"
+ },
+ {
+  "termino": "QUIC",
+  "n": 107,
+  "tipo": "SIGLA",
+  "contexto": "…ador   --- --- ---   socket UDP UdpSocket::bind no existe   QUIC con TLS 1.3 quinn + rustls hay que usar WebTransport (otra …"
+ },
+ {
+  "termino": "NO",
+  "n": 101,
+  "tipo": "SIGLA",
+  "contexto": "… el trabajo de los nodos hasta que esa capa exista.  Lo que NO se decide aquí…"
+ },
+ {
+  "termino": "HTTP",
+  "n": 96,
+  "tipo": "SIGLA",
+  "contexto": "…bre por multicast UDP ( 239.255.77.77:9444 ) y se habla por HTTP/MCP contra la URL de cada par ( ^SYS(\"MCP\",par,\"url\") ). Es…"
+ },
+ {
+  "termino": "MCP",
+  "n": 95,
+  "tipo": "SIGLA",
+  "contexto": "…Afectaba a cualquier consumidor del transporte (nodo, znet, MCP), no solo al nodo. Commit 98083504 .  Lección para el ADR: …"
+ },
+ {
+  "termino": "LLM",
+  "n": 85,
+  "tipo": "SIGLA",
+  "contexto": "…o , así que M no puede enrutar  («mándalo al nodo que sirve LLM») sin configuración a mano.  Y una contradicción de fondo: …"
+ },
+ {
+  "termino": "API",
+  "n": 80,
+  "tipo": "SIGLA",
+  "contexto": "… con TLS 1.3 quinn + rustls hay que usar WebTransport (otra API)   disco propio std::fs + sqlite OPFS, no implementado   re…"
+ },
+ {
+  "termino": "LMDB",
+  "n": 79,
+  "tipo": "SIGLA",
+  "contexto": "…ra la muestra 5 de 8 y la localiza, incluso tras reabrir el LMDB)   auth=macaroon sí (Python) tests macaroon.py 31/31   auth…"
+ },
+ {
+  "termino": "SQLite",
+  "n": 79,
+  "tipo": "CAMEL",
+  "contexto": "…B Server — 23 tools  MUMPS-compatible process database with SQLite backend. Full CRUD: pdb get, pdb set, pdb kill, pdb order, …"
+ },
+ {
+  "termino": "TLS",
+  "n": 76,
+  "tipo": "SIGLA",
+  "contexto": "…- --- ---   socket UDP UdpSocket::bind no existe   QUIC con TLS 1.3 quinn + rustls hay que usar WebTransport (otra API)   d…"
+ },
+ {
+  "termino": "PC",
+  "n": 72,
+  "tipo": "SIGLA",
+  "contexto": "…  Decisión  Existe un solo producto de nodo ( lumen-nodo ). PC, NAS y barco son el mismo binario con distinta fila de conf…"
+ },
+ {
+  "termino": "S7F3",
+  "n": 64,
+  "tipo": "DIGITO",
+  "contexto": "…tes by idempotency key and then reads the current value of ^S7F3 TASKS(\"niche-lumen\",\"T-18\") . It does not blindly execute t…"
+ },
+ {
+  "termino": "Ed25519",
+  "n": 62,
+  "tipo": "DIGITO",
+  "contexto": "…pCertVerifier — solo dev   identity=pubkey sí identidad.rs (Ed25519) + tests/flota pki.rs (6 tests: flota propia acepta, flota …"
+ },
+ {
+  "termino": "RAG",
+  "n": 62,
+  "tipo": "SIGLA",
+  "contexto": "…ota completa pasó 25/25 pruebas (descubrimiento, identidad, RAG propio  y MCP entre pares). El detalle operativo —y las tra…"
+ },
+ {
+  "termino": "JSON",
+  "n": 61,
+  "tipo": "SIGLA",
+  "contexto": "…ol de datos, no HTML  La rutina no devuelve <div . Devuelve JSON:…"
+ },
+ {
+  "termino": "A2A",
+  "n": 60,
+  "tipo": "DIGITO",
+  "contexto": "…A2A use cases: agents that share Namespaces across nodes A2A us…"
+ },
+ {
+  "termino": "lumen-nodo",
+  "n": 54,
+  "tipo": "SEPARADO",
+  "contexto": "….rs:115 )  ---  Decisión  Existe un solo producto de nodo ( lumen-nodo ). PC, NAS y barco son el mismo binario con distinta fila d…"
+ },
+ {
+  "termino": "GET",
+  "n": 54,
+  "tipo": "SIGLA",
+  "contexto": "…feru por URL pública: 830 ms   Faro: POST /flota/registro y GET /flota hecho registro + listado con deduplicación por nombr…"
+ },
+ {
+  "termino": "ML-DSA",
+  "n": 50,
+  "tipo": "SEPARADO",
+  "contexto": "… verificar() , ambas ya en lumen-nodo/src/identidad.rs (con ML-DSA disponible para el día que la flota lo pida).  3. Las capac…"
+ },
+ {
+  "termino": "SET",
+  "n": 50,
+  "tipo": "SIGLA",
+  "contexto": "… Dual KV+SQL · Herencia MUMPS (1966)  15.5 μs GET · 30.8 μs SET · 81 MB de memoria persistente en este repo  ¿Qué es?  Una …"
+ },
+ {
+  "termino": "DEVICE",
+  "n": 50,
+  "tipo": "SIGLA",
+  "contexto": "…DEVICE gpu: — cómputo en GPU desde M-Light DEVICE gpu: — cómputo e…"
+ },
+ {
+  "termino": "OS",
+  "n": 46,
+  "tipo": "SIGLA",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa LUMEN Cognitive OS — Arquitectura C…"
+ },
+ {
+  "termino": "SHM",
+  "n": 43,
+  "tipo": "SIGLA",
+  "contexto": "… Plugin : lumen-shm-bridge (Hermes Agent) — subconjunto vía SHM (49 thinking + 13 filesystem + 2 web = 64)  ---  🧠 Visión G…"
+ },
+ {
+  "termino": "TOOLS",
+  "n": 42,
+  "tipo": "SIGLA",
+  "contexto": "…map ring buffers, zero-copy)  Tools (MCP, verificado contra TOOLS = [...] del código) : 49 thinking + 13 filesystem + 2 web +…"
+ },
+ {
+  "termino": "TF-IDF",
+  "n": 42,
+  "tipo": "SEPARADO",
+  "contexto": "…RAG en M-Light: de TF-IDF a búsqueda vectorial RAG en M-Light: de TF-IDF a búsqueda v…"
+ },
+ {
+  "termino": "VERIFICADO",
+  "n": 42,
+  "tipo": "CAMEL",
+  "contexto": "…io a tocar código, 2026-11-24.  Todo lo que aparece marcado VERIFICADO está leído en el código o ejecutado.  Lo que es opinión va …"
+ },
+ {
+  "termino": "WASM",
+  "n": 41,
+  "tipo": "SIGLA",
+  "contexto": "…t.rs:2832 devuelve error a propósito en web:fetch dentro de WASM: por diseño, el navegador no es un par de red. Comparte el …"
+ },
+ {
+  "termino": "ORDER",
+  "n": 41,
+  "tipo": "SIGLA",
+  "contexto": "…ng work by walking  ^S7F3 WORKFLOW(run id,\"step\",...) with $ORDER .  6. A2A-03 — Shared memory and evidence  Goal  Agents on …"
+ },
+ {
+  "termino": "KB",
+  "n": 39,
+  "tipo": "SIGLA",
+  "contexto": "…R-002 — Perfil de nodo: un binario, varias filas [datos: 65 KB] El primer día que dos lumen-nodo hablaron de verdad, el re…"
+ },
+ {
+  "termino": "STATE",
+  "n": 39,
+  "tipo": "SIGLA",
+  "contexto": "…notices that point to a value in the Namespace   Execution ^STATE , ^PROCESSES , ^SCHEDULE Durable state, gas, mailbox and th…"
+ },
+ {
+  "termino": "ARMv7",
+  "n": 38,
+  "tipo": "DIGITO",
+  "contexto": "…ía recompilar y redesplegar: dos minutos en x86, dos más en ARMv7, tres máquinas. Para una pantalla de configuración o un pro…"
+ },
+ {
+  "termino": "CPU",
+  "n": 38,
+  "tipo": "SIGLA",
+  "contexto": "…MVM; - can remain in WAITING or HIBERNATE without consuming CPU; - can move their state to another node and continue from t…"
+ },
+ {
+  "termino": "pdb-sync",
+  "n": 38,
+  "tipo": "SEPARADO",
+  "contexto": "…references/zfuncs-runtime-dispatch.md ) - v2 : compilador ( pdb-sync/m light compiler.py ) + stack-VM  ( pdb-sync/m stackvm.py ,…"
+ },
+ {
+  "termino": "HMAC",
+  "n": 37,
+  "tipo": "SIGLA",
+  "contexto": "…tivo , JSON-RPC 2.0, registro en ^SYS(\"MCP\",…) con url/tipo/HMAC ✅ 2026-09-09   rag:query / rag:stats recuperación semántica…"
+ },
+ {
+  "termino": "FLOTA",
+  "n": 36,
+  "tipo": "SIGLA",
+  "contexto": "…una muestra firmada a otra serie o posición : la firma de  ^FLOTA(ESTRELLA,lat,7) no vale para ^FLOTA(SIRIUS,lat,7) .  4. Per…"
+ },
+ {
+  "termino": "WAITING",
+  "n": 36,
+  "tipo": "CAMEL",
+  "contexto": "…data; - persist their execution in the MVM; - can remain in WAITING or HIBERNATE without consuming CPU; - can move their state …"
+ },
+ {
+  "termino": "DATA",
+  "n": 35,
+  "tipo": "SIGLA",
+  "contexto": "…os: un protocolo, firmado y con capacidades Trampa medida: $DATA devuelve 1, 10 o 11 según haya valor y/o hijos.  ^RAG(\"doc\"…"
+ },
+ {
+  "termino": "VM",
+  "n": 35,
+  "tipo": "SIGLA",
+  "contexto": "…oint and stops renewing  its execution lease. 2. It exports VM state, gas, mailbox and wake at ; it computes  snapshot has…"
+ },
+ {
+  "termino": "MUMPS",
+  "n": 35,
+  "tipo": "SIGLA",
+  "contexto": "… Agente)  23 tools · SQLite B-tree · Dual KV+SQL · Herencia MUMPS (1966)  15.5 μs GET · 30.8 μs SET · 81 MB de memoria persis…"
+ },
+ {
+  "termino": "VERIFIED",
+  "n": 34,
+  "tipo": "CAMEL",
+  "contexto": "…ecuted.  How to read this table  Status Means   --- ---   ✅ VERIFIED Implemented and backed by a test or a measurement   🟡 PARTI…"
+ },
+ {
+  "termino": "lumen-znet",
+  "n": 32,
+  "tipo": "SEPARADO",
+  "contexto": "…ión de Gonzalo)  Contexto: paper P2P + auditoría del repo ( lumen-znet/tests/quic e2e.rs , host.rs:1440 , quic.rs:115 )  ---  Deci…"
+ },
+ {
+  "termino": "RAM",
+  "n": 32,
+  "tipo": "SIGLA",
+  "contexto": "…l motor es configuración, no build  sqlite carga la base en RAM al abrir; lmdb lee por mmap sin precarga, que es lo que per…"
+ },
+ {
+  "termino": "OSS",
+  "n": 32,
+  "tipo": "SIGLA",
+  "contexto": "…red).  Esto permite lo obvio: una empresa despliega su faro OSS, crea su red, y tiene directorio y foro privados sin tocar …"
+ },
+ {
+  "termino": "lumen-protocol",
+  "n": 31,
+  "tipo": "SEPARADO",
+  "contexto": "…tidad en paralelo mientras esas funciones se incorporaban a lumen-protocol .  ---  Decisión  1. Una sola implementación  El descubrimi…"
+ },
+ {
+  "termino": "WAL",
+  "n": 30,
+  "tipo": "SIGLA",
+  "contexto": "…ch ~50 ms BM25 ranking  Benchmark: 100K iteraciones, SQLite WAL, stdio JSON-RPC (SHM es 20× más lento para KV).  Dual Inter…"
+ },
+ {
+  "termino": "GB",
+  "n": 30,
+  "tipo": "SIGLA",
+  "contexto": "…do por fastembed 0.8; la  que sí está es e5-large , de 2,24 GB, desproporcionada para 341 trozos. - all-MiniLM-L6-v2 — no …"
+ },
+ {
+  "termino": "AVISO",
+  "n": 30,
+  "tipo": "SIGLA",
+  "contexto": "…la  Afirmaciones de latencia — ⚠️ leer antes de publicar  🔴 AVISO: las cifras absolutas son de un portátil de desarrollo. ###…"
+ },
+ {
+  "termino": "WARNING",
+  "n": 30,
+  "tipo": "CAMEL",
+  "contexto": "…er the table  Latency claims — ⚠️ read before publishing  🔴 WARNING: the absolute figures are from a development laptop. ### 🔴 …"
+ },
+ {
+  "termino": "mvm-nas",
+  "n": 29,
+  "tipo": "SEPARADO",
+  "contexto": "…talle operativo —y las trampas que costaron horas— está en  mvm-nas/docs/servidor-llm/10-flota-descubrimiento-mcp.md .  Lo que …"
+ },
+ {
+  "termino": "POST",
+  "n": 29,
+  "tipo": "SIGLA",
+  "contexto": "… asus en red móvil → neferu por URL pública: 830 ms   Faro: POST /flota/registro y GET /flota hecho registro + listado con d…"
+ },
+ {
+  "termino": "MSM",
+  "n": 29,
+  "tipo": "SIGLA",
+  "contexto": "…construyó, en solitario, un servidor HTTP sobre Micronetics MSM al estilo PHP/ASP — ficheros HTML con etiquetas que ejecuta…"
+ },
+ {
+  "termino": "M-Agent",
+  "n": 29,
+  "tipo": "SEPARADO",
+  "contexto": "…es  Status: architecture guide, 2026-07-15. Complements the M-Agent v0.3 spec.  The actors in this document are agents, MVM Job…"
+ },
+ {
+  "termino": "SaaS",
+  "n": 29,
+  "tipo": "CAMEL",
+  "contexto": "…bia  pieza capa coste por qué primero. - La infraestructura SaaS ya existe (orgs, members, billing, api keys, agents). - El …"
+ },
+ {
+  "termino": "KILL",
+  "n": 28,
+  "tipo": "SIGLA",
+  "contexto": "…only after persisting the effect or its ack. - A replicated KILL is treated as an idempotent operation.  2.5 Authorization  …"
+ },
+ {
+  "termino": "SQL",
+  "n": 28,
+  "tipo": "SIGLA",
+  "contexto": "… routine rebuilds the entire STATE Namespace through direct SQL, outside the DDP journal. On a shared PDB, that full deleti…"
+ },
+ {
+  "termino": "GPU",
+  "n": 28,
+  "tipo": "SIGLA",
+  "contexto": "…DEVICE gpu: — cómputo en GPU desde M-Light DEVICE gpu: — cómputo en GPU desde M-Light. […"
+ },
+ {
+  "termino": "ML-DSA-65",
+  "n": 28,
+  "tipo": "DIGITO",
+  "contexto": "…X25519 + ML-KEM-768 (FIPS 203) for key agreement; Ed25519 + ML-DSA-65 (FIPS 204) for authentication ✅ Implemented   QUIC / TLS 1.…"
+ },
+ {
+  "termino": "NAT",
+  "n": 27,
+  "tipo": "SIGLA",
+  "contexto": "…o abre endpoint (trivial)   mode=wan parcial QUIC funciona; NAT no (no hay ICE/STUN)   role=hub sí acepta y escribe en PDB …"
+ },
+ {
+  "termino": "DLL",
+  "n": 27,
+  "tipo": "SIGLA",
+  "contexto": "…e path   Fallback m routines.py / m light.py (Python) si el DLL no está disponible, degrada a StackVM Python…"
+ },
+ {
+  "termino": "node-b",
+  "n": 26,
+  "tipo": "SEPARADO",
+  "contexto": "… Shared cognitive Space between two nodes  Goal  node-a and node-b , both with PDB and MVM, share a Space that contains severa…"
+ },
+ {
+  "termino": "ADR",
+  "n": 25,
+  "tipo": "SIGLA",
+  "contexto": "…s la config dice lmdb sería exactamente la mentira que este ADR prohíbe.  ⚠️ Confusión clásica: sqlite trabaja sobre un fic…"
+ },
+ {
+  "termino": "LOCK",
+  "n": 25,
+  "tipo": "SIGLA",
+  "contexto": "…he token; any result from a previous owner becomes stale.  $LOCK protects concurrency over the PDB shared by a process or by…"
+ },
+ {
+  "termino": "HIBERNATE",
+  "n": 24,
+  "tipo": "CAMEL",
+  "contexto": "…sist their execution in the MVM; - can remain in WAITING or HIBERNATE without consuming CPU; - can move their state to another no…"
+ },
+ {
+  "termino": "KEY",
+  "n": 24,
+  "tipo": "SIGLA",
+  "contexto": "…ss-only) — tarea Angi registrada. - Seguridad Tom : TOM API KEY del wrangler.toml local es placeholder  ( \" \" ) — poner sec…"
+ },
+ {
+  "termino": "ADR-002",
+  "n": 23,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-002 — Perfil de nodo: un binario, varias filas ADR-002 — Perfil…"
+ },
+ {
+  "termino": "KV",
+  "n": 23,
+  "tipo": "SIGLA",
+  "contexto": "…se (La Memoria del Agente)  23 tools · SQLite B-tree · Dual KV+SQL · Herencia MUMPS (1966)  15.5 μs GET · 30.8 μs SET · 81…"
+ },
+ {
+  "termino": "MAPSIZE",
+  "n": 23,
+  "tipo": "CAMEL",
+  "contexto": "…gaban todos . Fallaba guardarlos .  El hub tenía LUMEN LMDB MAPSIZE MB=64 . 240.000 hechos no caben en 64 MB.  4 · El bug de ve…"
+ },
+ {
+  "termino": "mcp:call",
+  "n": 22,
+  "tipo": "SEPARADO",
+  "contexto": "… saliente nunca la bloquea un  NAT), cero protocolo nuevo — mcp:call ya habla HTTP contra una URL, así que  solo cambia la URL. …"
+ },
+ {
+  "termino": "UI",
+  "n": 21,
+  "tipo": "SIGLA",
+  "contexto": "…das esas invariantes, incluidas las  que solo existen en la UI.  2. Un cambio de esquema del front rompería a los nodos en…"
+ },
+ {
+  "termino": "PKI",
+  "n": 21,
+  "tipo": "SIGLA",
+  "contexto": "…e completa — no hay conexión, no hay \"aviso y sigo\".  No es PKI: no hay autoridad ni cadena de confianza. Es \"confío exacta…"
+ },
+ {
+  "termino": "PQC",
+  "n": 21,
+  "tipo": "SIGLA",
+  "contexto": "…o y ledger Wire, DDP, hechos firmados y pruebas   Seguridad PQC híbrida, TLS e identidad de flota   Investigación Benchmark…"
+ },
+ {
+  "termino": "IA",
+  "n": 21,
+  "tipo": "SIGLA",
+  "contexto": "…LUMEN para la democratización de la IA LUMEN para la democratización de la IA. [datos: 4 MB] LUMEN…"
+ },
+ {
+  "termino": "ADR-004",
+  "n": 20,
+  "tipo": "DIGITO",
+  "contexto": "…=edge sí conecta hacia afuera   discovery=multicast sí (ver ADR-004) lumen-flota::descubrir + anuncio v2: multicast, bind reuti…"
+ },
+ {
+  "termino": "URL",
+  "n": 20,
+  "tipo": "SIGLA",
+  "contexto": "…DP ( 239.255.77.77:9444 ) y se habla por HTTP/MCP contra la URL de cada par ( ^SYS(\"MCP\",par,\"url\") ). Eso funciona en una …"
+ },
+ {
+  "termino": "GUIDE",
+  "n": 20,
+  "tipo": "SIGLA",
+  "contexto": "…n SQL.  Ver también: implementations/mcp-servers/pdb/ TOOLS GUIDE → PDB section  ---…"
+ },
+ {
+  "termino": "NOT",
+  "n": 20,
+  "tipo": "SIGLA",
+  "contexto": "…k  DEFINITION: What PDB stands for  PDB = Process Database. NOT \"Personal Data Backplane\", NOT \"Personal Data Base\", NOT th…"
+ },
+ {
+  "termino": "split-brain",
+  "n": 20,
+  "tipo": "SEPARADO",
+  "contexto": "…ansporte, replicación DDP, hechos firmados, pruebas Merkle, split-brain y comportamiento de flota. 27   Seguridad Criptografía post…"
+ },
+ {
+  "termino": "SYS",
+  "n": 18,
+  "tipo": "SIGLA",
+  "contexto": "…do: un binario, varias filas La tabla vive en la PDB, bajo ^SYS(\"NET\",...) . Solo puede contener valores cuyo código existe…"
+ },
+ {
+  "termino": "NS",
+  "n": 18,
+  "tipo": "SIGLA",
+  "contexto": "…   --- --- --- --- ---   1 owner por namespace en la PDB ( ^NS META(ns, \"owner\") = \"node\" \\ \"org:<id \" ) 1 bajo sin esto n…"
+ },
+ {
+  "termino": "llm:call",
+  "n": 17,
+  "tipo": "SEPARADO",
+  "contexto": "… un HTML y tiene un nodo funcionando, sin instalar nada. El llm:call cede al JavaScript ( m llm pending / m llm inject ), así qu…"
+ },
+ {
+  "termino": "READY",
+  "n": 17,
+  "tipo": "SIGLA",
+  "contexto": "…-- -----------   A2A-01 Shared cognitive Space ^S7F3 family READY, WAITING, HIBERNATE   A2A-02 Pipeline of specialists ^S7F3 …"
+ },
+ {
+  "termino": "KANBAN",
+  "n": 17,
+  "tipo": "SIGLA",
+  "contexto": "…monolithic database.  The shared object is space-7f3 , not ^KANBAN and not the whole PDB.  Space composition  A task can link …"
+ },
+ {
+  "termino": "ARM",
+  "n": 17,
+  "tipo": "SIGLA",
+  "contexto": "… datos es un fichero, así que un servidor modesto sirve. En ARM (armv7) también compila: se ha usado en una NAS.…"
+ },
+ {
+  "termino": "LAN",
+  "n": 16,
+  "tipo": "SIGLA",
+  "contexto": "…valor código prueba   --- --- ---   mode=lan sí quic e2e en LAN/localhost   mode=offline sí no abre endpoint (trivial)   mo…"
+ },
+ {
+  "termino": "README",
+  "n": 16,
+  "tipo": "SIGLA",
+  "contexto": "…cliente ( tools/relay.py ) y las pruebas. El comentario del README de lumen-mvm sí lo reconocía («el reenvío de frames por el …"
+ },
+ {
+  "termino": "lumen-m-light",
+  "n": 16,
+  "tipo": "SEPARADO",
+  "contexto": "…medida:  1. El .wasm publicado está viejo. lumen-protocol/…/lumen-m-light/pkg/lumen mlight bg.wasm   es del 23-nov (1.377.498 B) y de…"
+ },
+ {
+  "termino": "JSON-RPC",
+  "n": 16,
+  "tipo": "SEPARADO",
+  "contexto": "…ms  ---  ⚡ SHM Transport — La Base de Todo  LUMEN reemplaza JSON-RPC stdio con Level 2 Shared Memory (mmap ring buffers) :…"
+ },
+ {
+  "termino": "FFI",
+  "n": 16,
+  "tipo": "SIGLA",
+  "contexto": "…nerabilidades reales, auditoría de código nativo ( unsafe , FFI) y pruebas de protocolo. Lo que no  hay es una auditoría ex…"
+ },
+ {
+  "termino": "GUÍA",
+  "n": 16,
+  "tipo": "SIGLA",
+  "contexto": "…🚀 GUÍA: MVM Web Engine + DDP Server (vmapi.py) 🚀 GUÍA: MVM Web Eng…"
+ },
+ {
+  "termino": "SHA-256",
+  "n": 15,
+  "tipo": "DIGITO",
+  "contexto": "… un binario, varias filas El cliente QUIC compara la huella SHA-256 del certificado que presenta el par con la fijada en ^SYS(\"…"
+ },
+ {
+  "termino": "IP",
+  "n": 15,
+  "tipo": "SIGLA",
+  "contexto": "…viera ya (la frescura de ±300 s ya exige relojes sanos). 6. IP : si la ipv4 del payload no coincide con la de origen, se m…"
+ },
+ {
+  "termino": "CHANGES",
+  "n": 15,
+  "tipo": "CAMEL",
+  "contexto": "…anges: the application assumes at-least-once   delivery. - ^CHANGES(\"journal\",seq) orders changes within a node's journal; it i…"
+ },
+ {
+  "termino": "FOR",
+  "n": 15,
+  "tipo": "SIGLA",
+  "contexto": "…a, edad, genes, posición de N agentes. En M se resuelve con FOR sobre 10⁵–10⁶ de filas. Eso es exactamente lo que una GPU h…"
+ },
+ {
+  "termino": "PATH",
+  "n": 15,
+  "tipo": "SIGLA",
+  "contexto": "…te3.connect fuera de pdb tools.py  - Una sola fuente de PDB PATH (env var + default), cero rutas hardcodeadas  Resultado: 1 …"
+ },
+ {
+  "termino": "Post-quantum",
+  "n": 15,
+  "tipo": "SEPARADO",
+  "contexto": "…Post-quantum cryptography in LUMEN Post-quantum cryptography in LUMEN. P…"
+ },
+ {
+  "termino": "e2e.rs",
+  "n": 14,
+  "tipo": "DIGITO",
+  "contexto": "…xto: paper P2P + auditoría del repo ( lumen-znet/tests/quic e2e.rs , host.rs:1440 , quic.rs:115 )  ---  Decisión  Existe un so…"
+ },
+ {
+  "termino": "ADR-003",
+  "n": 14,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-003 — Identidad de flota y prueba de bitácora ADR-003 — Identid…"
+ },
+ {
+  "termino": "TTL",
+  "n": 14,
+  "tipo": "SIGLA",
+  "contexto": "…e el transporte del ADR-002: multicast 239.255.77.77:9444 , TTL 1 (no cruza router), socket bind reutilizable (varios nodos…"
+ },
+ {
+  "termino": "E2E",
+  "n": 14,
+  "tipo": "DIGITO",
+  "contexto": "…vor: sin dependencia de terceros, escala, y secure.rs ya da E2E sobre  un relay que termina TLS. El faro no ve el contenido…"
+ },
+ {
+  "termino": "SCHEDULE",
+  "n": 14,
+  "tipo": "CAMEL",
+  "contexto": "…a value in the Namespace   Execution ^STATE , ^PROCESSES , ^SCHEDULE Durable state, gas, mailbox and the Job's next wake-up  The…"
+ },
+ {
+  "termino": "node-a",
+  "n": 14,
+  "tipo": "SEPARADO",
+  "contexto": "…4. A2A-01 — Shared cognitive Space between two nodes  Goal  node-a and node-b , both with PDB and MVM, share a Space that cont…"
+ },
+ {
+  "termino": "Split-brain",
+  "n": 14,
+  "tipo": "SEPARADO",
+  "contexto": "…s barato. Las cifras de la NAS son una cota  pesimista . 2. Split-brain , que sigue sin diseñar. 3. Réplica parcial para enjambres …"
+ },
+ {
+  "termino": "mcp:run",
+  "n": 14,
+  "tipo": "SEPARADO",
+  "contexto": "…$DEVICE(\"mcp:run\") — ejecutar una rutina en otro nodo, con prueba $DEVICE(\"m…"
+ },
+ {
+  "termino": "lumen-mvm",
+  "n": 13,
+  "tipo": "SEPARADO",
+  "contexto": "…026). Lo que este ADR llama mvm-nas es  hoy el repo público lumen-mvm   (MIT). El nombre antiguo se conserva porque es el que ten…"
+ },
+ {
+  "termino": "ADR-005",
+  "n": 13,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-005 — Saltar el NAT entre nodos ADR-005 — Saltar el NAT entre n…"
+ },
+ {
+  "termino": "HTML",
+  "n": 13,
+  "tipo": "SIGLA",
+  "contexto": "…dor HTTP sobre Micronetics MSM al estilo PHP/ASP — ficheros HTML con etiquetas que ejecutaban código M, con  jobbing de MSM …"
+ },
+ {
+  "termino": "zero-copy",
+  "n": 13,
+  "tipo": "SEPARADO",
+  "contexto": "…ansport : LUMEN Level 2 — Shared Memory (mmap ring buffers, zero-copy)  Tools (MCP, verificado contra TOOLS = [...] del código) :…"
+ },
+ {
+  "termino": "ROUTINE",
+  "n": 13,
+  "tipo": "CAMEL",
+  "contexto": "…ync/m stackvm.py , VM VERSION 2.0.0) con bytecode cache en ^ROUTINE  e invalidación SHA256 - ~70% de la sintaxis MSM STU: $O/$G…"
+ },
+ {
+  "termino": "READ",
+  "n": 13,
+  "tipo": "SIGLA",
+  "contexto": "…STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecución: triggers, …"
+ },
+ {
+  "termino": "TSTART",
+  "n": 13,
+  "tipo": "SIGLA",
+  "contexto": "…DB + M-Light + MVM Nota de secuencia (corrección v1.1): @ y TSTART/TCOMMIT deben implementarse en Python primero (Fase 0-1; @ …"
+ },
+ {
+  "termino": "WebSocket",
+  "n": 13,
+  "tipo": "CAMEL",
+  "contexto": "…LUMEN WebSocket Transport — Dashboard Protocol Extension LUMEN WebSocket Tr…"
+ },
+ {
+  "termino": "LoRa",
+  "n": 13,
+  "tipo": "CAMEL",
+  "contexto": "… miles) La política existe en el perfil, sin probar   BLE / LoRa / Wi-Fi Direct El trait Transport lo permitiría; cero línea…"
+ },
+ {
+  "termino": "NODOS",
+  "n": 12,
+  "tipo": "SIGLA",
+  "contexto": "… tardó minutos en ver a L13. 2. Cualquiera puede envenenar ^NODOS . Un anuncio sin firma no se distingue  de uno legítimo: cu…"
+ },
+ {
+  "termino": "ed25519",
+  "n": 12,
+  "tipo": "DIGITO",
+  "contexto": "…qué NO prueba  lo prueba lo no prueba   --- --- ---   firma ed25519 que el emisor tiene la clave privada que las capacidades se…"
+ },
+ {
+  "termino": "PROCESSES",
+  "n": 12,
+  "tipo": "CAMEL",
+  "contexto": "…hat point to a value in the Namespace   Execution ^STATE , ^PROCESSES , ^SCHEDULE Durable state, gas, mailbox and the Job's next …"
+ },
+ {
+  "termino": "BLOCKED",
+  "n": 12,
+  "tipo": "CAMEL",
+  "contexto": "…us incident response ^S7F3 INCIDENTS , ^S7F3 EVIDENCE READY/BLOCKED…"
+ },
+ {
+  "termino": "DONE",
+  "n": 12,
+  "tipo": "SIGLA",
+  "contexto": "…e same epoch . 7. reviewer-4 checks the criteria. It writes DONE or creates a new revision  with a different idempotent key.…"
+ },
+ {
+  "termino": "ACL",
+  "n": 12,
+  "tipo": "SIGLA",
+  "contexto": "…es, el receptor ya tiene todo lo que haya dentro. Necesitas ACL por namespace +  capacidad/macaroon con scope, no nombres .…"
+ },
+ {
+  "termino": "ACK",
+  "n": 12,
+  "tipo": "SIGLA",
+  "contexto": "…funcionó  Intento Resultado   --- ---   Ventanas de 256 con ACK por lote 177k → 204k. Mejor, no resuelto   Drenar canales d…"
+ },
+ {
+  "termino": "stack-VM",
+  "n": 12,
+  "tipo": "SEPARADO",
+  "contexto": "…h.md ) - v2 : compilador ( pdb-sync/m light compiler.py ) + stack-VM  ( pdb-sync/m stackvm.py , VM VERSION 2.0.0) con bytecode c…"
+ },
+ {
+  "termino": "QUIT",
+  "n": 12,
+  "tipo": "SIGLA",
+  "contexto": "…taxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecución: …"
+ },
+ {
+  "termino": "RESUELTO",
+  "n": 12,
+  "tipo": "CAMEL",
+  "contexto": "…  ---------- --------- ------------   ~~Escritura lenta~~ ✅ RESUELTO 2026-07-14 Era ~115-130 SET/s; ahora 15-21K SET/s vía tool …"
+ },
+ {
+  "termino": "AGENTE.m",
+  "n": 12,
+  "tipo": "CAMEL",
+  "contexto": "…: , img: varios ✅  Lo que YA hace un agente hoy en la MVM  %AGENTE.m (fuera de OSS, en build-iso-i686/ ) implementa el bucle com…"
+ },
+ {
+  "termino": "Token-Efficient",
+  "n": 12,
+  "tipo": "SEPARADO",
+  "contexto": "…de.  ---  Table of Contents 1. Core Philosophy 2. The 5 New Token-Efficient Tools 3. Compact Mode 4. Proactive System 5. Pattern: Token…"
+ },
+ {
+  "termino": "B-tree",
+  "n": 11,
+  "tipo": "SEPARADO",
+  "contexto": "…Process Database (La Memoria del Agente)  23 tools · SQLite B-tree · Dual KV+SQL · Herencia MUMPS (1966)  15.5 μs GET · 30.8 μ…"
+ },
+ {
+  "termino": "INCREMENT",
+  "n": 11,
+  "tipo": "CAMEL",
+  "contexto": "…) 56.2 μs 17,800/seg   $DATA (existe) 33.9 μs 29,500/seg   $INCREMENT 96.0 μs 10,400/seg   KILL (subárbol) 26.7 μs 37,500/seg   $…"
+ },
+ {
+  "termino": "mcp-servers",
+  "n": 11,
+  "tipo": "SEPARADO",
+  "contexto": "…arato, más rápido, y con SQL.  Ver también: implementations/mcp-servers/pdb/ TOOLS GUIDE → PDB section  ---…"
+ },
+ {
+  "termino": "DB",
+  "n": 11,
+  "tipo": "SIGLA",
+  "contexto": "…(ns, path) / pdb map get(ns) — Route namespace to different DB file - pdb map list() / pdb map drop(ns) — Manage mappings …"
+ },
+ {
+  "termino": "StackVM",
+  "n": 11,
+  "tipo": "CAMEL",
+  "contexto": "…jos, bytecode cache desordenado (idx string) y sin labels,  StackVM sin call stack fuera de compile, daemon stop lento - Pendie…"
+ },
+ {
+  "termino": "ABI",
+  "n": 11,
+  "tipo": "SIGLA",
+  "contexto": "…DER/$DATA/KILL/$INCREMENT/MERGE sobre redb. 3. ✅ ffi.rs : C ABI + cdylib , bulk set y flush durable. 4. ✅ lumen pdb.py : wr…"
+ },
+ {
+  "termino": "rag:query",
+  "n": 11,
+  "tipo": "SEPARADO",
+  "contexto": "… registro en ^SYS(\"MCP\",…) con url/tipo/HMAC ✅ 2026-09-09   rag:query / rag:stats recuperación semántica ✅   search:text / search…"
+ },
+ {
+  "termino": "BD",
+  "n": 11,
+  "tipo": "SIGLA",
+  "contexto": "…o está  prohibido — lo vigila tests contract.py . - Ruta de BD: env PDB PATH env PDB DB mcp-servers/pdb/lumen-pdb.db . - S…"
+ },
+ {
+  "termino": "SETI",
+  "n": 11,
+  "tipo": "SIGLA",
+  "contexto": "…la IA Comparativa de encaje · Lumen@Home (voluntariado tipo SETI) · P2P por radio  17-sep-2026 — Gonzalo Monzón + Hermes. Es…"
+ },
+ {
+  "termino": "ADR-006",
+  "n": 10,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-006 — El faro como foro de nodos ADR-006 — El faro como foro de…"
+ },
+ {
+  "termino": "LWW",
+  "n": 10,
+  "tipo": "SIGLA",
+  "contexto": "…todo es el #6: owner del namespace. No una jerarquía, no un LWW, no un \"cadences manda\". Cada namespace declara quién manda…"
+ },
+ {
+  "termino": "lumen-pdb",
+  "n": 10,
+  "tipo": "SEPARADO",
+  "contexto": "…m-light VM M (1,535 líneas): opcodes, compilador, tipos M   lumen-pdb Storage nativo (redb): ^GLOBALS en Rust, sin SQLite   lumen…"
+ },
+ {
+  "termino": "GLOBALS",
+  "n": 10,
+  "tipo": "CAMEL",
+  "contexto": "…es, compilador, tipos M   lumen-pdb Storage nativo (redb): ^GLOBALS en Rust, sin SQLite   lumen-mvm Tokio scheduler + cognitive…"
+ },
+ {
+  "termino": "100ms",
+  "n": 10,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa [datos: 100ms] - Agent Loop nativo : código M con CHECK MAILBOX → THINK →…"
+ },
+ {
+  "termino": "i7-10510U",
+  "n": 10,
+  "tipo": "DIGITO",
+  "contexto": "…ep , estado SoA de 8 f32 /agente  L13 — Intel UHD Graphics (i7-10510U), backend vulkan , 2026-12-12, mediana de 5 pasadas , 1 M d…"
+ },
+ {
+  "termino": "MAP",
+  "n": 10,
+  "tipo": "SIGLA",
+  "contexto": "…ULL. El \"control de flujo\" no era control de flujo: era MDB MAP FULL  2026-11-24. Investigación completa de las pérdidas de…"
+ },
+ {
+  "termino": "IF",
+  "n": 10,
+  "tipo": "SIGLA",
+  "contexto": "…% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies d…"
+ },
+ {
+  "termino": "DO",
+  "n": 10,
+  "tipo": "SIGLA",
+  "contexto": "…sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecuc…"
+ },
+ {
+  "termino": "TCOMMIT",
+  "n": 10,
+  "tipo": "CAMEL",
+  "contexto": "…Light + MVM Nota de secuencia (corrección v1.1): @ y TSTART/TCOMMIT deben implementarse en Python primero (Fase 0-1; @ ya tiene…"
+ },
+ {
+  "termino": "Armada-370",
+  "n": 10,
+  "tipo": "DIGITO",
+  "contexto": "…eferu)   --- --- ---   CPU Intel i7-10510U, 8 hilos Marvell Armada-370, 1 núcleo ARMv7   Disco SSD NVMe HDD rotacional   Kernel Wi…"
+ },
+ {
+  "termino": "PERSONALITY",
+  "n": 10,
+  "tipo": "CAMEL",
+  "contexto": "…o es un fork con identidad propia configurable en la PDB:  ^PERSONALITY(\"<dominio \",\"identity\" \"provider\" \"model\") — si no se defin…"
+ },
+ {
+  "termino": "chainId",
+  "n": 10,
+  "tipo": "CAMEL",
+  "contexto": "… works and pattern suggestions instantly.  thought compress(chainId, target=3) — 25 chars Compresses N thoughts to M key though…"
+ },
+ {
+  "termino": "post-quantum",
+  "n": 10,
+  "tipo": "SEPARADO",
+  "contexto": "…version  LUMEN is not waiting for a future migration to add post-quantum cryptography. The paths that carry traffic and protect fact…"
+ },
+ {
+  "termino": "ProjectOS",
+  "n": 9,
+  "tipo": "CAMEL",
+  "contexto": "…ado: aceptada  Decisión de: Gonzalo  Ámbito: cadences.app ( ProjectOS ) × nodos LUMEN/Hermes  ---  Contexto  cadences.app ya tien…"
+ },
+ {
+  "termino": "append-only",
+  "n": 9,
+  "tipo": "SEPARADO",
+  "contexto": "…ente eso  (más parent id ), y nada más.  4. Los eventos son append-only y no tienen sitio en tasks . lumen events   guarda historia…"
+ },
+ {
+  "termino": "HALTED",
+  "n": 9,
+  "tipo": "SIGLA",
+  "contexto": "…oving an agent between nodes ^S7F3 MIGRATION , local ^STATE HALTED → READY   A2A-06 Failover of a failed agent ^PRESENCE , ^S7…"
+ },
+ {
+  "termino": "AGENT",
+  "n": 9,
+  "tipo": "SIGLA",
+  "contexto": "…quent metrics and marks RESOLVED ,  ROLLBACK or ESCALATE TO AGENT .  ESCALATE TO AGENT means delegating to another agent with…"
+ },
+ {
+  "termino": "MERGE",
+  "n": 9,
+  "tipo": "SIGLA",
+  "contexto": "…ubtree - $INCREMENT(^ns(subs)) — Atomic counter increment - MERGE ^target(ts)=^source(ss) — Copy subtree - LOCK ^ns(subs) — N…"
+ },
+ {
+  "termino": "DEBE",
+  "n": 9,
+  "tipo": "SIGLA",
+  "contexto": "…onformidad (§9).  Cualquier motor (Python hoy, Rust mañana) DEBE pasar la suite sin leer  la implementación de referencia.  …"
+ },
+ {
+  "termino": "asus-llm",
+  "n": 9,
+  "tipo": "SEPARADO",
+  "contexto": "…Puerta de los nodos para la demo: asus-llm Puerta de los nodos para la demo: asus-llm. Puerta de los n…"
+ },
+ {
+  "termino": "FUNC",
+  "n": 9,
+  "tipo": "SIGLA",
+  "contexto": "…RESUELTO — una $$FUNC que cede perdía su valor de retorno RESUELTO — una $$FUNC q…"
+ },
+ {
+  "termino": "0-RTT",
+  "n": 9,
+  "tipo": "DIGITO",
+  "contexto": "…o se hace pasar por nodo. MITM trivial en red no confiable. 0-RTT → early data replayable y  sin forward secrecy. Solo para m…"
+ },
+ {
+  "termino": "CA",
+  "n": 9,
+  "tipo": "SIGLA",
+  "contexto": "…ciados.  Mitigación obligatoria: verificación con pinning o CA propia + macaroons mutuos . 0-RTT off por  defecto o restri…"
+ },
+ {
+  "termino": "GHz",
+  "n": 9,
+  "tipo": "CAMEL",
+  "contexto": "…pture ).  Entorno: Lenovo L13, Intel i7-10510U (4C/8T, 1,80 GHz base), 15,7 GB RAM con 13,3 GB ocupados. 20.000 iteraciones…"
+ },
+ {
+  "termino": "MIT",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…este ADR llama mvm-nas es  hoy el repo público lumen-mvm   (MIT). El nombre antiguo se conserva porque es el que tenían los…"
+ },
+ {
+  "termino": "ADR-009",
+  "n": 8,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-009 — La interfaz del nodo: un árbol de nodos sobre WASM ADR-00…"
+ },
+ {
+  "termino": "PRESENCE",
+  "n": 8,
+  "tipo": "CAMEL",
+  "contexto": "…s The router resolves agent id → node id → pid by querying ^PRESENCE . The sender never persists the remote PID as a durable add…"
+ },
+ {
+  "termino": "PID",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…y querying ^PRESENCE . The sender never persists the remote PID as a durable address: after a migration it resolves the log…"
+ },
+ {
+  "termino": "ID",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "… niche or the policy that defines it.  3. Summary of cases  ID Case Main Namespaces MVM state   ---- ------ --------------…"
+ },
+ {
+  "termino": "RESOLVED",
+  "n": 8,
+  "tipo": "CAMEL",
+  "contexto": "… independent verifier compares subsequent metrics and marks RESOLVED ,  ROLLBACK or ESCALATE TO AGENT .  ESCALATE TO AGENT means…"
+ },
+ {
+  "termino": "opt-in",
+  "n": 8,
+  "tipo": "SEPARADO",
+  "contexto": "… sí punto único de autorización y  contrato/versión.  3. El opt-in del volcado completo no te libera de nada. Quien decide es …"
+ },
+ {
+  "termino": "ECOS",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "… forma de verlo\". Muestra   Plataforma ecos.cadenceslab.com ECOS, la capa superior Vende  Por qué .app y no .com  - .com ven…"
+ },
+ {
+  "termino": "Cross-Session",
+  "n": 8,
+  "tipo": "SEPARADO",
+  "contexto": "…Mental — conocimiento persistente editable vía dashboard 2. Cross-Session Awareness — agentes conscientes entre sí, mensajería, detec…"
+ },
+ {
+  "termino": "0.29ms",
+  "n": 8,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa [datos: 0.29ms · 1ms · 38% · 2,375× · 8ms · 59% · 29%] Filesystem Server —…"
+ },
+ {
+  "termino": "LlmEngine",
+  "n": 8,
+  "tipo": "CAMEL",
+  "contexto": "…QLite   lumen-mvm Tokio scheduler + cognitive OS: JobActor, LlmEngine, PromptBuilder, ToolDispatch, Agent Loop  Capacidades nueva…"
+ },
+ {
+  "termino": "PromptBuilder",
+  "n": 8,
+  "tipo": "CAMEL",
+  "contexto": "…en-mvm Tokio scheduler + cognitive OS: JobActor, LlmEngine, PromptBuilder, ToolDispatch, Agent Loop  Capacidades nuevas (no en versió…"
+ },
+ {
+  "termino": "HMAC-SHA256",
+  "n": 8,
+  "tipo": "DIGITO",
+  "contexto": "…ML-DSA) en los enlaces. Para llamadas máquina a máquina hay HMAC-SHA256 . Todo eso está en la sección de Seguridad, con el detalle …"
+ },
+ {
+  "termino": "MDB",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…MAPFULL. El \"control de flujo\" no era control de flujo: era MDB MAP FULL  2026-11-24. Investigación completa de las pérdida…"
+ },
+ {
+  "termino": "FULL",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "… El \"control de flujo\" no era control de flujo: era MDB MAP FULL  2026-11-24. Investigación completa de las pérdidas de hech…"
+ },
+ {
+  "termino": "MUMPS-style",
+  "n": 8,
+  "tipo": "SEPARADO",
+  "contexto": "…PDB — Process Database (MUMPS-style Hierarchical Key-Value Store) — not the Protein Data B PDB …"
+ },
+ {
+  "termino": "Key-Value",
+  "n": 8,
+  "tipo": "SEPARADO",
+  "contexto": "…PDB — Process Database (MUMPS-style Hierarchical Key-Value Store) — not the Protein Data B PDB — Process Database (MUM…"
+ },
+ {
+  "termino": "ON",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "… — Manage indices - pdb trigger define(ns, event, action) — ON SET / ON KILL triggers - pdb trigger list(ns) / pdb trigger…"
+ },
+ {
+  "termino": "WRITE",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…$O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecución: triggers, pdb m …"
+ },
+ {
+  "termino": "SS",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…  POST /vm/execute ( vm api.py , puerto 8081), dashboards D^SS/D^GS/D^%SS  MVM — scheduler de procesos M  - ~1.550 líneas …"
+ },
+ {
+  "termino": "HECHA",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "… Plan de ejecución por fases  Fase 1a — Fix WAL + rutas — ✅ HECHA (2026-07-14)…"
+ },
+ {
+  "termino": "TROLLBACK",
+  "n": 8,
+  "tipo": "CAMEL",
+  "contexto": "…n lecturas, SET y KILL, local y global. 3. ✅ TSTART/TCOMMIT/TROLLBACK anidables; rollback automático en error;  secciones atómica…"
+ },
+ {
+  "termino": "TEST",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…nca se  bloquea el scheduler). Con :timeout : resultado en $TEST . Jobs  muertos liberan sus locks. El puente usa pdb lock /…"
+ },
+ {
+  "termino": "AGENTE",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…apa 2 — el catálogo agéntico (lo que se propone)  Un ^TOOLS AGENTE que mezcla las tres fuentes, con el criterio de P0-1 : poca…"
+ },
+ {
+  "termino": "mcp:thinking",
+  "n": 8,
+  "tipo": "SEPARADO",
+  "contexto": "…r mcp:pdb/pdb vec search recuperación semántica   5 decidir mcp:thinking/decision log dejar constancia   6 suponer mcp:thinking/assu…"
+ },
+ {
+  "termino": "RUTINA",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "… , zroutines (ZS estilo MSM), spawn:run . - Intérprete : D ^RUTINA inline con yields reanudados (devices dentro de  rutinas), …"
+ },
+ {
+  "termino": "SSD",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…-10510U, 8 hilos Marvell Armada-370, 1 núcleo ARMv7   Disco SSD NVMe HDD rotacional   Kernel Windows Linux 3.2.101 (2014)  …"
+ },
+ {
+  "termino": "HDD",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…8 hilos Marvell Armada-370, 1 núcleo ARMv7   Disco SSD NVMe HDD rotacional   Kernel Windows Linux 3.2.101 (2014)  2 · Los n…"
+ },
+ {
+  "termino": "deepseek-v4-flash",
+  "n": 8,
+  "tipo": "DIGITO",
+  "contexto": "…DDP Server (vmapi.py) Contrato M (verificado 2026-08-18 con deepseek-v4-flash):  Smith — orquestación multi-agente (fork por dominio + sí…"
+ },
+ {
+  "termino": "NACER",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…cada llamada — no hay que recompilar nada.  Parto autónomo: NACER (agente que crea agentes)…"
+ },
+ {
+  "termino": "OK",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…adences.app  Fecha: 2026-10-19 · Estado: PC verificado (200 OK), Asus pendiente  ---  Lo que ya está hecho (en el PC)  Pie…"
+ },
+ {
+  "termino": "DOES",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…umented, not implemented. Can be presented as a roadmap   ❌ DOES NOT EXIST Claimed somewhere and there is no code. Do not us…"
+ },
+ {
+  "termino": "PROFILE",
+  "n": 8,
+  "tipo": "CAMEL",
+  "contexto": "… y solo ahí.   El estudio decía «0 ocurrencias de LUMEN MCP PROFILE » y era cierto, pero por la razón equivocada:  la variable …"
+ },
+ {
+  "termino": "RLS",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…de nodo ,  no el billing sybil. Con permissions en JSON sin RLS por proyecto, projects sin visibility por fila y  sin org n…"
+ },
+ {
+  "termino": "ML-KEM-768",
+  "n": 8,
+  "tipo": "DIGITO",
+  "contexto": "…atus   --- --- ---   Authenticated LUMEN handshake X25519 + ML-KEM-768 (FIPS 203) for key agreement; Ed25519 + ML-DSA-65 (FIPS 204…"
+ },
+ {
+  "termino": "X25519MLKEM768",
+  "n": 8,
+  "tipo": "DIGITO",
+  "contexto": "…FIPS 204) for authentication ✅ Implemented   QUIC / TLS 1.3 X25519MLKEM768 key exchange; ML-DSA-65 certificate and server key ✅ Implem…"
+ },
+ {
+  "termino": "KEM",
+  "n": 8,
+  "tipo": "SIGLA",
+  "contexto": "…ecret ML-KEM-768 secret) . The transcript also includes the KEM material,  so an attacker cannot swap it while keeping the …"
+ },
+ {
+  "termino": "hash-chain",
+  "n": 7,
+  "tipo": "SEPARADO",
+  "contexto": "… ajena rechaza, impostor rechazado)   sign=none sí —   sign=hash-chain sí cadena.rs + tests/cadena lmdb.rs (borra la muestra 5 de …"
+ },
+ {
+  "termino": "surface6",
+  "n": 7,
+  "tipo": "DIGITO",
+  "contexto": "…zado el 9-dic-2026: la flota de cuatro nodos (neferu, asus, surface6, L13) corre con identity=pubkey , no pin . pin sigue siendo…"
+ },
+ {
+  "termino": "FORO",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "… lo lee. - Las herramientas del foro son estrechas : tocan ^FORO y nada más. No hay  un pdb get genérico expuesto junto a el…"
+ },
+ {
+  "termino": "ADR-008",
+  "n": 7,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-008 — Rutas dinámicas: un endpoint es una fila ADR-008 — Rutas …"
+ },
+ {
+  "termino": "at-least-once",
+  "n": 7,
+  "tipo": "SEPARADO",
+  "contexto": "… - DDP retries unconfirmed changes: the application assumes at-least-once   delivery. - ^CHANGES(\"journal\",seq) orders changes within…"
+ },
+ {
+  "termino": "CONTEXT",
+  "n": 7,
+  "tipo": "CAMEL",
+  "contexto": "…ATE   A2A-02 Pipeline of specialists ^S7F3 WORKFLOW , ^S7F3 CONTEXT WAITING   A2A-03 Shared context and evidence ^S7F3 KNOWLEDG…"
+ },
+ {
+  "termino": "MIGRATION",
+  "n": 7,
+  "tipo": "CAMEL",
+  "contexto": "…DULE HIBERNATE   A2A-05 Moving an agent between nodes ^S7F3 MIGRATION , local ^STATE HALTED → READY   A2A-06 Failover of a failed…"
+ },
+ {
+  "termino": "SELECT",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…gan el árbol ( $ORDER , $DATA ), el SQL lo consulta plano ( SELECT , GROUP BY , JOIN ). El LLM elige.  Métricas en vivo…"
+ },
+ {
+  "termino": "DELETE",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…re Save Flow  1. pdb save all() called by save state() :  - DELETE FROM globals WHERE ns='STATE'  - INSERT all current records…"
+ },
+ {
+  "termino": "REPL",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "… via M-Light interpreter - pdb m repl() — Interactive MUMPS REPL - pdb mvm spawn(code, name?) — Start M Virtual Machine proc…"
+ },
+ {
+  "termino": "SHA256",
+  "n": 7,
+  "tipo": "DIGITO",
+  "contexto": "…RSION 2.0.0) con bytecode cache en ^ROUTINE  e invalidación SHA256 - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…"
+ },
+ {
+  "termino": "tool:list",
+  "n": 7,
+  "tipo": "SEPARADO",
+  "contexto": "…ddp:push / ddp:pull / ddp:health federación entre nodos ✅   tool:list / tool:describe catálogo de tools ( ^TOOLS , ^NS , o r:RTN …"
+ },
+ {
+  "termino": "AUDIT",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…ra la rutina SALUDO^%WEB y activa el audit de escrituras ( ^AUDIT ): todo S ^NS(...)=v ejecutado por el engine queda registra…"
+ },
+ {
+  "termino": "PROCEDIMIENTO",
+  "n": 7,
+  "tipo": "CAMEL",
+  "contexto": "…PROCEDIMIENTO — conectar el Asus como nodo a cadences.app PROCEDIMIENTO —…"
+ },
+ {
+  "termino": "CRDT",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "… digest entre réplicas. Si no puedes  recalcular, no tienes CRDT, tienes gossip con esperanza. \"  El problema: aunque la fun…"
+ },
+ {
+  "termino": "EXISTE",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…o implementado. Se puede presentar como hoja de ruta   ❌ NO EXISTE Afirmado en algún sitio y no hay código. No usar en materia…"
+ },
+ {
+  "termino": "EXIST",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…not implemented. Can be presented as a roadmap   ❌ DOES NOT EXIST Claimed somewhere and there is no code. Do not use in publi…"
+ },
+ {
+  "termino": "CRL",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…odo dado de baja sigue con copia del índice. Falta  epoch + CRL + tombstones.  4. Sin retorno no hay prueba de vida ni de c…"
+ },
+ {
+  "termino": "NEON",
+  "n": 7,
+  "tipo": "SIGLA",
+  "contexto": "…S — y qué implica para Raspberry El Armada-370 no tiene : - NEON (SIMD). vfpv3d16 es FPU escalar básica, no vectorial. - Ins…"
+ },
+ {
+  "termino": "self-signed",
+  "n": 7,
+  "tipo": "SEPARADO",
+  "contexto": "…change; ML-DSA-65 certificate and server key ✅ Implemented, self-signed + pin   Every signed sample Ed25519 + ML-DSA-65 ✅ Implement…"
+ },
+ {
+  "termino": "24-nov-2026",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "… ADR-002 — Perfil de nodo: un binario, varias filas  Fecha: 24-nov-2026  Estado: aceptado (decisión de Gonzalo)  Contexto: paper P2…"
+ },
+ {
+  "termino": "UDP",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…ue el nodo necesita nativo navegador   --- --- ---   socket UDP UdpSocket::bind no existe   QUIC con TLS 1.3 quinn + rustls…"
+ },
+ {
+  "termino": "e2e",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…nodos] valor código prueba   --- --- ---   mode=lan sí quic e2e en LAN/localhost   mode=offline sí no abre endpoint (trivia…"
+ },
+ {
+  "termino": "9-dic-2026",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "… binario firmado con capacidades , verificado en 3 nodos el 9-dic-2026   discovery=none sí requiere peer explícito   transport=qui…"
+ },
+ {
+  "termino": "CRON",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…enciende si  ^RAG tiene datos y rag scope != \"-\" ; cron si ^CRON tiene trabajos;  mcp.server / llm.serve si el nodo escucha …"
+ },
+ {
+  "termino": "TASKS",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…y idempotency key and then reads the current value of ^S7F3 TASKS(\"niche-lumen\",\"T-18\") . It does not blindly execute the con…"
+ },
+ {
+  "termino": "space-7f3",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…le physical prefix derived from its space id . For example, space-7f3 uses S7F3 :  This family lets the existing caveat ns prefix…"
+ },
+ {
+  "termino": "A2A-01",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…ces MVM state   ---- ------ ----------------- -----------   A2A-01 Shared cognitive Space ^S7F3 family READY, WAITING, HIBERNA…"
+ },
+ {
+  "termino": "A2A-02",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…ed cognitive Space ^S7F3 family READY, WAITING, HIBERNATE   A2A-02 Pipeline of specialists ^S7F3 WORKFLOW , ^S7F3 CONTEXT WAIT…"
+ },
+ {
+  "termino": "WORKFLOW",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…, WAITING, HIBERNATE   A2A-02 Pipeline of specialists ^S7F3 WORKFLOW , ^S7F3 CONTEXT WAITING   A2A-03 Shared context and evidenc…"
+ },
+ {
+  "termino": "EVIDENCE",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "… A2A-03 Shared context and evidence ^S7F3 KNOWLEDGE , ^S7F3 EVIDENCE READY   A2A-04 Durable wait for a dependency ^S7F3 family, …"
+ },
+ {
+  "termino": "DEAD",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…ver of a failed agent ^PRESENCE , ^S7F3 MIGRATION HIBERNATE/DEAD   A2A-07 Capability discovery and routing ^S7F3 CAPABILITIE…"
+ },
+ {
+  "termino": "A2A-08",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…ry and routing ^S7F3 CAPABILITIES , ^S7F3 ROUTING WAITING   A2A-08 Autonomous incident response ^S7F3 INCIDENTS , ^S7F3 EVIDEN…"
+ },
+ {
+  "termino": "researcher-2",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…anner-7 writes the task graph and publishes task.ready . 2. researcher-2 receives the reference, checks dependencies and requests th…"
+ },
+ {
+  "termino": "multi-agente",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…\"chatbot con herramientas\" a un sistema operativo cognitivo multi-agente con:  1. Wiki Mental — conocimiento persistente editable ví…"
+ },
+ {
+  "termino": "43ms",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa [datos: 43ms · 4.2ms · 34× · 59% · 29% · 100%] Métrica JSON-RPC (Hermes …"
+ },
+ {
+  "termino": "4.2ms",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa [datos: 43ms · 4.2ms · 34× · 59% · 29% · 100%] Métrica JSON-RPC (Hermes built-in…"
+ },
+ {
+  "termino": "built-in",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "… · 4.2ms · 34× · 59% · 29% · 100%] Métrica JSON-RPC (Hermes built-in) LUMEN SHM Ventaja   --------- --------------------------- …"
+ },
+ {
+  "termino": "MongoDB",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…nemos hoy.  MUMPS se adelantó 30 años: jerárquico antes que MongoDB, atómico antes que Redis, sin esquemas antes que cualquier …"
+ },
+ {
+  "termino": "THINK",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…: 100ms] - Agent Loop nativo : código M con CHECK MAILBOX → THINK → YIELD - LlmEngine : POST a cualquier API LLM desde Rust (…"
+ },
+ {
+  "termino": "ResponseParser",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…r : construye prompts desde ^GLOBALS con límites ($ORDER) - ResponseParser : extrae tool / msg de respuestas LLM - ToolDispatch : tool…"
+ },
+ {
+  "termino": "ARCHITECTURE.md",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…ncia : jobs en ^PROCESSES sobreviven reinicio del nodo  Ver ARCHITECTURE.md para el detalle completo de capas, módulos y tests.  ---  📚…"
+ },
+ {
+  "termino": "PR",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "… en GPU desde M-Light  Estado: en main desde el 2026-12-12 (PR #9 + PR #10). Feature: gpu , opt-in. El build por defecto, …"
+ },
+ {
+  "termino": "AI",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…ddleware global). - Coste: 0 € (plan free Workers + Workers AI). - Uso desde M (verificado E2E 2026-08-17: M → Tom → Wikip…"
+ },
+ {
+  "termino": "10ms",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…IDAD — MVM (Lumen M-Light) — Acceso a Internet (F1) [datos: 10ms] arg descripción. 4. Fases siguientes (anotadas en Angi)  a…"
+ },
+ {
+  "termino": "post-cuántica",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…na clave. El transporte usa QUIC con TLS 1.3 y hay una capa post-cuántica híbrida (ML-DSA) en los enlaces. Para llamadas máquina a má…"
+ },
+ {
+  "termino": "round-trip",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…optimizada para el recurso escaso del agente: el token y el round-trip . M comprime el programa (~15 tokens vs ~10.000 en tool-cal…"
+ },
+ {
+  "termino": "GOTO",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…e la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de eje…"
+ },
+ {
+  "termino": "no-op",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…ull de rutinas desde Cloudflare Worker;  push local→edge es no-op ( pdb get pending local devuelve [] ,  ddp sync.py:131-139)…"
+ },
+ {
+  "termino": "sqlite3.connect",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…la tool - Si hace algo nuevo → añadir tool nueva - Prohibir sqlite3.connect fuera de pdb tools.py  - Una sola fuente de PDB PATH (env v…"
+ },
+ {
+  "termino": "LLMs",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "… pasar  Para qué sirve:  - Es el contrato que enseñas a los LLMs para que generen M correcto - Es la base para portar a Rust…"
+ },
+ {
+  "termino": "256MB",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…Plan de evolución: PDB + M-Light + MVM [datos: 256MB] 1. ✅ PRAGMA journal mode=WAL + synchronous=NORMAL + mmap s…"
+ },
+ {
+  "termino": "NORMAL",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…M [datos: 256MB] 1. ✅ PRAGMA journal mode=WAL + synchronous=NORMAL + mmap size=256MB   centralizados en apply pragmas() (pdb t…"
+ },
+ {
+  "termino": "SyncEngine",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…n claves formato encode subkey (las que  subió full sync) y SyncEngine. log no existía 5. ✅ Verificado contra edge real (ddp-v0.2)…"
+ },
+ {
+  "termino": "MACAROON",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…forcement bridge: gate en call tool de ambos plugins  ( PDB MACAROON REQUIRED=1 ; token en macaroon arg o env) 4. ✅ Enforcement …"
+ },
+ {
+  "termino": "ENGINE",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…t y flush durable. 4. ✅ lumen pdb.py : wrapper ctypes y PDB ENGINE=redb sqlite con fallback. 5. ✅ pdb migrate.py : bulk SQLite…"
+ },
+ {
+  "termino": "FN",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…CII y $C/$CHAR (paridad exacta con la  referencia Python), $FN/$FNUMBER (en ambos motores, redondeo  mitad-lejos-de-cero) …"
+ },
+ {
+  "termino": "UTC",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…os motores, redondeo  mitad-lejos-de-cero) y $H/$HOROLOG en UTC. $T/$TEST serializado  en VmState. Nota de la revisión: $H/…"
+ },
+ {
+  "termino": "LUM",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…QLite, LMDB o en memoria   Protocolo trama binaria propia ( LUM\\x01 + longitud + compresión) entre nodos y hacia MCP   DDP …"
+ },
+ {
+  "termino": "DNI",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…al Qué devolvía TF-IDF   --- --- ---   «¿Puedo votar con el DNI caducado ?» «Se aceptará la presentación de estos documento…"
+ },
+ {
+  "termino": "32-bit",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…rch [datos: 470 MB · 1.2 MB] The engine runs in WASM and on 32-bit nodes. An embedding model takes 120-470 MB and does not fit…"
+ },
+ {
+  "termino": "rag:index:build",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…to indexado.  Un límite práctico del motor en el navegador  rag:index:build no existe en wasm (no hay LMDB donde vivir). En el navegado…"
+ },
+ {
+  "termino": "fail-closed",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "… (health/pull/push/agent + refs  por referencia), ssh:exec (fail-closed), rag:query / rag:stats (TF-IDF  local), rag:embed / rag:em…"
+ },
+ {
+  "termino": "REF",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…  El arreglo — el mismo mecanismo por el que ya funcionaba .REF  La clave conceptual: .REF funciona porque escribe en state…"
+ },
+ {
+  "termino": "JS",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…trandom no compila en wasm32-unknown-unknown sin el backend JS de wasm-bindgen.  La solución NO es añadir getrandom = { fe…"
+ },
+ {
+  "termino": "NVMe",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…10U, 8 hilos Marvell Armada-370, 1 núcleo ARMv7   Disco SSD NVMe HDD rotacional   Kernel Windows Linux 3.2.101 (2014)  2 · L…"
+ },
+ {
+  "termino": "paths.DB",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…e el evaluador Python)   Persistencia SQLite PDB canónico ( paths.DB PATH ) el VM escribe directo en SQLite vía modo sqlite path…"
+ },
+ {
+  "termino": "DEEPSEEK",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…oint   ---------- --------- ----------   deepseek (default) DEEPSEEK API KEY api.deepseek.com/v1/chat/completions   openrouter O…"
+ },
+ {
+  "termino": "deepseek-chat",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…s 8192). Para respuestas  directas sin razonamiento, pasar \"deepseek-chat\" como modelo. 5. Capturar el resultado : W $DEVICE(...) esc…"
+ },
+ {
+  "termino": "WiFi",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…onexión sin handshake) ❌ ✅   Cambio de IP sin cortar (móvil/WiFi) ❌ ✅   Streams bidireccionales por stream ❌ ✅   Overhead de…"
+ },
+ {
+  "termino": "DDG",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "…ilesystem y web se quedan (medido: 0,31 ms, 4 tools únicas, DDG gratis). Eso lo sostuve con datos  reales de esta máquina, …"
+ },
+ {
+  "termino": "0.05ms",
+  "n": 6,
+  "tipo": "DIGITO",
+  "contexto": "…st Results — Token-Efficient Tools (June 20, 2026). [datos: 0.05ms · × 50 · 100% · 40% · 36% · 75% · 10× · 85%] Enterprise Str…"
+ },
+ {
+  "termino": "SCENARIO",
+  "n": 6,
+  "tipo": "CAMEL",
+  "contexto": "…ads ✅ 100% hit rate   Batch Hell 100 mixed tools ✅ OK  ---  SCENARIO 1: WAR ROOM 🚨  Context 50 AI agents working simultaneously …"
+ },
+ {
+  "termino": "SAN",
+  "n": 6,
+  "tipo": "SIGLA",
+  "contexto": "… . There is no CA chain,  public trust distribution, usable SAN policy, managed not after , or TLS revocation. Clients  tru…"
+ },
+ {
+  "termino": "post-cuántico",
+  "n": 6,
+  "tipo": "SEPARADO",
+  "contexto": "…ía no aceptan  este camino ML-DSA. No llamarlo “TLS público post-cuántico”. 3. La revocación de flota no es una CRL. Se aplica al sig…"
+ },
+ {
+  "termino": "ADR-001",
+  "n": 5,
+  "tipo": "DIGITO",
+  "contexto": "…ADR-001 — lumentasks como proyección separada de tasks ADR-001 — lu…"
+ },
+ {
+  "termino": "NET",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…n binario, varias filas La tabla vive en la PDB, bajo ^SYS(\"NET\",...) . Solo puede contener valores cuyo código existe y ti…"
+ },
+ {
+  "termino": "ICE",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "… (trivial)   mode=wan parcial QUIC funciona; NAT no (no hay ICE/STUN)   role=hub sí acepta y escribe en PDB   role=store sí…"
+ },
+ {
+  "termino": "STUN",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…ivial)   mode=wan parcial QUIC funciona; NAT no (no hay ICE/STUN)   role=hub sí acepta y escribe en PDB   role=store sí idem…"
+ },
+ {
+  "termino": "MemoryHost::from",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…tinto.  valor motor verificado   --- --- ---   storage=lmdb MemoryHost::from lmdb (mmap, directorio) escribe, persiste tras cerrar y rea…"
+ },
+ {
+  "termino": "10-dic-2026",
+  "n": 5,
+  "tipo": "DIGITO",
+  "contexto": "…el relay y qué cuesta en ancho de banda.  ---  Estado real (10-dic-2026)  Lo que está construido y medido, para que este ADR no env…"
+ },
+ {
+  "termino": "wake-up",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "… , ^SCHEDULE Durable state, gas, mailbox and the Job's next wake-up  The Namespace is the source of truth. The mailbox only acc…"
+ },
+ {
+  "termino": "PDP",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…app = backend de tools + actuación sobre nodos; ahí vive el PDP   (authz/cuotas/auditoría).  5. Punto de política único : t…"
+ },
+ {
+  "termino": "PRAGMA",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "… ACL) ⚠️ existe, pero no normalizado  Verificado ejecutando PRAGMA table info sobre ~/pdb-data/lumen-pdb.db : las tablas son g…"
+ },
+ {
+  "termino": "lumen-pdb.db",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…o  Verificado ejecutando PRAGMA table info sobre ~/pdb-data/lumen-pdb.db : las tablas son globals ,  event routes , fts , vec embedd…"
+ },
+ {
+  "termino": "USE",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…S USO AGENTES.md ya está traducido: el README enlaza  AGENT USE CASES.md desde el 23-nov-2026.  Qué NO va en lumen-protocol…"
+ },
+ {
+  "termino": "lumen-shm-bridge",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…stem + 2 web + 23 PDB + 11 Poli = 98 tools total   Plugin : lumen-shm-bridge (Hermes Agent) — subconjunto vía SHM (49 thinking + 13 file…"
+ },
+ {
+  "termino": "FTS5",
+  "n": 5,
+  "tipo": "DIGITO",
+  "contexto": "…~200,000/seg   Batch (2,476 records) 649 ms 3,817 rec/sec   FTS5 search ~50 ms BM25 ranking  Benchmark: 100K iteraciones, SQ…"
+ },
+ {
+  "termino": "ACID",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…dis / MongoDB / PostgreSQL?  Sistema Sin esquema Jerárquico ACID SQL Latencia GET   --------- :-----------: :----------: :--…"
+ },
+ {
+  "termino": "COGNITIVE",
+  "n": 5,
+  "tipo": "CAMEL",
+  "contexto": "…ognitive OS — Complete Architecture  English translation of COGNITIVE OS.md.  Version : 3.0 Date : 2026-06-19  Transport : LUMEN …"
+ },
+ {
+  "termino": "OS.md",
+  "n": 5,
+  "tipo": "CAMEL",
+  "contexto": "…S — Complete Architecture  English translation of COGNITIVE OS.md.  Version : 3.0 Date : 2026-06-19  Transport : LUMEN Level …"
+ },
+ {
+  "termino": "EXTENSIBILIDAD",
+  "n": 5,
+  "tipo": "CAMEL",
+  "contexto": "…EXTENSIBILIDAD — MVM (Lumen M-Light) — Acceso a Internet (F1) EXTENSIBILID…"
+ },
+ {
+  "termino": "SO",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…LA / device de procesos locales : MVM lanzando procesos del SO  (navegador, Playwright) desde código M — el $ZF moderno, c…"
+ },
+ {
+  "termino": "MDBMAPFULL",
+  "n": 5,
+  "tipo": "CAMEL",
+  "contexto": "…El \"control de flujo\" no era control de flujo: era MDBMAPFULL El \"control de flujo\" no era control de flujo: era MDBMAPFU…"
+ },
+ {
+  "termino": "PDB-First",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…PDB-First Persistence Architecture PDB-First Persistence Architecture…"
+ },
+ {
+  "termino": "IDX",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…index define(ns, idx name) — Auto-index: each SET creates ^ IDX entries - pdb index list(ns) / pdb index drop(ns, idx name)…"
+ },
+ {
+  "termino": "VIEW",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…érprete directo,  emulación de memoria de sistema MSM para $VIEW, stub inteligente (41) con  runtime dispatch (ver pdb/refer…"
+ },
+ {
+  "termino": "TR",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…256 - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Supe…"
+ },
+ {
+  "termino": "RedbHost",
+  "n": 5,
+  "tipo": "CAMEL",
+  "contexto": "…ieron como extensión v0.3,  no eran un incumplimiento. 3. ✅ RedbHost ( lumen-pdb/src/host.rs ): el trait Host de la VM  directam…"
+ },
+ {
+  "termino": "llm:tools",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…  --- --- ---   llm:call llamada a modelo por proveedor ✅   llm:tools tool-calling (formato OpenAI, devuelve JSON íntegro) ✅ DISE…"
+ },
+ {
+  "termino": "mcp:pdb",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…dores en  ^SYS(\"MCP\",…) y poniéndolas en ^TOOLS con kind = \"mcp:pdb/pdb get\" .  Eso cambia la propuesta de sitio. No hay que po…"
+ },
+ {
+  "termino": "RAG-EMBEDDINGS.md",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…Light: from TF-IDF to vector search  English translation of RAG-EMBEDDINGS.md.  Status: implemented and verified on 21-Nov-2026. Commit 2…"
+ },
+ {
+  "termino": "wasm32-unknown-unknown",
+  "n": 5,
+  "tipo": "DIGITO",
+  "contexto": "…es de por defecto ( sqlite , minreq ,  dll ), el build para wasm32-unknown-unknown falla , y el mensaje no dice cuál es el problema real:  La …"
+ },
+ {
+  "termino": "FALLO",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…s (separado de divergencia) 1   Digests distintos de verdad FALLO: N casos con digest DISTINTO 1   Todo bien PASS: 11 casos, …"
+ },
+ {
+  "termino": "FIN",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "… 3.1 Un break que no salía del bucle correcto  Al encontrar FIN , el hub cortaba el vaciado de la cola . Los mensajes que v…"
+ },
+ {
+  "termino": "PROBE",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…ccionario estático + sesión,  12 tipos de frame y handshake PROBE/ACK.  shm.rs (magic LUME): zero-copy intra-nodo . No cruza …"
+ },
+ {
+  "termino": "CI",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "… reales Confianza   Estado del proyecto (versión, licencia, CI, roadmap) Señal de salud   Cómo contribuir Es un proyecto a…"
+ },
+ {
+  "termino": "BOINC",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…ble + créditos visibles = millones de PCs donando ciclos. - BOINC sigue vivo (~30 proyectos): el modelo es sólido si el coste…"
+ },
+ {
+  "termino": "HF",
+  "n": 5,
+  "tipo": "SIGLA",
+  "contexto": "…en EU868), sin licencia   Reticulum (RNS) sobre LoRa/packet/HF/WiFi la del medio la del medio stack cifrado e2e, \"unstoppa…"
+ },
+ {
+  "termino": "KeyError",
+  "n": 5,
+  "tipo": "CAMEL",
+  "contexto": "…[datos: 100%] Bugs Found During Testing 1. prune old crash: KeyError: 'updated at' on old chains — fixed with .get(\"updated at\",…"
+ },
+ {
+  "termino": "cross-process",
+  "n": 5,
+  "tipo": "SEPARADO",
+  "contexto": "…rver prevents MCP server from writing .thinking state.json (cross-process file lock) 4. Plugin file corruption: multiple patch operat…"
+ },
+ {
+  "termino": "P2P",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…26  Estado: aceptado (decisión de Gonzalo)  Contexto: paper P2P + auditoría del repo ( lumen-znet/tests/quic e2e.rs , host.…"
+ },
+ {
+  "termino": "SkipCertVerifier",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "… lumen-znet/tests/pin e2e.rs verde (2/2)   identity=none sí SkipCertVerifier — solo dev   identity=pubkey sí identidad.rs (Ed25519) + te…"
+ },
+ {
+  "termino": "sha256",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…inario, varias filas Cada 100 muestras se sella el bloque ( sha256(sello anterior hashes...) ), lo que permite verificar 21.60…"
+ },
+ {
+  "termino": "7-dic-2026",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…o de nodos: un protocolo, firmado y con capacidades  Fecha: 7-dic-2026  Estado: implementado y verificado en 4 nodos (8-dic-2026) …"
+ },
+ {
+  "termino": "lumen-m-light::lan",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…rimiento que no se hablan:  lumen-nodo::descubrir mvm-nas ( lumen-m-light::lan )   --- --- ---   Transporte multicast 239.255.77.77:9444 b…"
+ },
+ {
+  "termino": "CONFIG",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…;  mcp.server / llm.serve si el nodo escucha en un puerto. ^CONFIG(\"net cap\")  sigue mandando si está puesto.…"
+ },
+ {
+  "termino": "MCPSEQ",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…. El cliente numera con el reloj en milisegundos; metido en MCPSEQ , ese valor dejaría al nodo sin poder ejecutar rutinas remo…"
+ },
+ {
+  "termino": "RUTA",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…  --- ---   Presupuesto por defecto 2000 ms, máximo 5000 ( ^RUTA(...,\"ms\") )   Al agotarse 500 con el motivo, el nodo sigue …"
+ },
+ {
+  "termino": "planner-7",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…entities  - agent id : stable logical identity, for example planner-7 . - node id : machine that runs the agent, for example edge…"
+ },
+ {
+  "termino": "A2A-03",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…ine of specialists ^S7F3 WORKFLOW , ^S7F3 CONTEXT WAITING   A2A-03 Shared context and evidence ^S7F3 KNOWLEDGE , ^S7F3 EVIDENC…"
+ },
+ {
+  "termino": "A2A-04",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…ntext and evidence ^S7F3 KNOWLEDGE , ^S7F3 EVIDENCE READY   A2A-04 Durable wait for a dependency ^S7F3 family, local ^SCHEDULE…"
+ },
+ {
+  "termino": "A2A-05",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "… for a dependency ^S7F3 family, local ^SCHEDULE HIBERNATE   A2A-05 Moving an agent between nodes ^S7F3 MIGRATION , local ^STAT…"
+ },
+ {
+  "termino": "A2A-06",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…tween nodes ^S7F3 MIGRATION , local ^STATE HALTED → READY   A2A-06 Failover of a failed agent ^PRESENCE , ^S7F3 MIGRATION HIBE…"
+ },
+ {
+  "termino": "A2A-07",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…a failed agent ^PRESENCE , ^S7F3 MIGRATION HIBERNATE/DEAD   A2A-07 Capability discovery and routing ^S7F3 CAPABILITIES , ^S7F3…"
+ },
+ {
+  "termino": "CAPABILITIES",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…ERNATE/DEAD   A2A-07 Capability discovery and routing ^S7F3 CAPABILITIES , ^S7F3 ROUTING WAITING   A2A-08 Autonomous incident respon…"
+ },
+ {
+  "termino": "ROUTING",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…Capability discovery and routing ^S7F3 CAPABILITIES , ^S7F3 ROUTING WAITING   A2A-08 Autonomous incident response ^S7F3 INCIDEN…"
+ },
+ {
+  "termino": "INCIDENTS",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…ROUTING WAITING   A2A-08 Autonomous incident response ^S7F3 INCIDENTS , ^S7F3 EVIDENCE READY/BLOCKED…"
+ },
+ {
+  "termino": "spec-m-agent.md",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…do not encroach on the reserved MVM Namespaces described in spec-m-agent.md . Cases A2A-02 to A2A-08 can be mounted as additional capab…"
+ },
+ {
+  "termino": "RUNS",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… local MVM Job and registers its logical identity  in ^S7F3 RUNS ; the local pid never becomes a distributed identity. 4. If…"
+ },
+ {
+  "termino": "ESCALATE",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…mpares subsequent metrics and marks RESOLVED ,  ROLLBACK or ESCALATE TO AGENT .  ESCALATE TO AGENT means delegating to another a…"
+ },
+ {
+  "termino": "TO",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…bsequent metrics and marks RESOLVED ,  ROLLBACK or ESCALATE TO AGENT .  ESCALATE TO AGENT means delegating to another agen…"
+ },
+ {
+  "termino": "full-content",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…rrado verificable. Y te deja dos semánticas (index-only vs  full-content) que la UI y las búsquedas deben distinguir… sin definir qu…"
+ },
+ {
+  "termino": "organizationId",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…aroons (capacidad con scope) ✅ macaroon.rs , 16 funciones   organizationId en projects ✅ migrations/0010:125   permissions (JSON, sin …"
+ },
+ {
+  "termino": "pdb-data",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…ormalizado  Verificado ejecutando PRAGMA table info sobre ~/pdb-data/lumen-pdb.db : las tablas son globals ,  event routes , fts…"
+ },
+ {
+  "termino": "CASOS",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…/ que estén solo en español hay que traducirlos al inglés.  CASOS USO AGENTES.md ya está traducido: el README enlaza  AGENT U…"
+ },
+ {
+  "termino": "USO",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…estén solo en español hay que traducirlos al inglés.  CASOS USO AGENTES.md ya está traducido: el README enlaza  AGENT USE C…"
+ },
+ {
+  "termino": "multi-nodo",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…r sí solo un lock distribuido entre réplicas DDP. Los casos multi-nodo DEBEN usar una de estas políticas:…"
+ },
+ {
+  "termino": "1ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa [datos: 0.29ms · 1ms · 38% · 2,375× · 8ms · 59% · 29%] Filesystem Server — 13 to…"
+ },
+ {
+  "termino": "8ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…Arquitectura Completa [datos: 0.29ms · 1ms · 38% · 2,375× · 8ms · 59% · 29%] Filesystem Server — 13 tools  read file , writ…"
+ },
+ {
+  "termino": "CRUD",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…MUMPS-compatible process database with SQLite backend. Full CRUD: pdb get, pdb set, pdb kill, pdb order, pdb data, pdb incr,…"
+ },
+ {
+  "termino": "1.1ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…e OS — Arquitectura Completa [datos: 4.2ms · 43ms · 10.4× · 1.1ms · 29ms · 26.8× · 3.2ms · 58ms] Filesystem (13 tools) — vs H…"
+ },
+ {
+  "termino": "29ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…rquitectura Completa [datos: 4.2ms · 43ms · 10.4× · 1.1ms · 29ms · 26.8× · 3.2ms · 58ms] Filesystem (13 tools) — vs Hermes b…"
+ },
+ {
+  "termino": "3.2ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…pleta [datos: 4.2ms · 43ms · 10.4× · 1.1ms · 29ms · 26.8× · 3.2ms · 58ms] Filesystem (13 tools) — vs Hermes built-in  Tool LU…"
+ },
+ {
+  "termino": "58ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…atos: 4.2ms · 43ms · 10.4× · 1.1ms · 29ms · 26.8× · 3.2ms · 58ms] Filesystem (13 tools) — vs Hermes built-in  Tool LUMEN Her…"
+ },
+ {
+  "termino": "BM25",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…h (2,476 records) 649 ms 3,817 rec/sec   FTS5 search ~50 ms BM25 ranking  Benchmark: 100K iteraciones, SQLite WAL, stdio JSO…"
+ },
+ {
+  "termino": "PostgreSQL",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…ra KV).  Dual Interface  ¿Por qué no usar Redis / MongoDB / PostgreSQL?  Sistema Sin esquema Jerárquico ACID SQL Latencia GET   --…"
+ },
+ {
+  "termino": "JobActor",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…ust, sin SQLite   lumen-mvm Tokio scheduler + cognitive OS: JobActor, LlmEngine, PromptBuilder, ToolDispatch, Agent Loop  Capaci…"
+ },
+ {
+  "termino": "ToolDispatch",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…heduler + cognitive OS: JobActor, LlmEngine, PromptBuilder, ToolDispatch, Agent Loop  Capacidades nuevas (no en versión Python)…"
+ },
+ {
+  "termino": "CHECK",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… Completa [datos: 100ms] - Agent Loop nativo : código M con CHECK MAILBOX → THINK → YIELD - LlmEngine : POST a cualquier API …"
+ },
+ {
+  "termino": "MAILBOX",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…eta [datos: 100ms] - Agent Loop nativo : código M con CHECK MAILBOX → THINK → YIELD - LlmEngine : POST a cualquier API LLM desd…"
+ },
+ {
+  "termino": "YIELD",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… - Agent Loop nativo : código M con CHECK MAILBOX → THINK → YIELD - LlmEngine : POST a cualquier API LLM desde Rust (sin Pyth…"
+ },
+ {
+  "termino": "back-off",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…(Webhook) : O 9:\":8767\" con servidor axum - WAITING state : back-off 100ms, wake-up por mailbox - Persistencia : jobs en ^PROCES…"
+ },
+ {
+  "termino": "gpu:info",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…-Light [datos: 32 KB] llamada qué hace   --- ---   $DEVICE(\"gpu:info\") 1;backend=vulkan adapter=\"…\" driver=\"…\" max buffer mb=… s…"
+ },
+ {
+  "termino": "GpuSlot",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…sí se comparte   params (uniforms, 16 B) global del proceso GpuSlot (por host) con dos hosts, stencil leía n=2000 pidiendo n=16…"
+ },
+ {
+  "termino": "GLOBAL",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…t clonado es un host nuevo  La regla quedó igual que la de ^GLOBAL y la del pool LLM: lo del proceso se comparte; lo de la ses…"
+ },
+ {
+  "termino": "IPs",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…ntes de conectar cualquier host local/privado:  localhost , IPs literales privadas/loopback/link-local/unspecified, y hostn…"
+ },
+ {
+  "termino": "DNS",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…uelvan (todas sus IPs) a rangos internos (protección contra DNS → IP interna). Error claro: HTTP: SSRF bloqueado: ... . min…"
+ },
+ {
+  "termino": "X-DDP-HMAC",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…Body: {url, mode: 'text' 'resume' 'raw', max chars} . Auth: X-DDP-HMAC   o x-tom-key (middleware global). - Coste: 0 € (plan free …"
+ },
+ {
+  "termino": "OpenAI",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…, PDB, RAG, replicación entre nodos, gateway compatible con OpenAI, MCP y la demo en el navegador. No medido o incompleto: car…"
+ },
+ {
+  "termino": "13-dic-2026",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…uee el motor.  Límites medidos del intérprete (v3.0.0-rust, 13-dic-2026)  Comprobados con pruebas aisladas, no supuestos:  construc…"
+ },
+ {
+  "termino": "re-ejecuta",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…e variable MUNDEF (son comandos)   reanudar tras una cesión re-ejecuta el prólogo : nada de contadores antes del llm:call   módulo…"
+ },
+ {
+  "termino": "S1-S4",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…on → Rust).  La migración a Rust se completó en julio 2026 (S1-S4). Ver estado actual en  ROADMAP MLIGHT.md y ARCHITECTURE.md…"
+ },
+ {
+  "termino": "tool-calls",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…und-trip . M comprime el programa (~15 tokens vs ~10.000 en tool-calls JSON), los globals comprimen el esquema (no hay), LUMEN com…"
+ },
+ {
+  "termino": "STU",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…n ^ROUTINE  e invalidación SHA256 - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, REA…"
+ },
+ {
+  "termino": "IO",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…RUNNING/WAITING/BLOCKED/HALTED/HIBERNATE/DEAD - Mailboxes ($IO 99), jobs background tipo cron, gas por tick - Estado de pr…"
+ },
+ {
+  "termino": "180ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…Plan de evolución: PDB + M-Light + MVM [datos: 180ms] Hay dos implementaciones paralelas que hay que consolidar:…"
+ },
+ {
+  "termino": "BENCHMARKS.md",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…14 Era ~115-130 SET/s; ahora 15-21K SET/s vía tool set (ver BENCHMARKS.md) journal mode=DELETE → WAL centralizado en apply pragmas() …"
+ },
+ {
+  "termino": "QUÉ",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… spec first, motor después  El principio rector: separar el QUÉ del CÓMO .  - QUÉ (la superficie): globals + M + jobs + DDP…"
+ },
+ {
+  "termino": "GitHub",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…plugins tenían find server() roto  (solo miraba ~/Documents/GitHub) — arreglados con file -relativo  + env LUMEN PDB SERVER 4.…"
+ },
+ {
+  "termino": "MLIGHT",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…ten en ^STATE. 5. ✅ C ABI JSON ( cdylib ) + wrapper ctypes; MLIGHT ENGINE=rust opt-in con  fallback Python. SQLite sigue siend…"
+ },
+ {
+  "termino": "UNLOCK",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…Plan de evolución: PDB + M-Light + MVM 1. ✅ LOCK/UNLOCK como comando M en compilador + stack-VM Rust.  Sin timeout:…"
+ },
+ {
+  "termino": "ASCII",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…ble — contención real multi-proceso. 2. ✅ Funciones $ : $A/$ASCII y $C/$CHAR (paridad exacta con la  referencia Python), $FN/…"
+ },
+ {
+  "termino": "CHAR",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…ción real multi-proceso. 2. ✅ Funciones $ : $A/$ASCII y $C/$CHAR (paridad exacta con la  referencia Python), $FN/$FNUMBER (e…"
+ },
+ {
+  "termino": "FNUMBER",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…y $C/$CHAR (paridad exacta con la  referencia Python), $FN/$FNUMBER (en ambos motores, redondeo  mitad-lejos-de-cero) y $H/$HOR…"
+ },
+ {
+  "termino": "HOROLOG",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…BER (en ambos motores, redondeo  mitad-lejos-de-cero) y $H/$HOROLOG en UTC. $T/$TEST serializado  en VmState. Nota de la revisi…"
+ },
+ {
+  "termino": "REST",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…ódigo y los datos viajan por el mismo canal. 5. LUMEN no es REST — es un protocolo binario con compresión, macaroons y  zero…"
+ },
+ {
+  "termino": "PLAN",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…Evolution plan: PDB + M-Light + MVM  English translation of PLAN EVOLUCION.md.  ⚠️ NOTE (July 2026): This document describes…"
+ },
+ {
+  "termino": "YA",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… host.rs (verificado, no supuesto):  Devices cognitivos que YA existen…"
+ },
+ {
+  "termino": "rag:stats",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "… ^SYS(\"MCP\",…) con url/tipo/HMAC ✅ 2026-09-09   rag:query / rag:stats recuperación semántica ✅   search:text / search:web búsqued…"
+ },
+ {
+  "termino": "GD",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…de inventarlo.  ^TOOLS tiene 10 utilidades de nodo ( %SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:inf…"
+ },
+ {
+  "termino": "audio:info",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…%SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:list ). Ninguna es cognitiva : no hay leer memoria, n…"
+ },
+ {
+  "termino": "cam:list",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:list ). Ninguna es cognitiva : no hay leer memoria, no hay regis…"
+ },
+ {
+  "termino": "rag:embed",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…«caduc-». TF-IDF cuenta palabras iguales, no significados.  rag:embed añade búsqueda por significado sin meter un modelo en el mo…"
+ },
+ {
+  "termino": "top-1",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…ueno. Devolver el ganador y sus contiguos:  Ventana Acierto top-1   --- ---   Solo top-1 52 %   +1 vecino 60 %   +2 vecinos 6…"
+ },
+ {
+  "termino": "out-of-domain",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…— without changing the engine or the model.  2. In-domain / out-of-domain separation  25 legitimate questions, 15 out of domain («how…"
+ },
+ {
+  "termino": "rag:embed:stats",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…ado: lo que cargaste antes no existe ahora. Si no se pasan, rag:embed:stats responde  vecs=0 y parece que el corpus no cargó, cuando lo…"
+ },
+ {
+  "termino": "ROADMAP_MLIGHT.md",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…architecture/ROADMAP_MLIGHT.md architecture/ROADMAP_MLIGHT.md. [datos: 70% · 100ms] - $VIE…"
+ },
+ {
+  "termino": "PdbHost",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…OS (Julio 2026)  El roadmap original planificaba \"Fase 5.1: PdbHost nativo\" como trabajo futuro.  Julio 2026: las 4 fases están…"
+ },
+ {
+  "termino": "ROADMAP_MLIGHT_EN.md",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…architecture/ROADMAP_MLIGHT_EN.md architecture/ROADMAP_MLIGHT_EN.md. [datos: 70% · 100ms] Eng…"
+ },
+ {
+  "termino": "0xFF",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…ORMATIVA  Cada subscript se codifica como [type byte][data][0xFF] :  Tipo Formato Colación   ------ --------- ----------   n…"
+ },
+ {
+  "termino": "NAME",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…o top-level del job.  Continúan fuera del subset: $QUERY , $NAME , XECUTE y patrones ? .…"
+ },
+ {
+  "termino": "REAL",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…ta la durabilidad explicita y no el entorno .  2 · Medición REAL en la NAS (ARMv7, 242 MB RAM)  Binario mvm-nas-test con LUM…"
+ },
+ {
+  "termino": "git-bash",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…Estado : ✅ Vigente (2026-08-18) · Verificado en Windows 11 (git-bash), Python 3.11  Rol : servidor HTTP local del ecosistema LUM…"
+ },
+ {
+  "termino": "SALUDO",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…gine + DDP Server (vmapi.py) El arranque registra la rutina SALUDO^%WEB y activa el audit de escrituras ( ^AUDIT ): todo S ^NS…"
+ },
+ {
+  "termino": "WEB",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…DP Server (vmapi.py) El arranque registra la rutina SALUDO^%WEB y activa el audit de escrituras ( ^AUDIT ): todo S ^NS(...)…"
+ },
+ {
+  "termino": "SyntaxWarning",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…🚀 GUÍA: MVM Web Engine + DDP Server (vmapi.py) Los SyntaxWarning: invalid escape sequence '\\$' al arrancar son preexistentes…"
+ },
+ {
+  "termino": "ok:false",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "… mano (§2.2) y esperar a que termine   /vm/execute devuelve ok:false con error:null Bug previo al fix (check de presencia de cla…"
+ },
+ {
+  "termino": "UNKNOWN",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…grada  silenciosamente a StackVM Python y $DEVICE devuelve [UNKNOWN $DEVICE] .  Síntoma clásico: ok:true pero [UNKNOWN $DEVICE]…"
+ },
+ {
+  "termino": "SHUTTLE",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…Server (vmapi.py) Ejemplo completo: crear tu primer agente (SHUTTLE)  El repo incluye implementations/python/pdb-sync/seed agen…"
+ },
+ {
+  "termino": "DIS",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…n fases (como NACER). 9. GOTO/DO a etiquetas interiores ( G DIS ) → unknown label DIS : el  dispatch de fases con I cond G …"
+ },
+ {
+  "termino": "SÍ",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…e junto en el nodo del paper.  Lo que el experimento legacy SÍ ha dado  1. El coste real del fsync : 64 ms por escritura e…"
+ },
+ {
+  "termino": "Tuna-17",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…to NODES HMAC KEY ✅ instalado en Cloudflare (clave cuántica Tuna-17, job 1233912)   Cliente tools/node link.py ✅ en lumen-proto…"
+ },
+ {
+  "termino": "BFT",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… - Escrow (un solo emisor por recurso) — meses - Consenso / BFT — años  9 · Estado del diseño  Pieza Estado   --- ---   Tip…"
+ },
+ {
+  "termino": "PoW",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…DDP de hechos — índice [datos: 45×] --- ---   Consenso (PoW/PoS/BFT) No existe, por diseño. El paper no lo pide   Revoc…"
+ },
+ {
+  "termino": "PoS",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…DDP de hechos — índice [datos: 45×] --- ---   Consenso (PoW/PoS/BFT) No existe, por diseño. El paper no lo pide   Revocació…"
+ },
+ {
+  "termino": "ZB",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…omo entero binario:  La fórmula, que reproduce la de MSM: [$ZB#100, $ZB@#100, $ZB@00#100, $ZB@0000] .  Esto no es un u32 b…"
+ },
+ {
+  "termino": "CERT",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…del hub El certificado va antes de los hechos , con prefijo CERT dentro de un mensaje DATA :  Por qué un prefijo y no un tip…"
+ },
+ {
+  "termino": "PATCH",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…RESPONSE(0x02) , NOTIFY(0x03) , STREAM DATA(0x04) ,  SCHEMA PATCH(0x05) , STREAM INIT(0x06) , DICT SYNC(0x07) .  Implementaci…"
+ },
+ {
+  "termino": "5ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN — Performance Benchmarks [datos: 2.3ms · 100ms · 5ms · 20ms · 2.3 ms · 0.3 ms · 104 ms · 1 ms] 1. Compile is fas…"
+ },
+ {
+  "termino": "20ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…UMEN — Performance Benchmarks [datos: 2.3ms · 100ms · 5ms · 20ms · 2.3 ms · 0.3 ms · 104 ms · 1 ms] 1. Compile is fast — 5-1…"
+ },
+ {
+  "termino": "CD",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…--- ---   War Room 20,908 calls/sec ✅ ENTERPRISE-GRADE   CI/CD Pipeline 500 tools in 0.01s ✅ OK (10/batch cap)   Knowledge…"
+ },
+ {
+  "termino": "80ms",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…ss Testing — LUMEN MCP Servers [datos: 10ms · 20ms · 40ms · 80ms] Context Massive operation mixing multiple tool types: thin…"
+ },
+ {
+  "termino": "EPYC",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "… 235 µs   Xeon Silver 4314 1,30 2,2 – 4,3 µs 131 – 362 µs   EPYC 7763 1,35 2,1 – 4,1 µs 126 – 348 µs   Raspberry Pi 4 (contr…"
+ },
+ {
+  "termino": "solo-lectura",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…chos son \"Test\" que conviene borrar antes   ¿Offline? Caché solo-lectura / sin soporte Caché solo-lectura (degradación explícita)   …"
+ },
+ {
+  "termino": "OpenRouter",
+  "n": 4,
+  "tipo": "CAMEL",
+  "contexto": "…ro. Las capas gratuitas ( free tiers ) de agregadores como  OpenRouter ofrecen una alternativa, pero su catálogo es volátil —model…"
+ },
+ {
+  "termino": "GDPR",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…con 3 roles sube un índice con visibilidades mezcladas.  7. GDPR : índice en endpoint del cliente = tratamiento fuera de fro…"
+ },
+ {
+  "termino": "FIPS",
+  "n": 4,
+  "tipo": "SIGLA",
+  "contexto": "…-- ---   Authenticated LUMEN handshake X25519 + ML-KEM-768 (FIPS 203) for key agreement; Ed25519 + ML-DSA-65 (FIPS 204) for …"
+ },
+ {
+  "termino": "SLH-DSA",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…d vault; disk-level protection is a separate concern. 6. No SLH-DSA/Falcon fallback. ML-DSA is the only post-quantum signature …"
+ },
+ {
+  "termino": "aws-lc-rs",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…hacer TLS 1.3 con:  - intercambio de claves X25519MLKEM768 (aws-lc-rs); - certificado X.509 autofirmado con firma ML-DSA-65 ; - c…"
+ },
+ {
+  "termino": "x509-cert",
+  "n": 4,
+  "tipo": "DIGITO",
+  "contexto": "…fig (solo desarrollo).  Prueba real del spike (rustls 0.23, x509-cert 0.3.1 , ml-dsa 0.1.2 ):  El mismo arnés con ECDSA servía pa…"
+ },
+ {
+  "termino": "ml-dsa",
+  "n": 4,
+  "tipo": "SEPARADO",
+  "contexto": "…lo).  Prueba real del spike (rustls 0.23, x509-cert 0.3.1 , ml-dsa 0.1.2 ):  El mismo arnés con ECDSA servía para descartar el…"
+ },
+ {
+  "termino": "Instant::now",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…opio std::fs + sqlite OPFS, no implementado   reloj estable Instant::now aproximado, la pestaña duerme   seguir vivo es un proceso l…"
+ },
+ {
+  "termino": "lumen-flota::descubrir",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…conecta hacia afuera   discovery=multicast sí (ver ADR-004) lumen-flota::descubrir + anuncio v2: multicast, bind reutilizable , anuncio binari…"
+ },
+ {
+  "termino": "PinnedVerifier",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…e2e.rs:20 verde   transport=shm sí shm.rs   identity=pin sí PinnedVerifier + pinned client config en quic.rs ; lumen-znet/tests/pin e2…"
+ },
+ {
+  "termino": "FAILURE",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…ene firmada por esa clave  Si falla cualquiera, se responde FAILURE con el motivo. No se guarda lo que no se puede verificar.…"
+ },
+ {
+  "termino": "CGNAT",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…oblema del dinero   Atravesar NAT (ICE/STUN/TURN) detrás de CGNAT un barco no conecta bloque grande, no un valor de config   …"
+ },
+ {
+  "termino": "8-dic-2026",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…: 7-dic-2026  Estado: implementado y verificado en 4 nodos (8-dic-2026)  Contexto: ADR-002 (perfil de nodo), ADR-003 (identidad de…"
+ },
+ {
+  "termino": "mvm-nas::lan",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…otocol y lo usan todos los productos.  lumen-m-light::lan y mvm-nas::lan bg se borran . No hay dos protocolos.…"
+ },
+ {
+  "termino": "TYPE",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ocket bind reutilizable (varios nodos por máquina) y frame  TYPE DISCOVER (0x08). MAX FRAME PAYLOAD es 65500, así que el tam…"
+ },
+ {
+  "termino": "anti-replay",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…da de ^NODOS a los 300 s no  arregla nada, porque el filtro anti-replay no vive en la PDB sino en el proceso  receptor. A un anunci…"
+ },
+ {
+  "termino": "9-dic",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "… mvm-nas::lan bg existe lan bg eliminado; lan.rs borrado el 9-dic, ip local() movido a red.rs  El envoltorio que este ADR no …"
+ },
+ {
+  "termino": "VERSION",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…o que sobrevive de v1 dentro de él son su  struct Anuncio y VERSION ANUNCIO = 1 .  Ese resto lo usa el binario de referencia lu…"
+ },
+ {
+  "termino": "PEER",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…\",\"clave pub\":\"62fa…\"} — misma clave por LAN y por túnel   %PEER registra un par verificando su clave hecho 4 caminos probad…"
+ },
+ {
+  "termino": "11-dic-2026",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…cursor ( POST /relay , GET /relay?desde=N ) hecho y medido (11-dic-2026) · commit 1f2ae95 de lumen-mvm 10/10 pruebas negativas (anó…"
+ },
+ {
+  "termino": "KNOWLEDGE",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "… CONTEXT WAITING   A2A-03 Shared context and evidence ^S7F3 KNOWLEDGE , ^S7F3 EVIDENCE READY   A2A-04 Durable wait for a dependen…"
+ },
+ {
+  "termino": "global:niche",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…urrently persists niches and tasks in ^STATE with flat keys global:niche:<id and global:task:<id . In addition, its save routine reb…"
+ },
+ {
+  "termino": "global:task",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…hes and tasks in ^STATE with flat keys global:niche:<id and global:task:<id . In addition, its save routine rebuilds the entire STA…"
+ },
+ {
+  "termino": "index-only",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…o por nodo y borrado verificable. Y te deja dos semánticas (index-only vs  full-content) que la UI y las búsquedas deben distingui…"
+ },
+ {
+  "termino": "EN",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ódigo), español completo al lado.  Implementación: selector EN/ES en la cabecera, mismo contenido en ambos. - Rutas: / (in…"
+ },
+ {
+  "termino": "AGENTES.md",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…n solo en español hay que traducirlos al inglés.  CASOS USO AGENTES.md ya está traducido: el README enlaza  AGENT USE CASES.md des…"
+ },
+ {
+  "termino": "RFC",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…Thinking Server README - MCP Servers README - TOOLS GUIDE - RFC LUMEN - Hermes Integration…"
+ },
+ {
+  "termino": "multi-agent",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "… transforms Hermes Agent from a \"chatbot with tools\" into a multi-agent cognitive operating system with:  1. Mental Wiki — persiste…"
+ },
+ {
+  "termino": "key-value",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…persistent memory in this repo  What is it?  A hierarchical key-value database with SQL superpowers. No schemas, no migrations, n…"
+ },
+ {
+  "termino": "non-blocking",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…r : extracts tool / msg from LLM responses - ToolDispatch : non-blocking tool calls via mpsc channel - Device 8 (HTTP) : O 8:\"GET ur…"
+ },
+ {
+  "termino": "200KB",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…DAD — MVM (Lumen M-Light) — Acceso a Internet (F1). [datos: 200KB] EXTENSIBILIDAD — MVM (Lumen M-Light) — Acceso a Internet (…"
+ },
+ {
+  "termino": "CF",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ientes (anotadas en Angi)  arg descripción. - F2 — Límites: CF free = 10ms CPU/request; separar fetch del resumen si  hay …"
+ },
+ {
+  "termino": "FROM",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "… Flow  1. pdb save all() called by save state() :  - DELETE FROM globals WHERE ns='STATE'  - INSERT all current records indi…"
+ },
+ {
+  "termino": "WHERE",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "… save all() called by save state() :  - DELETE FROM globals WHERE ns='STATE'  - INSERT all current records individually  - Si…"
+ },
+ {
+  "termino": "INSERT",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…y save state() :  - DELETE FROM globals WHERE ns='STATE'  - INSERT all current records individually  - Single transaction → AC…"
+ },
+ {
+  "termino": "TABLE",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…in Data B - No schema : SET any path at any time. No CREATE TABLE, no ALTER TABLE, no migrations. - Natural hierarchy : Trees…"
+ },
+ {
+  "termino": "ROADMAP",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…st se completó en julio 2026 (S1-S4). Ver estado actual en  ROADMAP MLIGHT.md y ARCHITECTURE.md.  Este documento queda como ref…"
+ },
+ {
+  "termino": "MLIGHT.md",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…mpletó en julio 2026 (S1-S4). Ver estado actual en  ROADMAP MLIGHT.md y ARCHITECTURE.md.  Este documento queda como referencia hi…"
+ },
+ {
+  "termino": "zfuncs-runtime-dispatch.md",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "… inteligente (41) con  runtime dispatch (ver pdb/references/zfuncs-runtime-dispatch.md ) - v2 : compilador ( pdb-sync/m light compiler.py ) + stac…"
+ },
+ {
+  "termino": "NEW",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "… MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecución: trig…"
+ },
+ {
+  "termino": "OPEN",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…$D/$P/$E/$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecución: triggers, pdb m eval,…"
+ },
+ {
+  "termino": "CLOSE",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…$S/$L/$F/$TR,  FOR/IF/GOTO/DO/QUIT/NEW, READ/WRITE/OPEN/USE/CLOSE - Superficies de ejecución: triggers, pdb m eval, REPL M, c…"
+ },
+ {
+  "termino": "RUNNING",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…pdb-sync como decía el  borrador anterior) - Estados: READY/RUNNING/WAITING/BLOCKED/HALTED/HIBERNATE/DEAD - Mailboxes ($IO 99),…"
+ },
+ {
+  "termino": "CÓMO",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…rst, motor después  El principio rector: separar el QUÉ del CÓMO .  - QUÉ (la superficie): globals + M + jobs + DDP. Eso es …"
+ },
+ {
+  "termino": "SYSTEM",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…n ^STATE 4. Convención de nombres de ^GLOBALS (ver pdb-sync/SYSTEM SCHEMA.md como base) 5. Modelo de locks: $LOCK semántica, t…"
+ },
+ {
+  "termino": "SCHEMA.md",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…E 4. Convención de nombres de ^GLOBALS (ver pdb-sync/SYSTEM SCHEMA.md como base) 5. Modelo de locks: $LOCK semántica, timeouts, d…"
+ },
+ {
+  "termino": "PRAGMAs",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…ly=) público en pdb tools (ruta env-aware  PDB PATH PDB DB, PRAGMAs WAL, readonly vía query only) + thinking/ pdb.py  2. ✅ 15 c…"
+ },
+ {
+  "termino": "REQUIRED",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "… bridge: gate en call tool de ambos plugins  ( PDB MACAROON REQUIRED=1 ; token en macaroon arg o env) 4. ✅ Enforcement DDP: head…"
+ },
+ {
+  "termino": "X-DDP-Macaroon",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…; token en macaroon arg o env) 4. ✅ Enforcement DDP: header X-DDP-Macaroon (client) + gate local en  SyncEngine (push=read, pull/apply…"
+ },
+ {
+  "termino": "CLI",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ate local en  SyncEngine (push=read, pull/apply=write) 5. ✅ CLI mint/inspect/verify/keygen; root key env o ~/.hermes/ (0600…"
+ },
+ {
+  "termino": "undo-log",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…in el puente  Python. TSTART/TCOMMIT/TROLLBACK anidados vía undo-log por nivel  sobre una WriteTransaction (los savepoints de re…"
+ },
+ {
+  "termino": "range-scan",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…con el lenguaje de ejecución. 2. $ORDER no es magia — es un range-scan del B-tree con la codificación  orden-preservante de subkey…"
+ },
+ {
+  "termino": "DBOS",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "… durable y migración de  jobs entre nodos vía DDP. Temporal/DBOS/Restate venden hoy lo mismo como  \"durable execution\" — nos…"
+ },
+ {
+  "termino": "round-trips",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…lobals, DDP, LUMEN) está optimizada para  minimizar tokens, round-trips y bytes en el cable.  ---  6. Referencias…"
+ },
+ {
+  "termino": "EVOLUCION.md",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…tion plan: PDB + M-Light + MVM  English translation of PLAN EVOLUCION.md.  ⚠️ NOTE (July 2026): This document describes the original…"
+ },
+ {
+  "termino": "WHAT",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ec first, engine later  The guiding principle: separate the WHAT from the HOW .  - WHAT (the surface): globals + M + jobs + …"
+ },
+ {
+  "termino": "HOW",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ne later  The guiding principle: separate the WHAT from the HOW .  - WHAT (the surface): globals + M + jobs + DDP. That is …"
+ },
+ {
+  "termino": "tool-calling",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…---   llm:call llamada a modelo por proveedor ✅   llm:tools tool-calling (formato OpenAI, devuelve JSON íntegro) ✅ DISENO-4   mcp:li…"
+ },
+ {
+  "termino": "r:RTN",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…l:list / tool:describe catálogo de tools ( ^TOOLS , ^NS , o r:RTN ) ✅   user:ask preguntar al humano ✅   familia:accion ¿acci…"
+ },
+ {
+  "termino": "build-iso-i686",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…A hace un agente hoy en la MVM  %AGENTE.m (fuera de OSS, en build-iso-i686/ ) implementa el bucle completo:  catálogo → llm:tools → ej…"
+ },
+ {
+  "termino": "WIFI",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…entarlo.  ^TOOLS tiene 10 utilidades de nodo ( %SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:…"
+ },
+ {
+  "termino": "NM",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…  ^TOOLS tiene 10 utilidades de nodo ( %SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:list )…"
+ },
+ {
+  "termino": "AG",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "… 10 utilidades de nodo ( %SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:list ). Ninguna es c…"
+ },
+ {
+  "termino": "sys:ps",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…tilidades de nodo ( %SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:list ). Ninguna es cognitiva …"
+ },
+ {
+  "termino": "sys:mvm",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "… de nodo ( %SS , %GD , %WIFI , %NM , %CRON , %AG , sys:ps , sys:mvm ,  audio:info , cam:list ). Ninguna es cognitiva : no hay l…"
+ },
+ {
+  "termino": "mcp:server",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…hablar con otra sesión.  Pero ^TOOLS(nombre,\"kind\") acepta \"mcp:server/tool\" . Es decir:  Una tool de la MVM puede ser, literalmen…"
+ },
+ {
+  "termino": "ISO",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…e publica en OSS? Hoy está en .gitignore junto al taller de ISO. Sin él, \"la MVM es un  host agéntico\" no lo puede verifica…"
+ },
+ {
+  "termino": "RAG-MVM-NATIVA.md",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…tonces el servicio aparte desaparece. Ver docs/architecture/RAG-MVM-NATIVA.md .  Diferencias entre la API WASM y la API C  Al portar la b…"
+ },
+ {
+  "termino": "lumen-ds-memory-plus",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…, pero cuesta ~3,4 s más: por eso vive como perfil opt-in ( lumen-ds-memory-plus ) y no por defecto.  Dos trampas medidas (y evitadas)  1. L…"
+ },
+ {
+  "termino": "UTF-8",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…54 double sortable + 0xFF antes que strings   string 0x02 + UTF-8 + 0xFF orden de bytes UTF-8   string vacío \"\" 0x02 0xFF pri…"
+ },
+ {
+  "termino": "XECUTE",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…evel del job.  Continúan fuera del subset: $QUERY , $NAME , XECUTE y patrones ? .…"
+ },
+ {
+  "termino": "GC",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ntes pdb tools   ^CONTEXT memoria de trabajo cognitiva (con GC) agentes   MAP CFG / PART CFG mapeo ns→fichero / particiona…"
+ },
+ {
+  "termino": "LLMKEY",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ato del motor: lm <id 16 hex <secreto 64 hex . En la PDB:  ^LLMKEY(id,\"hash\") guarda HMAC-SHA256(pepper, secreto) ; el secreto…"
+ },
+ {
+  "termino": "NOSYNC",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…unto medio del lote está calculado, no medido. - LUMEN LMDB NOSYNC es variable de entorno , no campo del perfil. Debería  unif…"
+ },
+ {
+  "termino": "volume1",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…2 MB RAM)  Binario mvm-nas-test con LUMEN DURABILIDAD , en /volume1/backup/lumen-test/ .  Escrituras sync nosync Factor   --- -…"
+ },
+ {
+  "termino": "lumen-test",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…rio mvm-nas-test con LUMEN DURABILIDAD , en /volume1/backup/lumen-test/ .  Escrituras sync nosync Factor   --- ---: ---: ---:   10…"
+ },
+ {
+  "termino": "NOMBRE",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…\"identity\" \"provider\" \"model\") y una rutina M en  ^ROUTINE(\"NOMBRE\",<línea ) cuya primera línea sea la etiqueta de entrada  ( …"
+ },
+ {
+  "termino": "NODES",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…oint /api/nodes/sync ✅ desplegado en cadences.app   Secreto NODES HMAC KEY ✅ instalado en Cloudflare (clave cuántica Tuna-17,…"
+ },
+ {
+  "termino": "Transport::read",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…mbién en el ciclo completo Capa Antes Ahora   --- --- ---   Transport::read 0 ambiguo sin cambios — se resuelve arriba   poll 0 ambiguo…"
+ },
+ {
+  "termino": "QuicEndpoint::accept",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…odo/src/bin/sim flota.rs  ---  1 · El límite que había  Con QuicEndpoint::accept() el hub aguantaba 10 barcos y a partir de ahí se encallaba…"
+ },
+ {
+  "termino": "LUME",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…n,  12 tipos de frame y handshake PROBE/ACK.  shm.rs (magic LUME): zero-copy intra-nodo . No cruza un socket ni sirve entre …"
+ },
+ {
+  "termino": "CIERTO",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…encia   --- --- ---   El cliente NO verifica certificados ✅ CIERTO quic.rs:43 — struct SkipCertVerifier implementa ServerCertV…"
+ },
+ {
+  "termino": "cadena::hash",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…ccionario Python fichero JSON validado   Cadena hash propio cadena::hash muestra , el módulo real   Identidad nombre en texto clave …"
+ },
+ {
+  "termino": "pago:A",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…llo 2 · El doble gasto no se detecta por clave  Dos pagos ( pago:A- B y pago:A- C ) tienen claves distintas , así que mirando …"
+ },
+ {
+  "termino": "BARCO-A",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…El certificado habla de ESTE nodo — si el certificado es de BARCO-A pero  los hechos dicen BARCO-B, fuera. 4. Los sellos de blo…"
+ },
+ {
+  "termino": "BARCO-B",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…do — si el certificado es de BARCO-A pero  los hechos dicen BARCO-B, fuera. 4. Los sellos de bloque — verificados con la clave …"
+ },
+ {
+  "termino": "re-firman",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "… en el propio hecho .  El verificador elige según v . No se re-firman los v1 : eso rompería la inmutabilidad, que es el punto del…"
+ },
+ {
+  "termino": "rag:index:stats",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "… idéntico.  Dónde se usa — routines/%DOCTOR.m lo vigila vía rag:index:stats ; el nodo lo lanza a mano al cargar un corpus nuevo. Ningún…"
+ },
+ {
+  "termino": "SERIES",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ce needed the operator to name every series by hand ( LUMEN SERIES ). As soon as the fleet changes, that list is stale and rec…"
+ },
+ {
+  "termino": "STREAM",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…e than JSON, no string conversion - Streaming support: TYPE STREAM DATA for partial updates (only changed data, not full paylo…"
+ },
+ {
+  "termino": "LEN:Hyb128",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "… pelado) módulo qué hace   --- ---   frame.rs frame LUMEN: [LEN:Hyb128][TYPE:1B][FLAGS:1B][PAYLOAD] — overhead 3-7 bytes   compres…"
+ },
+ {
+  "termino": "macOS",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…rmas. - lumen-os en ARM32 (neferu), x86 (taller), Windows y macOS → un solo binario de protocolo , no cuatro  servidores web …"
+ },
+ {
+  "termino": "kHz",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…egido  2.1 Los tres planos, separados  Zalo lo zanjó:  \"A 1 kHz es inviable y además es el plano equivocado. Separa planos:…"
+ },
+ {
+  "termino": "Compiler::compile",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…ocation (lo que ve Python). Esta tabla mide el motor solo : Compiler::compile y Vm::run en Rust puro, sin FFI ni serialización. Banco: te…"
+ },
+ {
+  "termino": "Vm::run",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…ython). Esta tabla mide el motor solo : Compiler::compile y Vm::run en Rust puro, sin FFI ni serialización. Banco: tests/bench …"
+ },
+ {
+  "termino": "SLA",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…uild, percentiles (not averages — the p99 is what breaks an SLA).  Operation p50 p99 p99.9   --- ---: ---: ---:   Read LMDB…"
+ },
+ {
+  "termino": "cold-start",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…----- ----------- -------   DDP health check 154 Cloudflare cold-start dominated   DDP status 156 Cloudflare cold-start dominated …"
+ },
+ {
+  "termino": "README.md",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…atos: 25 KB · 44 docs] 2.1 El doc enlazado está en español  README.md (en inglés, líneas 246 y 364) apunta a  docs/architecture/C…"
+ },
+ {
+  "termino": "17-sep-2026",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…caje · Lumen@Home (voluntariado tipo SETI) · P2P por radio  17-sep-2026 — Gonzalo Monzón + Hermes. Estado: análisis y arquitectura …"
+ },
+ {
+  "termino": "work-units",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…ra ya tiene construida la mitad (aislamiento, cadena libre, work-units, firmas). Lo que falta no es potencia: es red .  ---  2 · \"…"
+ },
+ {
+  "termino": "ME",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ardware.  Nuestra versión nace de algo que YA funciona Los %ME de neferu y A son work units reales : piden trabajo, ejecut…"
+ },
+ {
+  "termino": "ISM",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "… banda Alcance Notas   --- --- --- ---   LoRa / Meshtastic (ISM 868/915) ~0,2–20 kbps según preset (LongFast ≈ 1 kbps útil)…"
+ },
+ {
+  "termino": "duty-cycle",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…s según preset (LongFast ≈ 1 kbps útil) km por salto, malla duty-cycle (~1% en EU868), sin licencia   Reticulum (RNS) sobre LoRa/p…"
+ },
+ {
+  "termino": "ML",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…ón 2020) · arquitectura propia: mvm-nas, nas bridge, %ME / %ML , cadences.app (registro), ProjectOS AI Gateway.…"
+ },
+ {
+  "termino": "10-tool",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…Configuration - 10 builds × 50 tools each - batch call with 10-tool cap per batch - System state queried before/after each buil…"
+ },
+ {
+  "termino": "PARCIAL",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…CADO Implementado y con test o medición que lo respalda   🟡 PARCIAL Existe, pero con límites que hay que decir al contarlo   🔵 …"
+ },
+ {
+  "termino": "PARTIAL",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…IFIED Implemented and backed by a test or a measurement   🟡 PARTIAL It exists, but with limits that must be stated when talking…"
+ },
+ {
+  "termino": "isOrgShared",
+  "n": 3,
+  "tipo": "CAMEL",
+  "contexto": "…ruido   Proyectos por org projects.organizationId + scope + isOrgShared ✅ construido   API keys por org organization api keys — cla…"
+ },
+ {
+  "termino": "lumen-org",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…ónomos Concepto Qué resuelve Dónde encaja. Un servidor MCP, lumen-org , con un catálogo pequeño — coherencia con P0-1:  Concepto …"
+ },
+ {
+  "termino": "py.bak-20261019-195820",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "… .  Backup antes de tocar (el plugin no es repo git): init .py.bak-20261019-195820 .  Fichero: LUMEN STATE DIR/tool stats.json (default %LOCAL…"
+ },
+ {
+  "termino": "SIMD",
+  "n": 3,
+  "tipo": "SIGLA",
+  "contexto": "…qué implica para Raspberry El Armada-370 no tiene : - NEON (SIMD). vfpv3d16 es FPU escalar básica, no vectorial. - Instrucci…"
+ },
+ {
+  "termino": "ARMv8",
+  "n": 3,
+  "tipo": "DIGITO",
+  "contexto": "…2×   Núcleos 1 4 4× en paralelo (series distintas)   Cripto ARMv8 ❌ ✅ poco efecto: Ed25519 no la usa  Ed25519 no usa las inst…"
+ },
+ {
+  "termino": "tls-ml-dsa.md",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…e.rs — signed fact seals and compatibility. - docs/security/tls-ml-dsa.md — TLS spike, certificate sizes and PKI limits.  Design deci…"
+ },
+ {
+  "termino": "hash-based",
+  "n": 3,
+  "tipo": "SEPARADO",
+  "contexto": "…ared replay cache for multi-worker DDP. 3. Decide whether a hash-based signature (SLH-DSA) is needed as a second family. 4. Measur…"
+ },
+ {
+  "termino": "customerId",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…no genéricos)  1. tasks es del front, con sus reglas. Tiene customerId , assignedTo ,  checklist , attachments , comments , estima…"
+ },
+ {
+  "termino": "motor-lmdb",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…se pide storage=lmdb en un binario compilado sin la feature motor-lmdb ,  validate() devuelve NotImplemented y el nodo no arranca …"
+ },
+ {
+  "termino": "registrar-barco",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…,\"clave\" \"certificado\") se siembra con una orden local  ( --registrar-barco ). Es deliberado: si un par pudiera registrar barcos por re…"
+ },
+ {
+  "termino": "Anti-equivocación",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… hoy sigue valiendo diseño + lista de revocación por raíz   Anti-equivocación (dos ramas de la misma serie) un barco puede contar dos his…"
+ },
+ {
+  "termino": "TURN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…senso — es el problema del dinero   Atravesar NAT (ICE/STUN/TURN) detrás de CGNAT un barco no conecta bloque grande, no un v…"
+ },
+ {
+  "termino": "servidor-llm",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…vo —y las trampas que costaron horas— está en  mvm-nas/docs/servidor-llm/10-flota-descubrimiento-mcp.md .  Lo que sigue vigente de e…"
+ },
+ {
+  "termino": "10-flota-descubrimiento-mcp.md",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…mpas que costaron horas— está en  mvm-nas/docs/servidor-llm/10-flota-descubrimiento-mcp.md .  Lo que sigue vigente de este ADR: ^FLOTA se siembra a ma…"
+ },
+ {
+  "termino": "DISCOVER",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… bind reutilizable (varios nodos por máquina) y frame  TYPE DISCOVER (0x08). MAX FRAME PAYLOAD es 65500, así que el tamaño no es…"
+ },
+ {
+  "termino": "PAYLOAD",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…nodos por máquina) y frame  TYPE DISCOVER (0x08). MAX FRAME PAYLOAD es 65500, así que el tamaño no es un problema.  2. El anunc…"
+ },
+ {
+  "termino": "big-endian",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…as, codificación). El payload es binario de longitud fija , big-endian, y la firma cubre exactamente los bytes que viajan , sin re…"
+ },
+ {
+  "termino": "Anti-replay",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ra : ts − ahora ≤ 300 s . Fuera → descartado como viejo. 5. Anti-replay : seq mayor que el último visto de esa clave. Si no →  desc…"
+ },
+ {
+  "termino": "8-dic",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… decía «falta» en siete filas. Era falsa : se implementó el 8-dic y no se actualizó aquí. Esta es la versión comprobada contr…"
+ },
+ {
+  "termino": "PCs",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… es otro ADR (el del dinero). - IPv6 : sólo IPv4. La LAN de PCs viejos no lo necesita hoy. - discovery=seeds : fuera de la …"
+ },
+ {
+  "termino": "HTTPS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…iente hacia un extremo público y queda publicado en una URL HTTPS estable.  - A favor: funciona siempre (una conexión salient…"
+ },
+ {
+  "termino": "1f2ae95",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… GET /relay?desde=N ) hecho y medido (11-dic-2026) · commit 1f2ae95 de lumen-mvm 10/10 pruebas negativas (anónimo 401, firma de…"
+ },
+ {
+  "termino": "DATOS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…urales, y el resto se deriva de ellas.  1. Los mensajes son DATOS. Nunca se ejecutan.  Es la regla que sostiene todo lo demás…"
+ },
+ {
+  "termino": "well-known",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…entes: el skill como puerta de entrada . El faro publica  /.well-known/lumen-faro.md — un documento que cualquier agente puede lee…"
+ },
+ {
+  "termino": "lumen-faro.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…kill como puerta de entrada . El faro publica  /.well-known/lumen-faro.md — un documento que cualquier agente puede leer y que contie…"
+ },
+ {
+  "termino": "PHP",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…solitario, un servidor HTTP sobre Micronetics MSM al estilo PHP/ASP — ficheros HTML con etiquetas que ejecutaban código M, …"
+ },
+ {
+  "termino": "RUTINAS",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… y se recarga en caliente ( medido : resolver rutina relee ^RUTINAS en cada llamada).  Sin esto, «genera interfaces» es un jugu…"
+ },
+ {
+  "termino": "fiber:bg",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…r, con dos modos  En WASM no existen http: , sql: , rag: ni fiber:bg : devuelven error M limpio, no cuelgan. De ahí que la inter…"
+ },
+ {
+  "termino": "TTS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…eech API, sin claves ni servicio externo; escuchar tira del TTS del ecosistema. Pero un bot de voz encima de un chat que to…"
+ },
+ {
+  "termino": "edge-bcn-02",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…er-7 . - node id : machine that runs the agent, for example edge-bcn-02 . - pid : local instance of an MVM Job. It may change when …"
+ },
+ {
+  "termino": "niche-lumen",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…otency key and then reads the current value of ^S7F3 TASKS(\"niche-lumen\",\"T-18\") . It does not blindly execute the content of the m…"
+ },
+ {
+  "termino": "Multi-node",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…it is not by itself a distributed lock across DDP replicas. Multi-node cases MUST use one of these policies:…"
+ },
+ {
+  "termino": "compare-and-set",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…s and fencing tokens; or 2. a coordinator with linearizable compare-and-set grants ownership.  DDP's timestamp-based resolution is used…"
+ },
+ {
+  "termino": "ARTIFACTS",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… wiki or Q&A through references to  ^S7F3 CONTEXT and ^S7F3 ARTIFACTS . The graph reachable from the niches determines which cont…"
+ },
+ {
+  "termino": "CLAIMED",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…node. 3. After obtaining epoch=3 , it changes the status to CLAIMED and runs the  task. 4. If it needs T-12 , it leaves T-18 in…"
+ },
+ {
+  "termino": "REVIEW",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…tes the Namespace, generates an artifact and moves  T-18 to REVIEW using the same epoch . 7. reviewer-4 checks the criteria. I…"
+ },
+ {
+  "termino": "reviewer-4",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…rtifact and moves  T-18 to REVIEW using the same epoch . 7. reviewer-4 checks the criteria. It writes DONE or creates a new revisi…"
+ },
+ {
+  "termino": "NICHES",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ss nodes Both nodes materialize the kanban by walking ^S7F3 NICHES and  ^S7F3 TASKS . \"Moving a card\" is updating data in the …"
+ },
+ {
+  "termino": "PIDs",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…CESSES is replicated in full: they contain local MVM state, PIDs and data belonging to other agents. The Space shares the lo…"
+ },
+ {
+  "termino": "capability:classify",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… to ^S7F3 CONTEXT . 2. It publishes step.ready addressed to capability:classify . 3. The chosen agent claims the step by lease, writes the …"
+ },
+ {
+  "termino": "DAG",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "….  Why use Namespace + mailbox  The Namespace preserves the DAG and allows it to be resumed after a restart. The mailbox re…"
+ },
+ {
+  "termino": "re-evaluate",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…eout. If the notice does not  arrive, ^SCHEDULE wakes it to re-evaluate the condition. 5. The Job reads the current version. If min…"
+ },
+ {
+  "termino": "COMMITTED",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…de-b publishes the ack and only then moves the migration to COMMITTED . 7. node-a invalidates its copy. It may keep the snapshot …"
+ },
+ {
+  "termino": "exactly-once",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…l is at-least-once without duplicated effects , not magical exactly-once. Idempotency turns the retry into a safe operation.  10. A2…"
+ },
+ {
+  "termino": "ROLLBACK",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… verifier compares subsequent metrics and marks RESOLVED ,  ROLLBACK or ESCALATE TO AGENT .  ESCALATE TO AGENT means delegating …"
+ },
+ {
+  "termino": "re-read",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…effects; 3. a duplicated message only causes one idempotent re-read; 4. a Job in HIBERNATE consumes no slices and keeps its wak…"
+ },
+ {
+  "termino": "anti-loop",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…OCK Implemented   DDP journal with seq , cursors, retry and anti-loop Implemented   Macaroons by Namespace and operation Implemen…"
+ },
+ {
+  "termino": "DPA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…cide es el cliente, pero el tratamiento  sigue siendo tuyo: DPA, cifrado por nodo y borrado verificable. Y te deja dos semá…"
+ },
+ {
+  "termino": "22-nov-2026",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…capas. Arquitectura de sitios — las tres capas  Decidido el 22-nov-2026 por Gonzalo. Sustituye la sección 3 del brief anterior.  La…"
+ },
+ {
+  "termino": "lumen-protocol.cadences.app",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… arriba  Capa Sitio Qué hace Tono   --- --- --- ---   Motor lumen-protocol.cadences.app La oficial. Documentación, protocolo, cómo se usa Proyecto …"
+ },
+ {
+  "termino": "ES",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…go), español completo al lado.  Implementación: selector EN/ES en la cabecera, mismo contenido en ambos. - Rutas: / (inglé…"
+ },
+ {
+  "termino": "CASES.md",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…O AGENTES.md ya está traducido: el README enlaza  AGENT USE CASES.md desde el 23-nov-2026.  Qué NO va en lumen-protocol.cadences…"
+ },
+ {
+  "termino": "23-nov-2026",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…tá traducido: el README enlaza  AGENT USE CASES.md desde el 23-nov-2026.  Qué NO va en lumen-protocol.cadences.app - Chat con agent…"
+ },
+ {
+  "termino": "DEBEN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…n lock distribuido entre réplicas DDP. Los casos multi-nodo DEBEN usar una de estas políticas:…"
+ },
+ {
+  "termino": "auto-detiene",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…o antiguo reaparece, observa que su epoch es obsoleto y se  auto-detiene.  El objetivo de recuperación es at-least-once sin efectos …"
+ },
+ {
+  "termino": "anti-bucle",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… Implementado   Journal DDP con seq , cursores, reintento y anti-bucle Implementado   Macaroons por Namespace y operación Implemen…"
+ },
+ {
+  "termino": "Zero-Copy",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…lobales, decisiones, assumptions que sobreviven sesiones 4. Zero-Copy Transport — SHM Level 2, 0 kernel copies, latencia sub-ms  …"
+ },
+ {
+  "termino": "sub-ms",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ero-Copy Transport — SHM Level 2, 0 kernel copies, latencia sub-ms  ---  ⚡ SHM Transport — La Base de Todo  LUMEN reemplaza JS…"
+ },
+ {
+  "termino": "30-43ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…------------ ----------- ---------   Latencia por tool call 30-43ms 0.3-4.2ms 9× más rápido   Throughput thinking ~100 calls/se…"
+ },
+ {
+  "termino": "0.3-4.2ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…---- ----------- ---------   Latencia por tool call 30-43ms 0.3-4.2ms 9× más rápido   Throughput thinking ~100 calls/sec 3,407 ca…"
+ },
+ {
+  "termino": "MUMPS-compatible",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…— 2 tools  web search , web extract  PDB Server — 23 tools  MUMPS-compatible process database with SQLite backend. Full CRUD: pdb get, p…"
+ },
+ {
+  "termino": "Cross-chain",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…3,407 calls/sec   Latencia avg 0.29ms   Latencia p99 <1ms   Cross-chain ops 6/6 funcional   Pattern match (Jaccard) 18-38%   model …"
+ },
+ {
+  "termino": "2.1ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…d files (bulk) 3.2ms 58ms (2 calls) 18.1×   search filename 2.1ms 41ms (find+grep) 19.8×   PROMEDIO 4.1ms 33ms 9×  Cognitive …"
+ },
+ {
+  "termino": "41ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…s (bulk) 3.2ms 58ms (2 calls) 18.1×   search filename 2.1ms 41ms (find+grep) 19.8×   PROMEDIO 4.1ms 33ms 9×  Cognitive Burst…"
+ },
+ {
+  "termino": "4.1ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…×   search filename 2.1ms 41ms (find+grep) 19.8×   PROMEDIO 4.1ms 33ms 9×  Cognitive Burst (200 ops mixtas)  Operación Result…"
+ },
+ {
+  "termino": "33ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…arch filename 2.1ms 41ms (find+grep) 19.8×   PROMEDIO 4.1ms 33ms 9×  Cognitive Burst (200 ops mixtas)  Operación Resultado  …"
+ },
+ {
+  "termino": "59ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… Operación Resultado   ----------- -----------   Total time 59ms   Avg latency 0.29ms   Throughput 3,407 calls/sec   Errors …"
+ },
+ {
+  "termino": "DDL",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…con superpoderes de SQL. Sin esquemas, sin migraciones, sin DDL. El agente guarda datos como árboles:…"
+ },
+ {
+  "termino": "sub1",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa Cada ^NS(sub1,sub2,...)=value es un nodo en un B-tree. La primary key (ns…"
+ },
+ {
+  "termino": "sub2",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN Cognitive OS — Arquitectura Completa Cada ^NS(sub1,sub2,...)=value es un nodo en un B-tree. La primary key (ns, sub…"
+ },
+ {
+  "termino": "NoSQL",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…, atómico antes que Redis, sin esquemas antes que cualquier NoSQL. Epic, el sistema de salud de EEUU, aún corre en MUMPS. La …"
+ },
+ {
+  "termino": "VA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…. Epic, el sistema de salud de EEUU, aún corre en MUMPS. La VA, Kaiser, NHS — todos.  Pero MUMPS tenía sintaxis críptica, …"
+ },
+ {
+  "termino": "NHS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…istema de salud de EEUU, aún corre en MUMPS. La VA, Kaiser, NHS — todos.  Pero MUMPS tenía sintaxis críptica, era propietar…"
+ },
+ {
+  "termino": "GROUP",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…bol ( $ORDER , $DATA ), el SQL lo consulta plano ( SELECT , GROUP BY , JOIN ). El LLM elige.  Métricas en vivo…"
+ },
+ {
+  "termino": "BY",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…$ORDER , $DATA ), el SQL lo consulta plano ( SELECT , GROUP BY , JOIN ). El LLM elige.  Métricas en vivo…"
+ },
+ {
+  "termino": "JOIN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…R , $DATA ), el SQL lo consulta plano ( SELECT , GROUP BY , JOIN ). El LLM elige.  Métricas en vivo…"
+ },
+ {
+  "termino": "Auto-Negotiation",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…collision check , session list warnings, persistencia   D — Auto-Negotiation 🔮 Agentes negocian automáticamente al detectar colisiones  …"
+ },
+ {
+  "termino": "Multi-agent",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… tasks   Session Management (2) session init , session list Multi-agent isolation   Pattern Memory (2) pattern record , pattern mat…"
+ },
+ {
+  "termino": "schema-less",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…its time: hierarchical before MongoDB, atomic before Redis, schema-less before any NoSQL. Epic, the US healthcare system, still run…"
+ },
+ {
+  "termino": "Schema-less",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…nterface  Why not use Redis / MongoDB / PostgreSQL?  System Schema-less Hierarchical ACID SQL GET latency   --------- :-----------:…"
+ },
+ {
+  "termino": "wasm32",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…n. El build por defecto, el nodo musl de 1,3 MB y el target wasm32 no cambian : todo el módulo está bajo  #[cfg(all(feature = …"
+ },
+ {
+  "termino": "SoA",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… ops=…   $DEVICE(\"gpu:upload\",<json estado ) sube el estado SoA al buffer del host   $DEVICE(\"gpu:run\",<kernel ,<iters ) ej…"
+ },
+ {
+  "termino": "gpu:run",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…n estado ) sube el estado SoA al buffer del host   $DEVICE(\"gpu:run\",<kernel ,<iters ) ejecuta needs step o stencil   $DEVICE(\"…"
+ },
+ {
+  "termino": "gpu:download",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…\",<kernel ,<iters ) ejecuta needs step o stencil   $DEVICE(\"gpu:download\",<n ) baja los primeros n agentes (32 KB a 4.096)   $DEVICE…"
+ },
+ {
+  "termino": "gpu:release",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…<n ) baja los primeros n agentes (32 KB a 4.096)   $DEVICE(\"gpu:release\") libera buffers residentes  Código real:  3. Contrato (lo …"
+ },
+ {
+  "termino": "UHD",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…(hoy: maxdiff   1,9e-6 frente al tope 1e-3, medido en Intel UHD y en R7). 4. Estado residente, no snapshot por tick. Subir …"
+ },
+ {
+  "termino": "OnceLock",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ño original tenía el dispositivo y los uniforms en static / OnceLock , es decir por proceso :…"
+ },
+ {
+  "termino": "GpuCore",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…--- ---   device / queue / pipelines STATE: OnceLock global GpuCore (por proceso, cachea también el Err del init) el device sí …"
+ },
+ {
+  "termino": "AMD",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…127,9–173,7)   GPU/CPU 18,4× (rango 17,2–20,8×)  asus .20 — AMD Radeon R7 Graphics, backend vulkan , 2026-12-12, mediana de…"
+ },
+ {
+  "termino": "SSRF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…son si hay body, límite de lectura 200KB.  arg descripción. SSRF guard (2026-08-18)…"
+ },
+ {
+  "termino": "XLA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…onsiderar HTMLRewriter streaming (aportación Porto). - F3 — XLA / device de procesos locales : MVM lanzando procesos del SO…"
+ },
+ {
+  "termino": "TOM",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…, business-only) — tarea Angi registrada. - Seguridad Tom : TOM API KEY del wrangler.toml local es placeholder  ( \" \" ) — p…"
+ },
+ {
+  "termino": "lumen-wasm",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ta, sirve HTTP y MCP   WASM en el navegador @gonzalomonzonc/lumen-wasm el visitante corre el motor en su pestaña: 0 servidores   3…"
+ },
+ {
+  "termino": "VOZ",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ue decide [datos: 11 ms] 1. Se cargan los globals ( ^RAG , ^VOZ …) en el motor. 2. Se compila la rutina ( m compile(\"D ^VOZ…"
+ },
+ {
+  "termino": "MUNDEF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ra bien   F ... D ETIQUETA itera bien   operador (contiene) MUNDEF — usar $FIND   I , D , K como nombres de variable MUNDEF (s…"
+ },
+ {
+  "termino": "FIND",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… D ETIQUETA itera bien   operador (contiene) MUNDEF — usar $FIND   I , D , K como nombres de variable MUNDEF (son comandos) …"
+ },
+ {
+  "termino": "100KB",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ce Architecture PDB-First Persistence Architecture. [datos: 100KB] PDB-First Persistence Architecture  Current Architecture (…"
+ },
+ {
+  "termino": "global:file",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…/item   global:timeline:{n} Timeline entry 1 record/entry   global:file touches:{n} File touch 1 record/touch   global:file claims:…"
+ },
+ {
+  "termino": "ALTER",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…- No schema : SET any path at any time. No CREATE TABLE, no ALTER TABLE, no migrations. - Natural hierarchy : Trees map direc…"
+ },
+ {
+  "termino": "QUERY",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…tree - LOCK ^ns(subs) — Named resource lock with timeout - $QUERY(^ns(subs)) — Full reference traversal…"
+ },
+ {
+  "termino": "Zero-copy",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…oding (\\\\x02 separator, \\\\xff terminator) - SHM transport : Zero-copy shared memory bridge for up to 58% wire compression…"
+ },
+ {
+  "termino": "sqlite-vec",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…to-índices ^IDX, triggers ON SET/ON KILL, FTS5, embeddings (sqlite-vec) - 15 μs/GET, 58K GET/s, 27K insert/s  - Codificación orden…"
+ },
+ {
+  "termino": "orden-preservante",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…e-vec) - 15 μs/GET, 58K GET/s, 27K insert/s  - Codificación orden-preservante de subkeys (portable byte a byte)  M-Light — intérprete M (…"
+ },
+ {
+  "termino": "ZW",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…l, REPL M, consola web  ( m console.py , puertos 8084/8085, ZW/ZR/ZJOB), API HTTP  POST /vm/execute ( vm api.py , puerto 8…"
+ },
+ {
+  "termino": "ZR",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…REPL M, consola web  ( m console.py , puertos 8084/8085, ZW/ZR/ZJOB), API HTTP  POST /vm/execute ( vm api.py , puerto 8081…"
+ },
+ {
+  "termino": "ZJOB",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…L M, consola web  ( m console.py , puertos 8084/8085, ZW/ZR/ZJOB), API HTTP  POST /vm/execute ( vm api.py , puerto 8081), da…"
+ },
+ {
+  "termino": "GS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…T /vm/execute ( vm api.py , puerto 8081), dashboards D^SS/D^GS/D^%SS  MVM — scheduler de procesos M  - ~1.550 líneas en mc…"
+ },
+ {
+  "termino": "sync.py:131-139",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…al→edge es no-op ( pdb get pending local devuelve [] ,  ddp sync.py:131-139) 2. Suite pdb-sync (la nueva, funcional): pdb journal.py (j…"
+ },
+ {
+  "termino": "TEST-01",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…p client.py . Mirroring bidireccional  local↔edge validado (TEST-01 7/7, TEST-02 5/5, TEST-04 12/12,  pipeline ~180ms RTT)  ⚠ C…"
+ },
+ {
+  "termino": "TEST-02",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… Mirroring bidireccional  local↔edge validado (TEST-01 7/7, TEST-02 5/5, TEST-04 12/12,  pipeline ~180ms RTT)  ⚠ Colisión de no…"
+ },
+ {
+  "termino": "TEST-04",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…direccional  local↔edge validado (TEST-01 7/7, TEST-02 5/5, TEST-04 12/12,  pipeline ~180ms RTT)  ⚠ Colisión de nombres: el equ…"
+ },
+ {
+  "termino": "RTT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… (TEST-01 7/7, TEST-02 5/5, TEST-04 12/12,  pipeline ~180ms RTT)  ⚠ Colisión de nombres: el equipo llama \"WAL\" al journal d…"
+ },
+ {
+  "termino": "micro-opt",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… ajeno 4. Pendiente menor: statements preparados cacheados (micro-opt, baja prioridad)  Riesgo (corrección v1.1 — antes decía \"ni…"
+ },
+ {
+  "termino": "TRUNCATE",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…los tres ficheros - Revertir requiere PRAGMA wal checkpoint(TRUNCATE) previo…"
+ },
+ {
+  "termino": "v0.x",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… call stack fuera de compile, daemon stop lento - Pendiente v0.x: revisar la spec con Gonzalo (visión)  Fase 1b — Contrato P…"
+ },
+ {
+  "termino": "env-aware",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… MVM 1. ✅ pdb connect(readonly=) público en pdb tools (ruta env-aware  PDB PATH PDB DB, PRAGMAs WAL, readonly vía query only) + t…"
+ },
+ {
+  "termino": "pdb-sync.py",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…replace gl), pdb-sync (ttl, type,  help system, m routines, pdb-sync.py), ddp sync.py 3. ✅ Bonus: los dos bridge plugins tenían fin…"
+ },
+ {
+  "termino": "SERVER",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ts/GitHub) — arreglados con file -relativo  + env LUMEN PDB SERVER 4. ✅ Guard ratchet tests contract.py (5/5): prohíbe sqlite3…"
+ },
+ {
+  "termino": "ts-keyed",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…name) ) y  migrate legacy() idempotente para las entries v1 ts-keyed.  Verificado: 15/15 tests nuevos ( tests journal seq.py ) —…"
+ },
+ {
+  "termino": "SyncEngine.push",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…sueltas, orden total, purge por seq 2. ✅ Push incremental : SyncEngine.push pending usa cursor \"push\"  (at-least-once; el cursor solo a…"
+ },
+ {
+  "termino": "ddp-v0.2",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…yncEngine. log no existía 5. ✅ Verificado contra edge real (ddp-v0.2): pull 500 entries,  pull incremental por checkpoint, round…"
+ },
+ {
+  "termino": "auto-verificado",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…s prefix (varios = intersección), op = read write ,  expiry auto-verificado, tool . Fail-closed ante caveats desconocidos 3. ✅ Enforcem…"
+ },
+ {
+  "termino": "Fail-closed",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…sección), op = read write ,  expiry auto-verificado, tool . Fail-closed ante caveats desconocidos 3. ✅ Enforcement bridge: gate en …"
+ },
+ {
+  "termino": "SQLite-only",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…mo historial, triggers, particionado y SQL libre permanecen SQLite-only.…"
+ },
+ {
+  "termino": "ISA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "….  Importante: no se sustituye M por otro lenguaje. M es el ISA de los agentes. Se porta, no se reemplaza.  Fase 6 — MVM so…"
+ },
+ {
+  "termino": "round-robin",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…n-mvm : un actor/task Tokio por Job, scheduler cooperativo  round-robin y mailbox tokio::sync::mpsc . 2. ✅ Host SQLite live mediant…"
+ },
+ {
+  "termino": "tokio::sync::mpsc",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…Tokio por Job, scheduler cooperativo  round-robin y mailbox tokio::sync::mpsc . 2. ✅ Host SQLite live mediante callback C ABI: $GET/SET/$…"
+ },
+ {
+  "termino": "tokio::time",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…strucción. 5. ✅ HIBERNATE y restore del tiempo restante con tokio::time +  ^SCHEDULE ; cron M persistente en ^CRON , también sin po…"
+ },
+ {
+  "termino": "mitad-lejos-de-cero",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ferencia Python), $FN/$FNUMBER (en ambos motores, redondeo  mitad-lejos-de-cero) y $H/$HOROLOG en UTC. $T/$TEST serializado  en VmState. No…"
+ },
+ {
+  "termino": "VmState",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…jos-de-cero) y $H/$HOROLOG en UTC. $T/$TEST serializado  en VmState. Nota de la revisión: $H/$FN no estaban en la spec  v0.2 ni…"
+ },
+ {
+  "termino": "WriteTransaction",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…COMMIT/TROLLBACK anidados vía undo-log por nivel  sobre una WriteTransaction (los savepoints de redb exigen transacción  limpia); rutina…"
+ },
+ {
+  "termino": "FoundationDB",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…atos — árbol jerárquico sin esquema, ordenado por defecto.  FoundationDB y DynamoDB venden hoy lo mismo como \"sorted KV\". Nosotros l…"
+ },
+ {
+  "termino": "DynamoDB",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…rárquico sin esquema, ordenado por defecto.  FoundationDB y DynamoDB venden hoy lo mismo como \"sorted KV\". Nosotros lo  tenemos …"
+ },
+ {
+  "termino": "repo-relative",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…aths~~ ✅ RESOLVED 2026-07-14 83 files migrated to paths.py (repo-relative)…"
+ },
+ {
+  "termino": "d0245c85",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ilia del stack)  Fecha: 2026-10-19 · Repo: lumen-protocol @ d0245c85   Estado: propuesta para decidir. Nada implementado.  ---  …"
+ },
+ {
+  "termino": "DISENO-4",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ools tool-calling (formato OpenAI, devuelve JSON íntegro) ✅ DISENO-4   mcp:list / mcp:ping / mcp:tools / mcp:call cliente MCP na…"
+ },
+ {
+  "termino": "mcp:list",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…alling (formato OpenAI, devuelve JSON íntegro) ✅ DISENO-4   mcp:list / mcp:ping / mcp:tools / mcp:call cliente MCP nativo , JSON…"
+ },
+ {
+  "termino": "mcp:ping",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…mato OpenAI, devuelve JSON íntegro) ✅ DISENO-4   mcp:list / mcp:ping / mcp:tools / mcp:call cliente MCP nativo , JSON-RPC 2.0, r…"
+ },
+ {
+  "termino": "ddp:agent",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…eración semántica ✅   search:text / search:web búsqueda ✅   ddp:agent / ddp:push / ddp:pull / ddp:health federación entre nodos ✅…"
+ },
+ {
+  "termino": "ddp:push",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ntica ✅   search:text / search:web búsqueda ✅   ddp:agent / ddp:push / ddp:pull / ddp:health federación entre nodos ✅   tool:lis…"
+ },
+ {
+  "termino": "ddp:pull",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…earch:text / search:web búsqueda ✅   ddp:agent / ddp:push / ddp:pull / ddp:health federación entre nodos ✅   tool:list / tool:de…"
+ },
+ {
+  "termino": "ddp:health",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…/ search:web búsqueda ✅   ddp:agent / ddp:push / ddp:pull / ddp:health federación entre nodos ✅   tool:list / tool:describe catálo…"
+ },
+ {
+  "termino": "user:ask",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…l:describe catálogo de tools ( ^TOOLS , ^NS , o r:RTN ) ✅   user:ask preguntar al humano ✅   familia:accion ¿acciones entre agen…"
+ },
+ {
+  "termino": "familia:accion",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…OOLS , ^NS , o r:RTN ) ✅   user:ask preguntar al humano ✅   familia:accion ¿acciones entre agentes? ⚠️ por verificar   sys: , http: , …"
+ },
+ {
+  "termino": "MX",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…lm:tools → ejecutar calls → devolver al LLM → repetir hasta MX .…"
+ },
+ {
+  "termino": "21-nov-2026",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… a búsqueda vectorial  Estado: implementado y verificado el 21-nov-2026. Commit 287c1edf .  Devuelve resultados medidos, no estimac…"
+ },
+ {
+  "termino": "287c1edf",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…l  Estado: implementado y verificado el 21-nov-2026. Commit 287c1edf .  Devuelve resultados medidos, no estimaciones.  Qué había…"
+ },
+ {
+  "termino": "RRF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…0,551 14/25   Embeddings solos 2,06× 0,408 21/25   Híbrido (RRF) 2,17× 0,400 23/25  TF-IDF nunca alcanza el 1,5× de separac…"
+ },
+ {
+  "termino": "top-3",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…xto\" ) y la pregunta se vectorizaba cruda. Medido:  Acierto top-3 Margen top1-top2   --- --- ---   Con prefijo de sección 66 …"
+ },
+ {
+  "termino": "paraphrase-multilingual-MiniLM-L12-v2",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…s globals.  Cómo se calculan los vectores  Modelo elegido : paraphrase-multilingual-MiniLM-L12-v2 (384 dims, 220 MB, CPU). Alternativas evaluadas:  - intfloa…"
+ },
+ {
+  "termino": "multilingual-e5-small",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…384 dims, 220 MB, CPU). Alternativas evaluadas:  - intfloat/multilingual-e5-small — no está soportado por fastembed 0.8; la  que sí está es e…"
+ },
+ {
+  "termino": "e5-large",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…l — no está soportado por fastembed 0.8; la  que sí está es e5-large , de 2,24 GB, desproporcionada para 341 trozos. - all-MiniL…"
+ },
+ {
+  "termino": "all-MiniLM-L6-v2",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… e5-large , de 2,24 GB, desproporcionada para 341 trozos. - all-MiniLM-L6-v2 — no usar : solo inglés.  Lo que no hace  - No genera texto…"
+ },
+ {
+  "termino": "21-Nov-2026",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… of RAG-EMBEDDINGS.md.  Status: implemented and verified on 21-Nov-2026. Commit 287c1edf .  It returns measured results, not estima…"
+ },
+ {
+  "termino": "Top-3",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…a 9. texto\" ) and the question was embedded raw. Measured:  Top-3 accuracy Top1-top2 margin   --- --- ---   With section pref…"
+ },
+ {
+  "termino": "Top-1",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…eturning the winner plus its contiguous neighbours:  Window Top-1 accuracy   --- ---   Top-1 only 52 %   +1 neighbour 60 %   …"
+ },
+ {
+  "termino": "NULL",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…wards…» p11   What is a null vote? 0.734 «The following are NULL VOTES:…» p13   Who helps me if I cannot read? 0.526 «If a p…"
+ },
+ {
+  "termino": "general-purpose",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… Size Top-3 accuracy   --- --- --- ---   Small multilingual general-purpose 384 220 MB 70 %   Large English general-purpose 1024 640 MB…"
+ },
+ {
+  "termino": "rust:1.83",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…: el motor M-Light en Linux La versión de Rust importa. Con rust:1.83 falla: zeroize 1.9.2 exige la feature edition2024 , no esta…"
+ },
+ {
+  "termino": "edition2024",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…mporta. Con rust:1.83 falla: zeroize 1.9.2 exige la feature edition2024 , no estabilizada hasta 1.85. La máquina de desarrollo usa …"
+ },
+ {
+  "termino": "zigcc-i686",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…también el de la imagen.  Para i686 (nodos de 32 bits)  Usa zigcc-i686 como compilador cruzado y glibc : musl no soporta cdylib . …"
+ },
+ {
+  "termino": "64-linux-gnu-gcc",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…dows a x86 64  No está soportado en esta máquina: falta x86 64-linux-gnu-gcc . Si hace falta, la vía limpia es compilar dentro de la ima…"
+ },
+ {
+  "termino": "libgomp1",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…mplo: contenedor con motor + embeddings en un solo proceso  libgomp1 es necesario para onnxruntime (lo usa fastembed). Sin él, e…"
+ },
+ {
+  "termino": "Opcode::Open",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…c - Device 9 : Webhook server nativo — O 9:\":8767\" → axum - Opcode::Open parsea device number y args - Tests: persistencia post-cras…"
+ },
+ {
+  "termino": "post-crash",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ode::Open parsea device number y args - Tests: persistencia post-crash, HTTP dispatch, webhook receive  S2 — LlmEngine + PromptBui…"
+ },
+ {
+  "termino": "HttpLlmEngine",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…tBuilder + ResponseParser (completado)  - LlmEngine trait + HttpLlmEngine (OpenAI API) - PromptBuilder v0.2 : ^GLOBALS → LLM prompt c…"
+ },
+ {
+  "termino": "INTERNAL",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ímites $ORDER - ResponseParser : tool / msg / texto - THINK INTERNAL hook interceptado en JobActor  S3 — Tool Dispatch + WAITING…"
+ },
+ {
+  "termino": "ToolDispatcher",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…o en JobActor  S3 — Tool Dispatch + WAITING (completado)  - ToolDispatcher : tool calls no bloqueantes vía mpsc channel - WAITING stat…"
+ },
+ {
+  "termino": "end-to-end",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… : jobs sobreviven reinicio, reanimación automática - Tests end-to-end: webhook → mailbox → think → output  Docs  - ARCHITECTURE.m…"
+ },
+ {
+  "termino": "GUIDE.md",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… ARCHITECTURE.md — capas, módulos, data flow, tests - AGENT GUIDE.md — construir tu primer agente - COGNITIVE OS.md — visión gen…"
+ },
+ {
+  "termino": "CHANGELOG.md",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…P y REPL conversacional con READ vivo. Detalle por fecha en CHANGELOG.md .…"
+ },
+ {
+  "termino": "ssh:exec",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ivo), ddp: (health/pull/push/agent + refs  por referencia), ssh:exec (fail-closed), rag:query / rag:stats (TF-IDF  local), rag:e…"
+ },
+ {
+  "termino": "sys:top",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…:embed / rag:embed:stats (búsqueda vectorial por coseno) ,  sys:top , zroutines (ZS estilo MSM), spawn:run . - Intérprete : D ^…"
+ },
+ {
+  "termino": "ZS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ats (búsqueda vectorial por coseno) ,  sys:top , zroutines (ZS estilo MSM), spawn:run . - Intérprete : D ^RUTINA inline co…"
+ },
+ {
+  "termino": "spawn:run",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ctorial por coseno) ,  sys:top , zroutines (ZS estilo MSM), spawn:run . - Intérprete : D ^RUTINA inline con yields reanudados (de…"
+ },
+ {
+  "termino": "CONF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…as), etiquetas locales resueltas, $L/$P/$E clásicos (suite %CONF   37/37), READ vivo en el REPL. - Fiabilidad : retry DNS (h…"
+ },
+ {
+  "termino": "Atomic64",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… vivo en el REPL. - Fiabilidad : retry DNS (http/llm/ssrf), Atomic64 portátil (mips32), gate  MVM NO JIT para nodos sin toolchai…"
+ },
+ {
+  "termino": "mips32",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "… Fiabilidad : retry DNS (http/llm/ssrf), Atomic64 portátil (mips32), gate  MVM NO JIT para nodos sin toolchain.…"
+ },
+ {
+  "termino": "JIT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…S (http/llm/ssrf), Atomic64 portátil (mips32), gate  MVM NO JIT para nodos sin toolchain.…"
+ },
+ {
+  "termino": "IEEE",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ión   ------ --------- ----------   numérico 0x01 + 8 bytes IEEE 754 double sortable + 0xFF antes que strings   string 0x02 …"
+ },
+ {
+  "termino": "CFG",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…CONTEXT memoria de trabajo cognitiva (con GC) agentes   MAP CFG / PART CFG mapeo ns→fichero / particionado pdb tools   ^TES…"
+ },
+ {
+  "termino": "imp04",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…s imp01 write, tests imp02 arith, tests imp03 global, tests imp04 do, tests imp05 for order   globals tests type, tests conta…"
+ },
+ {
+  "termino": "DOCX",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…a vigente. 4   Papers Artefactos del paper (Markdown, HTML, DOCX y PDF) en un solo lugar. 4  Traducciones  Consulta TRANSLAT…"
+ },
+ {
+  "termino": "PDF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…te. 4   Papers Artefactos del paper (Markdown, HTML, DOCX y PDF) en un solo lugar. 4  Traducciones  Consulta TRANSLATIONS.m…"
+ },
+ {
+  "termino": "TRANSLATIONS.md",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ML, DOCX y PDF) en un solo lugar. 4  Traducciones  Consulta TRANSLATIONS.md para ver los pares inglés/español y qué documentos siguen s…"
+ },
+ {
+  "termino": "CLAVES",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…a ( X-Cortesia: <clave ), el límite es el de esa clave  (KV CLAVES : k:<clave → {nombre, limite, revocada} ), con contador pro…"
+ },
+ {
+  "termino": "X-Nodo",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…coste sin necesidad; el reparto ya baja la latencia media.  X-Nodo: asus fuerza un nodo concreto (para pruebas). La respuesta …"
+ },
+ {
+  "termino": "inst-A",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…s que llegan de un nodo con identidad van en su instancia ( inst-A ,  hub , inst-B-A , ...). Así que las dos devolvían 0 para …"
+ },
+ {
+  "termino": "re-ejecutable",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…que \"el device ya se resolvió\". Pero $DEVICE(\"llm:call\") es re-ejecutable por diseño : si encuentra un id en yield future , reutiliza…"
+ },
+ {
+  "termino": "re-entrar",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… function recoge el valor de state.vars y lo devuelve, sin  re-entrar en la función (re-entrar dispararía un segundo llm:call ). …"
+ },
+ {
+  "termino": "wasm-bindgen",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…m no compila en wasm32-unknown-unknown sin el backend JS de wasm-bindgen.  La solución NO es añadir getrandom = { features = [\"js\"] …"
+ },
+ {
+  "termino": "FOUND",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ra pkg/ . Si faltaba, cada caso terminaba en ERR MODULE NOT FOUND y se contaba como divergencia de determinismo :  Eso es fal…"
+ },
+ {
+  "termino": "ERROR",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ido... ejecuta scripts/build wasm.sh 2   El wasm no ejecuta ERROR DE EJECUCIÓN en N casos (separado de divergencia) 1   Diges…"
+ },
+ {
+  "termino": "DE",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… ejecuta scripts/build wasm.sh 2   El wasm no ejecuta ERROR DE EJECUCIÓN en N casos (separado de divergencia) 1   Digests …"
+ },
+ {
+  "termino": "out-dir",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… regenera este script. Para el navegador:  Ojo: wasm-pack --out-dir <ruta falla en esta máquina. Sin --out-dir  usa pkg/ y func…"
+ },
+ {
+  "termino": "HW",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…Papel razonable   --- ---   NAS ARMv7 (1 núcleo, sin cripto HW) Guardar y replicar con firma por bloque. No verificar todo…"
+ },
+ {
+  "termino": "bench-cadenas",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… son las buenas.  Y el banco tuvo que ser un crate aparte ( bench-cadenas ) porque el de  lumen-nodo arrastra ring , que al compilar …"
+ },
+ {
+  "termino": "HTTPServer",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…pdb-sync/vm api.py es el \"MVM Web Engine + DDP Server\" : un HTTPServer (stdlib, single-threaded) que orquesta:  Capa Pieza Rol   -…"
+ },
+ {
+  "termino": "single-threaded",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…s el \"MVM Web Engine + DDP Server\" : un HTTPServer (stdlib, single-threaded) que orquesta:  Capa Pieza Rol   ------ ------- -----   HTT…"
+ },
+ {
+  "termino": "LIB",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ara apuntar a otra DLL (útil para dev): export LUMEN MLIGHT LIB=/ruta/lumen mlight.dll  - Sin cargo o sin la DLL, el sistem…"
+ },
+ {
+  "termino": "RoutineExecutor.exec",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…terno : 1. script se intenta primero como rutina nombrada ( RoutineExecutor.exec / RustExecutor.exec ). 2. Si el error contiene not found → …"
+ },
+ {
+  "termino": "RustExecutor.exec",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…tenta primero como rutina nombrada ( RoutineExecutor.exec / RustExecutor.exec ). 2. Si el error contiene not found → fallback inline ( ex…"
+ },
+ {
+  "termino": "ZARGS",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…  exec ms tiempo total del handler  Args : args → $1..$n + $ZARGS en el VM (tanto en rutinas como en inline; ⚠️ inline no los…"
+ },
+ {
+  "termino": "WEIGHTS",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… el código M del registro : cada S ^NS(...)=v (NS ∉ {AUDIT, WEIGHTS, CHANGES, CORDON}) ejecuta además  en el MISMO engine. El r…"
+ },
+ {
+  "termino": "CORDON",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…egistro : cada S ^NS(...)=v (NS ∉ {AUDIT, WEIGHTS, CHANGES, CORDON}) ejecuta además  en el MISMO engine. El registro vive en M…"
+ },
+ {
+  "termino": "MISMO",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… ∉ {AUDIT, WEIGHTS, CHANGES, CORDON}) ejecuta además  en el MISMO engine. El registro vive en M, no en Python. Ver: GET /ddp/…"
+ },
+ {
+  "termino": "AUDIT-ERR",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…n. Ver: GET /ddp/... de audit ( audit trail ) y el log [VM] AUDIT-ERR: ... si algo falla (no rompe el flujo).  ---  8. BD canónic…"
+ },
+ {
+  "termino": "re-clone",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…igo. - La BD \"memoria\" vive dentro del repo : un git clean /re-clone la pierde. Para que sobreviva, exporta PDB PATH a otra ubic…"
+ },
+ {
+  "termino": "error:null",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…y esperar a que termine   /vm/execute devuelve ok:false con error:null Bug previo al fix (check de presencia de clave) git pull — …"
+ },
+ {
+  "termino": "ThreadingHTTPServer",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… collect / push SQL-directos en vm api (sin MVM por nodo) + ThreadingHTTPServer + WRITE LOCK — pulls ~850× más rápidos   (2026-08-18) /vm/e…"
+ },
+ {
+  "termino": "LenteConn",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…→ paths.py canónico   Sync Angi→KANBAN muerto en silencio ( LenteConn rompía row factory )  ---  11. Agentes con LLM dentro del M…"
+ },
+ {
+  "termino": "OPENROUTER",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…K API KEY api.deepseek.com/v1/chat/completions   openrouter OPENROUTER API KEY openrouter.ai/api/v1/chat/completions   lingyi / za…"
+ },
+ {
+  "termino": "01ai",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…openrouter.ai/api/v1/chat/completions   lingyi / zai / yi / 01ai LINGYI API KEY api.lingyiwanwu.com   anthropic ANTHROPIC AU…"
+ },
+ {
+  "termino": "LINGYI",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…outer.ai/api/v1/chat/completions   lingyi / zai / yi / 01ai LINGYI API KEY api.lingyiwanwu.com   anthropic ANTHROPIC AUTH TOKE…"
+ },
+ {
+  "termino": "ANTHROPIC",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… / yi / 01ai LINGYI API KEY api.lingyiwanwu.com   anthropic ANTHROPIC AUTH TOKEN api.z.ai/api/anthropic…"
+ },
+ {
+  "termino": "AUTH",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ai LINGYI API KEY api.lingyiwanwu.com   anthropic ANTHROPIC AUTH TOKEN api.z.ai/api/anthropic…"
+ },
+ {
+  "termino": "TOKEN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…NGYI API KEY api.lingyiwanwu.com   anthropic ANTHROPIC AUTH TOKEN api.z.ai/api/anthropic…"
+ },
+ {
+  "termino": "ok:true",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…on y $DEVICE devuelve [UNKNOWN $DEVICE] .  Síntoma clásico: ok:true pero [UNKNOWN $DEVICE] . Solución: recompilar. 4. Modelos r…"
+ },
+ {
+  "termino": "AGC",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…dadores espaciales (multidisciplinar: aviónica del Shuttle, AGC del Apolo, TMR/PASS-BFS, MIL-STD-1553, historia de MUMPS y …"
+ },
+ {
+  "termino": "TMR",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…les (multidisciplinar: aviónica del Shuttle, AGC del Apolo, TMR/PASS-BFS, MIL-STD-1553, historia de MUMPS y su aplicación a…"
+ },
+ {
+  "termino": "PASS-BFS",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…(multidisciplinar: aviónica del Shuttle, AGC del Apolo, TMR/PASS-BFS, MIL-STD-1553, historia de MUMPS y su aplicación a sistemas…"
+ },
+ {
+  "termino": "MIL-STD-1553",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…iplinar: aviónica del Shuttle, AGC del Apolo, TMR/PASS-BFS, MIL-STD-1553, historia de MUMPS y su aplicación a sistemas actuales):  P…"
+ },
+ {
+  "termino": "OR",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…o $1 :  La identidad se edita re-ejecutando el seed (INSERT OR REPLACE); la rutina la lee desde ^PERSONALITY en cada llama…"
+ },
+ {
+  "termino": "REPLACE",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…1 :  La identidad se edita re-ejecutando el seed (INSERT OR REPLACE); la rutina la lee desde ^PERSONALITY en cada llamada — no …"
+ },
+ {
+  "termino": "smith:orchestrate",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…utina ( {\"script\": \"NOMBRE\", \"args\": [...]} ) o vía Smith ( smith:orchestrate con su dominio). Verificado en vivo 2026-08-18: SHUTTLE eng…"
+ },
+ {
+  "termino": "APOLLO-CORE",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…dominio). Verificado en vivo 2026-08-18: SHUTTLE engendró a APOLLO-CORE (experto en ingeniería de software crítico de la era Apolo/…"
+ },
+ {
+  "termino": "EXTENSIBILIDAD-MVM.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…GUÍA: MVM Web Engine + DDP Server (vmapi.py) Ver también  - EXTENSIBILIDAD-MVM.md — device HTTP del MVM (F1) y fases F2/F3 - INDEX.md — mapa …"
+ },
+ {
+  "termino": "INDEX.md",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…SIBILIDAD-MVM.md — device HTTP del MVM (F1) y fases F2/F3 - INDEX.md — mapa de documentación…"
+ },
+ {
+  "termino": "pre-existing",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…rning: invalid escape sequence '\\$' messages on startup are pre-existing (docstrings with \\$O , \\$G , \\$D ) — harmless.  ---  4. End…"
+ },
+ {
+  "termino": "33KB",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…WebSocket Transport — Dashboard Protocol Extension. [datos: 33KB · 6.8KB · 80%] LUMEN WebSocket Transport — Dashboard Protoc…"
+ },
+ {
+  "termino": "6.8KB",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…et Transport — Dashboard Protocol Extension. [datos: 33KB · 6.8KB · 80%] LUMEN WebSocket Transport — Dashboard Protocol Exten…"
+ },
+ {
+  "termino": "real-time",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…UMEN frame - Compression ratio: 80% - Transport: WebSocket (real-time push, no polling) - Server: lumen transport.py (~200 lines,…"
+ },
+ {
+  "termino": "DecompressionStream",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… lines, standalone module) - Client: Vanilla JS WebSocket + DecompressionStream for zlib  Architecture  Dashboard Panels (18 total, June 20…"
+ },
+ {
+  "termino": "KPIs",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ion Panels Collapsible   --------- -------- -------------   KPIs Thoughts, Score, Contradictions, Tool Calls Always visible …"
+ },
+ {
+  "termino": "NOW",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…visible   Charts Activity (bezier area line), System Pulse (NOW/RECENT/BLOCKED) Always visible   Reasoning Chains, Plans, C…"
+ },
+ {
+  "termino": "RECENT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ble   Charts Activity (bezier area line), System Pulse (NOW/RECENT/BLOCKED) Always visible   Reasoning Chains, Plans, Clusters…"
+ },
+ {
+  "termino": "Token-Conscious",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…cient Tools 3. Compact Mode 4. Proactive System 5. Pattern: Token-Conscious Workflow 6. Pattern: Debugging with Cache 7. Pattern: Enter…"
+ },
+ {
+  "termino": "SSH",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…estringidos.  Opción A — desde el PC (recomendado si tienes SSH al Asus)  En el PC :  Luego, en el Asus :  Opción B — a man…"
+ },
+ {
+  "termino": "FALLBACK",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… : creé una nueva. La actual está commiteada en ProjectOS ( FALLBACK HMAC KEY en systemone.js ) — aunque el repo sea privado, un…"
+ },
+ {
+  "termino": "ConnectionRefused",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…e . Mientras esperaba datos de un barco, los demás recibían ConnectionRefused .  2 · La pieza nueva  Dos métodos, ninguno rompe lo que ha…"
+ },
+ {
+  "termino": "BTreeMap",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… LMDB  no guarda en el mapa de RAM salvo para ^SYSINFO . El BTreeMap en memoria solo se usa cuando no hay LMDB detrás.  5 · Qué …"
+ },
+ {
+  "termino": "ResumenRecepcion",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…men es memoria; al reiniciar, los conflictos desaparecían.  ResumenRecepcion gana dos campos:  3 · Los tres bugs que aparecieron al cabl…"
+ },
+ {
+  "termino": "decision-seguridad",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ece un bug de escritura.  Bug 2 — todo conflicto salía como decision-seguridad  En persistir conflictos se pasaba el tipo fijo :  Así que …"
+ },
+ {
+  "termino": "Hyb128",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…inciden con la propuesta:  \"Es el único formato de la spec: Hyb128 + type + flags + payload, diccionario estático + sesión,  1…"
+ },
+ {
+  "termino": "intra-nodo",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…rame y handshake PROBE/ACK.  shm.rs (magic LUME): zero-copy intra-nodo . No cruza un socket ni sirve entre máquinas.  lumen transp…"
+ },
+ {
+  "termino": "LUM01",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…uza un socket ni sirve entre máquinas.  lumen transport.py (LUM01 + zlib): shim Python antiguo. Sin negociación ni tipos de f…"
+ },
+ {
+  "termino": "fast-path",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… crearla.  Plan de migración que propone Zalo:   \" shm como fast-path local con fallback a frame; LUM01 deprecado tras shim; cone…"
+ },
+ {
+  "termino": "MITM",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…Cualquiera con un cert  autofirmado se hace pasar por nodo. MITM trivial en red no confiable. 0-RTT → early data replayable …"
+ },
+ {
+  "termino": "u32::MAX",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ón ✅ CIERTO quic.rs:103,123,394,417 — max early data size = u32::MAX y enable early data = true   X25519 no autentica ✅ CIERTO c…"
+ },
+ {
+  "termino": "ANTES",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…un detalle que evita un ataque de CPU  La cota se comprueba ANTES de verificar las firmas.  Si no, un atacante podría mandar …"
+ },
+ {
+  "termino": "DENTRO",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…  4 · Decisiones que se ven ahora en código  4.1 El nodo va DENTRO de la identidad del hecho  Sin el nodo, dos barcos con seq=…"
+ },
+ {
+  "termino": "x1f",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…\") y (\"a\",\"bc\") dan los mismos bytes y la misma firma. Con \\x1f no. Hay test: el separador evita colisiones de concatenacio…"
+ },
+ {
+  "termino": "ddp-modelos",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…da una en su escenario.   Código ejecutable en experimentos/ddp-modelos/ .  Cómo ejecutarlo  ---  1 · Las cinco decisiones configur…"
+ },
+ {
+  "termino": "BLE",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…res de miles) La política existe en el perfil, sin probar   BLE / LoRa / Wi-Fi Direct El trait Transport lo permitiría; cer…"
+ },
+ {
+  "termino": "Wi-Fi",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… La política existe en el perfil, sin probar   BLE / LoRa / Wi-Fi Direct El trait Transport lo permitiría; cero líneas escrit…"
+ },
+ {
+  "termino": "DHT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ct El trait Transport lo permitiría; cero líneas escritas   DHT El descubrimiento es multicast en LAN, y el ADR explica por…"
+ },
+ {
+  "termino": "num1",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…--- ---   tipo 1 Naturaleza del mensaje. Ver tabla abajo.   num1 2 (LE) Identificador de mensaje. Lo elige el emisor.   num2…"
+ },
+ {
+  "termino": "LE",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…  tipo 1 Naturaleza del mensaje. Ver tabla abajo.   num1 2 (LE) Identificador de mensaje. Lo elige el emisor.   num2 2 (LE…"
+ },
+ {
+  "termino": "num2",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…num1 2 (LE) Identificador de mensaje. Lo elige el emisor.   num2 2 (LE) Identificador de circuito. Lo asigna connect() .   f…"
+ },
+ {
+  "termino": "SUCCESS",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…- ---   DATA 0x01 Mensaje con carga útil. El caso normal.   SUCCESS 0x02 Respuesta sin cuerpo: la operación salió bien.   FAILU…"
+ },
+ {
+  "termino": "base-100",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ita llevar bytes para decir que lo es.  ---  El empaquetado base-100 de los identificadores  Los números grandes (identificadore…"
+ },
+ {
+  "termino": "EOF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…tos.  3.1 pump() devuelve 0 tanto en «no hay datos» como en EOF  El servidor cerraba la conexión a la primera lectura sin d…"
+ },
+ {
+  "termino": "multi-dominio",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…— diseño  2026-11-24. Consultados Poli (2 pasadas) y Smith (multi-dominio).  Estado: diseñado, no implementado.  ---  1 · El bug, ver…"
+ },
+ {
+  "termino": "UUID",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ave del certificado). - instance id = qué proceso escribió (UUID al arrancar). - epoch = número de era, sube en reinstalació…"
+ },
+ {
+  "termino": "CONFLICTO",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…, se ignora  (idempotencia).  Si existe con hash distinto → CONFLICTO : se guardan las dos y se marca.…"
+ },
+ {
+  "termino": "GOWIN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…f — Dietetics/Medication (MSM DMF volume)   clinica/gowin — GOWIN volume (MSM GOWIN)   HEARTBEAT 2 Agent health status   STAT…"
+ },
+ {
+  "termino": "X-Lumen-Clave",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…da: solo prefijo MCP, sin ^ ni espacios   2 Firma cabeceras X-Lumen-Clave , -Firma , -Ts , -Seq presentes y válidas mcp run exige fir…"
+ },
+ {
+  "termino": "lumen-flota",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…rifica mvm-nas/src/serve.rs ( mcp run )   Identidad ed25519 lumen-flota/src/identidad.rs   Registro de flota lumen-nodo/src/host mv…"
+ },
+ {
+  "termino": "agent:call",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… device espacio código doc qué hace   --- --- --- --- ---   agent:call agent host.rs NO llama a otro agente del ecosistema   audio…"
+ },
+ {
+  "termino": "audio:play",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…te del ecosistema   audio:info audio golden.rs,host.rs sí   audio:play audio host.rs NO reproduce audio   audio:rec audio host.rs …"
+ },
+ {
+  "termino": "audio:rec",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…,host.rs sí   audio:play audio host.rs NO reproduce audio   audio:rec audio host.rs NO graba audio   audio:say audio host.rs NO s…"
+ },
+ {
+  "termino": "audio:say",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… reproduce audio   audio:rec audio host.rs NO graba audio   audio:say audio host.rs NO sintetiza voz   audio:vol audio host.rs NO…"
+ },
+ {
+  "termino": "audio:vol",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…NO graba audio   audio:say audio host.rs NO sintetiza voz   audio:vol audio host.rs NO volumen del dispositivo   cam:frame cam av…"
+ },
+ {
+  "termino": "cam:frame",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… voz   audio:vol audio host.rs NO volumen del dispositivo   cam:frame cam av.rs,host.rs NO captura un fotograma   cam:grab cam ho…"
+ },
+ {
+  "termino": "cam:grab",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ivo   cam:frame cam av.rs,host.rs NO captura un fotograma   cam:grab cam host.rs NO captura de cámara   cam:list cam golden.rs,h…"
+ },
+ {
+  "termino": "cam:stream",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… NO captura de cámara   cam:list cam golden.rs,host.rs sí   cam:stream cam host.rs NO flujo de cámara   ddp:agent ddp host.rs sí  …"
+ },
+ {
+  "termino": "ddp:get",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…cam host.rs NO flujo de cámara   ddp:agent ddp host.rs sí   ddp:get ddp compiled ddp test.rs,t NO pide entradas al hub DDP   dd…"
+ },
+ {
+  "termino": "fiber:await",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…mbed host.rs sí   familia:accion familia host.rs,vm.rs sí   fiber:await fiber fiber await.rs,host.rs sí   fiber:await all fiber hos…"
+ },
+ {
+  "termino": "HashMap",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…d los paquetes llegan desordenados. 2. Se usa BTreeMap , no HashMap . Un HashMap recorre en orden distinto en  cada ejecución y…"
+ },
+ {
+  "termino": "AHORA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… nodos no están sincronizados. Lo dijo Smith: \"el veneno es AHORA\" .  3 · Lo que se comprobó  Y algo que el test destapó y co…"
+ },
+ {
+  "termino": "26-nov-2026",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ón no llevan certificado.  ---  9 · Escala final alcanzada (26-nov-2026)  Tras el servidor QUIC paralelo, la aceptación de certific…"
+ },
+ {
+  "termino": "SERIE",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…- --- ---   Fact (payload) One signed fact   Series request SERIE\\ <nodo \\ <serie \"Give me everything you have of this series…"
+ },
+ {
+  "termino": "CATALOGO",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ie \"Give me everything you have of this series\"   Catalogue CATALOGO / CATALOGOR\\ <nodo \\ <serie \"What do you have?\"   Inclusion…"
+ },
+ {
+  "termino": "CATALOGOR",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "… everything you have of this series\"   Catalogue CATALOGO / CATALOGOR\\ <nodo \\ <serie \"What do you have?\"   Inclusion proof PROOF…"
+ },
+ {
+  "termino": "TipoHecho",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ota ataque.rs ,  epoch custodia.rs .  ---  8. Fact typing ( TipoHecho )  Reconvergence cannot know what it may merge without know…"
+ },
+ {
+  "termino": "HFT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…s p50 on a Windows PC (measured 2026-11-27). This is not an HFT engine and does not claim to be.  ---  15. Test inventory…"
+ },
+ {
+  "termino": "UN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…hos: no .  Merkle añade prueba de inclusión : demostrar que UN hecho está en el registro  sin entregar el registro .  2 · …"
+ },
+ {
+  "termino": "Append-only",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…do del escenario criptomoneda  Requisito Estado   --- ---   Append-only inmutable ✅   Doble gasto (detección por recurso) ✅   Prueb…"
+ },
+ {
+  "termino": "sim-flota",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…· El escenario, probado de punta a punta  Medido en disco ( sim-flota estado <dir ), tras la reconvergencia:  Los dos hubs partid…"
+ },
+ {
+  "termino": "SCHEMA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…x01) , RESPONSE(0x02) , NOTIFY(0x03) , STREAM DATA(0x04) ,  SCHEMA PATCH(0x05) , STREAM INIT(0x06) , DICT SYNC(0x07) .  Implem…"
+ },
+ {
+  "termino": "DICT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…REAM DATA(0x04) ,  SCHEMA PATCH(0x05) , STREAM INIT(0x06) , DICT SYNC(0x07) .  Implementaciones en Python (verificadas)  fic…"
+ },
+ {
+  "termino": "SYNC",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…DATA(0x04) ,  SCHEMA PATCH(0x05) , STREAM INIT(0x06) , DICT SYNC(0x07) .  Implementaciones en Python (verificadas)  fichero …"
+ },
+ {
+  "termino": "lumen-universal-protocol-strategy.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…for legacy JSON\" — es el que se quedó atrás.  docs/protocol/lumen-universal-protocol-strategy.md describe el formato como \"LUM\\x01 + u32 length + zlib\" ,  q…"
+ },
+ {
+  "termino": "lumen-os",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…endo sobre windows o linux o mac, con nuestras versiones de lumen-os\"  Ese es el argumento decisivo a favor de QUIC + binario : …"
+ },
+ {
+  "termino": "ONLY",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…l cliente NO verifica certificados su propio doc: \"suitable ONLY for local development\" exige rustls::ClientConfig antes de …"
+ },
+ {
+  "termino": "RTH",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…n\"   Nunca LWW commit + revocación \"el dron X cambia a modo RTH\"  Un hecho de seguridad no se sustituye: se revoca con otro…"
+ },
+ {
+  "termino": "RecursoExclusivo",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ativo unión, el orden da igual contadores, horas de vuelo   RecursoExclusivo conflicto explícito \"reservo este volumen de aire\"   ConRev…"
+ },
+ {
+  "termino": "Micro-operations",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… + range across 5 passes, CPU load measured before/after.   Micro-operations mixed 2026 ⚠️ Read with the section above.   M-Light Rust v…"
+ },
+ {
+  "termino": "sub-microsegundos",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ualquier otra máquina es estimación. - No se puede afirmar «sub-microsegundos» : el mínimo medido es 2,0 µs y el  mínimo estimado en un A…"
+ },
+ {
+  "termino": "ESTADO-REAL-POR-AFIRMACION.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…sadas.  Estado por afirmación, con lo que está y lo que no: ESTADO-REAL-POR-AFIRMACION.md .  Script-level operations (milliseconds)  Operation Time (…"
+ },
+ {
+  "termino": "2.3ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN — Performance Benchmarks [datos: 2.3ms · 100ms · 5ms · 20ms · 2.3 ms · 0.3 ms · 104 ms · 1 ms] 1. …"
+ },
+ {
+  "termino": "0.1ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN — Performance Benchmarks [datos: 0.1ms · 150ms · 5ms] - Script compilation : imperceptible (< 0.1m…"
+ },
+ {
+  "termino": "150ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…LUMEN — Performance Benchmarks [datos: 0.1ms · 150ms · 5ms] - Script compilation : imperceptible (< 0.1ms) - Dat…"
+ },
+ {
+  "termino": "lumen-site",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…oficial OSS de lumen-protocol 2.3 Estado actual de la web ( lumen-site , desplegada en lumen.cadences.app) - / — posicionamiento \"…"
+ },
+ {
+  "termino": "CONFIRMADA",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…oy se pierden modificaciones de valor en silencio (E3). → ✅ CONFIRMADA, ver §8  - H2: el coste de sync es O(base completa), no O(c…"
+ },
+ {
+  "termino": "MODIFICADO",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…jó k1 ✅ se propaga   2 · Valor modificado en local local k1=MODIFICADO , edge k1=original empujó NADA 🔴 el cambio NO se propaga   …"
+ },
+ {
+  "termino": "NADA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…cado en local local k1=MODIFICADO , edge k1=original empujó NADA 🔴 el cambio NO se propaga   3 · Valor modificado en el edge…"
+ },
+ {
+  "termino": "GPUs",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…s de la comparativa: la democratización de la IA no es \"más GPUs para todos\". Es nodos pequeños, baratos, autónomos y conect…"
+ },
+ {
+  "termino": "ONG",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ibro) ✅/🟡 interfaces escolares baja   Agente para municipio/ONG (informes, cron, correo) 🟡 plantillas + piloto media   Nodo…"
+ },
+ {
+  "termino": "off-grid",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…itivas listas spec + onboarding media   Radio comunitaria / off-grid messaging 🟡 puente radio + modelo local media   Escuela rur…"
+ },
+ {
+  "termino": "2-de-3",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…to) → firma (HMAC/macaroon) → sube. 3. Validación : quórum (2-de-3) para trabajos verificables; reputación simple por nodo.  L…"
+ },
+ {
+  "termino": "auto-curada",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…fícil ya está hecho y verificado: aislamiento, cadena libre auto-curada, work-units,  firmas, registro, cron resiliente, 5 fuentes …"
+ },
+ {
+  "termino": "DIR",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…rver stats muestra desglose   2 Persistencia en LUMEN STATE DIR (atómica, fuera del repo) reiniciar → los contadores siguen…"
+ },
+ {
+  "termino": "WAR",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…esults — Token-Efficient Tools (June 20, 2026)  Throughput (WAR ROOM scenario) - state snapshot : 20,908 calls/sec @ 0.05ms…"
+ },
+ {
+  "termino": "ROOM",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…ts — Token-Efficient Tools (June 20, 2026)  Throughput (WAR ROOM scenario) - state snapshot : 20,908 calls/sec @ 0.05ms p50 …"
+ },
+ {
+  "termino": "ENTERPRISE-GRADE",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…roughput Result   --- --- ---   War Room 20,908 calls/sec ✅ ENTERPRISE-GRADE   CI/CD Pipeline 500 tools in 0.01s ✅ OK (10/batch cap)   K…"
+ },
+ {
+  "termino": "WinError",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ation - Random sampling of 3 pages  Results  Problem Found  WinError 32 — The .thinking state.json file is locked by the dashboa…"
+ },
+ {
+  "termino": "IDs",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…n The system scales linearly on decision writes. Sequential IDs enable complete audit traceability. Persistence in  .thinki…"
+ },
+ {
+  "termino": "40ms",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…se Stress Testing — LUMEN MCP Servers [datos: 10ms · 20ms · 40ms · 80ms] Context Massive operation mixing multiple tool type…"
+ },
+ {
+  "termino": "DISEÑO",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… Existe, pero con límites que hay que decir al contarlo   🔵 DISEÑO Documentado, no implementado. Se puede presentar como hoja …"
+ },
+ {
+  "termino": "FLOTA-REPLICANDO.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…to   --- --- ---   480.000 hechos, 40 barcos, 0 pérdidas PC FLOTA-REPLICANDO.md   21.600 muestras en 4,1 s ( nosync ) NAS ARMv7 NAS-LOTE-Y-…"
+ },
+ {
+  "termino": "NAS-LOTE-Y-QUIC-MEDIDO.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…PLICANDO.md   21.600 muestras en 4,1 s ( nosync ) NAS ARMv7 NAS-LOTE-Y-QUIC-MEDIDO.md   Lote 64 = 47 s · fsync = 23 min NAS ARMv7 idem   Verifica…"
+ },
+ {
+  "termino": "COSTE-VERIFICACION-NAS-VS-PC.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…Mv7 idem   Verificar Ed25519: 78 µs PC / 3.555 µs NAS ambos COSTE-VERIFICACION-NAS-VS-PC.md   La cadena cuesta 2,4× las firmas en PC; en ARM las firmas…"
+ },
+ {
+  "termino": "QUIC-SERVIDOR-PARALELO.md",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…nan 43× ambos idem   El hub aguanta 40 barcos (antes 10) PC QUIC-SERVIDOR-PARALELO.md  Núcleo de ejecución…"
+ },
+ {
+  "termino": "i686-unknown-linux-musl",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ativa (Windows/Linux, 32/64 bits, ARM) ✅ VERIFICADO targets i686-unknown-linux-musl , x86 64-unknown-linux-gnu , armv7-unknown-linux-musleabi ,…"
+ },
+ {
+  "termino": "64-unknown-linux-gnu",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…ts, ARM) ✅ VERIFICADO targets i686-unknown-linux-musl , x86 64-unknown-linux-gnu , armv7-unknown-linux-musleabi , lumen mlight.dll + liblume…"
+ },
+ {
+  "termino": "armv7-unknown-linux-musleabi",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…argets i686-unknown-linux-musl , x86 64-unknown-linux-gnu , armv7-unknown-linux-musleabi , lumen mlight.dll + liblumen mlight.so   WebAssembly (nave…"
+ },
+ {
+  "termino": "WebAssembly",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…wn-linux-musleabi , lumen mlight.dll + liblumen mlight.so   WebAssembly (navegador) ✅ VERIFICADO target wasm32-unknown-unknown , de…"
+ },
+ {
+  "termino": "Copy-on-Write",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…feature o usar el binario mvm-nas que la trae   B+ tree con Copy-on-Write ✅ VERIFICADO Pero es propiedad de LMDB , no implementación …"
+ },
+ {
+  "termino": "Single-Writer",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…e LUMEN. Redactar como «LMDB aporta…»   Lectores lock-free (Single-Writer/Multiple-Readers) ✅ VERIFICADO Es el modelo de LMDB   Hot s…"
+ },
+ {
+  "termino": "Multiple-Readers",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…tar como «LMDB aporta…»   Lectores lock-free (Single-Writer/Multiple-Readers) ✅ VERIFICADO Es el modelo de LMDB   Hot snapshots sin para…"
+ },
+ {
+  "termino": "ChaCha20-Poly1305",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…orte QUIC ✅ VERIFICADO lumen-znet/tests/quic e2e.rs verde   ChaCha20-Poly1305 ✅ VERIFICADO crypto.rs   Macaroons con caveats ✅ VERIFICADO…"
+ },
+ {
+  "termino": "Offline-first",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…blica (Ed25519) ✅ VERIFICADO tests/flota pki.rs , 6 tests   Offline-first / redes intermitentes ✅ VERIFICADO mode=offline   Descubrim…"
+ },
+ {
+  "termino": "ICE-STUN",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…st , nadie lo usa (reconocido en ADR-002)   NAT traversal / ICE-STUN ❌ NO EXISTE ADR-002: mode=wan es parcial , QUIC funciona pe…"
+ },
+ {
+  "termino": "24-Nov-2026",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…not be  presented as a product feature.  Last verification: 24-Nov-2026 (fact replication added 26-Nov-2026) · repo lumen-protocol …"
+ },
+ {
+  "termino": "DESIGN",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…t with limits that must be stated when talking about it   🔵 DESIGN Documented, not implemented. Can be presented as a roadmap …"
+ },
+ {
+  "termino": "single-thread",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…ute figures are from a development laptop. 1. The factor is single-thread . A 128-thread EPYC does not make one fiber faster:  it sca…"
+ },
+ {
+  "termino": "TRES",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…s vía MCP\"  ---  El hallazgo que ordena el problema: ya hay TRES kanbans  Antes de diseñar nada, el inventario real:  # Kanb…"
+ },
+ {
+  "termino": "TEXT",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…1)   --- --- ---   ID task 257 (secuencial, regenerable) id TEXT PRIMARY KEY (uuid)   Estado columnas kanban: backlog/in pro…"
+ },
+ {
+  "termino": "projectId",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…led/blocked   Proyecto niche id (14 nichos, algunos \"Test\") projectId + customerId   Prioridad critical/high/medium/low 0/1/2/3 n…"
+ },
+ {
+  "termino": "COLAB",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…nde vive Quién lo escribe Filas hoy. Cómo: ya existe DDP ( ^COLAB , pdb-edge). El kanban vive en PDB y la web lee vía edge.  …"
+ },
+ {
+  "termino": "dry-run",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…s hoy. Con uid asignado, volcar ^KANBAN → D1. Una vez , con dry-run y verificación de conteo.  Kanban Dónde vive Quién lo escri…"
+ },
+ {
+  "termino": "multi-tenant",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…lgo mucho más grande.  ---  El hallazgo: la infraestructura multi-tenant ya existe  He auditado ProjectOS (123 endpoints, ~150 migra…"
+ },
+ {
+  "termino": "re-validan",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… ordenada por puntuación, y (iii) las  propias fuentes, que re-validan la cadena esca…"
+ },
+ {
+  "termino": "multi-fuente",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…amás escrituras sin verificación. 2. Validación distribuida multi-fuente : los propios consumidores de la cadena  (nodos de cómputo …"
+ },
+ {
+  "termino": "nex-agi",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…a Lat. máx Pts. media   --- ---: ---: ---: ---: ---: ---:   nex-agi/nex-n2.5-pro 11 11 0,92 s 2,51 s 26,20 s 3,6   nvidia/nemot…"
+ },
+ {
+  "termino": "nemotron-3.5-lightning",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…emotron-3-super-120b 11 9 0,52 s 1,63 s 9,90 s 2,2   nvidia/nemotron-3.5-lightning 10 10 3,43 s 14,45 s 29,56 s 3,6   openrouter/free (enrutad…"
+ },
+ {
+  "termino": "EXPOSED",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…enera inputSchema mínimo para handlers sin schema (admin)   EXPOSED NAMES en server.py al llamar una tool no expuesta: «existe …"
+ },
+ {
+  "termino": "targetThoughts",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…tarting a task, health checks  2. thought compress(chainId, targetThoughts=3)  Output : ✅ Compressed 5→2 thoughts (25 chars)  Replaces…"
+ },
+ {
+  "termino": "HKDF-SHA256",
+  "n": 2,
+  "tipo": "DIGITO",
+  "contexto": "…dentiality: the application handshake derives its key from  HKDF-SHA256(X25519 secret ML-KEM-768 secret) . The transcript also incl…"
+ },
+ {
+  "termino": "LUMEN-FLOTA",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…oot is configured. - Fleet identity: fleet certificates use LUMEN-FLOTA/v2 ... firma ed25519 firma ml dsa .  A fleet with raiz arma…"
+ },
+ {
+  "termino": "CAs",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…ntication layer. 2. It is not a browser certificate. Public CAs and browsers do not yet accept this ML-DSA  certificate pat…"
+ },
+ {
+  "termino": "HKDF",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…g Ed25519 identities stay stable; ML-DSA-65 is derived with HKDF from  the same seed, with a dedicated domain separator. - P…"
+ },
+ {
+  "termino": "OCSP",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…A, SAN policy, trust distribution, rotation, expiry and CRL/OCSP. 2. Add active revocation/disconnect and a shared replay ca…"
+ },
+ {
+  "termino": "multi-worker",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… active revocation/disconnect and a shared replay cache for multi-worker DDP. 3. Decide whether a hash-based signature (SLH-DSA) is …"
+ },
+ {
+  "termino": "ML-KEM",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…LH-DSA) is needed as a second family. 4. Measure ML-DSA and ML-KEM on native ARM hardware when it is available. 5. Document th…"
+ },
+ {
+  "termino": "CertificateVerify",
+  "n": 2,
+  "tipo": "CAMEL",
+  "contexto": "…do con firma ML-DSA-65 ; - clave de servidor ML-DSA-65 para CertificateVerify ; - cliente con pin o con insecure client config (solo desa…"
+ },
+ {
+  "termino": "ECDSA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…0.23, x509-cert 0.3.1 , ml-dsa 0.1.2 ):  El mismo arnés con ECDSA servía para descartar el bucle TLS. El fallo inicial del sp…"
+ },
+ {
+  "termino": "quic.rs::generate",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…TLS con certificado ML-DSA — spike y estado - src/quic.rs::generate self signed cert genera un certificado v3 autofirmado con M…"
+ },
+ {
+  "termino": "DSA",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…  usando x509-cert + ml-dsa . - SkipCertVerifier anuncia ML DSA 65 entre sus esquemas; si no, el cliente no ofrece el  esqu…"
+ },
+ {
+  "termino": "lumen-mcp-quantum",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "…onfianza distribuidas.  Agente Quantum  El agente Quantum ( lumen-mcp-quantum , panel ⚛️ Cuántica de cadences.app) tiene ~80 hallazgos di…"
+ },
+ {
+  "termino": "QEC",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…⚛️ Cuántica de cadences.app) tiene ~80 hallazgos diarios de QEC, hardware y caracterización de ruido . Las coincidencias co…"
+ },
+ {
+  "termino": "two-level",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… de ruido . Las coincidencias con “TLS” en sus informes son two-level systems (defectos de ruido), no Transport Layer Security; n…"
+ },
+ {
+  "termino": "NIST",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "… Sí puede rastrear una línea PQC si se le asigna como tema (NIST PQC, ML-DSA, X.509 post-cuántico, QKD), pero hoy no aporta …"
+ },
+ {
+  "termino": "QKD",
+  "n": 2,
+  "tipo": "SIGLA",
+  "contexto": "…le asigna como tema (NIST PQC, ML-DSA, X.509 post-cuántico, QKD), pero hoy no aporta evidencia para este spike.…"
+ },
+ {
+  "termino": "application-level",
+  "n": 2,
+  "tipo": "SEPARADO",
+  "contexto": "… pin or through the LUMEN layer  ( insecure client config + application-level ML-DSA auth). 2. It is not a public certificate. Browsers/p…"
+ }
+]

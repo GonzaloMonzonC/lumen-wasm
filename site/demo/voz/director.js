@@ -18,9 +18,37 @@ const ROMANOS = { i: 'uno', ii: 'dos', iii: 'tres', iv: 'cuatro', v: 'cinco', vi
 
 /* ── texto para el OÍDO (no para la pantalla) ────────────────────────────── */
 
+/* ── DICCIONARIO DE PRONUNCIACIÓN ──────────────────────────────────────────
+ * Cómo se DICE cada término del corpus (demo/voz/pronunciacion.json). Se aplica por
+ * TOKEN, no con una expresión regular gigante: así «RAG,» conserva la coma y no hay
+ * escapes que se rompan. Sensible a mayúsculas a propósito: «rag» en minúscula puede
+ * ser otra cosa.
+ */
+const SIGNOS = '¿¡"“”()[]{}«»,.;:!?…—–-';
+let DICC = null;
+
+export function configurarDiccionario(mapa) {
+  DICC = (mapa && typeof mapa === 'object') ? mapa : null;
+  return DICC ? Object.keys(DICC).length : 0;
+}
+
+export function aplicarDiccionario(t) {
+  if (!DICC) return String(t == null ? '' : t);
+  return String(t).split(' ').map((w) => {
+    let ini = 0;
+    let fin = w.length;
+    while (ini < fin && SIGNOS.indexOf(w[ini]) >= 0) ini++;
+    while (fin > ini && SIGNOS.indexOf(w[fin - 1]) >= 0) fin--;
+    const nucleo = w.slice(ini, fin);
+    const rep = DICC[nucleo];
+    if (rep === undefined) return w;
+    return w.slice(0, ini) + rep + w.slice(fin);
+  }).join(' ');
+}
+
 /** Arregla lo que el sintetizador lee mal. Conservador: solo lo que está medido. */
 export function paraElOido(t) {
-  let s = String(t == null ? '' : t);
+  let s = aplicarDiccionario(String(t == null ? '' : t));   // primero el diccionario
   s = s.replace(/https?:\/\/\S+/gi, ' ');                       // URLs
   s = s.replace(/\b[\w.-]+\/[\w./-]+\.(?:rs|js|mjs|py|json|md|html|css|astro)\b/gi, ' ');  // rutas de fichero
   s = s.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:h|am|pm)?\b/gi, (m) => m.replace(':', ' y ')); // 3:45 → 3 y 45

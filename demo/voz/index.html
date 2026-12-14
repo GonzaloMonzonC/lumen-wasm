@@ -235,7 +235,7 @@ import { diffLineas, cuentaDiff, conContexto } from './diff.js';
 import { limpiarTodo, paraVoz } from './texto.js';
 import { crearSelector } from './frases.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
-import { segmentar, prosodiaFrase, paraElOido, PITCH_CITA_SIN_VOZ } from './director.js';
+import { segmentar, prosodiaFrase, paraElOido, PITCH_CITA_SIN_VOZ, configurarDiccionario } from './director.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -493,6 +493,16 @@ rellenarVocesNav();
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); rellenarVocesNav(); };
 estadoVoceco();
 $('motorvoz').value = motorVoz;
+/* Diccionario de pronunciación: cómo se DICE cada término del corpus (RAG -> rag,
+   PDB -> P D B). Lo genera tools/diccionario_voz.py y se cura a mano. */
+fetch('pronunciacion.json')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => {
+    const n = configurarDiccionario(d && d.dice ? d.dice : null);
+    if (n) console.log('[voz] diccionario de pronunciación: ' + n + ' términos');
+  })
+  .catch(() => {});
+
 $('vozecos').value = vozEco;
 $('vozecos').onchange = () => {
   vozEco = $('vozecos').value;

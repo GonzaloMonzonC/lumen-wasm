@@ -1,6 +1,6 @@
 // Banco del DIRECTOR de voz (puro: sin navegador, sin modelo).
 // node _t_director.mjs
-import { segmentar, paraElOido, prosodiaFrase, PAUSA } from '../demo/voz/director.js';
+import { segmentar, paraElOido, prosodiaFrase, PAUSA, configurarDiccionario } from '../demo/voz/director.js';
 
 let ok = 0, mal = 0;
 const prueba = (n, cond, extra = '') => { if (cond) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
@@ -43,6 +43,20 @@ console.log('— segmentación y pausas —');
   prueba('texto vacío → sin bloques', segmentar('').length === 0);
   prueba('null → sin bloques', segmentar(null).length === 0);
 }
+console.log('— diccionario de pronunciación —');
+{
+  configurarDiccionario({ PDB: 'P D B', RAG: 'rag', 'M-Light': 'M Light', 'llm:call': 'la llamada al modelo', LUMEN: 'Lumen' });
+  prueba('PDB se deletrea', paraElOido('la PDB').includes('P D B'), paraElOido('la PDB'));
+  prueba('RAG se dice como palabra', paraElOido('el RAG propio').includes('el rag'), paraElOido('el RAG propio'));
+  prueba('M-Light ya no lleva guion', paraElOido('usa M-Light').includes('M Light'));
+  prueba('llm:call se traduce', paraElOido('un llm:call').includes('la llamada al modelo'), paraElOido('un llm:call'));
+  prueba('conserva la coma pegada', paraElOido('el RAG, y la PDB.').includes('rag, y la P D B.'), paraElOido('el RAG, y la PDB.'));
+  prueba('respeta mayúsculas', paraElOido('un pdb en minúscula') === 'un pdb en minúscula', paraElOido('un pdb en minúscula'));
+  prueba('lo que no está, no se toca', paraElOido('palabra normal').includes('palabra normal'));
+  configurarDiccionario(null);
+  prueba('sin diccionario no cambia nada', paraElOido('la PDB') === 'la P D B', paraElOido('la PDB'));
+}
+
 console.log('— unidades para el oído —');
 {
   const u = (x) => paraElOido(x);
