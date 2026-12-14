@@ -33,6 +33,7 @@ export function paraElOido(t) {
   s = s.replace(/\bLLM\b/g, 'L L M');
   s = s.replace(/\bRAG\b/g, 'RAG');
   s = s.replace(/\bLUMEN OS\b/g, 'Lumen OS');
+  s = s.replace(/;/g, ',');                       // el ';' mete una pausa larguisima
   s = s.replace(/\brag:query\b/g, 'la búsqueda');
   s = s.replace(/\bllm:call\b/g, 'la llamada al modelo');
   s = s.replace(/\b[A-Z]\.[A-Z]\.\b/g, (m) => m.replace(/\./g, ' ')); // J.M. → J M
