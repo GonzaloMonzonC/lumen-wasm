@@ -318,7 +318,7 @@ let cadenaVoz = 0;
    menos arranques = menos palabras a medias. */
 const MODO_TTS = (() => {
   const q = new URLSearchParams(location.search).get('tts');
-  if (q && /^(frase|frase-lead|bloque|bloque-lead)$/.test(q)) { try { localStorage.setItem('lw_tts', q); } catch {} return q; }
+  if (q && /^(frase|frase-lead|eco|bloque|bloque-lead)$/.test(q)) { try { localStorage.setItem('lw_tts', q); } catch {} return q; }
   try { const g = localStorage.getItem('lw_tts'); if (g) return g; } catch {}
   return 'frase';
 })();
@@ -1105,6 +1105,16 @@ function hablarNavegador(texto, tono, opciones = {}) {
   tFinVoz = performance.now();
 }
 
+/* Copia redundante del arranque, para que la rampa del dispositivo se coma ESA. */
+function ecoPrimera(frase) {
+  const t = String(frase);
+  const corte = t.indexOf(" ");
+  if (corte < 1) return t;                     // una sola palabra: no hay nada que copiar
+  const w = t.slice(0, corte);
+  const frag = w.length <= 4 ? w : w.slice(0, 3);
+  return frag + " " + t;
+}
+
 /* Encadena bloques: en cola las frases del bloque y, al acabar la última, espera la
    pausa del bloque antes de seguir. Si la voz está en pausa, la cadena se queda
    esperando y se reanuda al pulsar «reanudar». */
@@ -1182,9 +1192,14 @@ function hablarBloques(bloques, i, token) {
   // si no hay segunda voz, la cita se distingue bajando el tono (si no, sonaría igual)
   const ajustePitch = esCita && !vCita ? PITCH_CITA_SIN_VOZ : 1;
   let piezas;
-  if (MODO_TTS === 'frase' || MODO_TTS === 'frase-lead') piezas = b.frases.slice();
+  if (MODO_TTS === 'frase' || MODO_TTS === 'frase-lead' || MODO_TTS === 'eco') piezas = b.frases.slice();
   else piezas = [b.frases.join(' ')];
   if (MODO_TTS === 'frase-lead') piezas = piezas.map((f) => '… ' + f);   // rampa por frase
+  /* ECO (idea de Gonzalo): si la rampa se come el arranque, que se coma una COPIA.
+     Se repite el primer trozo de la frase y solo se oye entera la segunda vez.
+     Palabras cortas se repiten enteras ("El El digest…"); las largas, por su arranque
+     ("dig digest…"), que es lo que dura la rampa. */
+  if (MODO_TTS === 'eco') piezas = piezas.map((f) => ecoPrimera(f));
   if (MODO_TTS === 'bloque-lead' && piezas[0]) piezas[0] = '… ' + piezas[0];
   nLocuciones += piezas.length;
   const ultima = piezas.length - 1;
