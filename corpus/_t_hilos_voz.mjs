@@ -22,6 +22,12 @@ const HILOS = {
     'cuéntame un chiste malo de informáticos',
     'y otro más corto',
   ] },
+  herencia: { largo: 'normal', turnos: [
+    '¿qué es el digest recalculable?',
+    '¿qué pasa si se cae internet?',
+    '¿cuál es la capital de Francia?',
+    '¿y si somos cincuenta personas?',
+  ] },
   mixto: { largo: 'extensa', turnos: [
     '¿qué es M-Light?',
     'cambiemos de tema: ¿cuál es la capital de Francia?',
