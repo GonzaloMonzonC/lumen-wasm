@@ -1,7 +1,9 @@
 # Construirlo
 
-El build de WASM **no es el build por defecto**, y el error que sale no lo dice.
-Esta página existe para que no se pierda la tarde en eso.
+Compilar el wasm del MVM (el motor `lumen-m-light`) **no es el build por defecto**,
+y el error que sale no lo dice. Esta página existe para que no se pierda la tarde
+en eso: cuando el wasm del MVM no compila, casi siempre es la cadena
+`minreq → rustls → ring → getrandom` que se explica más abajo.
 
 ## El comando
 
