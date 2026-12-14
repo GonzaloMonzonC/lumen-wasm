@@ -147,6 +147,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
       <label class="nota" for="motorvoz" style="margin:0">voz</label>
       <select id="motorvoz" class="sel">
       <option value="navegador">voz del navegador (sin red, al instante)</option>
+      <option value="ecos">voz del ecosistema (mp3 · sin cortes de rampa)</option>
       <option value="silencio">sin voz</option>
     </select>
     <select id="voznav" title="voz del navegador" style="background:#0d0d14;border:1px solid var(--line);
@@ -1021,20 +1022,18 @@ if (window.speechSynthesis) {
 function hablar(texto, tono, opciones = {}) {
   if (motorVoz === 'silencio') { lineaDicha = texto; hablando = false; tFinVoz = performance.now(); return; }
   if (motorVoz === 'ecos' && ttsReal && !opciones.forzarNavegador) {
+    /* Antes se mandaba LA RESPUESTA ENTERA al endpoint (>700 chars → error → silencio
+       y ninguna opción en la UI para volver). Ahora: misma cadena de bloques que la voz
+       del navegador, un mp3 por bloque, con colchón y precarga.                       */
     const dicho = texto;
     lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho;
-    (async () => {
-      try {
-        if (!opciones.encolar) pararAudio();
-        await hablarReal(dicho, tono);
-        motorUsado = 'mp3'; fallosTTS = 0; motivoTTS = '';
-      } catch (e) {
-        fallosTTS++; motivoTTS = String(e && e.message ? e.message : e);
-        if (fallosTTS >= 3) ttsReal = false;      // tres seguidos: se deja el mp3
-        motorUsado = 'navegador';
-        hablarNavegador(dicho, tono, { ...opciones, forzarNavegador: true });
-      }
-    })();
+    const bloques = trocearBloques(segmentar(paraElOido(dicho), {}));
+    if (!bloques.length) { hablando = false; tFinVoz = performance.now(); return; }
+    cadenaVoz++;                       // invalida cadenas anteriores
+    colaPendiente = null;
+    motorUsado = 'mp3';
+    if (!opciones.encolar) pararAudio();
+    hablarBloquesEcos(bloques, 0, cadenaVoz, tono);
     return;
   }
   hablarNavegador(texto, tono, opciones);
@@ -1085,6 +1084,64 @@ function hablarNavegador(texto, tono, opciones = {}) {
 /* Encadena bloques: en cola las frases del bloque y, al acabar la última, espera la
    pausa del bloque antes de seguir. Si la voz está en pausa, la cadena se queda
    esperando y se reanuda al pulsar «reanudar». */
+/* El endpoint de voz tiene tope (~700 chars): si un bloque es más largo, se parte por
+   frases en trozos de como mucho 600 caracteres. */
+const MAX_TROZO_TTS = 600;
+function trocearBloques(bloques) {
+  const salida = [];
+  for (const b of bloques) {
+    let actual = [], largo = 0;
+    const cerrar = () => {
+      if (actual.length) salida.push({ ...b, frases: actual });
+      actual = []; largo = 0;
+    };
+    for (const f of b.frases) {
+      if (largo && largo + f.length > MAX_TROZO_TTS) cerrar();
+      actual.push(f); largo += f.length + 1;
+    }
+    cerrar();
+  }
+  return salida;
+}
+
+/* VOZ DEL ECOSISTEMA: misma cadena de bloques, pero cada bloque es un mp3 sintetizado
+   en el servidor y reproducido con COLCHON_MS de silencio delante (la rampa se come el
+   silencio, no la palabra). Se PRECARGA el bloque siguiente mientras suena el actual,
+   así la espera de red se nota una sola vez. */
+async function hablarBloquesEcos(bloques, i, token, tono) {
+  if (token !== cadenaVoz) return;
+  if (i >= bloques.length) {
+    hablando = false; tFinVoz = performance.now();
+    if ($('pararvoz')) $('pararvoz').classList.remove('on');
+    reiniciarPausa();
+    return;
+  }
+  const b = bloques[i];
+  const texto = b.frases.join(' ');
+  const tt = String(tono || '').trim();
+  const t = TONOS[tt] || TONOS.neutral;
+  const rate = Math.max(0.9, Math.min(1.1, t.rate));
+  const vozBloque = b.voz === 'cita' ? vozParaTono('serio') : vozParaTono(tt);
+  hablando = true;
+  if ($('pararvoz')) $('pararvoz').classList.add('on');
+  try {
+    const { url } = await audioDe(texto, vozBloque);
+    const sig = bloques[i + 1];
+    if (sig) {   // precarga: se pide mientras suena este
+      audioDe(sig.frases.join(' '), sig.voz === 'cita' ? vozParaTono('serio') : vozParaTono(tt)).catch(() => {});
+    }
+    if (token !== cadenaVoz) return;
+    await reproducirConColchon(url, rate);
+    if (token !== cadenaVoz) return;
+    setTimeout(() => hablarBloquesEcos(bloques, i + 1, token, tono), b.pausaMs);
+  } catch (e) {
+    fallosTTS++; motivoTTS = String(e && e.message ? e.message : e);
+    if (fallosTTS >= 3) ttsReal = false;      // tres seguidos: se deja el mp3
+    motorUsado = 'navegador';
+    hablarBloques(bloques, i, token);         // sigue con la voz del navegador
+  }
+}
+
 function hablarBloques(bloques, i, token) {
   if (token !== cadenaVoz) return;
   if (i >= bloques.length) {
