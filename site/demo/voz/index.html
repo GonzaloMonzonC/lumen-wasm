@@ -1086,6 +1086,12 @@ function pidenIntro(q) {
    insulto) el aviso sobra: el chip ya lo dice y sonaba a disco rayado (2 de 9). */
 const TERMINOS_DOMINIO = /\b(lumen|pdb|m-?light|mvm|mumps|nodo|nodos|flota|corpus|rag|digest|faro|ddp|edge|worker|protocolo|wasm|mesh|kanban)\b/i;
 const esDominio = (q) => TERMINOS_DOMINIO.test(String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+/* El tema se HEREDA del hilo: «¿qué pasa si se cae internet?» no lleva la palabra LUMEN,
+   pero es una continuación. Sin esto se clasificaba como charla y el modelo se sentía
+   libre de inventar una definición del producto («utiliza un modelo de aprendizaje
+   automático»), que es justo lo que no puede pasar. */
+const esDominioHilo = (q, mem) =>
+  esDominio(q) || (mem && mem.turnos ? mem.turnos.slice(-2).some((t) => esDominio(t.u)) : false);
 
 function esGenerica(q) {
   const ws = palabras(q);
@@ -1107,7 +1113,7 @@ async function ejecutar(entrada, opciones = {}) {
   const globals = [...base,
     { ns: 'VOZ', subs: ['in'], value: entrada },
     { ns: 'VOZ', subs: ['gen'], value: esGenerica(entrada) ? '1' : '0' },
-    { ns: 'VOZ', subs: ['dominio'], value: esDominio(entrada) ? '1' : '0' },
+    { ns: 'VOZ', subs: ['dominio'], value: esDominioHilo(entrada, mem) ? '1' : '0' },
     { ns: 'VOZ', subs: ['nt'], value: String(turnosAlPrompt.length) },
     ...turnosAlPrompt.flatMap((t, i) => ([
       { ns: 'VOZ', subs: ['turno', String(i + 1), 'u'], value: String(t.u) },
