@@ -21,10 +21,11 @@ Diseño en `lumen-protocol/docs/operations/nodos-experto-diseno.md` (publicado).
 
 | # | cosa | estado |
 |---|---|---|
+| L1 | **live**: hablar mientras llega la respuesta (streaming SSE de punta a punta) | pendiente — requiere que el nodo del Asus reemita los trozos (hoy los acumula y suelta todo a los ~7 s). Dato de G6: el primer token llega a 659 ms de mediana frente a 4.878 ms totales |
 | G6 | primer token del SSE de la cadena free | **medido (13-dic)**: 659 ms de mediana frente a 4.878 ms totales → el streaming ahorraría el **86 %** del silencio. **Pero el nodo no hace streaming de verdad**: manda todo en un solo `chunk` a los ~7 s, así que hoy solo valdría para el camino free |
 | E8 | confirmar **de oído** la expresividad y que no se come la primera palabra | pendiente (requiere oído de Gonzalo) |
 | D3 | **rotar el token de npm** que se pegó en el chat (caduca 20-dic-2026) | pendiente |
-| V1 | **HTML integrado con lista blanca** (que las tarjetas hereden el estilo, en vez de iframe) | pendiente |
+| V1 | **HTML integrado con lista blanca** (que las tarjetas hereden el estilo, en vez de iframe) | **hecho (14-dic)**: `demo/voz/html-seguro.js` (lista blanca; fuera script/style/svg/form; solo colspan/rowspan; solo http(s) en enlaces) y CSS del tema en `#resp`. Medido en producción: iframe no · hereda tipografía sí · sin nada sucio. Banco `_t_htmlseguro.mjs` 19/19 |
 | V2 | **`/mejora` por voz natural** («mejórate, responde más corto») sin que el dictado lo confunda con una pregunta | pendiente |
 | V3 | pasos intermedios hablados (`^VOZ("paso")` por fase) | **hecho** (marca `[PASO:…]` en el prompt) |
 | V4 | huecos: `/log` + `/huecos` por nodo | **hecho** |
