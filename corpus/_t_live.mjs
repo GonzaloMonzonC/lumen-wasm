@@ -66,7 +66,14 @@ for (const m of muestras) {
 prueba('la respuesta termina', fin);
 prueba('el texto llega en VARIOS pasos (streaming, no de golpe)', longitudes.length >= 3, 'pasos=' + longitudes.length + ' ' + JSON.stringify(longitudes.slice(0, 8)));
 prueba('la respuesta es la esperada', /digest/i.test(texto), texto.slice(0, 80));
-prueba('el texto crece en orden (no retrocede)', longitudes.every((n, i) => i === 0 || n >= longitudes[i - 1]));
+// OJO: el texto pasa por limpiarTodo (quita citas [slug#n] y etiquetas), así que la
+// longitud puede BAJAR en algún delta; y el texto final es la salida de la rutina, que
+// puede diferir del stream limpiado en decenas de chars. Lo que se exige: el final está
+// completo (>=80 % del máximo visto) y no se queda en un fragmento.
+const maxVisto = Math.max(...longitudes);
+const largoFinal = longitudes[longitudes.length - 1];
+prueba('el texto final está completo (>=80 % del máximo visto)', largoFinal >= Math.max(300, Math.round(maxVisto * 0.8)),
+  JSON.stringify({ final: largoFinal, maxVisto }));
 
 /* la voz: ¿empezó antes de que el texto estuviera completo? */
 const primeroConTexto = muestras.find((m) => m.len > 0);

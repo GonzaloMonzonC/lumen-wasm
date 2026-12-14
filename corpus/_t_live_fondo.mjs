@@ -16,6 +16,8 @@ const page = await nav.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 const errores = [];
 page.on('pageerror', (e) => errores.push(String(e.message || e).slice(0, 200)));
+let nWorker = 0;
+page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/v1/chat/completions') && r.url().includes('workers.dev')) nWorker++; });
 
 await page.evaluateOnNewDocument(() => {
   window.__vozLog = []; window.__vozCancel = 0;
@@ -106,6 +108,7 @@ const q5 = await resp();
 prueba('Q5: entrada vacía no dispara nada', q5.via === viaAntes && q5.lleno);
 
 /* ── Q6: doble clic en #va mientras se pregunta ──────────────────────────────────── */
+const antesQ6 = nWorker;
 await page.evaluate(() => {
   document.getElementById('dicho').value = '¿Qué dos piezas tiene el diseño de reconvergencia?';
   const b = document.getElementById('va');
@@ -113,7 +116,8 @@ await page.evaluate(() => {
 });
 await page.waitForFunction(() => document.getElementById('resp').classList.contains('lleno'), { timeout: 60000 });
 const q6 = await resp();
-prueba('Q6: triple clic no rompe (una sola pasada)', q6.texto.length > 80, 'len=' + q6.texto.length);
+prueba('Q6: triple clic no rompe (solo UNA petición al worker)', nWorker - antesQ6 === 1, 'peticiones=' + (nWorker - antesQ6));
+prueba('Q6: llegó texto', q6.texto.length > 20, 'len=' + q6.texto.length);
 
 /* ── móvil ───────────────────────────────────────────────────────────────────────── */
 await page.setViewport({ width: 390, height: 844 });
