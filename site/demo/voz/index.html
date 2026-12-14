@@ -1893,17 +1893,21 @@ async function proponerRutina(pedido, aclaraciones) {
     'se pregunta dos veces lo mismo.',
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
     'ANTES de la rutina, escribe UNA linea exactamente asi: NOMBRE: <nombre corto del perfil, 2-4 palabras>',
+    'Haz el CAMBIO MINIMO que cumpla la peticion: no añadas secciones, ni funciones nuevas,',
+    'ni comentarios nuevos, ni reescribas lo que ya funciona. La rutina debe seguir igual',
+    'salvo lo necesario para el cambio (asi no se pasa de longitud y no se corta).',
     'PETICION DEL USUARIO: ' + pedido,
     ...(aclaraciones ? ['ACLARACIONES DEL USUARIO (respétalas al pie de la letra, son parte del encargo):' + NL + aclaraciones] : []),
     'RUTINA ACTUAL:' + NL + $('rutina').value,
   ].join(NL);
   try {
-    /* 3000 tokens: MEDIDO con la cadena free y la rutina real (5.392 chars) —
+    /* 4000 tokens: con aclaraciones el modelo alargaba la rutina (medido 14-dic: 7.386
+       chars y se cortaba con 3000). Antes: 3000 tokens MEDIDO con la rutina real (5.392 chars) —
        con 1600 devuelve 4.322 y corta a mitad de frase; con 3000 llega a 5.388 y
        termina en Q. Y aun así se comprueba: si no acaba en Q, se reintenta pidiendo
        la versión compacta antes de darla por buena.                            */
     const pedir = async (peticion) => {
-      const cruda = await cadenaFree(peticion, 3000);
+      const cruda = await cadenaFree(peticion, 4000);
       return cruda.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     };
     let limpia = recortarAVoz(await pedir(prompt));
