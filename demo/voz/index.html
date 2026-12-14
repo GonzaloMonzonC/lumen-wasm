@@ -233,7 +233,7 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
 
 <script type="module">
 import { diffLineas, cuentaDiff, conContexto } from './diff.js';
-import { limpiarTodo, paraVoz } from './texto.js';
+import { limpiarTodo, paraVoz, sinFirma } from './texto.js';
 import { crearSelector } from './frases.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
 import { segmentar, prosodiaFrase, paraElOido, PITCH_CITA_SIN_VOZ, configurarDiccionario } from './director.js';
@@ -764,10 +764,10 @@ const completar = async (texto, topeBase, pedir) => {
   for (let i = 0; i < 2 && t && !terminada(t); i++) {
     const cola = t.slice(-700);
     try {
-      const mas = String(await pedir(
+      const mas = sinFirma(String(await pedir(
         'Continúa EXACTAMENTE donde se cortó este texto. No repitas nada de lo ya escrito, '
         + 'no saludes, no expliques y no empieces de cero: sigue la frase y termínala.' + NL + NL
-        + 'TEXTO HASTA EL CORTE:' + NL + cola, 500)).trim();
+        + 'TEXTO HASTA EL CORTE:' + NL + cola, 500)).trim());
       if (!mas) break;
       t = unirSinSolape(t, mas);
       continuaciones++;
@@ -1534,7 +1534,7 @@ async function ejecutar(entrada, opciones = {}) {
       return await cadenaFree(String(p), tp);
     };
     try {
-      const txt = await crudo(prompt, tope);
+      const txt = sinFirma(await crudo(prompt, tope));
       if (!String(txt || '').trim()) { errorModelo = 'respuesta vacía'; return 'NADA'; }
       cbDiag = { largo: String(txt).length, acaba: terminada(txt), antes: continuaciones };
       const final = await completar(String(txt), tope, crudo);
