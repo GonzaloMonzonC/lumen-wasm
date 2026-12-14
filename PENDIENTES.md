@@ -99,3 +99,9 @@ búsqueda, y que no dependa de fuentes con métricas distintas (usar la misma fa
 | I3 | síntesis narrativa del informe por **rutina MVM** (el JS solo pinta) | pendiente (fase 2, acordado) |
 | I4 | **extraer el core** (motor + RAG + memoria + voz ≈ 800 de 2.283 líneas) antes de hacer `/demo/voz/live` | pendiente (orden acordado: informe → core → live → rutina M) |
 | I5 | actualizar documentación de LUMEN y **reindexar el corpus del Asus** | pendiente (siguiente sesión, con el Asus delante) |
+
+### 14-dic (noche, 2) — respuestas cortadas
+
+| id | cosa | estado |
+|---|---|---|
+| I6 | **respuesta cortada a media frase** (se veía «…y me cae bien el» y acababa en el registro con la firma del nodo) | **hecho**. Tres causas encadenadas, medidas: (a) el modelo corta a media palabra por el tope de tokens; (b) el NODO le pega su firma detrás «(… PDB 785 ms)» y el detector de corte veía el `)` final y creía la respuesta completa; (c) la continuación se pedía siempre a la cadena free aunque la respuesta viniera de la frontera. Ahora: `sinFirma()` antes de medir, `completar()` continúa con el MISMO motor (frontera→free) hasta 2 veces, y `unirSinSolape()` no duplica la palabra del empalme. Chip «continuada ×N». Bancos: `_t_corte` 8/8 · `_t_continuacion` (2 preguntas largas reales: 2.165 y 2.494 chars, ambas cerradas) · `_t_largo_motor` (el motor NO recorta: 4.451 chars pasan) |
