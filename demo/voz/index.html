@@ -1119,7 +1119,7 @@ function ecoPrimera(frase) {
   const corte = t.indexOf(" ");
   if (corte < 1) return t;                     // una sola palabra: no hay nada que copiar
   const w = t.slice(0, corte);
-  const frag = w.length <= 4 ? w : w.slice(0, 3);
+  const frag = w.length <= 5 ? w : w.slice(0, 4);   // 3 letras se quedaba corto a veces
   return frag + " " + t;
 }
 

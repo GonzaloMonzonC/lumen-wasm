@@ -43,6 +43,23 @@ console.log('— segmentación y pausas —');
   prueba('texto vacío → sin bloques', segmentar('').length === 0);
   prueba('null → sin bloques', segmentar(null).length === 0);
 }
+console.log('— unidades para el oído —');
+{
+  const u = (x) => paraElOido(x);
+  prueba('ms -> milisegundos', u('tarda 5254 ms').includes('milisegundos'), u('tarda 5254 ms'));
+  prueba('s -> segundos', u('espera 2 s').includes('segundos'));
+  prueba('MB -> megas', u('pesa 4 MB').includes('megas'));
+  prueba('GB -> gigas', u('1 GB').includes('gigas'));
+  prueba('€ -> euros', u('cuesta 30 €').includes('euros'));
+  prueba('decimal con coma', u('el 2.5 por ciento').includes('2,5'), u('el 2.5 por ciento'));
+  prueba('M-Light se dice M Light', u('usa M-Light').includes('M Light'));
+  prueba('etc. -> etcétera', u('PDB etc.').includes('etcétera'), u('PDB etc.'));
+  prueba('p. ej. -> por ejemplo', u('p. ej. esto').includes('por ejemplo'), u('p. ej. esto'));
+  prueba('nº -> número', u('el nº 3').includes('número'));
+  prueba('km -> kilómetros', u('3 km').includes('kilómetros'));
+  prueba('no toca palabras normales', u('esto es mss y sms') === 'esto es mss y sms', u('esto es mss y sms'));
+}
+
 console.log('— citas « »: otra voz —');
 {
   const b = segmentar('El faro es «un nodo público donde los demás se registran». Y eso permite saltar el NAT.');

@@ -26,8 +26,26 @@ export function paraElOido(t) {
   s = s.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:h|am|pm)?\b/gi, (m) => m.replace(':', ' y ')); // 3:45 → 3 y 45
   s = s.replace(/\s*->\s*|\s*→\s*/g, ', ');                     // flechas
   s = s.replace(/(\d)\s*%/g, '$1 por ciento');
+  /* UNIDADES: se dicen como se hablan. «5254 ms» sonaba a «emes» (Gonzalo, 14-dic).
+     Solo cuando van pegadas a un número: así «ms» no toca palabras normales. */
+  s = s.replace(/(\d)\s*ms\b/gi, '$1 milisegundos');
+  s = s.replace(/(\d)\s*s\b/g, '$1 segundos');
+  s = s.replace(/(\d)\s*MB\b/g, '$1 megas');
+  s = s.replace(/(\d)\s*GB\b/g, '$1 gigas');
+  s = s.replace(/(\d)\s*TB\b/g, '$1 teras');
+  s = s.replace(/(\d)\s*KB\b/g, '$1 kilobytes');
+  s = s.replace(/(\d)\s*kg\b/g, '$1 kilos');
+  s = s.replace(/(\d)\s*km\b/g, '$1 kilómetros');
+  s = s.replace(/(\d)\s*cm\b/g, '$1 centímetros');
+  s = s.replace(/(\d)\s*mm\b/g, '$1 milímetros');
+  s = s.replace(/(\d)\s*Hz\b/g, '$1 hercios');
+  s = s.replace(/(\d)\s*€/g, '$1 euros');
+  s = s.replace(/(\d)\.(\d)/g, '$1,$2');                        // 2.5 -> 2,5 (se dice «coma»)
+  s = s.split('etc.').join('etcétera');   // sin regex: los escapes se rompen
+  s = s.replace(/\bp\.\s*ej\./gi, 'por ejemplo');
+  s = s.replace(/\bn[º°]\s*/gi, 'número ');
+  s = s.replace(/\bvs\.?\s/gi, 'frente a ');
   s = s.replace(/\bM-Light\b/gi, 'M Light');                    // «em light», no «eme-guión-light»
-  s = s.replace(/\bM-Light\b/gi, 'M Light');
   s = s.replace(/\bMVM\b/g, 'M V M');
   s = s.replace(/\bPDB\b/g, 'P D B');
   s = s.replace(/\bLLM\b/g, 'L L M');
