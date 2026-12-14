@@ -956,7 +956,7 @@ function decirPaso(clave, forzar) {
   // la pregunta manda en la elección: BM25 ordena y la bolsa evita repetir
   const frase = FRASES.siguiente(clave, ultimaPregunta || (($('dicho') || {}).value || ''));
   if (!frase) return;
-  try { hablarNavegador(frase, 'neutral', { sinMuletilla: true, encolar: false }); } catch {}
+  try { hablarNavegador(frase, 'neutral', { sinMuletilla: true, encolar: false, refuerzo: true }); } catch {}
   const m = $('meta');
   if (m) m.textContent = frase;
 }
@@ -1083,7 +1083,15 @@ function hablarNavegador(texto, tono, opciones = {}) {
       /* DIRECTOR (fase 1): el texto se trocea en BLOQUES con su prosodia y su pausa.
          Dentro de un bloque se encola todo de golpe (medido: encadenar frase a frase
          mete ~0,2 s de pausa por frase); entre bloques se respira de verdad.          */
-      const bloques = segmentar(paraElOido(texto), { rate: t.rate, pitch: t.pitch });
+      /* REFUERZO (frases de espera): son la PRIMERA locución tras un cancel(), que es la
+         que más arranque pierde. Se repite la primera palabra ENTERA, no un trozo. */
+      let textoVoz = texto;
+      if (opciones.refuerzo) {
+        const corte = textoVoz.indexOf(' ');
+        const w = corte > 0 ? textoVoz.slice(0, corte) : textoVoz;
+        textoVoz = w + ' ' + textoVoz;
+      }
+      const bloques = segmentar(paraElOido(textoVoz), { rate: t.rate, pitch: t.pitch });
       if (!bloques.length) { hablando = false; tFinVoz = performance.now(); return; }
       // si quedó pausado de la respuesta anterior, cancel()+speak no suenan nunca:
       // Chromium se queda en pausa. Se reanuda antes de encolar.
@@ -1093,7 +1101,7 @@ function hablarNavegador(texto, tono, opciones = {}) {
       if ($('pararvoz')) $('pararvoz').classList.add('on');
       cadenaVoz++;                        // invalida cualquier cadena anterior
       colaPendiente = null;
-      hablarBloques(bloques, 0, cadenaVoz);
+      hablarBloques(bloques, 0, cadenaVoz, !!opciones.refuerzo);
     } catch (e) { hablando = false; }
   };
 
@@ -1176,7 +1184,7 @@ async function hablarBloquesEcos(bloques, i, token, tono) {
   }
 }
 
-function hablarBloques(bloques, i, token) {
+function hablarBloques(bloques, i, token, sinEco) {
   if (token !== cadenaVoz) return;
   if (i >= bloques.length) {
     hablando = false;
@@ -1199,7 +1207,7 @@ function hablarBloques(bloques, i, token) {
      Se repite el primer trozo de la frase y solo se oye entera la segunda vez.
      Palabras cortas se repiten enteras ("El El digest…"); las largas, por su arranque
      ("dig digest…"), que es lo que dura la rampa. */
-  if (MODO_TTS === 'eco') piezas = piezas.map((f) => ecoPrimera(f));
+  if (MODO_TTS === 'eco' && !sinEco) piezas = piezas.map((f) => ecoPrimera(f));
   if (MODO_TTS === 'bloque-lead' && piezas[0]) piezas[0] = '… ' + piezas[0];
   nLocuciones += piezas.length;
   const ultima = piezas.length - 1;

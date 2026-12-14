@@ -11,18 +11,24 @@ const real = 'Cero: el software es MIT, sin suscripción, ni precio por token, n
   const l = limpiarCitas(real);
   prueba('quita la cita del trozo', !/#0\]/.test(l) && !/architecture/.test(l), l.slice(0, 80));
   prueba('no se come el texto de al lado', l.includes('binario de ~4 MB'), l.slice(-60));
-  prueba('cierra bien la frase', /MB\)\.$/.test(l), JSON.stringify(l.slice(-20)));
+  prueba('cierra bien la frase', /MB\.$/.test(l), JSON.stringify(l.slice(-20)));
 }
 {
-  prueba('deja intactos los corchetes que no son citas',
-    limpiarCitas('el formato [datos:x] sigue') === 'el formato [datos:x] sigue');
-  prueba('no toca un [texto] normal', limpiarCitas('mira [esto] aquí') === 'mira [esto] aquí');
+  // POLITICA NUEVA (14-dic): los corchetes y parentesis se quitan porque el sintetizador
+  // se queda muy pausado en ellos; el contenido se conserva.
+  prueba('los corchetes se quitan, el contenido queda',
+    limpiarCitas('el formato [datos:x] sigue') === 'el formato  datos:x  sigue' ||
+    limpiarCitas('el formato [datos:x] sigue').replace(/\s+/g, ' ') === 'el formato datos:x sigue',
+    JSON.stringify(limpiarCitas('el formato [datos:x] sigue')));
+  prueba('un [texto] normal pierde los corchetes',
+    limpiarCitas('mira [esto] aquí').replace(/\s+/g, ' ') === 'mira esto aquí',
+    JSON.stringify(limpiarCitas('mira [esto] aquí')));
 }
 {
   const v = paraVoz('## Título\n- punto uno **fuerte**\n> cita y `código`\n[enlace](https://x.y)');
   prueba('paraVoz quita # y viñetas', !/^#/m.test(v) && !/^\s*[-*]\s/m.test(v), JSON.stringify(v));
   prueba('paraVoz quita negritas y backticks', !/\*\*|`/.test(v), JSON.stringify(v));
-  prueba('paraVoz deja el texto del enlace', v.includes('enlace') && !v.includes('https://'), JSON.stringify(v));
+  prueba('paraVoz deja el texto del enlace y NO la URL', v.includes('enlace') && !v.includes('http'), JSON.stringify(v));
 }
 {
   prueba('null no rompe', limpiarCitas(null) === '');
