@@ -1862,9 +1862,9 @@ $('borrarperfil').onclick = () => {
   $('propuesta').innerHTML = '<span class="chip">perfil borrado</span> «' + nombre + '»';
 };
 
-$('proponer').onclick = async () => {
-  const pedido = $('peticion').value.trim();
-  if (!pedido) return;
+/* PASO 2 del asistente: escribir la rutina. `aclaraciones` son las respuestas del
+   usuario a las preguntas del paso 1 (si las hubo).                              */
+async function proponerRutina(pedido, aclaraciones) {
   $('propuesta').innerHTML = '<span class="chip">pensando el cambio…</span>';
   const prompt = [
     'Eres un asistente que modifica una rutina M (MUMPS) de un motor llamado M-Light.',
@@ -1886,6 +1886,7 @@ $('proponer').onclick = async () => {
     'Devuelve SOLO la rutina completa, empezando por la linea VOZ y sin explicaciones ni bloques de codigo.',
     'ANTES de la rutina, escribe UNA linea exactamente asi: NOMBRE: <nombre corto del perfil, 2-4 palabras>',
     'PETICION DEL USUARIO: ' + pedido,
+    ...(aclaraciones ? ['ACLARACIONES DEL USUARIO (respétalas al pie de la letra, son parte del encargo):' + NL + aclaraciones] : []),
     'RUTINA ACTUAL:' + NL + $('rutina').value,
   ].join(NL);
   try {
@@ -2016,11 +2017,71 @@ $('proponer').onclick = async () => {
   } catch (e) {
     $('propuesta').innerHTML = '<span class="chip bad">no se aplicó</span> ' + String(e.message || e);
   }
+}
+
+/* ── PASO 1 del asistente: ACLARAR antes de escribir código ───────────────────
+ * Idea de Gonzalo: el modelo se lanza a escribir la rutina con la petición a medias y
+ * luego hay que repetir. Antes de proponer se le pregunta si le falta algo; si no,
+ * contesta LISTO y no hay fricción. Máximo 2 preguntas cortas.
+ */
+const escHtml = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+async function aclararCambio(pedido) {
+  const prompt = [
+    'Vas a modificar la rutina M de un motor llamado M-Light.',
+    'PETICION DEL USUARIO: ' + pedido,
+    'Responde SOLO una de estas dos cosas:',
+    ' a) la palabra LISTO, si con la petición se puede escribir el cambio sin adivinar nada;',
+    ' b) como máximo DOS preguntas cortas para afinar la idea o el código, una por línea,',
+    '    empezando cada una por "P: " (por ejemplo: qué debe hacer en un caso concreto,',
+    '    en qué tono, con qué límite, si debe preguntar algo al usuario).',
+    'Sin saludos, sin explicaciones, sin la rutina.',
+  ].join(NL);
+  const cruda = await cadenaFree(prompt, 1000);   // <800 tokens da 502 en deepseek-flash
+  const txt = String(cruda || '').trim();
+  if (/^LISTO/i.test(txt)) return [];
+  return txt.split(NL)
+    .map((l) => l.trim())
+    .filter((l) => /^P\s*:/.test(l))
+    .map((l) => l.replace(/^P\s*:\s*/, '').replace(/^["«]|["»]$/g, '').trim())
+    .filter((q) => q.length >= 8)
+    .slice(0, 2);
+}
+
+function pintarAclaraciones(pedido, preguntas) {
+  $('propuesta').innerHTML =
+    '<span class="chip">antes de escribir, dos dudas</span>' +
+    '<div class="nota">Responde lo que quieras; lo que dejes vacío se decidirá como el modelo crea mejor.</div>' +
+    preguntas.map((q, i) =>
+      '<div style="margin:7px 0"><b>' + (i + 1) + '. ' + escHtml(q) + '</b><br>' +
+      '<input id="acl' + i + '" type="text" style="width:100%;margin-top:3px" placeholder="tu respuesta">' +
+      '</div>').join('') +
+    '<button id="conAcl" class="btn">Proponer con esto</button> ' +
+    '<button id="sinAcl" class="chip">proponer sin aclarar</button>';
+  $('sinAcl').onclick = () => proponerRutina(pedido, '');
+  $('conAcl').onclick = () => {
+    const pares = preguntas.map((q, i) => {
+      const r = ($('acl' + i).value || '').trim();
+      return r ? 'P: ' + q + NL + 'R: ' + r : '';
+    }).filter(Boolean);
+    proponerRutina(pedido, pares.join(NL));
+  };
+}
+
+$('proponer').onclick = async () => {
+  const pedido = $('peticion').value.trim();
+  if (!pedido) return;
+  $('propuesta').innerHTML = '<span class="chip">mirando si hace falta aclarar algo…</span>';
+  let preguntas = [];
+  try { preguntas = await aclararCambio(pedido); } catch (e) { preguntas = []; }  // si falla, se sigue
+  if (!preguntas.length) { await proponerRutina(pedido, ''); return; }
+  pintarAclaraciones(pedido, preguntas);
 };
 
 // gancho del banco E2E: abrir el modal sin gastar una pregunta antes
 if (new URLSearchParams(location.search).get('e2e')) {
   window.__mb = { abrir: abrirMsgbox, sugerir: sugerirPreguntas };
+  window.__asist = { aclarar: aclararCambio, pintar: pintarAclaraciones, proponer: proponerRutina };
   window.__voz = {
   estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)) };
 }
