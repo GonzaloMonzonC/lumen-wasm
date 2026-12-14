@@ -20,6 +20,11 @@ button:hover{border-color:#2c2c3c}
 #resp.lleno{border-color:#155e6b}
 .nosotros{font-size:12.5px;color:var(--dim)}
 .chip{font:11px ui-monospace,monospace;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0}
+/* lo que falta por oír se ve atenuado; un cursor ▍ marca el punto de la voz mientras suena */
+#resp .pend{color:#6b7280}
+#resp.oyendo .dicho::after{content:"▍";color:var(--acc);margin-left:.08em;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#resp.oyendo .dicho::after{animation:none}}
 </style>
 </head>
 <body>
@@ -61,7 +66,9 @@ const almacen = crearAlmacen(localStorage);
 const vozCallbacks = {
   speech: window.speechSynthesis,
   Utterance: window.SpeechSynthesisUtterance,
-  onMeta: (t) => { $('estado').textContent = 'voz: ' + t; },
+  onMeta: (t) => { $('estado').textContent = hablando ? 'hablando · «' + t + '»' : 'voz: ' + t; },
+  // voz.js avisa cuando empieza/termina de sonar: enciende/apaga el cursor de #resp
+  onHablando: (v) => { hablando = v; pintarResp(); },
   dicho: () => $('dicho').value,
 };
 
@@ -101,6 +108,9 @@ try {
 let dichoHasta = 0;          // hasta dónde del texto ya se han mandado a la voz
 let habladas = 0;            // cuántas frases se han mandado
 let ultimo = '';
+let hablando = false;      // la voz está sonando (lo avisa voz.js por onHablando)
+let textoActual = '';      // lo que debe estar pintado en #resp
+let conVozAhora = true;    // la pregunta en curso lleva voz
 
 function paraPantalla(t) {
   // el modelo antepone «TONO: x» (lo consume la rutina): aquí no se enseña — ni
@@ -113,6 +123,33 @@ function paraPantalla(t) {
   }
   return s.replace(/^\s*TONO:[^\n]*\n+/, '');
 }
+/* Pinta #resp marcando lo que YA SE ESTÁ OYENDO y lo que falta por oír, con un cursor ▍
+ * mientras suena (idea tomada de las «live captions» de Zaelar: el texto es lo que se
+ * oye, no una pared que aparece entera). El cursor va en CSS (::after) para que el
+ * textContent del cajón siga siendo solo el texto. */
+function pintarResp() {
+  const r = $('resp');
+  const t = textoActual || '';
+  if (!conVozAhora) { r.textContent = t; r.classList.remove('oyendo'); return; }
+  const h = Math.max(0, Math.min(dichoHasta, t.length));
+  const nodos = [];
+  if (h > 0 || hablando) {
+    const oido = document.createElement('span');
+    oido.className = 'dicho';
+    oido.textContent = t.slice(0, h);
+    nodos.push(oido);
+  }
+  if (h < t.length) {
+    const pend = document.createElement('span');
+    pend.className = 'pend';
+    pend.textContent = t.slice(h);
+    nodos.push(pend);
+  }
+  if (!nodos.length) nodos.push(document.createTextNode(''));
+  r.classList.toggle('oyendo', !!hablando);
+  r.replaceChildren(...nodos);
+}
+
 function hablarHasta(texto, tono, cerrar) {
   const corte = Math.max(
     texto.lastIndexOf('. '), texto.lastIndexOf('.\n'), texto.lastIndexOf('? '),
@@ -123,6 +160,7 @@ function hablarHasta(texto, tono, cerrar) {
   if (fin <= dichoHasta) return;
   const trozo = texto.slice(dichoHasta, fin).trim();
   dichoHasta = fin;
+  pintarResp();             // el trozo cuenta ya como «oído»
   const dicho = limpiarTodo(trozo);
   if (dicho.length < 2) return;
   habladas++;
@@ -139,7 +177,9 @@ async function preguntar() {
   $('via').textContent = 'preguntando…';
   voz.pararLaVoz();
   const conVoz = $('usarLLM').checked;
+  conVozAhora = conVoz;
   voz.motor = conVoz ? 'navegador' : 'silencio';   // sin voz: ni frase de espera ni nada
+  $('estado').textContent = 'pensando…';
   const t0 = performance.now();
   let primeraFraseMs = null;
   try {
@@ -150,13 +190,18 @@ async function preguntar() {
         const visible = limpiarTodo(paraPantalla(texto));
         if (visible === ultimo) return;
         ultimo = visible;
-        $('resp').textContent = visible;
-        if (primeraFraseMs === null && visible.length > 0) primeraFraseMs = Math.round(performance.now() - t0);
+        textoActual = visible;
+        pintarResp();
+        if (primeraFraseMs === null && visible.length > 0) {
+          primeraFraseMs = Math.round(performance.now() - t0);
+          $('estado').textContent = conVoz ? 'hablando…' : 'escribiendo…';
+        }
         if (conVoz) hablarHasta(visible, 'neutral', false);
       },
     });
     const salida = limpiarTodo(paraPantalla(r.out || ultimo)).trim();
-    $('resp').textContent = salida;
+    textoActual = salida;
+    pintarResp();
     $('resp').classList.add('lleno');
     if (conVoz && salida) hablarHasta(salida, r.tono || 'neutral', true);   // cola final
     const totalMs = Math.round(performance.now() - t0);
