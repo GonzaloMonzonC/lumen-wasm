@@ -1,0 +1,106 @@
+/* DIRECTOR DE VOZ para la demo — ideas portadas de `gen_director_audio.py`
+ * (el director de los audiolibros de LUMEN: pausas reales entre segmentos, prosodia
+ * por tipo de texto y texto arreglado PARA EL OÍDO).
+ *
+ * Lo que NO se puede portar: el énfasis palabra a palabra (edge-tts lleva SSML; aquí
+ * solo hay rate/pitch/volume por locución) y el silencio medido (aquí son temporizadores).
+ *
+ * Lo que sí, y es lo que se nota:
+ *  1) PAUSAS de verdad entre bloques (antes las frases se pisaban unas a otras);
+ *  2) PROSODIA por tipo: los títulos más lentos y graves, las listas algo más rápidas,
+ *     y la PRIMERA frase del párrafo más lenta (es la que peor se entiende si entra rápido);
+ *  3) TEXTO PARA EL OÍDO (`paraElOido`): fuera URLs y rutas, siglas separadas, símbolos
+ *     que el sintetizador lee fatal.
+ */
+
+const ROMANOS = { i: 'uno', ii: 'dos', iii: 'tres', iv: 'cuatro', v: 'cinco', vi: 'seis',
+  vii: 'siete', viii: 'ocho', ix: 'nueve', x: 'diez', xi: 'once', xii: 'doce' };
+
+/* ── texto para el OÍDO (no para la pantalla) ────────────────────────────── */
+
+/** Arregla lo que el sintetizador lee mal. Conservador: solo lo que está medido. */
+export function paraElOido(t) {
+  let s = String(t == null ? '' : t);
+  s = s.replace(/https?:\/\/\S+/gi, ' ');                       // URLs
+  s = s.replace(/\b[\w.-]+\/[\w./-]+\.(?:rs|js|mjs|py|json|md|html|css|astro)\b/gi, ' ');  // rutas de fichero
+  s = s.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:h|am|pm)?\b/gi, (m) => m.replace(':', ' y ')); // 3:45 → 3 y 45
+  s = s.replace(/\s*->\s*|\s*→\s*/g, ', ');                     // flechas
+  s = s.replace(/(\d)\s*%/g, '$1 por ciento');
+  s = s.replace(/\bM-Light\b/gi, 'M Light');                    // «em light», no «eme-guión-light»
+  s = s.replace(/\bM-Light\b/gi, 'M Light');
+  s = s.replace(/\bMVM\b/g, 'M V M');
+  s = s.replace(/\bPDB\b/g, 'P D B');
+  s = s.replace(/\bLLM\b/g, 'L L M');
+  s = s.replace(/\bRAG\b/g, 'RAG');
+  s = s.replace(/\bLUMEN OS\b/g, 'Lumen OS');
+  s = s.replace(/\brag:query\b/g, 'la búsqueda');
+  s = s.replace(/\bllm:call\b/g, 'la llamada al modelo');
+  s = s.replace(/\b[A-Z]\.[A-Z]\.\b/g, (m) => m.replace(/\./g, ' ')); // J.M. → J M
+  s = s.replace(/[`*_#>]+/g, ' ');
+  // OJO: solo espacios y tabuladores. Colapsar todo el espacio en blanco se comia
+  // los saltos dobles y el director perdia los parrafos (medido: 2 bloques -> 1).
+  // Sin escapes en el fuente: con fromCharCode no hay forma de que se rompa.
+  const nl = String.fromCharCode(10), tab = String.fromCharCode(9);
+  s = s.split(nl).map((l) => l.split(tab).join(" ").replace(/ {2,}/g, " ").trim()).join(nl).trim();
+  return s;
+}
+
+/* ── segmentación con prosodia y pausas ──────────────────────────────────── */
+
+const PAUSA = { parrafo: 520, titulo: 420, lista: 260, corto: 300 };
+
+/** Corta un párrafo en frases (respeta abreviaturas corrientes). */
+function frases(texto) {
+  const trozos = String(texto).match(/[^.!?…]+[.!?…]+["»)]*|[^.!?…]+$/g) || [];
+  return trozos.map((f) => f.trim()).filter((f) => f.length > 1);
+}
+
+/**
+ * Devuelve los BLOQUES que hay que decir, cada uno con su prosodia y la pausa
+ * que va DESPUÉS. Dentro de un bloque las frases se encolan de golpe (sin huecos).
+ * @returns {{tipo:string, frases:string[], rate:number, pitch:number, pausaMs:number}[]}
+ */
+export function segmentar(texto, opciones = {}) {
+  const base = Number(opciones.rate) || 1;
+  const pitchBase = Number(opciones.pitch) || 1;
+  const crudo = String(texto == null ? '' : texto).replace(/\r/g, '');
+  const bloques = [];
+
+  for (const trozo of crudo.split(/\n{2,}/)) {
+    const limpio = trozo.trim();
+    if (!limpio) continue;
+
+    const esTitulo = /^#{1,6}\s/.test(limpio);
+    const lineas = limpio.split('\n').map((l) => l.trim()).filter(Boolean);
+
+    if (esTitulo) {
+      const t = frases(limpio.replace(/^#{1,6}\s*/, '').replace(/\s*#+\s*$/, ''));
+      if (t.length) bloques.push({ tipo: 'titulo', frases: t, rate: base * 0.95, pitch: pitchBase * 0.95, pausaMs: PAUSA.titulo });
+      continue;
+    }
+
+    // bloque de lista: cada elemento es un bloque corto (respira entre puntos)
+    const esLista = lineas.every((l) => /^[-*•]\s+/.test(l) || /^\d+[.)]\s+/.test(l));
+    if (esLista) {
+      for (const l of lineas) {
+        const t = frases(l.replace(/^[-*•]\s+/, '').replace(/^\d+[.)]\s+/, ''));
+        if (t.length) bloques.push({ tipo: 'lista', frases: t, rate: base * 1.05, pitch: pitchBase, pausaMs: PAUSA.lista });
+      }
+      continue;
+    }
+
+    // párrafo normal (puede llevar saltos de línea simples dentro)
+    const t = frases(lineas.join(' '));
+    if (t.length) bloques.push({ tipo: 'parrafo', frases: t, rate: base, pitch: pitchBase, pausaMs: PAUSA.parrafo });
+  }
+
+  return bloques;
+}
+
+/** Ajusta el rate de la PRIMERA frase de cada bloque (más lenta: entra mejor). */
+export function prosodiaFrase(bloque, indiceFrase) {
+  const rate = indiceFrase === 0 ? bloque.rate * 0.95 : bloque.rate;
+  return { rate: Number(rate.toFixed(3)), pitch: bloque.pitch };
+}
+
+export { PAUSA };

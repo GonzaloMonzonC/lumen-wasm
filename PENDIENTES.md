@@ -21,6 +21,8 @@ Diseño en `lumen-protocol/docs/operations/nodos-experto-diseno.md` (publicado).
 
 | # | cosa | estado |
 |---|---|---|
+| D1 | **director de voz, fase 1** (`demo/voz/director.js`): bloques con pausa real (520 ms párrafo · 260 lista · 420 título), prosodia por tipo y `paraElOido` (fuera rutas/URLs, siglas separadas, `%` en palabras) | **hecho (14-dic)**: portado de `gen_director_audio.py` de los audiolibros. Bancos: `_t_director.mjs` 25/25 · `_t_director_vivo.mjs` 12/12 (mide la línea de tiempo con un motor de voz falso) |
+| D2 | director fase 2: segunda voz para las citas `« »` (como la máquina de los libros) | pendiente |
 | L1 | **live**: hablar mientras llega la respuesta (streaming SSE de punta a punta) | pendiente — requiere que el nodo del Asus reemita los trozos (hoy los acumula y suelta todo a los ~7 s). Dato de G6: el primer token llega a 659 ms de mediana frente a 4.878 ms totales |
 | G6 | primer token del SSE de la cadena free | **medido (13-dic)**: 659 ms de mediana frente a 4.878 ms totales → el streaming ahorraría el **86 %** del silencio. **Pero el nodo no hace streaming de verdad**: manda todo en un solo `chunk` a los ~7 s, así que hoy solo valdría para el camino free |
 | E8 | confirmar **de oído** la expresividad y que no se come la primera palabra | pendiente (requiere oído de Gonzalo) |

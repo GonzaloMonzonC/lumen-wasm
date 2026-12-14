@@ -1,0 +1,63 @@
+// Banco del DIRECTOR de voz (puro: sin navegador, sin modelo).
+// node _t_director.mjs
+import { segmentar, paraElOido, prosodiaFrase, PAUSA } from '../demo/voz/director.js';
+
+let ok = 0, mal = 0;
+const prueba = (n, cond, extra = '') => { if (cond) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
+
+console.log('— texto para el OÍDO —');
+{
+  prueba('quita URLs', paraElOido('mira https://x.y/z?a=1 ahora') === 'mira ahora', paraElOido('mira https://x.y/z?a=1 ahora'));
+  prueba('quita rutas de fichero', !/lumen-nodo/.test(paraElOido('está en lumen-nodo/src/digest.rs, claro')), paraElOido('está en lumen-nodo/src/digest.rs, claro'));
+  prueba('M-Light se separa', /M Light/.test(paraElOido('M-Light corre en el navegador')), paraElOido('M-Light corre en el navegador'));
+  prueba('PDB se deletrea', /P D B/.test(paraElOido('PDB es jerárquico')), paraElOido('PDB es jerárquico'));
+  prueba('% en palabras', /por ciento/.test(paraElOido('baja un 12%')), paraElOido('baja un 12%'));
+  prueba('flechas fuera', !/->/.test(paraElOido('ejecuta -> dibuja')), paraElOido('ejecuta -> dibuja'));
+  prueba('rag:query en palabras', /la búsqueda/.test(paraElOido('llama a rag:query')), paraElOido('llama a rag:query'));
+  prueba('no deja markdown', !/[*`#>]/.test(paraElOido('## Título **fuerte** `código`')), paraElOido('## Título **fuerte** `código`'));
+}
+
+console.log('— segmentación y pausas —');
+{
+  const b = segmentar('Primera frase. Segunda frase.\n\nOtro párrafo aquí.');
+  prueba('dos párrafos → dos bloques', b.length === 2, String(b.length));
+  prueba('el primero lleva 2 frases', b[0].frases.length === 2, JSON.stringify(b[0].frases));
+  prueba('pausa de párrafo tras el primero', b[0].pausaMs === PAUSA.parrafo, String(b[0].pausaMs));
+  prueba('no se pierde texto', b.map((x) => x.frases.join(' ')).join(' ').includes('Otro párrafo'), JSON.stringify(b.map((x) => x.frases)));
+}
+{
+  const b = segmentar('## Un título\n\nY el texto.');
+  prueba('el título es su propio bloque', b[0].tipo === 'titulo', b[0].tipo);
+  prueba('el título pierde las almohadillas', !/#/.test(b[0].frases[0]), b[0].frases[0]);
+  prueba('el título va más lento y grave', b[0].rate < 1 && b[0].pitch < 1, b[0].rate + ' / ' + b[0].pitch);
+}
+{
+  const b = segmentar('- uno\n- dos\n- tres');
+  prueba('cada punto de lista es un bloque', b.length === 3, String(b.length));
+  prueba('las listas van algo más rápidas', b[0].rate > 1, String(b[0].rate));
+  prueba('pausa corta entre puntos', b[0].pausaMs === PAUSA.lista, String(b[0].pausaMs));
+}
+{
+  const b = segmentar('Una sola frase corta.');
+  prueba('un bloque único no rompe', b.length === 1 && b[0].frases.length === 1);
+  prueba('texto vacío → sin bloques', segmentar('').length === 0);
+  prueba('null → sin bloques', segmentar(null).length === 0);
+}
+console.log('— prosodia por frase —');
+{
+  const bl = { rate: 1, pitch: 1 };
+  prueba('la primera frase entra más lenta', prosodiaFrase(bl, 0).rate < bl.rate, String(prosodiaFrase(bl, 0).rate));
+  prueba('el resto a ritmo normal', prosodiaFrase(bl, 1).rate === 1, String(prosodiaFrase(bl, 1).rate));
+}
+console.log('— un texto REAL de la demo —');
+{
+  const real = 'El digest recalculable es la segunda pieza del diseño de reconvergencia, con código en lumen-nodo/src/digest.rs. Existe para detectar que dos réplicas materializaron distinto.\n\nCada nodo recalcula su estado desde los hechos y publica el digest.';
+  const b = segmentar(paraElOido(real));
+  prueba('el texto real sale en 2 bloques y 3 frases', b.length === 2 && b.reduce((s, x) => s + x.frases.length, 0) === 3,
+    b.length + ' bloques · ' + b.reduce((s, x) => s + x.frases.length, 0) + ' frases');
+  prueba('no queda ninguna ruta en lo que se va a decir', !/digest\.rs/.test(b.map((x) => x.frases.join(' ')).join(' ')),
+    b.map((x) => x.frases[0]).join(' | ').slice(0, 80));
+}
+
+console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
+process.exit(mal ? 1 : 0);

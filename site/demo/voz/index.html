@@ -226,6 +226,7 @@ import { diffLineas, cuentaDiff, conContexto } from './diff.js';
 import { limpiarTodo, paraVoz } from './texto.js';
 import { crearSelector } from './frases.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
+import { segmentar, prosodiaFrase, paraElOido } from './director.js';
 /* Markdown mínimo y SEGURO: se escapa el HTML primero y luego se aplican solo
    negritas, código, listas y enlaces http(s). Nada de HTML del modelo.          */
 function md(t) {
@@ -296,6 +297,10 @@ const VOCES = ['nestor', 'carina', 'aquila'];
    botón que desbloquea el audio de verdad (hablar en el gesto, no después).        */
 let vozDesbloqueada = false;
 let avisoVozVisto = false;
+/* Encadenado de bloques del DIRECTOR: cada bloque se encola entero (sin huecos por
+   dentro) y entre bloques se espera su pausa. `cadenaVoz` invalida cadenas viejas. */
+let cadenaVoz = 0;
+let colaPendiente = null;   // {bloques, i, token} cuando se quedó esperando
 /* La banca de frases de espera se construye ARRIBA: el cableado de los controles lee
    `cultura` más abajo y con `let` en mitad del módulo da TDZ («Cannot access
    'cultura' before initialization» — medido al desplegar). */
@@ -784,7 +789,15 @@ function pausarLaVoz() {
     pintarPausa(); return;
   }
   if (!ss) return;
-  if (pausada) { try { ss.resume(); } catch {} pausada = false; pintarPausa(); return; }
+  if (pausada) {
+    try { ss.resume(); } catch {}
+    pausada = false; pintarPausa();
+    if (colaPendiente) {                    // se quedó a mitad de bloque: sigue
+      const p = colaPendiente; colaPendiente = null;
+      hablarBloques(p.bloques, p.i, p.token);
+    }
+    return;
+  }
   if (!ss.speaking) {
     const m = $('meta'); if (m) m.textContent = 'No hay voz sonando: no hay nada que pausar.';
     return;
@@ -802,6 +815,8 @@ function pausarLaVoz() {
    (voz del navegador o audio) y deja el estado limpio.                            */
 function pararLaVoz() {
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
+  cadenaVoz++;            // corta la cadena de bloques pendiente
+  colaPendiente = null;
   pararAudio();
   hablando = false;
   tFinVoz = performance.now();
@@ -1012,25 +1027,21 @@ function hablarNavegador(texto, tono, opciones = {}) {
      textintoaudio.com/speechsynthesis-developer-guide.                        */
   const arrancar = () => {
     try {
-      const frases = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto]).map((f) => f.trim()).filter(Boolean);
-      if (!frases.length) { hablando = false; tFinVoz = performance.now(); return; }
+      /* DIRECTOR (fase 1): el texto se trocea en BLOQUES con su prosodia y su pausa.
+         Dentro de un bloque se encola todo de golpe (medido: encadenar frase a frase
+         mete ~0,2 s de pausa por frase); entre bloques se respira de verdad.          */
+      const bloques = segmentar(paraElOido(texto), { rate: t.rate, pitch: t.pitch });
+      if (!bloques.length) { hablando = false; tFinVoz = performance.now(); return; }
       // si quedó pausado de la respuesta anterior, cancel()+speak no suenan nunca:
       // Chromium se queda en pausa. Se reanuda antes de encolar.
       if (window.speechSynthesis && speechSynthesis.paused) { try { speechSynthesis.resume(); } catch {} }
       reiniciarPausa();
-      const voz = vozEspanola();
       hablando = true;
       if ($('pararvoz')) $('pararvoz').classList.add('on');
-      frases.forEach((f, k) => {
-        const u = new SpeechSynthesisUtterance(f);
-        u.lang = 'es-ES'; u.rate = t.rate; u.pitch = t.pitch; u.volume = 1;
-        if (voz) u.voice = voz;
-        if (k === frases.length - 1) {
-          u.onend = () => { hablando = false; tFinVoz = performance.now(); if ($('pararvoz')) $('pararvoz').classList.remove('on'); reiniciarPausa(); };
-        }
-        speechSynthesis.speak(u);      // todas a la cola, sin esperar a la anterior
-      });
-    } catch { hablando = false; }
+      cadenaVoz++;                        // invalida cualquier cadena anterior
+      colaPendiente = null;
+      hablarBloques(bloques, 0, cadenaVoz);
+    } catch (e) { hablando = false; }
   };
 
   if (opciones.encolar) { arrancar(); return; }
@@ -1039,6 +1050,42 @@ function hablarNavegador(texto, tono, opciones = {}) {
   // el mismo tick (bug conocido). El calentamiento ya se hizo al cargar la página.
   setTimeout(arrancar, 60);
   tFinVoz = performance.now();
+}
+
+/* Encadena bloques: en cola las frases del bloque y, al acabar la última, espera la
+   pausa del bloque antes de seguir. Si la voz está en pausa, la cadena se queda
+   esperando y se reanuda al pulsar «reanudar». */
+function hablarBloques(bloques, i, token) {
+  if (token !== cadenaVoz) return;
+  if (i >= bloques.length) {
+    hablando = false;
+    tFinVoz = performance.now();
+    if ($('pararvoz')) $('pararvoz').classList.remove('on');
+    reiniciarPausa();
+    return;
+  }
+  const b = bloques[i];
+  const voz = vozEspanola();
+  const ultima = b.frases.length - 1;
+  b.frases.forEach((f, k) => {
+    const pr = prosodiaFrase(b, k);        // la primera frase del bloque entra más lenta
+    const u = new SpeechSynthesisUtterance(f);
+    u.lang = 'es-ES'; u.rate = pr.rate; u.pitch = pr.pitch; u.volume = 1;
+    if (voz) u.voice = voz;
+    if (k === ultima) {
+      u.onend = () => {
+        if (token !== cadenaVoz) return;
+        colaPendiente = { bloques, i: i + 1, token };   // por si pausan aquí
+        setTimeout(() => {
+          if (token !== cadenaVoz) return;
+          if (pausada) return;                            // se reanuda desde pausarLaVoz
+          colaPendiente = null;
+          hablarBloques(bloques, i + 1, token);
+        }, b.pausaMs);
+      };
+    }
+    speechSynthesis.speak(u);
+  });
 }
 
 /* Calentamiento del motor de voz UNA vez, al cargar la página y en silencio.
@@ -1764,6 +1811,7 @@ $('proponer').onclick = async () => {
 // gancho del banco E2E: abrir el modal sin gastar una pregunta antes
 if (new URLSearchParams(location.search).get('e2e')) {
   window.__mb = { abrir: abrirMsgbox, sugerir: sugerirPreguntas };
+  window.__voz = { hablar, segmentar: (t) => segmentar(paraElOido(t)) };
 }
 
 /* ── micrófono ────────────────────────────────────────────────────────────── */
