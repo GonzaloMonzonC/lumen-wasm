@@ -24,7 +24,7 @@ const MODELOS = /^lumen-ds(-memory|-memory-plus)?$/;
 const cors = (o) => ({
   'Access-Control-Allow-Origin': o || '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Cortesia, X-Nodo',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Cortesia, X-Nodo, X-Lumen-Session, X-LLM-Client',
   'Access-Control-Max-Age': '86400',
 });
 const json = (obj, status = 200, o) =>

@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Construirlo · LUMEN</title>
-<meta name="description" content="El build de WASM no es el build por defecto , y el error que sale no lo dice.">
+<meta name="description" content="Compilar el wasm del MVM (el motor lumen-m-light ) no es el build por defecto , y el error que sale no lo dice.">
 <link rel="canonical" href="https://lumen-wasm.pages.dev/04-construir">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
@@ -9,11 +9,11 @@
 <meta property="og:site_name" content="LUMEN">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Construirlo · LUMEN">
-<meta property="og:description" content="El build de WASM no es el build por defecto , y el error que sale no lo dice.">
+<meta property="og:description" content="Compilar el wasm del MVM (el motor lumen-m-light ) no es el build por defecto , y el error que sale no lo dice.">
 <meta property="og:url" content="https://lumen-wasm.pages.dev/04-construir">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Construirlo · LUMEN">
-<meta name="twitter:description" content="El build de WASM no es el build por defecto , y el error que sale no lo dice.">
+<meta name="twitter:description" content="Compilar el wasm del MVM (el motor lumen-m-light ) no es el build por defecto , y el error que sale no lo dice.">
 
 <style>
 :root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
@@ -146,8 +146,10 @@ footer.site .acciones a{white-space:nowrap}
 <a href="/05-determinismo.html">Determinismo</a>
 <a href="/06-limites.html">Límites</a></div></nav>
 <main><h1>Construirlo</h1>
-<p>El build de WASM <strong>no es el build por defecto</strong>, y el error que sale no lo dice.
-Esta página existe para que no se pierda la tarde en eso.</p>
+<p>Compilar el wasm del MVM (el motor <code>lumen-m-light</code>) <strong>no es el build por defecto</strong>,
+y el error que sale no lo dice. Esta página existe para que no se pierda la tarde
+en eso: cuando el wasm del MVM no compila, casi siempre es la cadena
+<code>minreq → rustls → ring → getrandom</code> que se explica más abajo.</p>
 <h2 id="el-comando">El comando</h2>
 <pre><code class="language-bash">cd lumen-protocol/implementations/rust/lumen-m-light
 cargo build --release --target wasm32-unknown-unknown \

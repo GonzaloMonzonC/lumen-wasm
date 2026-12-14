@@ -96,7 +96,7 @@ búsqueda, y que no dependa de fuentes con métricas distintas (usar la misma fa
 |---|---|---|
 | I1 | **registro por turno** (`lw_voz_log`, 50 turnos): pregunta, respuesta íntegra, vía, tono, modelo, latencia total y del modelo, llamadas, error, html, voz y locuciones, y los trozos citados (slug, título, % respecto al mejor de ese turno) | **hecho** — banco `_t_log` 10/10 de punta a punta en producción (pregunta real → informe) |
 | I2 | **`/demo/voz/informe.html`** determinista con 3 niveles (resumen / medio / extenso), imprimir a PDF, descargar `.md`, borrar registro, botón «📄 informe» en la demo | **hecho** — banco `_t_informe` 20/20 (doble pintada idéntica, **cero** peticiones a modelos, registro vacío) |
-| I3 | síntesis narrativa del informe por **rutina MVM** (el JS solo pinta) | pendiente (fase 2, acordado) |
+| I3 | síntesis narrativa del informe por **rutina MVM** (el JS solo pinta) | **hecho** (`demo/voz/informe.m` + botón «redactar síntesis»; el JS solo calcula los datos y pinta; el prompt prohibe inventar cifras/documentos; sesión propia `informe-<ts>` para que no se cuele el historial; banco `_t_sintesis` 11/11 y `_t_informe` 20/20). **Bug arreglado de paso**: `esDocumentada` contaba «sin-documentar» como documentado (regex `/document/i`) |
 | I4 | **extraer el core** (motor + RAG + memoria + voz ≈ 800 de 2.283 líneas) antes de hacer `/demo/voz/live` | pendiente (orden acordado: informe → core → live → rutina M) |
 | I5 | actualizar documentación de LUMEN y **reindexar el corpus del Asus** | pendiente (siguiente sesión, con el Asus delante) |
 

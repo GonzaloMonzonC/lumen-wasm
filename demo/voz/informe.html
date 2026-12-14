@@ -58,12 +58,19 @@ li{margin:3px 0}
     <button data-nivel="medio">medio</button>
     <button data-nivel="extenso">extenso</button>
     <span class="dim" style="flex:1"></span>
+    <button id="sintetizar">redactar síntesis</button>
     <button id="imprimir">imprimir / PDF</button>
     <button id="md">descargar .md</button>
     <button id="borrar" class="peligro">borrar registro</button>
   </div>
 
   <div id="cuerpo"></div>
+
+  <section id="sintesis" style="display:none">
+    <h2>Síntesis redactada por el modelo</h2>
+    <p class="dim" id="sintesisNota"></p>
+    <p class="a" id="sintesisTxt"></p>
+  </section>
 </main>
 
 <script type="module">
@@ -99,7 +106,16 @@ const primeraFrase = (t, max = 200) => {
   const frase = i > 20 ? s.slice(0, i + 1) : s;
   return frase.length > max ? frase.slice(0, max).trimEnd() + '…' : frase;
 };
-const esDocumentada = (via) => /rag|document/i.test(String(via || ''));
+/* Las vías reales del registro son `rag+modelo`, `foco+modelo`, `mapa+modelo` y
+ * `sin-documentar` (y en registros viejos, sus etiquetas de pantalla). Antes esto
+ * era /rag|document/i y casaba también con «sin-documentar» / «sin documentación»:
+ * contaba como documentado justo lo que NO lo estaba. */
+const esDocumentada = (via) => {
+  const v = String(via || '').toLowerCase();
+  if (!v) return false;
+  if (v.includes('sin-document') || v.includes('sin document')) return false;
+  return /rag|foco|mapa|document/.test(v);
+};
 
 /* ── agregados (solo cuentan cosas del registro) ─────────────────────────── */
 function agregados(log) {
@@ -262,6 +278,86 @@ function markdown(log, nivel) {
   return L.join(NL);
 }
 
+/* ── SÍNTESIS por rutina MVM (el JS solo pinta) ───────────────────────────── */
+/* Lo de arriba es determinista y se calcula aquí. Esto es lo único que llama a un
+ * modelo: la rutina `informe.m` corre en el MVM (wasm), recibe los agregados en
+ * ^INF("datos") y pide la redacción por $DEVICE("llm:call"). La página NO llama al
+ * modelo al cargar: solo al pulsar el botón.                                   */
+const WORKER_INF = 'https://asus-llm.gonzalomonzonc.workers.dev';
+
+function datosParaSintesis(log) {
+  const a = agregados(log);
+  if (!a.n) return '';
+  const pctDoc = Math.round((a.documentados / a.n) * 100);
+  const vias = Object.entries(a.vias).sort((x, y) => y[1] - x[1]).map(([v, n]) => v + ' (' + n + ')').join(', ');
+  const docs = a.topDocs.map((d) => (d.titulo || d.slug || '') + ': ' + d.veces + ' veces, ' + d.pctMedio + ' %').join('; ');
+  const inc = [];
+  if (a.conError) inc.push(a.conError + ' turno(s) con error');
+  if (a.n - a.documentados) inc.push((a.n - a.documentados) + ' turno(s) sin documentacion');
+  if (a.sinVoz) inc.push(a.sinVoz + ' turno(s) sin voz');
+  if (a.descartes) inc.push(a.descartes + ' descarte(s) del modelo');
+  return [
+    '- turnos: ' + a.n,
+    '- con documentacion: ' + a.documentados + ' de ' + a.n + ' (' + pctDoc + ' %)',
+    '- por via: ' + vias,
+    '- latencia: mediana ' + seg(a.msMediana) + ', maxima ' + seg(a.msMax),
+    '- documentos citados: ' + (docs || 'ninguno'),
+    '- incidencias: ' + (inc.join('; ') || 'ninguna'),
+    '- preguntas: ' + log.map((t) => String(t.u || '').slice(0, 80)).join(' | '),
+  ].join(NL);
+}
+
+let sintesisPidiendo = false;
+async function sintetizar() {
+  const log = leerLog();
+  if (!log.length || sintesisPidiendo) return;
+  sintesisPidiendo = true;
+  const b = $('sintetizar');
+  const antes = b.textContent;
+  b.disabled = true; b.textContent = 'redactando…';
+  $('sintesis').style.display = '';
+  $('sintesisTxt').textContent = '';
+  $('sintesisNota').textContent = 'Pidiendo la redacción al modelo…';
+  try {
+    const m = await import('../pkg/lumen_mlight.js?n=' + Math.random());
+    await m.default();
+    const rutina = await (await fetch('./informe.m', { cache: 'no-cache' })).text();
+    const globals = [
+      { ns: 'INF', subs: ['datos'], value: datosParaSintesis(log) },
+      { ns: 'INF', subs: ['sintesis'], value: '' },
+      { ns: 'INF', subs: ['via'], value: '' },
+    ];
+    // el motor llama al callback con (id, prov, model, prompt): el prompt es el 4.º
+    const cb = async (id, prov, model, promptCrudo) => {
+      const prompt = String(promptCrudo || '');
+      const r = await fetch(WORKER_INF + '/v1/chat/completions', {
+        method: 'POST', headers: {
+          'Content-Type': 'application/json',
+          // sesión propia: que el historial de la demo no se cuele en el acta
+          'X-Lumen-Session': 'informe-' + Date.now(),
+        },
+        body: JSON.stringify({ model: 'lumen-ds', messages: [{ role: 'user', content: prompt }], max_tokens: 700 }),
+      });
+      if (!r.ok) throw new Error('modelo HTTP ' + r.status);
+      const d = await r.json();
+      return ((((d.choices || [])[0] || {}).message || {}).content) || '';
+    };
+    const r = JSON.parse(await m.m_execute_async(m.m_compile('D ^INF'), JSON.stringify(globals), JSON.stringify({ INF: rutina }), cb));
+    const v = (k) => { const g = (r.globals || []).find((x) => x.ns === 'INF' && x.subs && x.subs[0] === k); return g ? String(g.value || '') : ''; };
+    $('sintesisTxt').textContent = v('sintesis');
+    $('sintesisNota').textContent = v('via') === 'modelo'
+      ? 'Redactada por el modelo sobre los datos de arriba; si algo no está en el registro, no lo menciona.'
+      : 'El modelo no respondió; el informe determinista de arriba sigue siendo válido.';
+  } catch (e) {
+    $('sintesisTxt').textContent = '';
+    $('sintesisNota').textContent = 'No se pudo ejecutar la rutina: ' + String(e).slice(0, 120);
+  } finally {
+    b.disabled = false; b.textContent = antes;
+    sintesisPidiendo = false;
+  }
+}
+$('sintetizar').onclick = sintetizar;
+
 /* ── pintar y navegar ────────────────────────────────────────────────────── */
 const NIVELES = { resumen, medio, extenso };
 const params = new URLSearchParams(location.search);
@@ -275,6 +371,8 @@ function pintar() {
     : 'No hay ninguno todavía: haz alguna pregunta en la demo y vuelve.';
   document.querySelectorAll('#barra button[data-nivel]').forEach((b) => b.classList.toggle('on', b.dataset.nivel === nivel));
   $('cuerpo').innerHTML = NIVELES[nivel](log);
+  $('sintetizar').disabled = !n;
+  if (!n) $('sintesis').style.display = 'none';
   document.title = 'Informe (' + nivel + ') — demo de voz LUMEN';
 }
 
@@ -308,7 +406,7 @@ $('borrar').onclick = () => {
 };
 
 if (new URLSearchParams(location.search).get('e2e')) {
-  window.__informe = { markdown, leerLog, pintar, agregados, nivel: () => nivel };
+  window.__informe = { markdown, leerLog, pintar, agregados, datosParaSintesis, sintetizar, nivel: () => nivel };
 }
 pintar();
 </script>
