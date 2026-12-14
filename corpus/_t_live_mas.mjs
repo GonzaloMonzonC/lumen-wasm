@@ -40,7 +40,10 @@ async function abrir({ query = '?e2e=1', modo = 'normal', estado }) {
         return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-nodo,x-lumen-session', 'Access-Control-Allow-Methods': 'POST' } });
       }
       if (alWorker && req.method() === 'POST') {
-        try { const j = JSON.parse(req.postData() || '{}'); estado.modelo = j.model; estado.stream = j.stream === true; } catch { /* nada */ }
+        // OJO: solo cuenta el POST CON stream:true (el de la pregunta). Despues del turno
+        // puede llegar otra llamada corta sin stream (sugerencias/modeloRapido) que antes
+        // pisaba el registro y hacia fallar T3 por el modelo o el flag.
+        try { const j = JSON.parse(req.postData() || '{}'); if (j.stream === true) { estado.modelo = j.model; estado.stream = true; } } catch { /* nada */ }
         if (modo === 'xss') {
           const cuerpo = 'data: {"choices":[{"delta":{"content":"<img src=x onerror=\\"window.__xss=1\\">"}}]}\n\n' +
             'data: {"choices":[{"delta":{"content":" otra cosa."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
