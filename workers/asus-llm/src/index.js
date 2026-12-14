@@ -158,12 +158,14 @@ export default {
     if (!MODELOS.test(modelo)) return json({ error: { message: 'modelo no permitido: ' + modelo } }, 403, o);
     if (!Array.isArray(body.messages) || !body.messages.length) return json({ error: { message: 'faltan messages' } }, 400, o);
 
+    const quieroFlujo = body.stream === true;
     const cuerpo = {
       model: modelo,
       messages: body.messages,
       max_tokens: Math.min(2000, Number(body.max_tokens || 1200)),
       temperature: body.temperature ?? 0.2,
       memory: true,
+      ...(quieroFlujo ? { stream: true } : {}),
     };
 
     // ── reparto por turnos, con caída al otro nodo ───────────────────────────
@@ -190,6 +192,19 @@ export default {
         const cli = (req.headers.get('X-LLM-Client') || '').trim();
         if (ses) extra['X-Lumen-Session'] = ses.slice(0, 64);
         if (cli) extra['X-LLM-Client'] = cli.slice(0, 40);
+        if (quieroFlujo) {
+          // STREAMING (14-dic-2026): se pide al nodo con stream:true y se DEVUELVE su
+          // cuerpo SSE tal cual (los deltas van llegando). Nada de r.json(): eso
+          // esperaría la respuesta entera y es justo lo que live quiere evitar.
+          const r = await fetch(new URL('/v1/chat/completions', nodo.url), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + nodo.clave, ...extra },
+            body: JSON.stringify(cuerpo),
+          });
+          if (!r.ok) { const t = await r.text(); throw new Error(nodo.nombre + ' ' + r.status + ': ' + t.slice(0, 140)); }
+          await env.CUOTA.put(idCuota, String(usados + 1), { expirationTtl: 60 * 60 * 36 });
+          return new Response(r.body, { status: 200, headers: { ...cors(o), 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
+        }
         const datos = await preguntar(nodo, cuerpo, extra);
         await env.CUOTA.put(idCuota, String(usados + 1), { expirationTtl: 60 * 60 * 36 });
         return new Response(JSON.stringify({

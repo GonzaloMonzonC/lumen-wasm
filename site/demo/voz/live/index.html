@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demo de voz · live — hablar mientras llega</title>
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1e1e2a;--tx:#f3f4f6;--dim:#9ca3af;--acc:#22d3ee;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:900px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 6px}
+.tag{font:600 10px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:9px}
+.dim{color:var(--dim)}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+input[type=text]{flex:1;min-width:240px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 11px;font:inherit}
+button{background:#181824;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{border-color:#2c2c3c}
+#resp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:80px;white-space:pre-wrap}
+#resp.lleno{border-color:#155e6b}
+.nosotros{font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">demo de voz · live</span>
+  <h1>Hablar mientras llega</h1>
+  <p class="dim">El nodo reemite la respuesta por trozos (<code>stream:true</code> → SSE) y la voz
+  empieza en cuanto hay la primera frase. Si la frontera no está, se contesta de la forma normal.</p>
+
+  <div class="barra">
+    <input id="dicho" type="text" placeholder="pregunta algo… (p.ej. ¿qué es el digest recalculable?)" autocomplete="off">
+    <button id="va">Preguntar</button>
+    <button id="parar">Parar voz</button>
+    <label class="nosotros"><input type="checkbox" id="usarLLM" checked> voz</label>
+  </div>
+
+  <p id="via" class="dim"></p>
+  <div id="resp"></div>
+  <p id="meta" class="dim"></p>
+  <p id="estado" class="nosotros"></p>
+</main>
+
+<script type="module">
+import { limpiarTodo } from '../texto.js';
+import { crearAlmacen, crearNucleo } from '../core/index.js';
+
+const $ = (id) => document.getElementById(id);
+const almacen = crearAlmacen(localStorage);
+const vozCallbacks = {
+  speech: window.speechSynthesis,
+  Utterance: window.SpeechSynthesisUtterance,
+  onMeta: (t) => { $('meta').textContent = t; },
+  dicho: () => $('dicho').value,
+};
+
+const nucleo = crearNucleo({
+  almacen,
+  wasm: async () => import('../../pkg/lumen_mlight.js?n=' + Math.random()),
+  urlCorpus: '../../rag/corpus.json',
+  urlRutina: '../voz.m',
+  voz: vozCallbacks,
+  largo: () => 'normal',
+  usarLLM: () => $('usarLLM').checked,
+  rutina: () => nucleo.motor.rutina,
+});
+const { motor, voz, sesion } = nucleo;
+
+try {
+  const c = await motor.cargar();
+  $('meta').textContent = c.trozos + ' trozos de ' + c.docs + ' documentos en ' + c.ms.toFixed(0) + ' ms';
+} catch (e) {
+  $('resp').textContent = 'no se pudo cargar el corpus: ' + e;
+}
+
+/* ── LO VIVO ──────────────────────────────────────────────────────────────────
+ * Cada delta que llega se pinta; cuando se completa una FRASE se manda a la voz
+ * (encolada: el motor de voz encadena lo que le mandes mientras sigues hablando).
+ * Al final se pinta la salida limpia de la rutina.                            */
+let dichoHasta = 0;          // hasta dónde del texto ya se han mandado a la voz
+let habladas = 0;            // cuántas frases se han mandado
+let ultimo = '';
+
+function paraPantalla(t) {
+  // el modelo antepone «TONO: x» (lo consume la rutina): aquí no se enseña — ni
+  // mientras se está escribiendo (sin salto de línea aún, no se pinta ni se habla)
+  const s = String(t || '');
+  if (s.indexOf('\n') < 0) {
+    const p = s.trimStart();
+    if (p === '' || /^T(O(N(O)?)?)?$/.test(p) || p.startsWith('TONO:')) return '';
+    return s;
+  }
+  return s.replace(/^\s*TONO:[^\n]*\n+/, '');
+}
+function hablarHasta(texto, tono, cerrar) {
+  const corte = Math.max(
+    texto.lastIndexOf('. '), texto.lastIndexOf('.\n'), texto.lastIndexOf('? '),
+    texto.lastIndexOf('! '), texto.lastIndexOf('… '), texto.lastIndexOf('\n'));
+  // en vivo solo frases COMPLETAS: si aún no hay fin de frase, se espera al siguiente delta
+  if (!cerrar && corte < 0) return;
+  const fin = cerrar ? texto.length : corte + 1;
+  if (fin <= dichoHasta) return;
+  const trozo = texto.slice(dichoHasta, fin).trim();
+  dichoHasta = fin;
+  const dicho = limpiarTodo(trozo);
+  if (dicho.length < 2) return;
+  habladas++;
+  voz.hablar(dicho, tono || 'neutral', { encolar: true, sinMuletilla: true });
+}
+
+let preguntando = false;
+async function preguntar() {
+  const q = $('dicho').value.trim();
+  if (!q || preguntando) return;
+  preguntando = true;
+  dichoHasta = 0; habladas = 0; ultimo = '';
+  $('resp').textContent = ''; $('resp').classList.remove('lleno');
+  $('via').textContent = 'preguntando…';
+  voz.pararLaVoz();
+  const conVoz = $('usarLLM').checked;
+  const t0 = performance.now();
+  let primeraFraseMs = null;
+  try {
+    const r = await sesion.preguntar(q, {
+      alTrozo: (delta, texto) => {
+        const visible = paraPantalla(texto);
+        if (visible === ultimo) return;
+        ultimo = visible;
+        $('resp').textContent = visible;
+        if (primeraFraseMs === null && visible.length > 0) primeraFraseMs = Math.round(performance.now() - t0);
+        if (conVoz) hablarHasta(visible, 'neutral', false);
+      },
+    });
+    const salida = paraPantalla(r.out || ultimo);
+    $('resp').textContent = salida;
+    $('resp').classList.add('lleno');
+    if (conVoz && salida) hablarHasta(salida, r.tono || 'neutral', true);   // cola final
+    const totalMs = Math.round(performance.now() - t0);
+    $('via').innerHTML = '<span class="chip">' + (r.via || '?') + '</span> · ' + r.prompts.length +
+      ' llamada(s) · ' + totalMs + ' ms' + (r.error ? ' · error: ' + r.error : '');
+    $('estado').textContent = 'primera frase pintada: ' + (primeraFraseMs === null ? '—' : primeraFraseMs + ' ms') +
+      ' · frases mandadas a la voz: ' + habladas;
+  } catch (e) {
+    $('via').textContent = 'error: ' + String(e.message || e);
+  } finally {
+    preguntando = false;
+  }
+}
+
+$('va').onclick = preguntar;
+$('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar(); });
+$('parar').onclick = () => voz.pararLaVoz();
+
+if (new URLSearchParams(location.search).get('e2e')) {
+  window.__live = { nucleo, preguntar, estado: () => ({ habladas, dichoHasta }) };
+}
+const ini = new URLSearchParams(location.search).get('dicho');
+if (ini) { $('dicho').value = ini; preguntar(); }
+</script>
+</body>
+</html>

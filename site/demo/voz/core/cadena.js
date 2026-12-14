@@ -214,6 +214,63 @@ export function crearCadena({
     }
   }
 
+  /* ── FLUJO (streaming SSE) ──────────────────────────────────────────────────
+   * Pide al worker con stream:true y llama a `alTrozo(delta, acumulado)` con cada
+   * trozo de texto que llega del nodo (el nodo reemite los deltas del upstream).
+   * Solo por la frontera: la cadena free no tiene streaming; si `proveedor` es
+   * 'free' se responde de la forma normal y se llama a alTrozo una vez al final.
+   * Devuelve la MISMA forma que `responder`: { texto, error, ms, prompt }.     */
+  async function responderFlujo(promptCrudo, { tope = 800, paso = alPaso, alTrozo = null } = {}) {
+    let prompt = String(promptCrudo || '');
+    const mm = prompt.match(/^\[PASO:([A-Z]+)\]/);
+    if (mm) { if (paso) paso(mm[1]); prompt = prompt.slice(mm[0].length); }
+    const t0 = performance.now();
+    if (proveedor !== 'auto') {
+      const r = await responder(prompt, { tope, paso });
+      if (alTrozo && r.texto && r.texto !== 'NADA') alTrozo(r.texto, r.texto);
+      return r;
+    }
+    try {
+      const r = await fetchImpl(worker + '/v1/chat/completions', {
+        method: 'POST',
+        headers: nodo
+          ? { 'Content-Type': 'application/json', 'X-Nodo': nodo }
+          : { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: prompt }], max_tokens: tope, stream: true }),
+      });
+      if (!r.ok || !r.body) {
+        return { texto: 'NADA', error: 'frontera HTTP ' + r.status + ' (flujo)', ms: performance.now() - t0, prompt };
+      }
+      const lector = r.body.getReader();
+      const dec = new TextDecoder();
+      let resto = '', texto = '';
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        resto += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = resto.indexOf('\n')) >= 0) {
+          const linea = resto.slice(0, nl).trim();
+          resto = resto.slice(nl + 1);
+          if (!linea.startsWith('data:')) continue;
+          const cuerpo = linea.slice(5).trim();
+          if (!cuerpo || cuerpo === '[DONE]') continue;
+          let j;
+          try { j = JSON.parse(cuerpo); } catch { continue; }
+          const d = ((((j.choices || [])[0] || {}).delta) || {}).content;
+          if (d) { texto += d; if (alTrozo) alTrozo(d, sinFirma(texto)); }
+        }
+      }
+      proveedorUsado = 'frontera · flujo';
+      const limpio = sinFirma(texto);
+      if (!limpio.trim()) return { texto: 'NADA', error: 'respuesta vacía', ms: performance.now() - t0, prompt };
+      if (alTrozo) alTrozo('', limpio);
+      return { texto: limpio, error: '', ms: performance.now() - t0, prompt };
+    } catch (e) {
+      return { texto: 'NADA', error: String(e && e.message ? e.message : e), ms: performance.now() - t0, prompt };
+    }
+  }
+
   return {
     get proveedor() { return proveedor; },
     set proveedor(v) { proveedor = String(v || 'auto'); almacen.escribirTexto('lw_proveedor', proveedor); },
@@ -225,6 +282,6 @@ export function crearCadena({
     set alPaso(fn) { alPaso = typeof fn === 'function' ? fn : null; },
     reiniciarContinuaciones() { continuaciones = 0; },
     fetchTimeout, esRed, pideApi, tokenSesion, unModelo, cadenaFree, modeloRapido,
-    crudo, completar, responder, unirSinSolape, terminada,
+    crudo, completar, responder, responderFlujo, unirSinSolape, terminada,
   };
 }

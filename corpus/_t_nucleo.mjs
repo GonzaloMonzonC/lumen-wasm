@@ -96,5 +96,37 @@ const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } e
     && esDominioHilo('¿y cómo se arregla eso?', { turnos: [{ u: 'capital de Francia', a: 'x' }] }) === false);
 }
 
+/* ── cadena: FLUJO (streaming SSE) con fetch de mentira ──────────────────── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  let pidioStream = false;
+  const fetchFlujo = async (url, op) => {
+    const body = JSON.parse(op.body);
+    pidioStream = body.stream === true;
+    const sse = [
+      'data: {"choices":[{"delta":{"role":"assistant"},"finish_reason":null}]}',
+      '',
+      'data: {"choices":[{"delta":{"content":"Hola "},"finish_reason":null}]}',
+      '',
+      'data: {"choices":[{"delta":{"content":"mundo."},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":2}}',
+      '',
+      'data: [DONE]',
+      '',
+    ].join('\n');
+    const bytes = new TextEncoder().encode(sse);
+    const stream = new ReadableStream({ start(c) { c.enqueue(bytes.slice(0, 45)); c.enqueue(bytes.slice(45)); c.close(); } });
+    return { ok: true, status: 200, body: stream };
+  };
+  const cadena = crearCadena({ almacen: al, fetchImpl: fetchFlujo });
+  const vistos = [];
+  const r = await cadena.responderFlujo('[PASO:DOCS]pregunta', { tope: 300, alTrozo: (d, acum) => vistos.push([d, acum]) });
+  prueba('flujo: pide stream:true', pidioStream);
+  prueba('flujo: quita la marca [PASO:]', r.prompt === 'pregunta');
+  prueba('flujo: el texto completo es la suma de deltas', r.texto === 'Hola mundo.', r.texto);
+  prueba('flujo: alTrozo se llama por cada delta (2 trozos)', vistos.filter((v) => v[0]).length === 2, JSON.stringify(vistos));
+  prueba('flujo: el acumulado crece (sinFirma recorta el espacio final)', vistos[0][1] === 'Hola' && vistos[1][1] === 'Hola mundo.');
+  prueba('flujo: estado = frontera · flujo', cadena.estado.proveedorUsado === 'frontera · flujo', cadena.estado.proveedorUsado);
+}
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

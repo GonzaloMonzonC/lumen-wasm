@@ -93,6 +93,8 @@ export function crearSesion({
     let errorModelo = '';
     const usar = opciones.usarLLM ?? usarLLM();
     const tope = () => (largo() === 'extensa' ? 700 : largo() === 'corta' ? 400 : 800);
+    // flujo (streaming): si se pasa alTrozo, se responde por SSE y se avisa por trozos
+    const flujo = typeof opciones.alTrozo === 'function' ? opciones.alTrozo : null;
 
     const cb = async (id, prov, model, promptCrudo) => {
       // la marca de fase la pone el MOTOR al principio del prompt: se quita (el
@@ -102,7 +104,10 @@ export function crearSesion({
       if (mm) { if (voz) voz.decirPaso(mm[1]); prompt = prompt.slice(mm[0].length); }
       prompts.push(prompt);
       if (!usar) return 'NADA';
-      const res = await cadena.responder(prompt, { tope: tope(), paso: (clave, forzar) => { if (voz) voz.decirPaso(clave, forzar); } });
+      const paso = (clave, forzar) => { if (voz) voz.decirPaso(clave, forzar); };
+      const res = flujo
+        ? await cadena.responderFlujo(prompt, { tope: tope(), paso, alTrozo: flujo })
+        : await cadena.responder(prompt, { tope: tope(), paso });
       tLLM += res.ms || 0;
       if (res.error) errorModelo = res.error;
       return res.texto;
