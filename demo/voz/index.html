@@ -1089,9 +1089,15 @@ const esDominio = (q) => TERMINOS_DOMINIO.test(String(q || '').normalize('NFD').
 /* El tema se HEREDA del hilo: «¿qué pasa si se cae internet?» no lleva la palabra LUMEN,
    pero es una continuación. Sin esto se clasificaba como charla y el modelo se sentía
    libre de inventar una definición del producto («utiliza un modelo de aprendizaje
-   automático»), que es justo lo que no puede pasar. */
-const esDominioHilo = (q, mem) =>
-  esDominio(q) || (mem && mem.turnos ? mem.turnos.slice(-2).some((t) => esDominio(t.u)) : false);
+   automático»), que es justo lo que no puede pasar.
+   Pero un CAMBIO DE TEMA explícito corta la herencia: «cambiemos de tema: ¿la capital
+   de Francia?» no es del dominio aunque el turno anterior fuera de M-Light. */
+const CAMBIA_TEMA = /cambi(?:emos|a|ando) de tema|otra (?:cosa|pregunta|historia)|dejando (?:eso|esto) a un lado|hablando de otra cosa|(?:nuevo|otro) tema/i;
+const esDominioHilo = (q, mem) => {
+  if (esDominio(q)) return true;
+  if (CAMBIA_TEMA.test(String(q || ''))) return false;
+  return mem && mem.turnos ? mem.turnos.slice(-2).some((t) => esDominio(t.u)) : false;
+};
 
 function esGenerica(q) {
   const ws = palabras(q);
