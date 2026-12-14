@@ -105,3 +105,13 @@ búsqueda, y que no dependa de fuentes con métricas distintas (usar la misma fa
 | id | cosa | estado |
 |---|---|---|
 | I6 | **respuesta cortada a media frase** (se veía «…y me cae bien el» y acababa en el registro con la firma del nodo) | **hecho**. Tres causas encadenadas, medidas: (a) el modelo corta a media palabra por el tope de tokens; (b) el NODO le pega su firma detrás «(… PDB 785 ms)» y el detector de corte veía el `)` final y creía la respuesta completa; (c) la continuación se pedía siempre a la cadena free aunque la respuesta viniera de la frontera. Ahora: `sinFirma()` antes de medir, `completar()` continúa con el MISMO motor (frontera→free) hasta 2 veces, y `unirSinSolape()` no duplica la palabra del empalme. Chip «continuada ×N». Bancos: `_t_corte` 8/8 · `_t_continuacion` (2 preguntas largas reales: 2.165 y 2.494 chars, ambas cerradas) · `_t_largo_motor` (el motor NO recorta: 4.451 chars pasan) |
+
+### 14-dic (noche, 3) — documentacion LUMEN + reindexado (hecho)
+
+| id | cosa | estado |
+|---|---|---|
+| I5a | **`lumen-protocol/docs/architecture/DEMO-DE-VOZ.md`** | **hecho** (`dbbb9df`): el bucle, director, rampa y modo eco, diccionario curado, unidades para el oido, firma del nodo y su trampa, continuaciones, informe determinista, limites y lo que NO se ha hecho. Entradas en `architecture/README(.md/_ES.md)`, recuento 20->21 en `INDEX(.md/_ES.md)` y puntero desde ADR-009 |
+| I5b | **corpus de la demo** (`tools/corpus_rag.py`) | **hecho**: 735 trozos de 116 documentos (antes 727/115). Verificado preguntando por el modo eco: cita «Demo de voz: el bucle cognitivo hablando» |
+| I5c | **corpus del nodo Asus** (`tools/indexar_repo.py`) | **hecho**: 188.037 lineas `S ^RAG` (1.336 ficheros, 36 MB), copiado a `C:\LUMEN\corpus-lumen-protocol.m` con md5 identico y copia `.bak-20261214` |
+| I5d | **carga en la PDB del nodo** | **hecho y verificado**: el lanzador NO carga el corpus (solo abre la PDB), asi que se para el nodo, se copia la PDB y se ejecuta el `.m`. **31,3 s con `LUMEN_DURABILIDAD=nosync`** (en `sync` seguia a los 10 min: 71 ms de fsync por escritura). Comprobado dentro de la PDB: `^RAG("doc","docs/architecture/DEMO-DE-VOZ.md#5181","texto")` devuelve el documento. Nodo arriba (PID 6560, HTTP 401 = sirviendo) |
+| I5e | trampas aprendidas | anotadas en la skill **`lumen-pdb-lmdb-operations`**: (1) el lanzador no reindexa, (2) `set VAR=valor &` deja un espacio final y el valor no casa (usar `set "VAR=valor"`), (3) verificar con una rutina de 3 lineas, no con `findstr` sobre 1 GB |
