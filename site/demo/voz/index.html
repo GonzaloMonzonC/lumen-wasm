@@ -742,7 +742,8 @@ let largo = (() => { try { return localStorage.getItem(LARGO_KEY) || 'extensa'; 
    media frase ("...y me cae bien el"). Antes se quedaba así, en pantalla y en voz.
    Aquí se DETECTA (no acaba en signo de cierre) y se le pide al modelo que CONTINÚE
    desde el corte, sin repetir. Hasta 2 continuaciones.                            */
-let continuaciones = 0;          // cuántas veces hubo que continuar una respuesta cortada
+let continuaciones = 0;
+let cbDiag = null;      // qué vio el callback del modelo (para el banco y para depurar)          // cuántas veces hubo que continuar una respuesta cortada
 const terminada = (t) => /[.!?…»”")\]]\s*$/.test(String(t || '').trim());
 const PALABRA_FIN = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})[\s,;:.!?]*$/;   // 2+: «el», «la», «de» tambien se duplican
 const PALABRA_INI = /^[\s,;:]*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/;
@@ -1535,7 +1536,10 @@ async function ejecutar(entrada, opciones = {}) {
     try {
       const txt = await crudo(prompt, tope);
       if (!String(txt || '').trim()) { errorModelo = 'respuesta vacía'; return 'NADA'; }
-      return await completar(String(txt), tope, crudo);
+      cbDiag = { largo: String(txt).length, acaba: terminada(txt), antes: continuaciones };
+      const final = await completar(String(txt), tope, crudo);
+      cbDiag = { ...cbDiag, final: String(final).length, continuaciones };
+      return final;
     } catch (e) {
       errorModelo = String(e && e.message ? e.message : e);
       return 'NADA';
@@ -2216,7 +2220,7 @@ if (new URLSearchParams(location.search).get('e2e')) {
   window.__asist = { aclarar: aclararCambio, pintar: pintarAclaraciones, proponer: proponerRutina, comentar: comentarCharla };
   window.__voz = {
   estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)),
-  corte: { terminada, unir: unirSinSolape } };
+  corte: { terminada, unir: unirSinSolape, diag: () => cbDiag } };
 }
 
 /* ── micrófono ────────────────────────────────────────────────────────────── */
