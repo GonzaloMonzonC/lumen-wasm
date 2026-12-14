@@ -81,3 +81,11 @@ búsqueda, y que no dependa de fuentes con métricas distintas (usar la misma fa
 - **El personaje es una voz, no una fuente**: los datos salen de los trozos.
 - **MP3 fuera**: el TTS es el del navegador (orden de Gonzalo).
 - **No inventar**: si no está, se dice; y si es charla, se avisa y se contesta por cuenta propia.
+
+### 14-dic (tarde) — voz: diccionario y 429
+
+| id | cosa | estado |
+|---|---|---|
+| D4 | **diccionario de pronunciación** (`demo/voz/pronunciacion.json`) + extractor (`tools/diccionario_voz.py`, 889 candidatos del corpus) | **hecho, 49 términos curados**. Correcciones de oído de Gonzalo: JSON→*yeison*, SQL→*ese ku ele*, WASM→*uve doble a ese eme*. **Pendiente**: revisar tandas 2-3 (32 términos) algún día |
+| D5 | **429 del endpoint de voz**: la respuesta se caía a la voz del navegador a mitad | **hecho**: peticiones en cola con 700 ms de separación + reintento con espera (máx 4 intentos/bloque) y un 429 ya NO desactiva el mp3. Banco `_t_429` 5/5 (fetch falseado, sin gastar cuota) |
+| G4 | **formato interno en «lo que ha buscado el motor»** | **hecho**: fichas con título y % relativo; los chips de cita ya no enseñan el `id` |

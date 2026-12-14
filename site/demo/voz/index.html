@@ -1160,7 +1160,36 @@ function trocearBloques(bloques) {
    en el servidor y reproducido con COLCHON_MS de silencio delante (la rampa se come el
    silencio, no la palabra). Se PRECARGA el bloque siguiente mientras suena el actual,
    así la espera de red se nota una sola vez. */
-async function hablarBloquesEcos(bloques, i, token, tono) {
+/* El endpoint de voz limita por IP: 3-4 bloques seguidos + precarga lo agotaban y la
+   respuesta caia a la voz del navegador (la que corta palabras). Ahora las peticiones
+   van EN COLA (una detras de otra, con separacion) y un 429 se reintenta esperando,
+   en vez de degradar. */
+let turnoTTS = Promise.resolve();
+let ultimaPeticionTTS = 0;
+const SEPARACION_TTS = 700;      // ms entre peticiones
+async function pedirAudio(texto, voz, intento = 1) {
+  const hueco = Math.max(0, SEPARACION_TTS - (performance.now() - ultimaPeticionTTS));
+  if (hueco) await new Promise((r) => setTimeout(r, hueco));
+  ultimaPeticionTTS = performance.now();
+  try {
+    return await audioDe(texto, voz);
+  } catch (e) {
+    const m = String(e && e.message ? e.message : e);
+    if (/429|limite/.test(m) && intento < 2) {
+      await new Promise((r) => setTimeout(r, 2000 * intento));
+      ultimaPeticionTTS = performance.now();
+      return pedirAudio(texto, voz, intento + 1);
+    }
+    throw e;
+  }
+}
+function pedirAudioEnCola(texto, voz) {
+  const siguiente = turnoTTS.then(() => pedirAudio(texto, voz));
+  turnoTTS = siguiente.catch(() => {});
+  return siguiente;
+}
+
+async function hablarBloquesEcos(bloques, i, token, tono, reintento = 0) {
   if (token !== cadenaVoz) return;
   if (i >= bloques.length) {
     hablando = false; tFinVoz = performance.now();
@@ -1177,18 +1206,25 @@ async function hablarBloquesEcos(bloques, i, token, tono) {
   hablando = true;
   if ($('pararvoz')) $('pararvoz').classList.add('on');
   try {
-    const { url } = await audioDe(texto, vozBloque);
+    const { url } = await pedirAudioEnCola(texto, vozBloque);
     const sig = bloques[i + 1];
-    if (sig) {   // precarga: se pide mientras suena este
-      audioDe(sig.frases.join(' '), sig.voz === 'cita' ? vozParaTono('serio') : vozParaTono(tt)).catch(() => {});
+    if (sig) {   // precarga: entra en la misma cola, no en paralelo
+      pedirAudioEnCola(sig.frases.join(' '), vozEco).catch(() => {});
     }
     if (token !== cadenaVoz) return;
     await reproducirConColchon(url, rate);
     if (token !== cadenaVoz) return;
     setTimeout(() => hablarBloquesEcos(bloques, i + 1, token, tono), b.pausaMs);
   } catch (e) {
-    fallosTTS++; motivoTTS = String(e && e.message ? e.message : e);
-    if (fallosTTS >= 3) ttsReal = false;      // tres seguidos: se deja el mp3
+    const motivo = String(e && e.message ? e.message : e);
+    motivoTTS = motivo;
+    if (/429|limite/.test(motivo) && reintento < 1) {   // limite: se espera y se reintenta (max 1)
+      motorUsado = 'mp3';
+      setTimeout(() => hablarBloquesEcos(bloques, i, token, tono, reintento + 1), 3000 * (reintento + 1));
+      return;
+    }
+    fallosTTS++;
+    if (fallosTTS >= 3) ttsReal = false;      // tres fallos de verdad: se deja el mp3
     motorUsado = 'navegador';
     hablarBloques(bloques, i, token);         // sigue con la voz del navegador
   }
@@ -1647,7 +1683,7 @@ function citar(ctx) {
       if (!d) return '<span class="cita"><b>' + id + '</b></span>';
       const slug = id.split('#')[0];
       const dentro = foco.includes(slug);
-      return '<span class="cita"><a href="' + d.url + '" target="_blank" rel="noopener"><b>' + d.t + '</b></a> · ' + id +
+      return '<span class="cita"><a href="' + d.url + '" target="_blank" rel="noopener"><b>' + d.t + '</b></a>' +
         '<button class="mini" data-foco="' + slug + '">' + (dentro ? '− quitar del foco' : '+ hablar de esto') + '</button></span>';
     }).join('');
 }
@@ -1985,7 +2021,8 @@ $('proponer').onclick = async () => {
 // gancho del banco E2E: abrir el modal sin gastar una pregunta antes
 if (new URLSearchParams(location.search).get('e2e')) {
   window.__mb = { abrir: abrirMsgbox, sugerir: sugerirPreguntas };
-  window.__voz = { hablar, segmentar: (t) => segmentar(paraElOido(t)) };
+  window.__voz = {
+  estado: () => ({ ttsReal, motorUsado, fallosTTS, motivoTTS }), hablar, segmentar: (t) => segmentar(paraElOido(t)) };
 }
 
 /* ── micrófono ────────────────────────────────────────────────────────────── */
