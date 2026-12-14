@@ -62,6 +62,10 @@ if (hayDiff) {
   prueba('el diff tiene líneas + / −', info.diff > 0, String(info.diff));
   prueba('la rutina NO se ha tocado antes de aplicar', info.rutina === rutinaAntes);
 }
+if (!hayDiff) {
+  const panel = await page.evaluate(() => document.getElementById('propuesta').innerText.slice(0, 300));
+  console.log('  panel final: ' + JSON.stringify(panel));
+}
 prueba('sin errores de página', errores.length === 0, errores[0] || '');
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 await nav.close();

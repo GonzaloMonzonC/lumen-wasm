@@ -1864,6 +1864,14 @@ $('borrarperfil').onclick = () => {
 
 /* PASO 2 del asistente: escribir la rutina. `aclaraciones` son las respuestas del
    usuario a las preguntas del paso 1 (si las hubo).                              */
+/* El modelo a veces antepone charla («Aquí tienes la rutina:»). Antes eso hacía fallar
+   la propuesta entera con «no empieza por VOZ». Se corta hasta la primera línea VOZ. */
+function recortarAVoz(t) {
+  const lineas = String(t == null ? '' : t).split(NL);
+  const i = lineas.findIndex((l) => /^\s*VOZ/i.test(l));
+  return (i > 0 ? lineas.slice(i).join(NL) : lineas.join(NL)).trim();
+}
+
 async function proponerRutina(pedido, aclaraciones) {
   $('propuesta').innerHTML = '<span class="chip">pensando el cambio…</span>';
   const prompt = [
@@ -1898,11 +1906,11 @@ async function proponerRutina(pedido, aclaraciones) {
       const cruda = await cadenaFree(peticion, 3000);
       return cruda.replace(/^```[a-z]*/i, '').replace(/```$/, '').trim();
     };
-    let limpia = await pedir(prompt);
+    let limpia = recortarAVoz(await pedir(prompt));
     for (let intento = 1; intento <= 2 && !/Q\s*$/.test(limpia); intento++) {
-      limpia = await pedir(prompt +
+      limpia = recortarAVoz(await pedir(prompt +
         NL + 'IMPORTANTE: tu respuesta anterior se corto. Devuelve la rutina COMPLETA pero COMPACTA: ' +
-        'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.');
+        'sin lineas de comentario nuevas, sin repetir los comentarios del original, y sin explicaciones.'));
     }
     // el modelo propone nombre de perfil: NOMBRE: dos o tres palabras
     let nombreSugerido = '';
@@ -1942,11 +1950,11 @@ async function proponerRutina(pedido, aclaraciones) {
     };
     let revision = await revisar(limpia);
     for (let vuelta = 1; vuelta <= 2 && !revision.ok; vuelta++) {
-      const arreglo = await pedir(prompt +
+      const arreglo = recortarAVoz(await pedir(prompt +
         NL + NL + 'TU PROPUESTA ANTERIOR FALLA: ' + revision.motivo +
         NL + 'Corrigela y devuelve la rutina COMPLETA. Recuerda: el texto del modelo llega pelado' +
         ' y todos los caminos deben escribir ^VOZ("out") y ^VOZ("via").' +
-        NL + 'PROPUESTA ANTERIOR:' + NL + limpia);
+        NL + 'PROPUESTA ANTERIOR:' + NL + limpia));
       const r2 = await revisar(arreglo);
       if (r2.ok) { limpia = arreglo; revision = r2; } else { revision = r2; limpia = arreglo; }
     }
