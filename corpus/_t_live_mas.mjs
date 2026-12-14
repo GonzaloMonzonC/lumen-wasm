@@ -121,7 +121,7 @@ const leer = (page) => page.evaluate(() => ({
   const hayImg = await page.evaluate(() => document.querySelectorAll('#resp img').length);
   prueba('T4 el <img onerror> NO se ejecuta (window.__xss undefined)', r.xss === undefined, 'xss=' + String(r.xss));
   prueba('T4 no se ha inyectado ningún elemento <img> en #resp', hayImg === 0, 'imgs=' + hayImg);
-  prueba('T4 el texto envenenado se ve como TEXTO (literal)', r.texto.includes('<img') || r.texto.length > 0, JSON.stringify(r.texto.slice(0, 80)));
+  prueba('T4 ningun nodo con [onerror] dentro de #resp', (await page.evaluate(() => document.querySelectorAll('#resp [onerror]').length)) === 0);
   prueba('T4 sin pageerrors', errores.length === 0, errores.join('|'));
   await page.close();
 }
