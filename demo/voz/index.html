@@ -1945,6 +1945,15 @@ async function proponerRutina(pedido, aclaraciones) {
     const revisar = async (texto) => {
       const faltan = faltanIngredientes(texto);
       if (faltan.length) return { motivo: 'le faltan ingredientes: ' + faltan.join(' + ') };
+      /* GUARDA DE DESTRUCCION: medido 14-dic — la propuesta pasaba todas las validaciones
+         (compilaba, respondía) pero BORRABA 75 líneas de 77. Un cambio mínimo no puede
+         quedarse con menos del 80 % de las líneas: si pasa de ahí, se devuelve al modelo. */
+      const nAhora = $('rutina').value.split(NL).filter((l) => l.trim()).length;
+      const nProp = String(texto).split(NL).filter((l) => l.trim()).length;
+      if (nAhora > 10 && nProp < nAhora * 0.8) {
+        return { motivo: 'has borrado demasiadas líneas (' + nProp + ' de ' + nAhora +
+          '): devuelve el cambio MINIMO y conserva todo lo que ya funcionaba' };
+      }
       try { m.m_compile(texto); } catch (e) { return { motivo: 'no compila: ' + String(e).slice(0, 90) }; }
       const pr = await correrSeca(texto);
       if (pr.error) return { motivo: 'falla al ejecutar: ' + String(pr.error).slice(0, 90) };
