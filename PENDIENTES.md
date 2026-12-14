@@ -89,3 +89,13 @@ búsqueda, y que no dependa de fuentes con métricas distintas (usar la misma fa
 | D4 | **diccionario de pronunciación** (`demo/voz/pronunciacion.json`) + extractor (`tools/diccionario_voz.py`, 889 candidatos del corpus) | **hecho, 49 términos curados**. Correcciones de oído de Gonzalo: JSON→*yeison*, SQL→*ese ku ele*, WASM→*uve doble a ese eme*. **Pendiente**: revisar tandas 2-3 (32 términos) algún día |
 | D5 | **429 del endpoint de voz**: la respuesta se caía a la voz del navegador a mitad | **hecho**: peticiones en cola con 700 ms de separación + reintento con espera (máx 4 intentos/bloque) y un 429 ya NO desactiva el mp3. Banco `_t_429` 5/5 (fetch falseado, sin gastar cuota) |
 | G4 | **formato interno en «lo que ha buscado el motor»** | **hecho**: fichas con título y % relativo; los chips de cita ya no enseñan el `id` |
+
+### 14-dic (noche) — informe determinista
+
+| id | cosa | estado |
+|---|---|---|
+| I1 | **registro por turno** (`lw_voz_log`, 50 turnos): pregunta, respuesta íntegra, vía, tono, modelo, latencia total y del modelo, llamadas, error, html, voz y locuciones, y los trozos citados (slug, título, % respecto al mejor de ese turno) | **hecho** — banco `_t_log` 10/10 de punta a punta en producción (pregunta real → informe) |
+| I2 | **`/demo/voz/informe.html`** determinista con 3 niveles (resumen / medio / extenso), imprimir a PDF, descargar `.md`, borrar registro, botón «📄 informe» en la demo | **hecho** — banco `_t_informe` 20/20 (doble pintada idéntica, **cero** peticiones a modelos, registro vacío) |
+| I3 | síntesis narrativa del informe por **rutina MVM** (el JS solo pinta) | pendiente (fase 2, acordado) |
+| I4 | **extraer el core** (motor + RAG + memoria + voz ≈ 800 de 2.283 líneas) antes de hacer `/demo/voz/live` | pendiente (orden acordado: informe → core → live → rutina M) |
+| I5 | actualizar documentación de LUMEN y **reindexar el corpus del Asus** | pendiente (siguiente sesión, con el Asus delante) |
