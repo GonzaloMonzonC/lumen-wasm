@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de la conversación — demo de voz LUMEN</title>
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1e1e2a;--tx:#f3f4f6;--dim:#9ca3af;--tx2:#d1d5db;--acc:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:.95rem;margin:18px 0 6px}
+p{margin:8px 0}
+.tag{font:600 10px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:9px}
+.dim{color:var(--dim)}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
+button{background:#181824;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{border-color:#2c2c3c}
+button.on{background:#0e2b33;border-color:#155e6b;color:#a5f3fc}
+button.peligro{color:#fca5a5}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.ficha div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ficha b{display:block;font-size:1.25rem;line-height:1.2}
+.ficha span{font-size:11.5px;color:var(--dim)}
+.turno{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.turno .cab{display:flex;gap:8px;flex-wrap:wrap;font:12px ui-monospace,monospace;color:var(--dim);margin-bottom:8px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:11px;color:var(--tx2)}
+.chip.ok{border-color:#1c6b4a;color:#6ee7b7}
+.chip.bad{border-color:#7f2b2b;color:#fca5a5}
+.chip.warn{border-color:#7a5a12;color:#fcd34d}
+.q{font-weight:600;margin:0 0 6px}
+.a{white-space:pre-wrap;margin:0}
+ul{margin:6px 0 6px 20px;padding:0}
+li{margin:3px 0}
+.vacio{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--dim)}
+@media print{
+  :root{--bg:#fff;--card:#fff;--line:#ddd;--tx:#111;--dim:#666;--tx2:#333}
+  body{padding:0;font-size:11pt}
+  .barra{display:none}
+  .turno,.ficha div,.vacio{border:1px solid #ddd;break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">demo de voz · informe determinista</span>
+  <h1>Informe de la conversación</h1>
+  <p class="dim" id="sub">Leyendo el registro…</p>
+
+  <div class="barra" id="barra">
+    <button data-nivel="resumen">resumen</button>
+    <button data-nivel="medio">medio</button>
+    <button data-nivel="extenso">extenso</button>
+    <span class="dim" style="flex:1"></span>
+    <button id="imprimir">imprimir / PDF</button>
+    <button id="md">descargar .md</button>
+    <button id="borrar" class="peligro">borrar registro</button>
+  </div>
+
+  <div id="cuerpo"></div>
+</main>
+
+<script type="module">
+/* INFORME DETERMINISTA de la conversación de la demo de voz.
+ *
+ * Regla de oro: aquí NO se llama a ningún modelo. Todo lo que se escribe sale del
+ * registro que la demo deja en localStorage (`lw_voz_log`), turno a turno. Si un dato
+ * no está en el registro, no se dice: no se rellena con prosa inventada.
+ *
+ * Niveles: resumen (agregados + preguntas), medio (turno a turno, comprimido),
+ * extenso (transcripción íntegra + metadatos + apéndices).
+ */
+const LOG_KEY = 'lw_voz_log';
+const NL = String.fromCharCode(10);
+const $ = (id) => document.getElementById(id);
+
+const leerLog = () => {
+  try { const l = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; }
+};
+const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const hora = (iso) => { try { return new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch { return iso; } };
+const seg = (ms) => (Number(ms || 0) / 1000).toFixed(1) + ' s';
+const media = (ns) => (ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : 0);
+const mediana = (ns) => {
+  if (!ns.length) return 0;
+  const o = ns.slice().sort((a, b) => a - b);
+  const m = Math.floor(o.length / 2);
+  return o.length % 2 ? o[m] : Math.round((o[m - 1] + o[m]) / 2);
+};
+const primeraFrase = (t, max = 200) => {
+  const s = String(t || '').replace(NL, ' ').trim();
+  const i = s.indexOf('. ');
+  const frase = i > 20 ? s.slice(0, i + 1) : s;
+  return frase.length > max ? frase.slice(0, max).trimEnd() + '…' : frase;
+};
+const esDocumentada = (via) => /rag|document/i.test(String(via || ''));
+
+/* ── agregados (solo cuentan cosas del registro) ─────────────────────────── */
+function agregados(log) {
+  const ms = log.map((t) => Number(t.ms) || 0).filter(Boolean);
+  const vias = {};
+  const docs = {};
+  let documentados = 0, conHtml = 0, conError = 0, sinVoz = 0, descartes = 0;
+  for (const t of log) {
+    vias[t.via || '(sin vía)'] = (vias[t.via || '(sin vía)'] || 0) + 1;
+    if (esDocumentada(t.via)) documentados++;
+    if (t.html) conHtml++;
+    if (t.error) conError++;
+    if (!Number(t.locuciones)) sinVoz++;
+    descartes += Math.max(0, (Number(t.llamadas) || 0) - 1);
+    for (const d of t.docs || []) {
+      const k = d.slug || d.titulo;
+      if (!k) continue;
+      if (!docs[k]) docs[k] = { titulo: d.titulo || k, veces: 0, pct: 0 };
+      docs[k].veces++;
+      docs[k].pct += Number(d.pct) || 0;
+    }
+  }
+  const topDocs = Object.values(docs).sort((a, b) => b.veces - a.veces || b.pct - a.pct).slice(0, 8)
+    .map((d) => ({ ...d, pctMedio: Math.round(d.pct / d.veces) }));
+  return {
+    n: log.length, desde: log[0] ? log[0].t : '', hasta: log.length ? log[log.length - 1].t : '',
+    msMedia: media(ms), msMediana: mediana(ms), msMax: ms.length ? Math.max(...ms) : 0,
+    vias, topDocs, documentados, conHtml, conError, sinVoz, descartes,
+  };
+}
+
+/* ── nivel RESUMEN ───────────────────────────────────────────────────────── */
+function resumen(log) {
+  const a = agregados(log);
+  if (!log.length) return '<div class="vacio">El registro está vacío.</div>';
+  const pctDoc = Math.round((a.documentados / a.n) * 100);
+  const modelos = Array.from(new Set(log.map((t) => t.modelo).filter(Boolean)));
+  const filasVias = Object.entries(a.vias).sort((x, y) => y[1] - x[1])
+    .map(([v, n]) => '<tr><td>' + esc(v) + '</td><td>' + n + '</td><td>' + Math.round((n / a.n) * 100) + ' %</td></tr>').join('');
+  const filasDocs = a.topDocs.map((d) => '<tr><td>' + esc(d.titulo) + '</td><td>' + d.veces + '</td><td>' + d.pctMedio + ' %</td></tr>').join('');
+  const incidencias = [];
+  if (a.conError) incidencias.push(a.conError + ' turno(s) con error del motor');
+  if (a.n - a.documentados) incidencias.push((a.n - a.documentados) + ' turno(s) contestados sin documentación');
+  if (a.sinVoz) incidencias.push(a.sinVoz + ' turno(s) sin voz');
+  if (a.descartes) incidencias.push(a.descartes + ' descarte(s) del modelo (respuestas repetidas o vacías)');
+  return `
+    <div class="ficha">
+      <div><b>${a.n}</b><span>turnos</span></div>
+      <div><b>${pctDoc} %</b><span>con documentación</span></div>
+      <div><b>${seg(a.msMediana)}</b><span>mediana por turno</span></div>
+      <div><b>${seg(a.msMax)}</b><span>turno más lento</span></div>
+    </div>
+    <p class="dim">Desde ${esc(hora(a.desde))} hasta ${esc(hora(a.hasta))} · media ${seg(a.msMedia)} · modelos: ${esc(modelos.join(', ') || '—')}</p>
+
+    <h2>Por dónde se contestó</h2>
+    <table><thead><tr><th>vía</th><th>turnos</th><th>%</th></tr></thead><tbody>${filasVias}</tbody></table>
+
+    <h2>Documentos citados</h2>
+    ${a.topDocs.length ? `<table><thead><tr><th>documento</th><th>veces</th><th>% medio</th></tr></thead><tbody>${filasDocs}</tbody></table>` : '<p class="dim">Ningún turno citó documentos.</p>'}
+
+    <h2>Incidencias</h2>
+    ${incidencias.length ? '<ul>' + incidencias.map((i) => '<li>' + esc(i) + '</li>').join('') + '</ul>' : '<p class="dim">Sin incidencias registradas.</p>'}
+
+    <h2>Qué se preguntó</h2>
+    <ul>${log.map((t) => '<li>' + esc(t.u) + '</li>').join('')}</ul>`;
+}
+
+/* ── nivel MEDIO ─────────────────────────────────────────────────────────── */
+function medio(log) {
+  if (!log.length) return '<div class="vacio">El registro está vacío.</div>';
+  return log.map((t) => {
+    const docs = (t.docs || []).map((d) => '<span class="chip">' + esc(d.titulo || d.slug) + ' · ' + (d.pct || 0) + '%</span>').join(' ');
+    return `<div class="turno">
+      <div class="cab">
+        <span>#${t.i}</span><span>${esc(hora(t.t))}</span>
+        <span class="chip${esDocumentada(t.via) ? ' ok' : ''}">${esc(t.via || '—')}</span>
+        <span>${seg(t.ms)}</span>
+        ${t.modelo ? '<span>' + esc(t.modelo) + '</span>' : ''}
+        ${t.error ? '<span class="chip bad">error</span>' : ''}
+      </div>
+      <p class="q">${esc(t.u)}</p>
+      <p class="a">${esc(primeraFrase(t.a))}</p>
+      ${docs ? '<p style="margin:8px 0 0">' + docs + '</p>' : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ── nivel EXTENSO ───────────────────────────────────────────────────────── */
+function extenso(log) {
+  if (!log.length) return '<div class="vacio">El registro está vacío.</div>';
+  const a = agregados(log);
+  const cuerpo = log.map((t) => {
+    const filasDocs = (t.docs || []).length
+      ? '<table><thead><tr><th>documento</th><th>id</th><th>%</th></tr></thead><tbody>' +
+        t.docs.map((d) => '<tr><td>' + esc(d.titulo || '—') + '</td><td class="dim">' + esc(d.slug) + '</td><td>' + (d.pct || 0) + '</td></tr>').join('') +
+        '</tbody></table>'
+      : '<p class="dim">Sin documentos citados.</p>';
+    return `<div class="turno">
+      <div class="cab"><span>#${t.i}</span><span>${esc(hora(t.t))}</span><span class="chip">${esc(t.via || '—')}</span></div>
+      <p class="q">P: ${esc(t.u)}</p>
+      <p class="a">R: ${esc(t.a)}</p>
+      <table><tbody>
+        <tr><th>modelo</th><td>${esc(t.modelo || '—')}</td><th>latencia</th><td>${seg(t.ms)} (modelo ${seg(t.msLLM)})</td></tr>
+        <tr><th>llamadas</th><td>${Number(t.llamadas) || 0}</td><th>tono</th><td>${esc(t.tono || '—')}</td></tr>
+        <tr><th>voz</th><td>${esc(t.voz || '—')}</td><th>locuciones</th><td>${Number(t.locuciones) || 0}</td></tr>
+        <tr><th>html</th><td>${t.html ? 'sí' : 'no'}</td><th>error</th><td>${esc(t.error || '—')}</td></tr>
+      </tbody></table>
+      <h3>Trozos que usó</h3>
+      ${filasDocs}
+    </div>`;
+  }).join('');
+
+  const apendice = a.topDocs.length
+    ? '<h2>Apéndice · documentos citados</h2><table><thead><tr><th>documento</th><th>veces</th><th>% medio</th></tr></thead><tbody>' +
+      a.topDocs.map((d) => '<tr><td>' + esc(d.titulo) + '</td><td>' + d.veces + '</td><td>' + d.pctMedio + '</td></tr>').join('') +
+      '</tbody></table>'
+    : '';
+  return `<p class="dim">Transcripción íntegra de ${a.n} turno(s). Los datos son los del registro: nada se ha redactado con un modelo.</p>` + cuerpo + apendice;
+}
+
+/* ── markdown (mismo contenido, para guardar) ────────────────────────────── */
+function markdown(log, nivel) {
+  const a = agregados(log);
+  const L = [];
+  L.push('# Informe de la conversación — demo de voz LUMEN', '');
+  L.push('_Informe determinista: generado a partir del registro de la demo. Ningún modelo ha redactado esto._', '');
+  L.push(`- Turnos: **${a.n}**`, `- Desde: ${hora(a.desde)}`, `- Hasta: ${hora(a.hasta)}`,
+    `- Mediana por turno: ${seg(a.msMediana)}`, `- Turno más lento: ${seg(a.msMax)}`,
+    `- Con documentación: ${a.documentados}/${a.n}`, '');
+  if (nivel === 'resumen' || nivel === 'extenso') {
+    L.push('## Vías', '', '| vía | turnos | % |', '|---|---|---|');
+    for (const [v, n] of Object.entries(a.vias).sort((x, y) => y[1] - x[1])) L.push(`| ${v} | ${n} | ${Math.round((n / a.n) * 100)} |`);
+    L.push('', '## Documentos citados', '', '| documento | veces | % medio |', '|---|---|---|');
+    for (const d of a.topDocs) L.push(`| ${d.titulo} | ${d.veces} | ${d.pctMedio} |`);
+    L.push('');
+  }
+  if (nivel === 'resumen') {
+    L.push('## Qué se preguntó', '');
+    for (const t of log) L.push(`- ${t.u}`);
+  } else if (nivel === 'medio') {
+    L.push('## Turnos', '');
+    for (const t of log) {
+      L.push(`### #${t.i} · ${hora(t.t)} · ${t.via} · ${seg(t.ms)}`, '', `**P:** ${t.u}`, '', primeraFrase(t.a), '');
+      if ((t.docs || []).length) L.push('_Documentos:_ ' + t.docs.map((d) => `${d.titulo || d.slug} (${d.pct}%)`).join(' · '), '');
+    }
+  } else {
+    L.push('## Transcripción', '');
+    for (const t of log) {
+      L.push(`### #${t.i} · ${hora(t.t)}`, '', `**P:** ${t.u}`, '', `**R:** ${t.a}`, '',
+        `- vía: ${t.via}`, `- modelo: ${t.modelo || '—'}`, `- latencia: ${seg(t.ms)} (modelo ${seg(t.msLLM)})`,
+        `- llamadas: ${t.llamadas || 0}`, `- tono: ${t.tono || '—'}`, `- voz: ${t.voz || '—'} (${t.locuciones || 0} locuciones)`,
+        `- html: ${t.html ? 'sí' : 'no'}`, `- error: ${t.error || '—'}`, '');
+      if ((t.docs || []).length) {
+        L.push('| documento | id | % |', '|---|---|---|');
+        for (const d of t.docs) L.push(`| ${d.titulo || '—'} | ${d.slug} | ${d.pct} |`);
+        L.push('');
+      }
+    }
+  }
+  return L.join(NL);
+}
+
+/* ── pintar y navegar ────────────────────────────────────────────────────── */
+const NIVELES = { resumen, medio, extenso };
+const params = new URLSearchParams(location.search);
+let nivel = NIVELES[params.get('nivel')] ? params.get('nivel') : 'resumen';
+
+function pintar() {
+  const log = leerLog();
+  const n = log.length;
+  $('sub').textContent = n
+    ? n + ' turno(s) registrados · nivel «' + nivel + '» · último: ' + hora(log[n - 1].t)
+    : 'No hay ninguno todavía: haz alguna pregunta en la demo y vuelve.';
+  document.querySelectorAll('#barra button[data-nivel]').forEach((b) => b.classList.toggle('on', b.dataset.nivel === nivel));
+  $('cuerpo').innerHTML = NIVELES[nivel](log);
+  document.title = 'Informe (' + nivel + ') — demo de voz LUMEN';
+}
+
+document.querySelectorAll('#barra button[data-nivel]').forEach((b) => {
+  b.onclick = () => {
+    nivel = b.dataset.nivel;
+    const u = new URL(location.href);
+    u.searchParams.set('nivel', nivel);
+    history.replaceState(null, '', u);
+    pintar();
+  };
+});
+
+$('imprimir').onclick = () => window.print();
+
+$('md').onclick = () => {
+  const log = leerLog();
+  const texto = markdown(log, nivel);
+  const url = URL.createObjectURL(new Blob([texto], { type: 'text/markdown;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'informe-voz-' + nivel + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '') + '.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+
+$('borrar').onclick = () => {
+  if (!confirm('¿Borrar el registro de la conversación? No se puede deshacer.')) return;
+  try { localStorage.removeItem(LOG_KEY); } catch {}
+  pintar();
+};
+
+if (new URLSearchParams(location.search).get('e2e')) {
+  window.__informe = { markdown, leerLog, pintar, agregados, nivel: () => nivel };
+}
+pintar();
+</script>
+</body>
+</html>
