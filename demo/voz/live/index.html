@@ -19,6 +19,7 @@ button:hover{border-color:#2c2c3c}
 #resp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:80px;white-space:pre-wrap}
 #resp.lleno{border-color:#155e6b}
 .nosotros{font-size:12.5px;color:var(--dim)}
+.chip{font:11px ui-monospace,monospace;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0}
 </style>
 </head>
 <body>
@@ -50,7 +51,7 @@ const almacen = crearAlmacen(localStorage);
 const vozCallbacks = {
   speech: window.speechSynthesis,
   Utterance: window.SpeechSynthesisUtterance,
-  onMeta: (t) => { $('meta').textContent = t; },
+  onMeta: (t) => { $('estado').textContent = 'voz: ' + t; },
   dicho: () => $('dicho').value,
 };
 
@@ -133,7 +134,8 @@ async function preguntar() {
   try {
     const r = await sesion.preguntar(q, {
       alTrozo: (delta, texto) => {
-        const visible = paraPantalla(texto);
+        // misma limpieza que la demo principal: sin citas internas [slug#n] ni etiquetas
+        const visible = limpiarTodo(paraPantalla(texto));
         if (visible === ultimo) return;
         ultimo = visible;
         $('resp').textContent = visible;
@@ -141,7 +143,7 @@ async function preguntar() {
         if (conVoz) hablarHasta(visible, 'neutral', false);
       },
     });
-    const salida = paraPantalla(r.out || ultimo);
+    const salida = limpiarTodo(paraPantalla(r.out || ultimo)).trim();
     $('resp').textContent = salida;
     $('resp').classList.add('lleno');
     if (conVoz && salida) hablarHasta(salida, r.tono || 'neutral', true);   // cola final
