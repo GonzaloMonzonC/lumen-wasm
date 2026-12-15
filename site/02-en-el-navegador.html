@@ -285,7 +285,7 @@ wasm.m_execute(wasm.m_compile('W $DEVICE(&quot;rag:query&quot;,&quot;mi pregunta
 </code></pre>
 <p>Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
 <code>rag:query</code> <strong>recorre el corpus</strong> y puntúa con BM25. Para el corpus de esta web
-(123 documentos, 728 trozos) eso es <strong>más rápido que montar un índice</strong>. Con
+(116 documentos, 739 trozos) eso es <strong>más rápido que montar un índice</strong>. Con
 30.000 trozos la diferencia es de <strong>283×</strong> (medido en el nodo: 5,5 ms con índice
 frente a 1.548 ms sin él), y ahí sí hace falta el nodo.</p>
 <p>La demo está en <a href="demo/rag/index.html"><code>/demo/rag/</code></a> y el corpus se genera con

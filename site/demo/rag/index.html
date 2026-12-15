@@ -32,7 +32,7 @@ mark{background:#22d3ee33;color:#e5e7eb;border-radius:3px}
 </style></head><body>
 
 <h1>Pregúntale a la documentación</h1>
-<p class="sub">123 documentos de <a href="https://lumen-protocol-site.pages.dev">lumen-protocol</a>
+<p class="sub"><span id="ndoc">…</span> documentos de <a href="https://lumen-protocol-site.pages.dev">lumen-protocol</a>
 troceados en <span id="nchunks">…</span> trozos y cargados en el motor. La búsqueda la hace
 <code>rag:query</code> —BM25 del propio motor— <b>dentro de tu pestaña</b>: no sale nada de aquí.
 <a href="/">← motor a la vista</a></p>
@@ -75,6 +75,7 @@ globalsJSON = JSON.stringify(globals);
 for (const d of datos.docs) porId.set(d.id, d);
 tCarga = performance.now() - t0;
 $("nchunks").textContent = datos.docs.length.toLocaleString("es-ES");
+$("ndoc").textContent = new Set(datos.docs.map((d) => d.url)).size.toLocaleString("es-ES");
 META.textContent = `${datos.docs.length} trozos · ${porId.size} ids · corpus ${(globalsJSON.length/1024).toFixed(0)} KB · cargado en ${tCarga.toFixed(0)} ms`;
 
 /* 2) consulta: M llama a rag:query y devolvemos las líneas */

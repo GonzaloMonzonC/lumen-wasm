@@ -117,7 +117,7 @@ sin LMDB: el índice no tiene dónde vivir
 
 Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
 `rag:query` **recorre el corpus** y puntúa con BM25. Para el corpus de esta web
-(123 documentos, 728 trozos) eso es **más rápido que montar un índice**. Con
+(116 documentos, 739 trozos) eso es **más rápido que montar un índice**. Con
 30.000 trozos la diferencia es de **283×** (medido en el nodo: 5,5 ms con índice
 frente a 1.548 ms sin él), y ahí sí hace falta el nodo.
 

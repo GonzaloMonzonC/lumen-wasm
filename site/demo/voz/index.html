@@ -121,7 +121,7 @@ button.peligro:hover{background:#f8717114}
 </style></head><body>
 
 <h1>Pregúntale a la documentación, hablando</h1>
-<p class="sub">El motor busca en <b>120 documentos</b> de LUMEN, decide con sus reglas, <b>recuerda la conversación</b>
+<p class="sub">El motor busca en <b><span id="ndoc">los</span> documentos</b> de LUMEN, decide con sus reglas, <b>recuerda la conversación</b>
 y cede el turno para que un modelo redacte la respuesta con los trozos que ha encontrado.
 El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">solo buscar</a> · <a href="/">motor a la vista</a> · <a href="./live/">versión live: habla mientras llega</a></p>
 
@@ -385,6 +385,7 @@ try {
   CORPUS = motor.corpus; porId = motor.porId;
   if ($('rutina')) $('rutina').value = motor.rutina;
   META.textContent = c.trozos + ' trozos de ' + c.docs + ' documentos en ' + c.ms.toFixed(0) + ' ms';
+  const nd = $('ndoc'); if (nd) nd.textContent = c.docs;
 } catch (e) {
   RESP.innerHTML = '<span class="chip bad">no se pudo cargar el corpus</span> ' + e;
 }
