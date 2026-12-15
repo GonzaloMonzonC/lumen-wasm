@@ -152,33 +152,6 @@ try {
   $('resp').textContent = 'no se pudo cargar el corpus: ' + e;
 }
 
-/* ── ESPERA SEMÁNTICA EN EL MOTOR (demo/voz/espera.m, M-Light) ──────────────────────
- * La rutina del MVM decide los ms de gracia antes de enviar el dictado — la misma regla
- * de endpoint.js, que queda de respaldo y de oráculo en el banco (_t_espera_m.mjs).
- * Se compila UNA vez; se llama por m_execute síncrono (wasm puro: cada m_execute trae
- * su propio MemoryHost, no guarda estado entre llamadas).                        */
-let esperaEnMotor = null;
-try {
-  const m = await motor.instancia();
-  const textoEspera = await (await fetch('../espera.m', { cache: 'no-cache' })).text();
-  const compEspera = m.m_compile(textoEspera);
-  esperaEnMotor = (t) => {
-    const gl = JSON.stringify([
-      { ns: 'VOZ', subs: ['in'], value: String(t || '') },
-      { ns: 'VOZ', subs: ['ios'], value: voz.esIOS ? '1' : '0' },
-      { ns: 'VOZ', subs: ['eager'], value: EAGERNESS },
-    ]);
-    const ms = Number(String(m.m_execute(compEspera, gl)).trim());
-    return Number.isFinite(ms) && ms > 0 ? ms : null;
-  };
-} catch { /* sin motor: el live cae a esperaSemantica (JS) */ }
-function esperaDictadoMs(texto) {
-  const ms = esperaEnMotor ? esperaEnMotor(texto) : null;
-  return ms !== null && ms !== undefined
-    ? ms
-    : esperaSemantica(texto, { esIOS: voz.esIOS, eagerness: EAGERNESS });
-}
-
 /* ── LO VIVO ──────────────────────────────────────────────────────────────────
  * Cada delta que llega se pinta; cuando se completa una FRASE se manda a la voz
  * (encolada: el motor de voz encadena lo que le mandes mientras sigues hablando).
@@ -622,6 +595,36 @@ if (qs.get('e2e')) {
       hablando, finVoz: Math.round(finVoz),
       vad: !!vad, recon: { inicios: reconInicios, errores: reconErrores, ultimo: ultimoErrorRecon } }) };
 }
+/* ── ESPERA SEMÁNTICA EN EL MOTOR (demo/voz/espera.m, M-Light) ──────────────────────
+ * La rutina del MVM decide los ms de gracia antes de enviar el dictado — la misma regla
+ * de endpoint.js, que queda de respaldo y de oráculo en el banco (_t_espera_m.mjs).
+ * Se compila UNA vez; se llama por m_execute síncrono (wasm puro: cada m_execute trae
+ * su propio MemoryHost, no guarda estado entre llamadas).
+ * OJO: este bloque va AL FINAL del módulo a propósito — lleva await (instanciar el wasm
+ * es lento): si va antes de cablear los botones, el clic puede llegar con el módulo a
+ * medias y perderse (visto en T2: el test pulsa «Preguntar» en cuanto ve el corpus). */
+let esperaEnMotor = null;
+try {
+  const m = await motor.instancia();
+  const textoEspera = await (await fetch('../espera.m', { cache: 'no-cache' })).text();
+  const compEspera = m.m_compile(textoEspera);
+  esperaEnMotor = (t) => {
+    const gl = JSON.stringify([
+      { ns: 'VOZ', subs: ['in'], value: String(t || '') },
+      { ns: 'VOZ', subs: ['ios'], value: voz.esIOS ? '1' : '0' },
+      { ns: 'VOZ', subs: ['eager'], value: EAGERNESS },
+    ]);
+    const ms = Number(String(m.m_execute(compEspera, gl)).trim());
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
+  };
+} catch { /* sin motor: el live cae a esperaSemantica (JS) */ }
+function esperaDictadoMs(texto) {
+  const ms = esperaEnMotor ? esperaEnMotor(texto) : null;
+  return ms !== null && ms !== undefined
+    ? ms
+    : esperaSemantica(texto, { esIOS: voz.esIOS, eagerness: EAGERNESS });
+}
+
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; preguntar(); }
 </script>
