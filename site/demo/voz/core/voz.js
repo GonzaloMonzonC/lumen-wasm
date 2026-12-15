@@ -108,6 +108,34 @@ export function crearVoz({
   const meta = (t) => { try { onMeta(String(t)); } catch { /* la UI no rompe la voz */ } };
   const fijarHablando = (v) => { hablando = v; try { onHablando(!!v); } catch { /* nada */ } };
 
+  /* ── iOS Safari: speechSynthesis exige un GESTO en el mismo tick ───────────
+   * En iOS la voz no arranca si `speak()` se llama después de un `await` o de un
+   * `setTimeout`: el permiso del gesto caduca. Por eso hasta ahora, en el iPhone,
+   * se oía el relleno («a ver, déjame mirarlo…» — va en el clic) y luego NADA:
+   * ni la respuesta de la demo ni la de /live (llegan tras esperar a la red).
+   * Arreglo: una sesión de voz «confiable» (un speak silencioso dentro del gesto,
+   * el truco de easy-speech) y, en iOS, arrancar la voz de forma SÍNCRONA: nada
+   * de setTimeout(60) por medio.                                                   */
+  const esIOS = (() => {
+    try {
+      const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+      if (/iP(hone|ad|od)/.test(ua)) return true;
+      // iPadOS 13+ se anuncia como Macintosh pero con táctil
+      if (/Macintosh/i.test(ua) && typeof document !== 'undefined' && 'ontouchend' in document) return true;
+      return false;
+    } catch { return false; }
+  })();
+  let sesionVoz = false;   // ya se hizo un speak dentro de un gesto (iOS lo exige)
+  function armarSesionVoz() {
+    if (sesionVoz || !speech || !Utterance) return;
+    sesionVoz = true;
+    try {
+      const u = new Utterance(' ');
+      u.lang = 'es-ES'; u.volume = 0; u.rate = 2;
+      speech.speak(u);
+    } catch { /* nada */ }
+  }
+
   /* ── anti-eco por partes ──────────────────────────────────────────────────
    * El micro oye lo que el altavoz está diciendo (o lo que acaba de decir). Se
    * compara por palabras y se recorta solo la parte que es eco.                 */
@@ -324,7 +352,9 @@ export function crearVoz({
 
     if (opciones.encolar) { arrancar(); return; }
     speech.cancel();
-    setTimeout(arrancar, 60);
+    // En iOS el setTimeout hace caducar el gesto: el speak ya no vale y la respuesta
+    // se queda muda (solo sonaba el relleno, que va sin timer). En iOS: síncrono.
+    if (esIOS) { arrancar(); } else { setTimeout(arrancar, 60); }
     tFinVoz = performance.now();
   }
 
@@ -536,7 +566,7 @@ export function crearVoz({
   const reiniciarPaso = () => { pasoDicho = ''; };
   /* Para el banco del anti-eco: simula que «acabo de decir» `texto`. */
   const simularDicho = (texto) => { lineaDicha = String(texto || ''); tFinVoz = performance.now(); };
-  const primerGesto = () => { if (!vozDesbloqueada) activarVoz(true); try { onAvisoVoz(false); } catch { /* nada */ } };
+  const primerGesto = () => { armarSesionVoz(); if (!vozDesbloqueada) activarVoz(true); try { onAvisoVoz(false); } catch { /* nada */ } };
 
   return {
     /* estado y control */
@@ -563,6 +593,7 @@ export function crearVoz({
     calentarVozNavegador, decirPaso, relleno, probarAudio, avisarSiMudo, activarVoz,
     partir, partirEco, ecoPrimera, trocearBloques, vozEspanola, vozCita, vocesEspanolas,
     rearmarTts, limpiarCacheTts, reiniciarPaso, simularDicho, primerGesto, setCultura,
+    armarSesionVoz, esIOS,
     TONOS, RELLENOS, MULETILLAS,
   };
 }

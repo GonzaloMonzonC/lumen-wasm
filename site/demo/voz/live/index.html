@@ -93,6 +93,15 @@ const vozCallbacks = {
   onHablando: (v) => {
     hablando = v; pintarResp();
     if (!v && !preguntando) { $('estado').textContent = 'listo'; $('estado').classList.remove('vivo'); }
+    // iOS: el micro se suelta mientras suena la voz (si no, speechSynthesis no suena).
+    // try/catch: onHablando puede llegar antes de que existan estas variables (TDZ).
+    try {
+      if (voz.esIOS) {
+        pausaMicro = !!v;
+        if (pausaMicro) { if (recon) recon.stop(); }
+        else if (micQuiere && escuchando === false && recon) { recon.start(); }
+      }
+    } catch { /* nada */ }
   },
   dicho: () => $('dicho').value,
 };
@@ -207,6 +216,7 @@ let turnoCtl = null;       // AbortController del turno en curso (cancelar el fl
 async function preguntar() {
   const q = $('dicho').value.trim();
   if (!q || preguntando) return;
+  voz.armarSesionVoz();   // iOS: speak silencioso DENTRO del gesto (sesión confiable)
   turnoActual = hacerTurno(q);
   await turnoActual;
 }
@@ -278,6 +288,9 @@ async function hacerTurno(q) {
  * pregunta lo dictado. Se relanza en onend para seguir escuchando mientras está activo. */
 let escuchando = false;
 let micQuiere = false;
+/* iOS Safari: el micro y la voz se pelean por la sesión de audio (ver recon.onstart).
+ * Mientras suena la voz el reconocedor se suelta (pausaMicro) y al terminar se reanuda. */
+let pausaMicro = false;
 const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recon = null;
 
@@ -310,8 +323,16 @@ if (Recon) {
   recon.continuous = true;
   recon.interimResults = true;
   recon.maxAlternatives = 1;
+  /* ── iOS Safari: el micro y la voz se pelean por la sesión de audio ────────
+   * En el iPhone, con el reconocedor escuchando (continuous: siempre abierto) la
+   * voz del sistema no suena: el texto sale en pantalla pero no se oye. En iOS:
+   * se suelta el micro mientras habla el asistente y se vuelve a escuchar al
+   * terminar. En Chrome/Edge (PC y Android) no hace falta: el micro sigue y el
+   * barge-in (onspeechstart) calla la voz. En iOS, para callarla, el botón
+   * «Parar voz» — el barge-in por voz exigiría el micro abierto, que es lo que
+   * apaga la voz.                                                                */
   recon.onstart = () => { escuchando = true; pintarMic(); };
-  recon.onspeechstart = () => { if (hablando) cortarVoz(); };   // barge-in: el asistente se calla
+  recon.onspeechstart = () => { if (hablando && !voz.esIOS) cortarVoz(); };   // barge-in: el asistente se calla
   recon.onresult = (ev) => {
     let parcial = '';
     let final = '';
@@ -330,9 +351,10 @@ if (Recon) {
   recon.onend = () => {
     escuchando = false;
     pintarMic();
-    if (micQuiere) { try { recon.start(); } catch { /* nada */ } }   // continuous: se relanza
+    if (micQuiere && !pausaMicro) { try { recon.start(); } catch { /* nada */ } }   // continuous: se relanza
   };
   $('mic').onclick = () => {
+    voz.armarSesionVoz();   // iOS: el clic es un gesto válido para la voz
     micQuiere = !micQuiere;
     if (micQuiere) { try { recon.start(); } catch { /* nada */ } }
     else { try { recon.stop(); } catch { /* nada */ } }

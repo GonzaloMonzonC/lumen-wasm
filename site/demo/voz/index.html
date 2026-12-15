@@ -633,6 +633,10 @@ setTimeout(() => voz.calentarVozNavegador(), 400);
 setTimeout(() => voz.avisarSiMudo(), 900);
 document.addEventListener('pointerdown', () => voz.primerGesto(), { once: true });
 document.addEventListener('keydown', () => voz.primerGesto(), { once: true });
+/* iOS puede perder la «sesión confiable» de voz (p.ej. tras usar el micro): volver a
+   armarla con un speak silencioso en CADA gesto (toca, click, tecla). Es gratis. */
+document.addEventListener('pointerdown', () => { try { voz.armarSesionVoz(); } catch { /* nada */ } });
+document.addEventListener('keydown', () => { try { voz.armarSesionVoz(); } catch { /* nada */ } });
 { const bav = $('activarvoz'); if (bav) bav.onclick = () => voz.activarVoz(false); }
 
 /* ── pintar ───────────────────────────────────────────────────────────────── */
