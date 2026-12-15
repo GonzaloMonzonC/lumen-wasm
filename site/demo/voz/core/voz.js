@@ -333,7 +333,16 @@ export function crearVoz({
     motorUsado = 'navegador';
     const dicho2 = opciones.sinMuletilla ? texto : conMuletilla(texto);
     texto = dicho2;
-    lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho2;
+    // Lo que se oye DE VERDAD: con `refuerzo` la primera palabra se repite delante
+    // («Perfecto Perfecto, ya lo tengo aquí.»). Si lineaDicha no lo refleja, el eco
+    // transcrito («perfecto perfecto ya lo tengo») no casa y se toma por del usuario.
+    let dichoLinea = dicho2;
+    if (opciones.refuerzo) {
+      const corte = dicho2.indexOf(' ');
+      const w = corte > 0 ? dicho2.slice(0, corte) : dicho2;
+      dichoLinea = w + ' ' + dicho2;
+    }
+    lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dichoLinea;
     const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
 
     const arrancar = () => {

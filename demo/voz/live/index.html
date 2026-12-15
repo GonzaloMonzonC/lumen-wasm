@@ -92,6 +92,7 @@ const vozCallbacks = {
   // voz.js avisa cuando empieza/termina de sonar: enciende/apaga el cursor de #resp
   onHablando: (v) => {
     hablando = v; pintarResp();
+    if (!v) finVoz = performance.now();
     if (!v && !preguntando) { $('estado').textContent = 'listo'; $('estado').classList.remove('vivo'); }
     // iOS: el micro se suelta mientras suena la voz (si no, speechSynthesis no suena).
     // try/catch: onHablando puede llegar antes de que existan estas variables (TDZ).
@@ -146,6 +147,7 @@ let dichoHasta = 0;          // hasta dónde del texto ya se han mandado a la vo
 let habladas = 0;            // cuántas frases se han mandado
 let ultimo = '';
 let hablando = false;      // la voz está sonando (lo avisa voz.js por onHablando)
+let finVoz = 0;            // performance.now() de cuando dejó de sonar (ventana anti-eco)
 let textoActual = '';      // lo que debe estar pintado en #resp
 let conVozAhora = true;    // la pregunta en curso lleva voz
 let vozCortada = false;    // el usuario pulsó «Parar voz»: no se habla más en este turno
@@ -289,6 +291,7 @@ async function hacerTurno(q) {
  * pregunta lo dictado. Se relanza en onend para seguir escuchando mientras está activo. */
 let escuchando = false;
 let micQuiere = false;
+let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '';   // diagnóstico (__live.estado)
 /* iOS Safari: el micro y la voz se pelean por la sesión de audio (ver recon.onstart).
  * Mientras suena la voz el reconocedor se suelta (pausaMicro) y al terminar se reanuda. */
 let pausaMicro = false;
@@ -300,12 +303,16 @@ let recon = null;
  * (onspeechstart → cortarVoz, y el final → pedirPorVoz) y se contestaba a si
  * mismo en bucle. Ahora se separa por partes antes de decidir (voz.js ›
  * partirEco): el prefijo que casa EN ORDEN con lo que acabamos de decir es eco;
- * si no queda resto, no hay pregunta. Mientras la voz suena no se mira el reloj
- * (lo que se esta oyendo es lineaDicha; tFinVoz solo se actualiza al acabar). */
+ * si no queda resto, no hay pregunta.
+ * Y SOLO mientras suena o en los 2 s siguientes: el eco llega mientras hablamos
+ * (o justo al acabar). Fuera de esa ventana NO se filtra — comparar contra toda
+ * la respuesta con 8 s de margen se comia preguntas del usuario que reusaban
+ * palabras de ella («¿y como funciona el digest?» → todo eco → no se oia).   */
+const VENTANA_ECO_MS = 2000;
 function separarEco(texto, parcial = false) {
+  if (!hablando && performance.now() - finVoz > VENTANA_ECO_MS) return { eco: '', resto: texto, n: 0 };
   const linea = (voz.estado && voz.estado.lineaDicha) || '';
-  if (hablando) return voz.partirEco(texto, linea, parcial);
-  return voz.partir(texto);
+  return voz.partirEco(texto, linea, parcial);
 }
 
 function pintarMic() {
@@ -345,7 +352,7 @@ if (Recon) {
    * barge-in (onspeechstart) calla la voz. En iOS, para callarla, el botón
    * «Parar voz» — el barge-in por voz exigiría el micro abierto, que es lo que
    * apaga la voz.                                                                */
-  recon.onstart = () => { escuchando = true; pintarMic(); };
+  recon.onstart = () => { escuchando = true; reconInicios++; pintarMic(); };
   /* Sin onspeechstart: ese evento tambien salta con NUESTRA voz por el altavoz y
    * el bot se callaba a si mismo. El barge-in va por evidencia del texto: un
    * parcial/final con palabras que no son eco → el asistente se calla.     */
@@ -371,17 +378,32 @@ if (Recon) {
     }
   };
   recon.onerror = (ev) => {
+    reconErrores++; ultimoErrorRecon = (ev && ev.error) || '?';
     if (ev && ev.error === 'not-allowed') micQuiere = false;
     pintarMic();
   };
+  /* continuous: Chrome cierra la sesion de reconocimiento (silencio, ~60 s…). Se
+   * relanza, pero NO dentro del propio onend en el mismo tick: ahi start() puede
+   * lanzar InvalidStateError y, con el catch mudo, el micro quedaba muerto hasta
+   * pulsar el boton dos veces (parar + arrancar). 350 ms de margen.            */
+  let reconTimer = 0;
+  function relanzarRecon() {
+    clearTimeout(reconTimer);
+    if (!micQuiere || pausaMicro) return;
+    reconTimer = setTimeout(() => {
+      if (!micQuiere || pausaMicro || escuchando) return;
+      try { recon.start(); } catch { /* si falla, el proximo onend o el clic lo rearma */ }
+    }, 350);
+  }
   recon.onend = () => {
     escuchando = false;
     pintarMic();
-    if (micQuiere && !pausaMicro) { try { recon.start(); } catch { /* nada */ } }   // continuous: se relanza
+    relanzarRecon();
   };
   $('mic').onclick = () => {
     voz.armarSesionVoz();   // iOS: el clic es un gesto válido para la voz
     micQuiere = !micQuiere;
+    clearTimeout(reconTimer);
     if (micQuiere) { try { recon.start(); } catch { /* nada */ } }
     else { try { recon.stop(); } catch { /* nada */ } }
     pintarMic();
@@ -411,7 +433,8 @@ $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' :
 
 if (qs.get('e2e')) {
   window.__live = { nucleo, preguntar, separarEco,
-    estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length }) };
+    estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length,
+      recon: { inicios: reconInicios, errores: reconErrores, ultimo: ultimoErrorRecon } }) };
 }
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; preguntar(); }

@@ -23,6 +23,9 @@ const casos = [
   ['el precio lo fija la reg', L, false, 'reg'],
   // una sola palabra casada (< ECO_MIN) NO es eco
   ['precio', L, false, 'precio'],
+  // eco de la frase de espera: `refuerzo` repite la 1ª palabra al hablar (lineaDicha lleva la copia)
+  ['perfecto perfecto ya lo tengo', 'Perfecto Perfecto, ya lo tengo aqui.', false, ''],
+  ['perfecto perfecto ya lo tengo', 'Perfecto, ya lo tengo aqui.', false, 'perfecto perfecto ya lo tengo'],
 ];
 
 let ok = 0;

@@ -122,6 +122,23 @@ await page.waitForFunction(() => document.getElementById('resp').classList.conta
 const trasBfin = await page.evaluate(() => ({ via: document.getElementById('via').innerText || '' }));
 prueba('B2 el dictado del usuario pregunta y contesta', /llamada/.test(trasBfin.via), trasBfin.via.slice(0, 80));
 
+/* C) la VENTANA del eco: justo al parar (≤2 s) sí se reconoce; pasada, NO se filtra nada
+ *    — antes con 8 s una pregunta del usuario se comía como eco y no se oía.      */
+const c2 = await page.evaluate(() => {
+  document.getElementById('parar').click();                    // cortarVoz → hablando=false, finVoz=ahora
+  const linea = window.__live.nucleo.voz.estado.lineaDicha || '';
+  const eco = linea.split(' ').slice(0, 6).join(' ');
+  const r = window.__live.separarEco(eco, false);
+  return { eco, n: r.n, resto: r.resto };
+});
+prueba('C1 justo al parar (dentro de los 2 s) el eco sí se reconoce', c2.n > 0 && c2.resto === '', JSON.stringify(c2));
+await new Promise((r) => setTimeout(r, 2300));
+const c3 = await page.evaluate(() => {
+  const r = window.__live.separarEco('el precio lo fija la regla no el modelo', false);
+  return { n: r.n, resto: r.resto };
+});
+prueba('C2 pasada la ventana de 2 s NO se filtra (tu pregunta se toma entera)', c3.n === 0 && c3.resto.length > 20, JSON.stringify(c3));
+
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 await nav.close();
