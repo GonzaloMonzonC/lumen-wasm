@@ -292,7 +292,7 @@ async function hacerTurno(q) {
  * pregunta lo dictado. Se relanza en onend para seguir escuchando mientras está activo. */
 let escuchando = false;
 let micQuiere = false;
-let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '';   // diagnóstico (__live.estado)
+let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '', ultimoEventoRecon = 0;   // diagnóstico + watchdog
 /* iOS Safari: el micro y la voz se pelean por la sesión de audio (ver recon.onstart).
  * Mientras suena la voz el reconocedor se suelta (pausaMicro) y al terminar se reanuda. */
 let pausaMicro = false;
@@ -366,6 +366,30 @@ function pararVad() {
  * la respuesta con 8 s de margen se comia preguntas del usuario que reusaban
  * palabras de ella («¿y como funciona el digest?» → todo eco → no se oia).   */
 const VENTANA_ECO_MS = 2000;
+/* Copia contigua: lo oido aparece seguido dentro de lo dicho (la cola real del eco). */
+function partirEcoCopia(oido, linea, parcial = false) {
+  const h = palabras(oido), s = palabras(linea);
+  if (h.length < 2 || !s.length) return { eco: '', resto: oido, n: 0 };
+  let mejor = 0;
+  for (let i = 0; i < s.length; i++) {
+    let k = 0;
+    while (k < h.length && i + k < s.length) {
+      const sw = s[i + k], w = h[k], ult = k === h.length - 1;
+      const igual = sw === w || (parcial && ult && w.length >= 2 && sw.length >= 2
+        && (sw.indexOf(w) === 0 || w.indexOf(sw) === 0));
+      if (!igual) break;
+      k++;
+    }
+    if (k > mejor) mejor = k;
+  }
+  if (mejor < 2 || mejor < Math.ceil(h.length * 0.6)) return { eco: '', resto: oido, n: 0 };
+  return { eco: h.slice(0, mejor).join(' '), resto: mejor >= h.length ? '' : h.slice(mejor).join(' '), n: mejor };
+}
+/* Ya callados: el eco que llega es la COLA transcrita de lo ultimo dicho → se exige copia
+ * CONTIGUA (>=60 % de lo oido, minimo 2 palabras seguidas). La regla laxa de subsecuencia
+ * se comia palabras de preguntas nuevas: medido, «que es el digest recalculable?» → eco
+ * «que es el» → se preguntaba «digest recalculable»; y «el modelo dice la documentacion»
+ * (palabras sueltas en orden dentro de la respuesta) se tragaba entera.              */
 function separarEco(texto, parcial = false) {
   // eco del relleno de escucha recien dicho (1-2 palabras: la regla de 2+ no lo caza)
   const ws = palabras(texto);
@@ -375,6 +399,7 @@ function separarEco(texto, parcial = false) {
   }
   if (!hablando && performance.now() - finVoz > VENTANA_ECO_MS) return { eco: '', resto: texto, n: 0 };
   const linea = (voz.estado && voz.estado.lineaDicha) || '';
+  if (!hablando) return partirEcoCopia(texto, linea, parcial);
   return voz.partirEco(texto, linea, parcial);
 }
 
@@ -415,11 +440,12 @@ if (Recon) {
    * barge-in (onspeechstart) calla la voz. En iOS, para callarla, el botón
    * «Parar voz» — el barge-in por voz exigiría el micro abierto, que es lo que
    * apaga la voz.                                                                */
-  recon.onstart = () => { escuchando = true; reconInicios++; pintarMic(); };
+  recon.onstart = () => { escuchando = true; reconInicios++; ultimoEventoRecon = performance.now(); pintarMic(); };
   /* Sin onspeechstart: ese evento tambien salta con NUESTRA voz por el altavoz y
    * el bot se callaba a si mismo. El barge-in va por evidencia del texto: un
    * parcial/final con palabras que no son eco → el asistente se calla.     */
   recon.onresult = (ev) => {
+    ultimoEventoRecon = performance.now();
     let parcial = '';
     let final = '';
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -441,6 +467,7 @@ if (Recon) {
     }
   };
   recon.onerror = (ev) => {
+    ultimoEventoRecon = performance.now();
     reconErrores++; ultimoErrorRecon = (ev && ev.error) || '?';
     if (ev && ev.error === 'not-allowed') micQuiere = false;
     pintarMic();
@@ -454,12 +481,14 @@ if (Recon) {
     clearTimeout(reconTimer);
     if (!micQuiere || pausaMicro) return;
     reconTimer = setTimeout(() => {
+      reconTimer = 0;
       if (!micQuiere || pausaMicro || escuchando) return;
       try { recon.start(); } catch { /* si falla, el proximo onend o el clic lo rearma */ }
     }, 350);
   }
   recon.onend = () => {
     escuchando = false;
+    ultimoEventoRecon = performance.now();
     pintarMic();
     relanzarRecon();
   };
@@ -476,6 +505,15 @@ if (Recon) {
     }
     pintarMic();
   };
+  /* Perro guardian: si el reconocedor se queda mudo (Chrome lo cierra sin onend, o el
+   * start() fallo en silencio) se relanza SOLO — antes habia que pulsar «Hablar» y
+   * volver a pulsarlo. Cada 1,5 s: si no escucha → relanzar; si dice escuchar pero
+   * lleva 12 s sin ningun evento → abort() (fuerza onend → relanzar).               */
+  setInterval(() => {
+    if (!micQuiere || pausaMicro || !recon) return;
+    if (!escuchando) { if (!reconTimer) relanzarRecon(); return; }
+    if (performance.now() - ultimoEventoRecon > 12000) { try { recon.abort(); } catch { /* nada */ } }
+  }, 1500);
 } else {
   $('mic').disabled = true;
   $('mic').title = 'Este navegador no trae dictado (Chrome o Edge)';

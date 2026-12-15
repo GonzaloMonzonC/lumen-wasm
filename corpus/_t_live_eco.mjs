@@ -145,6 +145,24 @@ const c3 = await page.evaluate(() => {
 });
 prueba('C2 pasada la ventana de 2 s NO se filtra (tu pregunta se toma entera)', c3.n === 0 && c3.resto.length > 20, JSON.stringify(c3));
 
+/* D) RECIEN TERMINADA LA VOZ (dentro de los 2 s): el eco contiguo de la cola se reconoce,
+ *    pero una pregunta nueva NO se recorta ni se traga (regla de copia contigua).   */
+await page.evaluate(() => { document.getElementById('dicho').value = '¿Qué es el digest recalculable?'; document.getElementById('va').click(); });
+await page.waitForFunction(() => document.getElementById('resp').classList.contains('lleno'), { timeout: 60000 });
+await page.waitForFunction(() => !document.getElementById('resp').classList.contains('oyendo'), { timeout: 60000 });
+const d = await page.evaluate(() => {
+  const linea = window.__live.nucleo.voz.estado.lineaDicha || '';
+  const ws = linea.split(' ').filter(Boolean);
+  const cola = ws.slice(Math.max(0, ws.length - 6)).join(' ');
+  const rEco = window.__live.separarEco(cola, false);
+  // pregunta con palabras sueltas/en orden dentro de la respuesta (el caso que la regla
+  // vieja de subsecuencia se tragaba o recortaba)
+  const rQ = window.__live.separarEco('el modelo dice la documentacion', false);
+  return { cola, rEco: { n: rEco.n, resto: rEco.resto }, rQ: { n: rQ.n, resto: rQ.resto } };
+});
+prueba('D1 recien callado, el eco contiguo de la cola se reconoce', d.rEco.n > 0 && d.rEco.resto === '', JSON.stringify(d.rEco));
+prueba('D2 recien callado, una pregunta con palabras de la respuesta NO se traga/recorta', d.rQ.n === 0 && d.rQ.resto === 'el modelo dice la documentacion', JSON.stringify(d.rQ));
+
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 await nav.close();

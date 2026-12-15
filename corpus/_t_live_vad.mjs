@@ -45,6 +45,7 @@ await page.evaluateOnNewDocument(() => {
     constructor() { this.lang = ''; this.continuous = false; this.interimResults = false; this.maxAlternatives = 1; window.__rec.inst = this; }
     start() { window.__rec.inicios++; try { this.onstart && this.onstart(); } catch { /* nada */ } }
     stop() { window.__rec.paradas++; try { this.onend && this.onend(); } catch { /* nada */ } }
+    abort() { window.__rec.abortos = (window.__rec.abortos || 0) + 1; try { this.onend && this.onend(); } catch { /* nada */ } }
   };
   window.SpeechRecognition = window.webkitSpeechRecognition;
 });
@@ -137,6 +138,13 @@ await dicta('¿Qué dos piezas tiene el diseño de reconvergencia?', true);
 await page.waitForFunction(() => document.getElementById('resp').classList.contains('lleno'), { timeout: 60000 });
 const e = await page.evaluate(() => ({ via: document.getElementById('via').innerText || '' }));
 prueba('E1 el dictado del usuario pregunta y contesta', /llamada/.test(e.via), e.via.slice(0, 80));
+
+/* F) PERRO GUARDIAN: el reconocedor dice «escuchando» pero lleva 12 s sin ningun evento
+ *    (Chrome se queda mudo) → watchdog lo aborta/rearma solo, sin pulsar Hablar.     */
+const iniciosAntesF = await page.evaluate(() => window.__rec.inicios);
+await new Promise((r) => setTimeout(r, 13000));
+const f = await page.evaluate(() => ({ abortos: window.__rec.abortos || 0, inicios: window.__rec.inicios }));
+prueba('F1 watchdog: 12 s sin eventos → abort() y se relanza solo', f.abortos >= 1 && f.inicios > iniciosAntesF, JSON.stringify({ iniciosAntesF, ...f }));
 
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
