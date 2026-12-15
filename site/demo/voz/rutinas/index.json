@@ -1,0 +1,12 @@
+{
+  "perfiles": [
+    { "id": "explica", "nombre": "Explica (de fábrica)", "desc": "Neutro: qué es, cómo funciona y para qué sirve" },
+    { "id": "cto", "nombre": "CTO", "desc": "Marta, CTO: ¿me sirve?, ¿qué riesgo?; te pregunta por tu caso" },
+    { "id": "operaciones", "nombre": "Jefe de operaciones", "desc": "Paco: turnos, caídas, fiabilidad; pide el número" },
+    { "id": "dev-top", "nombre": "Ingeniero senior", "desc": "Iván: el cómo, el límite y el fallo conocido" },
+    { "id": "negocio", "nombre": "Director comercial", "desc": "Jorge: quién lo usa y qué saca; si no hay casos, lo dice" },
+    { "id": "curioso", "nombre": "Curioso (sin jerga)", "desc": "Diego, 15 años: traduce toda sigla" },
+    { "id": "periodista", "nombre": "Periodista", "desc": "Laura: titular de dos frases + quién está detrás" },
+    { "id": "competidor", "nombre": "Competidor", "desc": "Busca el punto débil; si no hay nada en contra, lo dice" }
+  ]
+}

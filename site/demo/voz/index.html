@@ -918,38 +918,79 @@ function usaOpcionales(texto) {
 
 const PERFILES_KEY = 'lw_perfiles';
 const leerPerfiles = () => { try { return JSON.parse(localStorage.getItem(PERFILES_KEY) || '{}'); } catch { return {}; } };
+const FABRICA_KEY = 'lw_fabrica';
+let FABRICA = [];   // [{id,nombre,desc,texto}]  carga async al arrancar
+async function cargarFabrica() {
+  try {
+    const j = await (await fetch('./rutinas/index.json', { cache: 'no-cache' })).json();
+    FABRICA = await Promise.all((j.perfiles || []).map(async (p) => {
+      const txt = await (await fetch('./rutinas/' + p.id + '.m', { cache: 'no-cache' })).text();
+      return { ...p, texto: txt };
+    }));
+  } catch { FABRICA = []; }
+  pintarPerfiles($('perfiles') ? $('perfiles').value : '');
+}
+const textoFabrica = (id) => (FABRICA.find((p) => p.id === id) || {}).texto || '';
+
 function pintarPerfiles(elegido) {
-  const p = leerPerfiles(), sel = $('perfiles');
-  sel.innerHTML = '<option value="">— perfiles —</option>';
-  for (const n of Object.keys(p).sort()) {
+  const sel = $('perfiles');
+  if (!sel) return;
+  sel.innerHTML = '';
+  if (FABRICA.length) {
+    const g = document.createElement('optgroup');
+    g.label = 'De fabrica';
+    for (const p of FABRICA) {
+      const o = document.createElement('option');
+      o.value = 'fab:' + p.id; o.textContent = p.nombre; o.title = p.desc || '';
+      g.appendChild(o);
+    }
+    sel.appendChild(g);
+  }
+  const tuyos = leerPerfiles();
+  const nombres = Object.keys(tuyos).sort();
+  if (nombres.length) {
+    const g = document.createElement('optgroup');
+    g.label = 'Tuyos';
+    for (const n of nombres) {
+      const o = document.createElement('option');
+      o.value = 'yo:' + n; o.textContent = n;
+      g.appendChild(o);
+    }
+    sel.appendChild(g);
+  }
+  if (!sel.options.length) {
     const o = document.createElement('option');
-    o.value = n; o.textContent = n;
+    o.value = ''; o.textContent = '— perfiles —';
     sel.appendChild(o);
   }
   if (elegido) sel.value = elegido;
 }
 pintarPerfiles();
+cargarFabrica();
 $('guardarperfil').onclick = () => {
   const nombre = ($('nombreperfil').value || '').trim() || ('perfil ' + (Object.keys(leerPerfiles()).length + 1));
   const p = leerPerfiles();
   p[nombre] = $('rutina').value;
   try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
-  pintarPerfiles(nombre);
+  pintarPerfiles('yo:' + nombre);
   $('propuesta').innerHTML = '<span class="chip ok">perfil guardado</span> «' + nombre + '» · ' +
     $('rutina').value.split(NL).length + ' líneas';
 };
 $('perfiles').onchange = async () => {
-  const nombre = $('perfiles').value;
-  if (!nombre) return;
-  const txt = leerPerfiles()[nombre];
+  const val = $('perfiles').value;
+  if (!val) return;
+  const esFab = val.startsWith('fab:');
+  const id = esFab ? val.slice(4) : val.slice(3);
+  const txt = esFab ? textoFabrica(id) : leerPerfiles()[id];
   if (!txt) return;
-  // un perfil guardado también se prueba antes de cargarlo: guardar no es validar
+  const nombre = esFab ? ((FABRICA.find((p) => p.id === id) || {}).nombre || id) : id;
+  // un perfil se prueba antes de cargarlo: guardar no es validar
   try {
     await motor.compila(txt);
     const pr = await correrSeca(txt);
     if (!String(pr.out || '').trim()) throw new Error('no devuelve respuesta (^VOZ("out") vacío)');
     $('rutina').value = txt;
-    $('nombreperfil').value = nombre;
+    $('nombreperfil').value = esFab ? '' : nombre;
     await validar();
     $('propuesta').innerHTML = '<span class="chip ok">perfil cargado y probado</span> «' + nombre +
       '» → «' + String(pr.out).slice(0, 55) + '…»';
@@ -959,8 +1000,9 @@ $('perfiles').onchange = async () => {
   }
 };
 $('borrarperfil').onclick = () => {
-  const nombre = $('perfiles').value;
-  if (!nombre) return;
+  const val = $('perfiles').value;
+  if (!val || !val.startsWith('yo:')) return;   // los de fábrica no se borran
+  const nombre = val.slice(3);
   const p = leerPerfiles();
   delete p[nombre];
   try { localStorage.setItem(PERFILES_KEY, JSON.stringify(p)); } catch {}
