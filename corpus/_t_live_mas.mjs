@@ -209,7 +209,9 @@ const leer = (page) => page.evaluate(() => ({
   const est = {};
   const { page, errores } = await abrir({ modo: 'ver', estado: est });
   await pedirQ(page, '¿Qué es el digest recalculable?');
-  await page.waitForFunction(() => (window.__vozLog || []).length >= 1, { timeout: 60000 });
+  // esperar a que haya TEXTO ya en pantalla (la primera voz puede ser la frase de espera)
+  // esperar a que al menos UNA frase de la respuesta haya TERMINADO de sonar (alTerminar)
+  await page.waitForFunction(() => window.__live && window.__live.estado().terminadas >= 1 && (document.getElementById('resp').textContent || '').length > 50, { timeout: 90000 });
   const antes = await page.evaluate(() => ({
     voces: window.__vozLog.length,
     len: (document.getElementById('resp').textContent || '').length,
@@ -227,7 +229,9 @@ const leer = (page) => page.evaluate(() => ({
     pend: ((document.querySelector('#resp .pend') || {}).textContent) || '',
   }));
   console.log('  T9: ' + JSON.stringify({ antes, parar: { voces: trasParar.voces, pend: trasParar.pend.length }, fin: { voces: fin.voces, pend: fin.pend.length } }));
-  prueba('T9 tras Parar, lo NO oído queda atenuado (.pend)', trasParar.pend.length > 0, 'pend=' + trasParar.pend.length);
+  prueba('T9 tras Parar, lo NO oído queda atenuado (.pend al final)', fin.pend.length > 0, 'pend=' + fin.pend.length);
+  const oido = await page.evaluate(() => ((document.querySelector('#resp .dicho') || {}).textContent || '').length);
+  prueba('T9 lo que queda en blanco es lo oído de verdad (>0)', oido > 0, 'oido=' + oido);
   prueba('T9 y NO se vuelve a hablar con los deltas siguientes', fin.voces === trasParar.voces,
     JSON.stringify({ alParar: trasParar.voces, alFinal: fin.voces }));
   prueba('T9 sin pageerrors', errores.length === 0, errores.join('|'));

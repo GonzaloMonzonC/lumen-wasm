@@ -247,7 +247,7 @@ $('parar').onclick = () => {
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (qs.get('e2e')) {
-  window.__live = { nucleo, preguntar, estado: () => ({ habladas, dichoHasta }) };
+  window.__live = { nucleo, preguntar, estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length }) };
 }
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; preguntar(); }
