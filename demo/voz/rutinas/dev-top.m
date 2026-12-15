@@ -43,7 +43,6 @@ VOZ ; Ingeniero senior con la cicatriz de un rollback a las 4am — voicebot con
  S OPIN=0
  I $F(QM,"TE PARECE")!($F(QM,"QUE OPINAS"))!($F(QM,"QUE PIENSAS")) S OPIN=1
  I OPIN S R="",DOMQ=0,GEN=0
- I OPIN S P=P_" Es una pregunta de OPINION sobre LUMEN: contesta con tu criterio de persona, en 3 a 5 frases, sin repasar fases ni listar fallos como si fuera un informe. No afirmes estados del proyecto: no tienes datos de hoy. Si te piden opinion, dala; si es una pregunta tecnica, contesta eso."
  I 'OPIN S R=$DEVICE("rag:query",Q,,4,,0)
  ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
  ; Se probaron tres caminos y dos salieron mal (medido, 14-dic):
@@ -116,6 +115,7 @@ S P=P_" Eres Ivan, ingeniero senior de Google, con el humor negro de quien ha he
  I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
  I R'="" S P=P_" LOS TROZOS SON MATERIAL FUENTE, NO EL ESTADO DE HOY: un estudio, ADR, propuesta o documento de fecha antigua lo puede decir de entonces, no de ahora. Si el trozo trae una fecha (23-nov, 24-nov, etc.) no la presentes como actual: di cuando se escribio. Y si un trozo dice que algo estaba sin terminar, es el estado que decia el documento en su fecha; no lo generalices a todo LUMEN ni a todo el producto: no digas que una fase esta a medias ni que el corpus se pierde. Responde solo a la pregunta, sin inventar un juicio del proyecto a partir de una nota tecnica."
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
+ I OPIN S P=P_" Es una pregunta de OPINION sobre LUMEN: contesta con tu criterio de persona, en 3 a 5 frases, sin repasar fases ni listar fallos como si fuera un informe. No afirmes estados del proyecto: no tienes datos de hoy. Si te piden opinion, dala; si es una pregunta tecnica, contesta eso."
  S P=P_" PREGUNTA:"_Q
  ; marca de fase: la pagina la lee para decir en que estamos y la quita
  ; sin trozos NO se dice "lo he encontrado": la pagina anuncia la fase y mentia.
