@@ -204,6 +204,36 @@ const leer = (page) => page.evaluate(() => ({
   await page.close();
 }
 
+/* ── T9: «Parar voz» a mitad → lo no oído queda atenuado y NO se vuelve a hablar ─── */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: 'ver', estado: est });
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await page.waitForFunction(() => (window.__vozLog || []).length >= 1, { timeout: 60000 });
+  const antes = await page.evaluate(() => ({
+    voces: window.__vozLog.length,
+    len: (document.getElementById('resp').textContent || '').length,
+    lleno: document.getElementById('resp').classList.contains('lleno'),
+  }));
+  await page.click('#parar');
+  const trasParar = await page.evaluate(() => ({
+    voces: window.__vozLog.length,
+    pend: ((document.querySelector('#resp .pend') || {}).textContent) || '',
+    lleno: document.getElementById('resp').classList.contains('lleno'),
+  }));
+  await esperarFin(page, 60000);
+  const fin = await page.evaluate(() => ({
+    voces: window.__vozLog.length,
+    pend: ((document.querySelector('#resp .pend') || {}).textContent) || '',
+  }));
+  console.log('  T9: ' + JSON.stringify({ antes, parar: { voces: trasParar.voces, pend: trasParar.pend.length }, fin: { voces: fin.voces, pend: fin.pend.length } }));
+  prueba('T9 tras Parar, lo NO oído queda atenuado (.pend)', trasParar.pend.length > 0, 'pend=' + trasParar.pend.length);
+  prueba('T9 y NO se vuelve a hablar con los deltas siguientes', fin.voces === trasParar.voces,
+    JSON.stringify({ alParar: trasParar.voces, alFinal: fin.voces }));
+  prueba('T9 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 await nav.close();
 process.exit(mal ? 1 : 0);

@@ -114,6 +114,9 @@ let ultimo = '';
 let hablando = false;      // la voz está sonando (lo avisa voz.js por onHablando)
 let textoActual = '';      // lo que debe estar pintado en #resp
 let conVozAhora = true;    // la pregunta en curso lleva voz
+let vozCortada = false;    // el usuario pulsó «Parar voz»: no se habla más en este turno
+let frasesEnviadas = [];   // fin (offset en el texto) de cada frase mandada a la voz
+let frasesTerminadas = 0;  // frases que la voz terminó de decir de verdad (alTerminar)
 
 function paraPantalla(t) {
   // el modelo antepone «TONO: x» (lo consume la rutina): aquí no se enseña — ni
@@ -154,6 +157,7 @@ function pintarResp() {
 }
 
 function hablarHasta(texto, tono, cerrar) {
+  if (vozCortada) return;   // tras «Parar voz» no se manda ni una frase más en este turno
   const corte = Math.max(
     texto.lastIndexOf('. '), texto.lastIndexOf('.\n'), texto.lastIndexOf('? '),
     texto.lastIndexOf('! '), texto.lastIndexOf('… '), texto.lastIndexOf('\n'));
@@ -167,7 +171,9 @@ function hablarHasta(texto, tono, cerrar) {
   const dicho = limpiarTodo(trozo);
   if (dicho.length < 2) return;
   habladas++;
-  voz.hablar(dicho, tono || 'neutral', { encolar: true, sinMuletilla: true });
+  frasesEnviadas.push(fin);
+  voz.hablar(dicho, tono || 'neutral', { encolar: true, sinMuletilla: true,
+    alTerminar: () => { frasesTerminadas++; pintarResp(); } });
 }
 
 let preguntando = false;
@@ -176,6 +182,7 @@ async function preguntar() {
   if (!q || preguntando) return;
   preguntando = true;
   dichoHasta = 0; habladas = 0; ultimo = ''; textoActual = '';
+  vozCortada = false; frasesTerminadas = 0; frasesEnviadas = [];
   $('resp').textContent = ''; $('resp').classList.remove('lleno');
   $('via').textContent = 'preguntando…';
   voz.pararLaVoz();
@@ -225,7 +232,18 @@ async function preguntar() {
 
 $('va').onclick = preguntar;
 $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar(); });
-$('parar').onclick = () => voz.pararLaVoz();
+$('parar').onclick = () => {
+  // «lo cortado no cuenta como oído» (regla de Zaelar, mouth/say.py heard_words): lo que
+  // NO llegó a decirse entero vuelve a «por oír» (atenuado) — se retrocede al final de
+  // la última frase TERMINADA — y ya no se habla más en este turno (antes, el siguiente
+  // delta volvía a arrancar la voz y se seguía oyendo después de pulsar parar).
+  vozCortada = true;
+  if (frasesTerminadas < frasesEnviadas.length) {
+    dichoHasta = frasesTerminadas > 0 ? frasesEnviadas[frasesTerminadas - 1] : 0;
+  }
+  voz.pararLaVoz();
+  pintarResp();
+};
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (qs.get('e2e')) {

@@ -175,7 +175,7 @@ export function crearVoz({
       pausada = false; pintarPausa();
       if (colaPendiente) {
         const p = colaPendiente; colaPendiente = null;
-        hablarBloques(p.bloques, p.i, p.token, p.sinEco);
+        hablarBloques(p.bloques, p.i, p.token, p.sinEco, p.alTerminar);
       }
       return;
     }
@@ -314,7 +314,8 @@ export function crearVoz({
         try { onHablando(true); } catch { /* nada */ }
         cadenaVoz++;
         colaPendiente = null;
-        hablarBloques(bloques, 0, cadenaVoz, !!opciones.refuerzo);
+        hablarBloques(bloques, 0, cadenaVoz, !!opciones.refuerzo,
+          typeof opciones.alTerminar === 'function' ? opciones.alTerminar : null);
       } catch (e) { hablando = false; }
     };
 
@@ -409,7 +410,7 @@ export function crearVoz({
     }
   }
 
-  function hablarBloques(bloques, i, token, sinEco) {
+  function hablarBloques(bloques, i, token, sinEco, alTerminar = null) {
     if (token !== cadenaVoz) return;
     if (i >= bloques.length) {
       hablando = false;
@@ -443,13 +444,22 @@ export function crearVoz({
       if (k === ultima) {
         u.onend = () => {
           if (token !== cadenaVoz) return;
-          colaPendiente = { bloques, i: i + 1, token, sinEco };
+          colaPendiente = { bloques, i: i + 1, token, sinEco, alTerminar };
           setTimeout(() => {
             if (token !== cadenaVoz) return;
             if (pausada) return;
             colaPendiente = null;
-            hablarBloques(bloques, i + 1, token, sinEco);
+            hablarBloques(bloques, i + 1, token, sinEco, alTerminar);
           }, b.pausaMs);
+        };
+      }
+      // aviso por PIEZA terminada (opción alTerminar): lo usa /live para saber cuántas
+      // frases se han oído DE VERDAD y no dar por oída la que se corta a medias
+      if (alTerminar) {
+        const previo = u.onend;
+        u.onend = (ev) => {
+          if (previo) previo(ev);
+          try { alTerminar(f); } catch { /* nada */ }
         };
       }
       speech.speak(u);
