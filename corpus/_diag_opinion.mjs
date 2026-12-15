@@ -6,10 +6,13 @@ await page.goto(URL, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => /trozos de \d+ documentos/.test((document.querySelector('#meta') || {}).textContent || ''), { timeout: 60000 });
 const PERFILES = (process.env.PERFILES || 'fab:competidor,fab:cto,fab:explica').split(',');
 for (const p of PERFILES) {
-  await page.evaluate(() => { try { localStorage.removeItem('lw_voz_mem'); localStorage.removeItem('lw_notas'); localStorage.removeItem('lw_voz_log'); } catch {} });
+  await page.evaluate(() => { try { localStorage.clear(); } catch {} });
+  await page.goto(URL, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => /trozos de \d+ documentos/.test((document.querySelector('#meta') || {}).textContent || ''), { timeout: 60000 });
   await page.select('#perfiles', p);
-  await new Promise((r) => setTimeout(r, 900));
-  await page.evaluate(() => { document.getElementById('dicho').value = '¿qué te parece LUMEN?'; document.getElementById('va').click(); });
+  await new Promise((r) => setTimeout(r, 2500));
+  console.log('[rutina]', await page.evaluate(() => { const t = document.getElementById('rutina'); return t ? (t.value.includes('OPIN') ? 'tiene OPIN' : 'SIN OPIN, len=' + t.value.length) : 'no hay'; }));
+  await page.evaluate(() => { const d = document.getElementById('dicho'); d.value = 'que opinas de lumen'; d.dispatchEvent(new Event('input', {bubbles:true})); document.getElementById('va').click(); });
   // esperar a que termine la respuesta (el botón vuelve a estar libre y hay texto)
   await page.waitForFunction(() => {
     const b = document.getElementById('va'); const r = document.getElementById('resp');
@@ -19,7 +22,11 @@ for (const p of PERFILES) {
   const out = await page.evaluate(() => ({
     resp: (document.getElementById('resp') || {}).innerText || '',
     via: (document.getElementById('via') || {}).innerText || '',
+    eco: (document.getElementById('eco') || {}).innerText || '',
+    mem: (() => { try { return (JSON.parse(localStorage.getItem('lw_voz_mem') || '{}').turnos || []).slice(-2); } catch { return null; } })(),
   }));
-  console.log('\n== ' + p + ' ==\n' + out.resp.slice(0, 600) + '\n[chip] ' + out.via.slice(0, 120));
+  console.log('\n== ' + p + ' ==\n' + out.resp.slice(0, 300) + '\n[chip] ' + out.via.slice(0, 100));
+  console.log('[eco] ' + out.eco.slice(0, 200));
+  console.log('[mem] ' + JSON.stringify(out.mem).slice(0, 300));
 }
 await nav.close();
