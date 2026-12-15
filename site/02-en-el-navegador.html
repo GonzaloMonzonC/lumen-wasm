@@ -408,8 +408,15 @@ rutina la que decide, no el host.</p>
 <code>select</code>, <code>radio</code>, <code>checkbox</code>, <code>range</code>. <code>required</code> vacío o <code>pattern</code> que no casa
 bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
 modal vive en <code>demo/voz/form-modal.js</code>; el texto libre sigue en el modal de una
-pregunta. <strong>El CTO</strong> lo usa: tamaño, dónde, presupuesto, datos sensibles y notas
-en una sola vuelta.</p>
+pregunta. <strong>El CTO</strong> lo usa: tamaño, dónde y presupuesto en una sola vuelta.</p>
+<p><strong>Y no lo pregunta dos veces.</strong> Lo que responde el usuario se guarda en las
+<strong>notas</strong> (<code>^VOZ("nota",1..nNotas)</code>, el host guarda <code>^VOZ("notaNueva")</code> y las
+re-inyecta cada turno) como una línea <code>cto|tam=+200|donde=cpd|presu=2000</code>. Si
+está, la rutina <strong>no abre el formulario</strong> y mete los datos en el prompt como
+«datos ya sabidos»; si falta algo, pregunta; si el usuario dice «cambia mi
+tamaño» o «vuelve a preguntar», sí vuelve a preguntar.</p>
+<p>Un perfil es un fichero suelto (<code>demo/voz/rutinas/*.m</code>) que el host baja del
+servidor (<code>rutinas/index.json</code>); no hay que tocar JS para añadir o cambiar uno.</p>
 <h3 id="la-barra-de-voz">La barra de voz</h3>
 <p><code>probar la voz</code>, <code>pausar</code> y <code>parar la voz</code> están <strong>siempre a la vista</strong> bajo la
 pregunta, fuera de «Ajustes avanzados» (antes había que abrir el cajón para

@@ -222,8 +222,17 @@ Si el texto empieza por `form:` y llevas un JSON, la página abre un
 `select`, `radio`, `checkbox`, `range`. `required` vacío o `pattern` que no casa
 bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
 modal vive en `demo/voz/form-modal.js`; el texto libre sigue en el modal de una
-pregunta. **El CTO** lo usa: tamaño, dónde, presupuesto, datos sensibles y notas
-en una sola vuelta.
+pregunta. **El CTO** lo usa: tamaño, dónde y presupuesto en una sola vuelta.
+
+**Y no lo pregunta dos veces.** Lo que responde el usuario se guarda en las
+**notas** (`^VOZ("nota",1..nNotas)`, el host guarda `^VOZ("notaNueva")` y las
+re-inyecta cada turno) como una línea `cto|tam=+200|donde=cpd|presu=2000`. Si
+está, la rutina **no abre el formulario** y mete los datos en el prompt como
+«datos ya sabidos»; si falta algo, pregunta; si el usuario dice «cambia mi
+tamaño» o «vuelve a preguntar», sí vuelve a preguntar.
+
+Un perfil es un fichero suelto (`demo/voz/rutinas/*.m`) que el host baja del
+servidor (`rutinas/index.json`); no hay que tocar JS para añadir o cambiar uno.
 
 ### La barra de voz
 

@@ -57,8 +57,8 @@ const forma = await page.evaluate(() => ({
   tipos: [...document.querySelectorAll('#mbf-form [data-mbf]')].map((e) => e.getAttribute('data-mbf') + ':' + (e.tagName === 'SELECT' ? 'select' : e.type || 'text')),
 }));
 prueba('titulo del formulario', /antes de responder/i.test(forma.titulo), forma.titulo);
-prueba('tiene 5 campos', forma.campos === 5, String(forma.campos));
-prueba('widgets variados (select/radio/range/checkbox/textarea)', new Set(forma.tipos.map((t) => t.split(':')[1])).size >= 4, forma.tipos.join(', '));
+prueba('tiene 3 campos (tam, donde, presu)', forma.campos === 3, String(forma.campos));
+prueba('widgets variados (select/radio/range)', new Set(forma.tipos.map((t) => t.split(':')[1])).size >= 3, forma.tipos.join(', '));
 
 // rellenar y enviar
 await page.evaluate(() => {
@@ -66,8 +66,6 @@ await page.evaluate(() => {
   const r = [...document.querySelectorAll('#mbf-form input[data-mbf="donde"]')].find((x) => x.value === 'cpd');
   if (r) r.checked = true;
   const rg = document.querySelector('#mbf-form input[data-mbf="presu"]'); if (rg) { rg.value = '2000'; }
-  const cb = document.querySelector('#mbf-form input[data-mbf="sensible"]'); if (cb) cb.checked = true;
-  document.querySelector('#mbf-form textarea[data-mbf="notas"]').value = 'tenemos un auditor en febrero';
   document.getElementById('mbf-ok').click();
 });
 await page.waitForFunction(() => document.getElementById('mbf').hidden, { timeout: 15000 });

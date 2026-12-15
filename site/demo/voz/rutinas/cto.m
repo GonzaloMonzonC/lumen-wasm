@@ -13,7 +13,7 @@ VOZ ; CTO que huele a recien salida de una due diligence — voicebot con docume
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,DATOS,QM,REASK,FALTA,ASK1,NOTA,YX,YC,KZ
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; DOM=1 si la pregunta va de LUMEN. Solo sirve para decidir si se avisa en voz alta
  ; de que algo no esta documentado: en charla ese aviso sobra (medido, 14-dic).
@@ -80,9 +80,32 @@ VOZ ; CTO que huele a recien salida de una due diligence — voicebot con docume
  . I MX>0,$G(SC(HH))>=MX S ESC=1
  . I HH>=(NT-1) S ESC=1
  . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
- I NF=0 D
- . S ASK1=$DEVICE("user:ask","form:{""title"": ""antes de responder"", ""sub"": ""Dos datos y te digo si esto te sirve: responde como quien tiene que llevarlo a su CPD."", ""fields"": [{""id"": ""tam"", ""label"": ""\u00bfTama\u00f1o de tu empresa?"", ""type"": ""select"", ""options"": [""1-10"", ""11-50"", ""51-200"", ""+200""], ""default"": ""11-50""}, {""id"": ""donde"", ""label"": ""\u00bfD\u00f3nde lo pondr\u00edas?"", ""type"": ""radio"", ""options"": [[""cpd"", ""en mi CPD""], [""nube"", ""en la nube""], [""no-se"", ""todav\u00eda no lo s\u00e9""]]}, {""id"": ""presu"", ""label"": ""Presupuesto aproximado (\u20ac/mes)"", ""type"": ""range"", ""min"": 0, ""max"": 5000, ""step"": 100, ""default"": 500}, {""id"": ""sensible"", ""label"": ""\u00bfTienes datos sensibles que no puedan salir?"", ""type"": ""checkbox""}, {""id"": ""notas"", ""label"": ""Algo m\u00e1s que deba saber"", ""type"": ""textarea"", ""placeholder"": ""opcional: plazos, equipo, lo que temes"", ""max"": 200}]}")
+; --- 2d) DATOS DEL QUE PREGUNTA: se guardan en las notas y no se vuelven a pedir ----
+ ; Las notas son ^VOZ("nota",1..nNotas). El host guarda UNA por turno lo que la
+ ; rutina deje en ^VOZ("notaNueva") y las re-inyecta cada turno.
+ ; Todo en una linea:  cto|tam=+200|donde=cpd|presu=2000
+ ; Si ya existe, NO se pregunta, salvo que el usuario pida cambiarlo
+ ; ("cambia mi tamano", "otra vez lo del presupuesto").
+ S DATOS="",KX="",REASK=0,FALTA=0
+ I NI>0 D
+ . F HH=1:1:NI S KX=$G(^VOZ("nota",HH)) S:$E(KX,1,4)="cto|" DATOS=KX
+ S QM=$TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ I $F(QM,"CAMBIA MI")!($F(QM,"OTRA VEZ LO DEL"))!($F(QM,"VUELVE A PREGUNTAR")) S REASK=1
+ I REASK S FALTA=1
+ I 'REASK,'FALTA,'$F(DATOS,"tam=") S FALTA=1
+ I 'REASK,'FALTA,'$F(DATOS,"donde=") S FALTA=1
+ I 'REASK,'FALTA,'$F(DATOS,"presu=") S FALTA=1
+ I FALTA D
+ . S ASK1=$DEVICE("user:ask","form:{""title"":""antes de responder"",""sub"":""Dos datos y te digo si esto te sirve: responde como quien tiene que llevarlo a su CPD."",""fields"":[{""id"":""tam"",""label"":""¿Tamaño de tu empresa?"",""type"":""select"",""options"":[""1-10"",""11-50"",""51-200"",""+200""],""default"":""11-50""},{""id"":""donde"",""label"":""¿Dónde lo pondrías?"",""type"":""radio"",""options"":[[""cpd"",""en mi CPD""],[""nube"",""en la nube""],[""no-se"",""todavía no lo sé""]]},{""id"":""presu"",""label"":""Presupuesto aproximado (€/mes)"",""type"":""range"",""min"":0,""max"":5000,""step"":100,""default"":500}]}")
  . I ASK1'="" S Q=Q_" (contexto del CTO, respuesta a tu formulario: "_ASK1_")"
+ . ; guardar en UNA nota: cto|tam=..|donde=..|presu=..
+ . S NOTA="cto"
+ . S KX=$P(ASK1,"""tam"":""",2) I KX'=ASK1 S NOTA=NOTA_"|tam="_$P(KX,"""",1)
+ . S KX=$P(ASK1,"""donde"":""",2) I KX'=ASK1 S NOTA=NOTA_"|donde="_$P(KX,"""",1)
+ . S KX=$P(ASK1,"""presu"":",2) I KX'=ASK1 S KX=$P(KX,",",1) S KX=$P(KX,"}",1) S NOTA=NOTA_"|presu="_KX
+ . S ^VOZ("notaNueva")=NOTA
+ I $L(DATOS)>0 S Q=Q_" (datos ya sabidos: "_DATOS_")"
+
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
  ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.

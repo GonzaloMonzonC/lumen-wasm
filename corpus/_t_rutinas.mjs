@@ -52,11 +52,21 @@ for (const f of ficheros) {
   }
 }
 
-// el CTO pregunta al usuario: correrSeca guarda la pregunta en .pregunta
+// el CTO pregunta al usuario la PRIMERA vez: correrSeca guarda la pregunta en .pregunta
 {
   const txt = fs.readFileSync(path.join(DIR, 'cto.m'), 'utf8');
   const pr = await motor.correrSeca(txt);
   prueba('cto: pregunta al usuario (user:ask)', /tamano|dame|donde/i.test(pr.pregunta || ''), 'pregunta=' + String(pr.pregunta).slice(0, 80));
+  // con los datos YA guardados en las notas (cto|tam=..|donde=..|presu=..) NO vuelve a preguntar
+  const conNotas = [
+    { ns: 'VOZ', subs: ['nNotas'], value: '1' },
+    { ns: 'VOZ', subs: ['nota', '1'], value: 'cto|tam=+200|donde=cpd|presu=2000' },
+  ];
+  const pr2 = await motor.correrSeca(txt, 'que es el digest recalculable', conNotas);
+  prueba('cto: con los datos ya en notas NO pregunta', !pr2.pregunta, 'pregunta=' + String(pr2.pregunta || '').slice(0, 60));
+  // si el usuario pide cambiarlos, vuelve a preguntar
+  const pr3 = await motor.correrSeca(txt, 'cambia mi tamano de empresa', conNotas);
+  prueba('cto: si pide cambiarlo, vuelve a preguntar', !!pr3.pregunta);
 }
 // las demas NO preguntan
 for (const f of ['explica.m', 'curioso.m', 'dev-top.m']) {
