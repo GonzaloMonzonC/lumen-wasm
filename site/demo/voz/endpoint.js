@@ -1,0 +1,51 @@
+/* Endpointing semántico ligero — la idea de `semantic_vad` de OpenAI (Realtime API)
+ * traída a nuestro live sin modelo ni servidor.
+ *
+ * OpenAI: un clasificador puntúa si el usuario TERMINÓ de hablar; si es probable que
+ * sí → no espera; si la frase "se deja caer" → espera más. Además `eagerness`
+ * (low/auto/high) fija la espera MÁXIMA.
+ *
+ * Aquí se hace con el texto del dictado (parcial o final):
+ *   - acaba en ? ! .            → frase cerrada → espera CORTA   (250 ms / 400 ms iOS)
+ *   - acaba en conector/artículo → va a seguir    → espera LARGA  (1000 ms / 1600 ms iOS)
+ *   - cualquier otra cosa       → espera MEDIA    (500 ms / 1100 ms iOS)
+ *   - eagerness: high ×0.6 · low ×1.5 (como OpenAI: high corta antes, low deja hablar)
+ *
+ * Todo puro (sin DOM ni timers): se mide en Node — corpus/_t_endpoint.mjs.
+ */
+
+/* Palabras que, en castellano hablado, dejan la frase "abierta" (esperando algo más). */
+export const CONECTORES = new Set([
+  'y', 'e', 'o', 'u', 'ni', 'que', 'pero', 'porque', 'pues', 'sino', 'aunque', 'mientras',
+  'cuando', 'como', 'donde', 'si', 'a', 'al', 'de', 'del', 'en', 'con', 'sin', 'para',
+  'por', 'los', 'las', 'un', 'una', 'unos', 'unas', 'el', 'la', 'lo', 'mi', 'mis', 'tu',
+  'tus', 'su', 'sus', 'este', 'esta', 'ese', 'esa', 'esto', 'eso', 'mas', 'más',
+  'tambien', 'también', 'ademas', 'además', 'entre', 'hacia', 'hasta', 'segun', 'según',
+  'sobre', 'tras', 'me', 'te', 'le', 'nos', 'os', 'se',
+]);
+
+const FIN_FRASE = /[?!.…]$/;
+const ULTIMA_PALABRA = /[a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f10-9]+$/;
+
+/* esperaSemantica(texto, { esIOS, eagerness }) → milisegundos de silencio a esperar */
+export function esperaSemantica(texto, opciones = {}) {
+  const esIOS = !!opciones.esIOS;
+  const eagerness = opciones.eagerness || 'auto';
+  const CORTA = esIOS ? 400 : 250;
+  const MEDIA = esIOS ? 1100 : 500;
+  const LARGA = esIOS ? 1600 : 1000;
+
+  const t = String(texto || '').trim();
+  let ms = MEDIA;
+  if (t) {
+    if (FIN_FRASE.test(t)) {
+      ms = CORTA;                                   // frase cerrada: ya está
+    } else {
+      const m = t.toLowerCase().match(ULTIMA_PALABRA);
+      if (m && CONECTORES.has(m[0])) ms = LARGA;    // "…quiero saber de" → va a seguir
+    }
+  }
+  if (eagerness === 'high') ms = Math.round(ms * 0.6);
+  else if (eagerness === 'low') ms = Math.round(ms * 1.5);
+  return ms;
+}

@@ -51,6 +51,7 @@ await page.evaluateOnNewDocument(() => {
 });
 
 let nStream = 0;
+const streamsT = [];
 await page.setRequestInterception(true);
 page.on('request', (req) => {
   const u = req.url();
@@ -59,7 +60,7 @@ page.on('request', (req) => {
     return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-nodo,x-lumen-session', 'Access-Control-Allow-Methods': 'POST' } });
   }
   if (alWorker && req.method() === 'POST') {
-    try { if (JSON.parse(req.postData() || '{}').stream === true) nStream++; } catch { /* nada */ }
+    try { if (JSON.parse(req.postData() || '{}').stream === true) { nStream++; streamsT.push(Math.round(performance.now())); } } catch { /* nada */ }
     const cuerpo = 'data: {"choices":[{"delta":{"content":"El precio lo fija la regla, no el modelo."}}]}\n\n' +
       'data: {"choices":[{"delta":{"content":" Eso dice la documentacion de LUMEN."},"finish_reason":"stop"}]}\n\n' +
       'data: [DONE]\n\n';
@@ -160,6 +161,16 @@ await dicta('recalculable', true);
 await page.waitForFunction(() => document.getElementById('dicho').value === 'que es el digest recalculable', { timeout: 3000 }).catch(() => {});
 const h = await page.evaluate(() => document.getElementById('dicho').value);
 prueba('H1 dos finales dentro de la gracia se unen (no se envia a medias)', h === 'que es el digest recalculable', JSON.stringify(h));
+
+/* I) ENDPOINTING SEMÁNTICO (idea de semantic_vad de OpenAI): la gracia depende del texto
+ *    — se comprueba el cableado del live (conector → larga, cierre → corta, resto → media) */
+const esp = await page.evaluate(() => ({
+  conector: window.__live.esperaDictado('me gustaría saber del protocolo y'),
+  cierre: window.__live.esperaDictado('¿que es el protocolo?'),
+  media: window.__live.esperaDictado('que dos piezas tiene el diseno de reconvergencia'),
+}));
+prueba('I1 el live usa la gracia semántica (conector 1000 · cierre 250 · media 500)',
+  esp.conector === 1000 && esp.cierre === 250 && esp.media === 500, JSON.stringify(esp));
 
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');

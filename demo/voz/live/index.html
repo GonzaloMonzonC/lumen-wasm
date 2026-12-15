@@ -73,10 +73,12 @@ a{color:var(--acc)}
 import { limpiarTodo } from '../texto.js';
 import { crearVadMicro } from '../vad.js';
 import { crearCorrector } from '../vocabulario.js';
+import { esperaSemantica } from '../endpoint.js';
 import { crearAlmacen, crearNucleo, palabras } from '../core/index.js';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
+const EAGERNESS = qs.get('eager') || 'auto';   // low|auto|high — escala la gracia del dictado (como semantic_vad)
 // tiempos máximos del flujo (para pruebas con ?primer_ms=&atasco_ms=&total_ms=; sin query
 // se usan los de por defecto: 45 s de cabeceras, 30 s de atasco, 150 s en total)
 const tiemposFlujo = (() => {
@@ -437,13 +439,15 @@ function pedirPorVoz(texto) {
 }
 
 if (Recon) {
-  /* ── FIN DE VOZ del dictado (endpointing) ────────────────────────────────────
+  /* ── FIN DE VOZ del dictado (endpointing SEMÁNTICO) ──────────────────────────
    * iOS Safari/WebKit no respeta `continuous`: corta el reconocimiento en cuanto
    * callas un momento y da un FINAL — con eso la pregunta se enviaba a medias
    * (en Chrome de PC aguanta mejor la pausa). Se acumula el final y se espera una
    * gracia de silencio antes de enviar; si antes llega mas dictado (parcial o
-   * final), se suma al texto y se reinicia la espera. Gracia mayor en iOS.      */
-  const ESPERA_DICTADO_MS = voz.esIOS ? 1100 : 500;
+   * final), se suma al texto y se reinicia la espera.
+   * La gracia NO es fija: la elige endpoint.js › esperaSemantica() a partir del
+   * texto — cierra en ?/!/./… → corta; acaba en conector ("y", "que", "de"…) →
+   * larga — igual que semantic_vad de OpenAI. `?eager=low|auto|high` la escala.   */
   let dictadoPend = '', dictadoTimer = 0;
   function volcarDictado() {
     dictadoTimer = 0;
@@ -451,16 +455,17 @@ if (Recon) {
     dictadoPend = '';
     if (q) pedirPorVoz(corregirDictado(q));
   }
-  function reiniciarEsperaDictado() {
+  function reiniciarEsperaDictado(texto) {
     clearTimeout(dictadoTimer);
-    dictadoTimer = setTimeout(volcarDictado, ESPERA_DICTADO_MS);
+    const ms = esperaSemantica(texto, { esIOS: voz.esIOS, eagerness: EAGERNESS });
+    dictadoTimer = setTimeout(volcarDictado, ms);
   }
   function encolarDictado(texto) {
     const t = String(texto || '').trim();
     if (!t) return;
     dictadoPend = dictadoPend ? dictadoPend + ' ' + t : t;
     $('dicho').value = dictadoPend;       // se ve lo que va a preguntarse
-    reiniciarEsperaDictado();
+    reiniciarEsperaDictado(dictadoPend);
   }
 
   recon = new Recon();
@@ -499,8 +504,9 @@ if (Recon) {
       const p = separarEco(parcial.trim(), true);
       if (p.n && !p.resto.trim()) return;      // parcial que es solo eco: ni se pinta
       // si habia dictado en espera (p.ej. iOS ya cerro la frase anterior), se suma
-      $('dicho').value = (dictadoPend ? dictadoPend + ' ' : '') + (p.resto || parcial.trim());
-      if (dictadoPend) reiniciarEsperaDictado();       // sigue hablando → alarga la espera
+      const mostrado = (dictadoPend ? dictadoPend + ' ' : '') + (p.resto || parcial.trim());
+      $('dicho').value = mostrado;
+      if (dictadoPend) reiniciarEsperaDictado(mostrado);   // sigue hablando → alarga la espera
       if (hablando && !voz.esIOS) interrumpirPorVoz(); // barge-in: habla el usuario, no el eco
     }
   };
@@ -575,6 +581,7 @@ $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' :
 
 if (qs.get('e2e')) {
   window.__live = { nucleo, preguntar, separarEco, alOirVozHumana,
+    esperaDictado: (t) => esperaSemantica(t, { esIOS: voz.esIOS, eagerness: EAGERNESS }),
     estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length,
       hablando, finVoz: Math.round(finVoz),
       vad: !!vad, recon: { inicios: reconInicios, errores: reconErrores, ultimo: ultimoErrorRecon } }) };
