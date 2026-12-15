@@ -228,6 +228,7 @@ async function hacerTurno(q) {
   $('resp').textContent = ''; $('resp').classList.remove('lleno');
   $('via').textContent = 'preguntando…';
   voz.pararLaVoz();
+  voz.reiniciarDicho();     // el eco se compara contra lo dicho en ESTE turno
   const conVoz = $('usarLLM').checked;
   conVozAhora = conVoz;
   voz.motor = conVoz ? 'navegador' : 'silencio';   // sin voz: ni frase de espera ni nada
@@ -294,6 +295,19 @@ let pausaMicro = false;
 const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recon = null;
 
+/* ── ANTI-ECO: el micro tambien oye lo que dice el altavoz ─────────────────
+ * Antes cualquier dictado se tomaba por pregunta: el bot oia su propia voz
+ * (onspeechstart → cortarVoz, y el final → pedirPorVoz) y se contestaba a si
+ * mismo en bucle. Ahora se separa por partes antes de decidir (voz.js ›
+ * partirEco): el prefijo que casa EN ORDEN con lo que acabamos de decir es eco;
+ * si no queda resto, no hay pregunta. Mientras la voz suena no se mira el reloj
+ * (lo que se esta oyendo es lineaDicha; tFinVoz solo se actualiza al acabar). */
+function separarEco(texto, parcial = false) {
+  const linea = (voz.estado && voz.estado.lineaDicha) || '';
+  if (hablando) return voz.partirEco(texto, linea, parcial);
+  return voz.partir(texto);
+}
+
 function pintarMic() {
   const b = $('mic');
   if (!b) return;
@@ -332,7 +346,9 @@ if (Recon) {
    * «Parar voz» — el barge-in por voz exigiría el micro abierto, que es lo que
    * apaga la voz.                                                                */
   recon.onstart = () => { escuchando = true; pintarMic(); };
-  recon.onspeechstart = () => { if (hablando && !voz.esIOS) cortarVoz(); };   // barge-in: el asistente se calla
+  /* Sin onspeechstart: ese evento tambien salta con NUESTRA voz por el altavoz y
+   * el bot se callaba a si mismo. El barge-in va por evidencia del texto: un
+   * parcial/final con palabras que no son eco → el asistente se calla.     */
   recon.onresult = (ev) => {
     let parcial = '';
     let final = '';
@@ -341,8 +357,18 @@ if (Recon) {
       const t = (res[0] && res[0].transcript) || '';
       if (res.isFinal) final += t; else parcial += t;
     }
-    if (final.trim()) pedirPorVoz(final);
-    else if (parcial.trim()) $('dicho').value = parcial.trim();
+    if (final.trim()) {
+      const p = separarEco(final.trim(), false);
+      if (p.n && !p.resto.trim()) return;      // todo eco → no hay pregunta
+      pedirPorVoz(p.resto || final);
+      return;
+    }
+    if (parcial.trim()) {
+      const p = separarEco(parcial.trim(), true);
+      if (p.n && !p.resto.trim()) return;      // parcial que es solo eco: ni se pinta
+      $('dicho').value = p.resto || parcial.trim();
+      if (hablando && !voz.esIOS) cortarVoz(); // barge-in: habla el usuario, no el eco
+    }
   };
   recon.onerror = (ev) => {
     if (ev && ev.error === 'not-allowed') micQuiere = false;
@@ -384,7 +410,8 @@ $('parar').onclick = cortarVoz;
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (qs.get('e2e')) {
-  window.__live = { nucleo, preguntar, estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length }) };
+  window.__live = { nucleo, preguntar, separarEco,
+    estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length }) };
 }
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; preguntar(); }

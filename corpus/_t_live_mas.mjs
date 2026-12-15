@@ -293,7 +293,7 @@ const leer = (page) => page.evaluate(() => ({
   await pedirQ(page, '¿Qué es el digest recalculable?');
   await page.waitForFunction(() => (window.__vozLog || []).length >= 1 && document.getElementById('resp').classList.contains('oyendo') && (document.getElementById('resp').textContent || '').length > 50, { timeout: 60000 });
   const antes = await page.evaluate(() => ({ voces: window.__vozLog.length, cancel: window.__vozCancel }));
-  await page.evaluate(() => window.__rec.inst.onspeechstart());   // el usuario empieza a hablar encima
+  await dicta(page, 'quiero parar', false);   // parcial del usuario encima (no es eco de lo que dice el bot)
   const tras = await page.evaluate(() => ({
     cancel: window.__vozCancel,
     pend: ((document.querySelector('#resp .pend') || {}).textContent || '').length,
@@ -306,6 +306,35 @@ const leer = (page) => page.evaluate(() => ({
   const r2 = await leer(page);
   prueba('T11 barge-in: el dictado cancela el turno y contesta la nueva', r2.texto.length > 100 && /reconvergen/i.test(r2.texto), 'len=' + r2.texto.length + ' · ' + r2.texto.slice(0, 70).replace(/\n/g, ' '));
   prueba('T11 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
+/* ── T12: ANTI-ECO — el micro oye el altavoz y el bot NO se contesta a si mismo ── */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: 'ver', estado: est });
+  await page.click('#mic');
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await page.waitForFunction(() => (window.__vozLog || []).length >= 1 && document.getElementById('resp').classList.contains('oyendo'), { timeout: 60000 });
+  const antes = await page.evaluate(() => ({
+    voces: window.__vozLog.length, cancel: window.__vozCancel,
+    eco: (window.__live.nucleo.voz.estado.lineaDicha || '').slice(0, 80),
+    dicho: document.getElementById('dicho').value,
+  }));
+  await dicta(page, antes.eco, false);              // lo que el micro oye del altavoz
+  const tras = await page.evaluate(() => ({
+    cancel: window.__vozCancel, dicho: document.getElementById('dicho').value,
+  }));
+  prueba('T12 eco parcial no calla la voz (cancel igual)', tras.cancel === antes.cancel, JSON.stringify({ antes, tras }));
+  prueba('T12 eco parcial no se pinta en la casilla', tras.dicho === antes.dicho, JSON.stringify(tras.dicho));
+  await dicta(page, antes.eco, true);
+  await new Promise((r) => setTimeout(r, 800));
+  const trasFinal = await page.evaluate(() => ({
+    cancel: window.__vozCancel, via: document.getElementById('via').textContent || '',
+  }));
+  prueba('T12 eco final no lanza otra pregunta', !/preguntando/.test(trasFinal.via), trasFinal.via);
+  prueba('T12 eco final no calla la voz', trasFinal.cancel === antes.cancel, JSON.stringify(trasFinal));
+  prueba('T12 sin pageerrors', errores.length === 0, errores.join('|'));
   await page.close();
 }
 

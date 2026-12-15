@@ -140,17 +140,26 @@ export function crearVoz({
   /* ── anti-eco por partes ──────────────────────────────────────────────────
    * El micro oye lo que el altavoz está diciendo (o lo que acaba de decir). Se
    * compara por palabras y se recorta solo la parte que es eco.                 */
-  function partirEco(oido, linea) {
+  function partirEco(oido, linea, parcial = false) {
     const h = palabras(oido), s = palabras(linea);
     if (h.length < ECO_MIN || !s.length) return { eco: '', resto: oido, n: 0 };
     let idx = 0, casan = 0;
-    for (const w of h) {
+    for (let k = 0; k < h.length; k++) {
+      const w = h[k], ult = k === h.length - 1;
       let j = idx, hit = -1;
-      for (; j < s.length; j++) if (s[j] === w) { hit = j; break; }
+      for (; j < s.length; j++) {
+        const sw = s[j];
+        // en un parcial del dictado la ultima palabra puede venir a medias
+        // («recal» de «recalculable»): se tolera prefijo SOLO en la ultima.
+        if (sw === w || (parcial && ult && w.length >= 2 && sw.length >= 2
+          && (sw.indexOf(w) === 0 || w.indexOf(sw) === 0))) { hit = j; break; }
+      }
       if (hit < 0) break;
       idx = hit + 1; casan++;
     }
-    return { eco: casan ? h.slice(0, casan).join(' ') : '', resto: oido, n: casan };
+    // menos de ECO_MIN palabras casadas NO es eco (una palabra esta en casi todo)
+    if (casan < ECO_MIN) return { eco: '', resto: oido, n: 0 };
+    return { eco: h.slice(0, casan).join(' '), resto: h.slice(casan).join(' '), n: casan };
   }
   const partir = (oido) => (performance.now() - tFinVoz > ECO_VENTANA_MS)
     ? { eco: '', resto: oido, n: 0 } : partirEco(oido, lineaDicha);
@@ -567,6 +576,8 @@ export function crearVoz({
   const reiniciarPaso = () => { pasoDicho = ''; };
   /* Para el banco del anti-eco: simula que «acabo de decir» `texto`. */
   const simularDicho = (texto) => { lineaDicha = String(texto || ''); tFinVoz = performance.now(); };
+  /* Nuevo turno: la linea contra la que se compara el eco es solo la de ESTE turno */
+  const reiniciarDicho = () => { lineaDicha = ''; tFinVoz = 0; };
   const primerGesto = () => { armarSesionVoz(); if (!vozDesbloqueada) activarVoz(true); try { onAvisoVoz(false); } catch { /* nada */ } };
 
   return {
@@ -592,7 +603,7 @@ export function crearVoz({
     /* hablar / parar / pausar */
     hablar, hablarNavegador, hablarReal, audioDe, pararLaVoz, pausarLaVoz, pararAudio,
     calentarVozNavegador, decirPaso, relleno, probarAudio, avisarSiMudo, activarVoz,
-    partir, partirEco, ecoPrimera, trocearBloques, vozEspanola, vozCita, vocesEspanolas,
+    partir, partirEco, ecoPrimera, trocearBloques, vozEspanola, vozCita, vocesEspanolas, reiniciarDicho,
     rearmarTts, limpiarCacheTts, reiniciarPaso, simularDicho, primerGesto, setCultura,
     armarSesionVoz, esIOS,
     TONOS, RELLENOS, MULETILLAS,
