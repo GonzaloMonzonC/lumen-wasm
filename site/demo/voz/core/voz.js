@@ -127,7 +127,8 @@ export function crearVoz({
   })();
   let sesionVoz = false;   // ya se hizo un speak dentro de un gesto (iOS lo exige)
   function armarSesionVoz() {
-    if (sesionVoz || !speech || !Utterance) return;
+    // solo iOS lo necesita: en Chrome/Firefox es un speak vacío que ensucia la cadencia
+    if (!esIOS || sesionVoz || !speech || !Utterance || motorVoz === 'silencio') return;
     sesionVoz = true;
     try {
       const u = new Utterance(' ');
