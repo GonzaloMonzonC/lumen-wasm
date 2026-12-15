@@ -35,6 +35,9 @@ function stubRecon() {
     start() { window.__rec.inicios++; try { this.onstart && this.onstart(); } catch { /* nada */ } }
     stop() { window.__rec.paradas++; try { this.onend && this.onend(); } catch { /* nada */ } }
   };
+  // Chrome 158 ya trae SpeechRecognition SIN prefijo: hay que tapar las dos o la página
+  // coge la nativa y el stub no ve nada
+  window.SpeechRecognition = window.webkitSpeechRecognition;
 }
 function dicta(page, texto, esFinal) {
   return page.evaluate((t, fin) => {
