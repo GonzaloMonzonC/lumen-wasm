@@ -59,6 +59,8 @@ async function abrir(query) {
   await page.click('#va');
   // esperar a que la voz haya empezado (relleno de espera)
   await page.waitForFunction(() => (window.__vozLog || []).length >= 1, { timeout: 30000 });
+  // «Parar la voz» vive ahora en <details> «Ajustes avanzados»: el usuario lo abre primero
+  await page.evaluate(() => { document.getElementById('ajustes').open = true; });
   await page.click('#pararvoz');
   const trasParar = await page.evaluate(() => ({ voces: window.__vozLog.length, cancel: window.__vozCancel }));
   // esperar a que llegue la respuesta a la pantalla y un margen para el aviso tardío (2,6 s)
