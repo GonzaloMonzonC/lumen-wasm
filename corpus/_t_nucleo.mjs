@@ -197,5 +197,21 @@ const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } e
   prueba('razonamiento: sin la opcion NO se manda reasoning_effort', ultimo && !('reasoning_effort' in ultimo), JSON.stringify(Object.keys(ultimo || {})));
 }
 
+/* ── signal: cancelacion externa (barge-in) → NADA + error 'cancelado', SIN cadena free ── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  const llamadas = [];
+  const fetchColgado = async (url, op) => {
+    llamadas.push(String(url));
+    return new Promise((_, rech) => { if (op.signal) op.signal.addEventListener('abort', () => rech(Object.assign(new Error('x'), { name: 'AbortError' }))); });
+  };
+  const c = crearCadena({ almacen: al, fetchImpl: fetchColgado });
+  const ac = new AbortController();
+  setTimeout(() => ac.abort(), 40);
+  const r = await c.responderFlujo('pregunta', { tope: 200, signal: ac.signal, totalMs: 5000 });
+  prueba('signal: cancelado -> NADA con error cancelado', r.texto === 'NADA' && r.error === 'cancelado', JSON.stringify({ t: r.texto, e: r.error }));
+  prueba('signal: cancelado NO arranca la cadena free', llamadas.length === 1, JSON.stringify(llamadas));
+}
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

@@ -25,12 +25,35 @@ function stubVoz() {
   Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
 }
 
+/* Reconocedor de voz de mentira (Web Speech API): el test dispara onstart/onresult/
+ * onspeechstart/onend a mano. Los eventos onresult tienen la forma real: results[i] con
+ * isFinal y [0].transcript. */
+function stubRecon() {
+  window.__rec = { inst: null, inicios: 0, paradas: 0 };
+  window.webkitSpeechRecognition = class {
+    constructor() { this.lang = ''; this.continuous = false; this.interimResults = false; this.maxAlternatives = 1; window.__rec.inst = this; }
+    start() { window.__rec.inicios++; try { this.onstart && this.onstart(); } catch { /* nada */ } }
+    stop() { window.__rec.paradas++; try { this.onend && this.onend(); } catch { /* nada */ } }
+  };
+}
+function dicta(page, texto, esFinal) {
+  return page.evaluate((t, fin) => {
+    const r = window.__rec && window.__rec.inst;
+    if (!r || !r.onresult) return false;
+    const res = [{ 0: { transcript: t } }];
+    res[0].isFinal = fin;
+    r.onresult({ resultIndex: 0, results: res });
+    return true;
+  }, texto, esFinal);
+}
+
 /* abre una pestaña con stubs; `modo` decide si se intercepta la petición al worker */
 async function abrir({ query = '?e2e=1', modo = 'normal', estado }) {
   const page = await nav.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e.message || e).slice(0, 160)));
   await page.evaluateOnNewDocument(stubVoz);
+  await page.evaluateOnNewDocument(stubRecon);
   if (modo !== 'normal') {
     await page.setRequestInterception(true);
     page.on('request', (req) => {
@@ -235,6 +258,51 @@ const leer = (page) => page.evaluate(() => ({
   prueba('T9 y NO se vuelve a hablar con los deltas siguientes', fin.voces === trasParar.voces,
     JSON.stringify({ alParar: trasParar.voces, alFinal: fin.voces }));
   prueba('T9 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
+/* ── T10: dictado por micro (Web Speech API) → interim en la casilla, final pregunta ── */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: 'ver', estado: est });
+  await page.click('#mic');
+  const inicios = await page.evaluate(() => window.__rec.inicios);
+  prueba('T10 el botón del micro arranca el reconocedor', inicios === 1, 'inicios=' + inicios);
+  await dicta(page, '¿qué es el', false);
+  const parcial = await page.$eval('#dicho', (el) => el.value);
+  prueba('T10 el interim se ve en la casilla', parcial === '¿qué es el', JSON.stringify(parcial));
+  await dicta(page, '¿Qué es el digest recalculable?', true);
+  await esperarFin(page, 60000);
+  const r = await leer(page);
+  prueba('T10 el dictado final pregunta solo y contesta', r.texto.length > 100 && /digest/i.test(r.texto), 'len=' + r.texto.length);
+  await page.click('#mic');
+  const paradas = await page.evaluate(() => window.__rec.paradas);
+  prueba('T10 apagar el micro llama a stop', paradas === 1, 'paradas=' + paradas);
+  prueba('T10 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
+/* ── T11: BARGE-IN — hablar encima calla la voz y el dictado final cancela el turno ── */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: 'ver', estado: est });
+  await page.click('#mic');
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await page.waitForFunction(() => (window.__vozLog || []).length >= 1 && document.getElementById('resp').classList.contains('oyendo') && (document.getElementById('resp').textContent || '').length > 50, { timeout: 60000 });
+  const antes = await page.evaluate(() => ({ voces: window.__vozLog.length, cancel: window.__vozCancel }));
+  await page.evaluate(() => window.__rec.inst.onspeechstart());   // el usuario empieza a hablar encima
+  const tras = await page.evaluate(() => ({
+    cancel: window.__vozCancel,
+    pend: ((document.querySelector('#resp .pend') || {}).textContent || '').length,
+    oyendo: document.getElementById('resp').classList.contains('oyendo'),
+  }));
+  prueba('T11 barge-in: hablar encima calla la voz (cancel)', tras.cancel > antes.cancel && !tras.oyendo, JSON.stringify({ antes, tras }));
+  prueba('T11 barge-in: lo no oído vuelve a atenuado', tras.pend > 0, 'pend=' + tras.pend);
+  await dicta(page, '¿Qué dos piezas tiene el diseño de reconvergencia?', true);
+  await esperarFin(page, 90000);
+  const r2 = await leer(page);
+  prueba('T11 barge-in: el dictado cancela el turno y contesta la nueva', r2.texto.length > 100 && /reconvergen/i.test(r2.texto), 'len=' + r2.texto.length + ' · ' + r2.texto.slice(0, 70).replace(/\n/g, ' '));
+  prueba('T11 sin pageerrors', errores.length === 0, errores.join('|'));
   await page.close();
 }
 

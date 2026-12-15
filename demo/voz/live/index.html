@@ -16,6 +16,8 @@ h1{font-size:1.5rem;margin:0 0 6px}
 input[type=text]{flex:1;min-width:240px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 11px;font:inherit}
 button{background:#181824;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer}
 button:hover{border-color:#2c2c3c}
+button.on{border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
 #resp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:80px;white-space:pre-wrap}
 #resp.lleno{border-color:#155e6b}
 .nosotros{font-size:12.5px;color:var(--dim)}
@@ -34,12 +36,14 @@ a{color:var(--acc)}
   <h1>Hablar mientras llega</h1>
   <p class="dim">El nodo reemite la respuesta por trozos (<code>stream:true</code> → SSE) y la voz
   empieza en cuanto hay la primera frase. Si la frontera no está, se contesta de la forma normal.
+  Con el micrófono activo (Chrome/Edge) puedes dictar; si hablas mientras contesta, se calla.
   <a href="./">demo completa</a></p>
 
   <div class="barra">
     <input id="dicho" type="text" aria-label="Pregunta" placeholder="pregunta algo… (p.ej. ¿qué es el digest recalculable?)" autocomplete="off">
     <button id="va">Preguntar</button>
     <button id="parar">Parar voz</button>
+    <button id="mic" aria-pressed="false" title="Dictar con el micrófono (Chrome/Edge)">🎤 Hablar</button>
     <label class="nosotros"><input type="checkbox" id="usarLLM" checked> voz</label>
   </div>
 
@@ -177,10 +181,17 @@ function hablarHasta(texto, tono, cerrar) {
 }
 
 let preguntando = false;
+let turnoActual = null;    // promesa del turno en curso (para el barge-in)
+let turnoCtl = null;       // AbortController del turno en curso (cancelar el flujo)
 async function preguntar() {
   const q = $('dicho').value.trim();
   if (!q || preguntando) return;
+  turnoActual = hacerTurno(q);
+  await turnoActual;
+}
+async function hacerTurno(q) {
   preguntando = true;
+  turnoCtl = new AbortController();
   dichoHasta = 0; habladas = 0; ultimo = ''; textoActual = '';
   vozCortada = false; frasesTerminadas = 0; frasesEnviadas = [];
   $('resp').textContent = ''; $('resp').classList.remove('lleno');
@@ -195,6 +206,7 @@ async function preguntar() {
   try {
     const r = await sesion.preguntar(q, {
       tiemposFlujo,
+      signal: turnoCtl.signal,
       alTrozo: (delta, texto) => {
         // misma limpieza que la demo principal: sin citas internas [slug#n] ni etiquetas
         const visible = limpiarTodo(paraPantalla(texto));
@@ -230,20 +242,95 @@ async function preguntar() {
   }
 }
 
+/* ── MICRÓFONO: dictado + BARGE-IN (idea de Zaelar) ───────────────────────────
+ * Web Speech API del navegador (Chrome/Edge; en otros el botón queda desactivado).
+ * Mientras el asistente habla, si el usuario empieza a hablar (onspeechstart) se calla
+ * la voz (cortarVoz: lo no oído vuelve a atenuado); al llegar el dictado final se CANCELA
+ * el turno en curso (AbortController → responderFlujo: no se arranca la cadena free) y se
+ * pregunta lo dictado. Se relanza en onend para seguir escuchando mientras está activo. */
+let escuchando = false;
+let micQuiere = false;
+const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recon = null;
+
+function pintarMic() {
+  const b = $('mic');
+  if (!b) return;
+  b.classList.toggle('on', !!micQuiere);
+  b.setAttribute('aria-pressed', micQuiere ? 'true' : 'false');
+  b.textContent = !micQuiere ? '🎤 Hablar' : (escuchando ? '⏹ Escuchando…' : '🎤 …');
+}
+
+function pedirPorVoz(texto) {
+  const q = String(texto || '').trim();
+  if (!q) return;
+  $('dicho').value = q;
+  if (preguntando) {
+    // barge-in: se aborta el turno en curso y, en cuanto cierre, se pregunta lo dictado
+    if (turnoCtl) { try { turnoCtl.abort(); } catch { /* nada */ } }
+    const previa = turnoActual || Promise.resolve();
+    const lanzar = () => { if (!preguntando) preguntar(); };
+    previa.then(lanzar, lanzar);
+    return;
+  }
+  preguntar();
+}
+
+if (Recon) {
+  recon = new Recon();
+  recon.lang = 'es-ES';
+  recon.continuous = true;
+  recon.interimResults = true;
+  recon.maxAlternatives = 1;
+  recon.onstart = () => { escuchando = true; pintarMic(); };
+  recon.onspeechstart = () => { if (hablando) cortarVoz(); };   // barge-in: el asistente se calla
+  recon.onresult = (ev) => {
+    let parcial = '';
+    let final = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const res = ev.results[i];
+      const t = (res[0] && res[0].transcript) || '';
+      if (res.isFinal) final += t; else parcial += t;
+    }
+    if (final.trim()) pedirPorVoz(final);
+    else if (parcial.trim()) $('dicho').value = parcial.trim();
+  };
+  recon.onerror = (ev) => {
+    if (ev && ev.error === 'not-allowed') micQuiere = false;
+    pintarMic();
+  };
+  recon.onend = () => {
+    escuchando = false;
+    pintarMic();
+    if (micQuiere) { try { recon.start(); } catch { /* nada */ } }   // continuous: se relanza
+  };
+  $('mic').onclick = () => {
+    micQuiere = !micQuiere;
+    if (micQuiere) { try { recon.start(); } catch { /* nada */ } }
+    else { try { recon.stop(); } catch { /* nada */ } }
+    pintarMic();
+  };
+} else {
+  $('mic').disabled = true;
+  $('mic').title = 'Este navegador no trae dictado (Chrome o Edge)';
+}
+
 $('va').onclick = preguntar;
 $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar(); });
-$('parar').onclick = () => {
-  // «lo cortado no cuenta como oído» (regla de Zaelar, mouth/say.py heard_words): lo que
-  // NO llegó a decirse entero vuelve a «por oír» (atenuado) — se retrocede al final de
-  // la última frase TERMINADA — y ya no se habla más en este turno (antes, el siguiente
-  // delta volvía a arrancar la voz y se seguía oyendo después de pulsar parar).
+/* «lo cortado no cuenta como oído» (regla de Zaelar, mouth/say.py heard_words): lo que
+ * NO llegó a decirse entero vuelve a «por oír» (atenuado) — se retrocede al final de la
+ * última frase TERMINADA — y ya no se habla más en este turno (antes, el siguiente delta
+ * volvía a arrancar la voz y se seguía oyendo después de pulsar parar). Lo usan el
+ * botón Parar y el barge-in del micrófono. */
+function cortarVoz() {
   vozCortada = true;
   if (frasesTerminadas < frasesEnviadas.length) {
     dichoHasta = frasesTerminadas > 0 ? frasesEnviadas[frasesTerminadas - 1] : 0;
   }
   voz.pararLaVoz();
   pintarResp();
-};
+}
+$('parar').onclick = cortarVoz;
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (qs.get('e2e')) {

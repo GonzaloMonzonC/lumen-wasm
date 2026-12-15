@@ -231,7 +231,7 @@ export function crearCadena({
    * frontera: si `proveedor` no es 'auto' responde `responder` y avisa una vez al final.
    * Devuelve la MISMA forma que `responder`: { texto, error, ms, prompt }.       */
   async function responderFlujo(promptCrudo, {
-    tope = 800, paso = alPaso, alTrozo = null,
+    tope = 800, paso = alPaso, alTrozo = null, signal = null,
     primerByteMs = 45000, atascoMs = 30000, totalMs = 150000,
   } = {}) {
     let prompt = String(promptCrudo || '');
@@ -258,6 +258,11 @@ export function crearCadena({
     const desarmar = () => { if (bomba) { clearTimeout(bomba); bomba = null; } };
     try {
       ctl = new AbortController();
+      // cancelacion EXTERNA (barge-in del micro): mismo camino que un limite de tiempo
+      if (signal) {
+        if (signal.aborted) { corte = 'cancelado'; ctl.abort(); }
+        else signal.addEventListener('abort', () => { corte = 'cancelado'; try { ctl.abort(); } catch { /* nada */ } }, { once: true });
+      }
       // promesa que se rechaza al abortar: la espera del lector no se queda colgada
       // (en el navegador aborta también el fetch; con flujos de mentira en Node, no)
       let alAbortar = null;
@@ -323,6 +328,10 @@ export function crearCadena({
         const parcial = sinFirma(texto);
         if (alTrozo) alTrozo('', parcial);
         return { texto: parcial, error: 'flujo cortado (' + (corte || 'tiempo excedido') + ')', ms: performance.now() - t0, prompt };
+      }
+      if (corte === 'cancelado') {
+        // lo canceló el usuario (barge-in): no se arranca la cadena free, se acaba aquí
+        return { texto: 'NADA', error: 'cancelado', ms: performance.now() - t0, prompt };
       }
       // sin texto todavía: como un fallo de frontera -> cadena free
       let alt = null;
