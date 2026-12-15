@@ -142,9 +142,15 @@ prueba('E1 el dictado del usuario pregunta y contesta', /llamada/.test(e.via), e
 /* F) PERRO GUARDIAN: el reconocedor dice «escuchando» pero lleva 12 s sin ningun evento
  *    (Chrome se queda mudo) → watchdog lo aborta/rearma solo, sin pulsar Hablar.     */
 const iniciosAntesF = await page.evaluate(() => window.__rec.inicios);
-await new Promise((r) => setTimeout(r, 13000));
+await page.waitForFunction((antes) => (window.__rec.abortos || 0) >= 1 && window.__rec.inicios > antes, { timeout: 25000 }, iniciosAntesF).catch(() => {});
 const f = await page.evaluate(() => ({ abortos: window.__rec.abortos || 0, inicios: window.__rec.inicios }));
 prueba('F1 watchdog: 12 s sin eventos → abort() y se relanza solo', f.abortos >= 1 && f.inicios > iniciosAntesF, JSON.stringify({ iniciosAntesF, ...f }));
+
+/* G) DICCIONARIO DE DICTADO: «salo» (lo que oye el STT) → «Zalo» (termino del corpus) */
+await dicta('que es salo', true);
+await new Promise((r) => setTimeout(r, 400));
+const g = await page.evaluate(() => document.getElementById('dicho').value);
+prueba('G1 el dictado se corrige con el vocabulario (salo → Zalo)', g === 'que es Zalo', JSON.stringify(g));
 
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');

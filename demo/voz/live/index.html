@@ -72,6 +72,7 @@ a{color:var(--acc)}
 <script type="module">
 import { limpiarTodo } from '../texto.js';
 import { crearVadMicro } from '../vad.js';
+import { crearCorrector } from '../vocabulario.js';
 import { crearAlmacen, crearNucleo, palabras } from '../core/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -130,6 +131,15 @@ const nucleo = crearNucleo({
   rutina: () => nucleo.motor.rutina,
 });
 const { motor, voz, sesion } = nucleo;
+
+/* DICCIONARIO DE DICTADO: terminos del corpus (vocabulario.json) para corregir lo que el
+ * STT oye mal («salo» → «Zalo»). Lo aplica corregirDictado() al texto FINAL del dictado;
+ * lo tecleado a mano no se toca. Si el JSON no carga, queda identidad.               */
+let corregirDictado = (t) => t;
+try {
+  const voc = await fetch('../vocabulario.json', { cache: 'no-cache' }).then((r) => r.json());
+  corregirDictado = crearCorrector(voc.terminos || []).corregir;
+} catch { /* sin vocabulario: se pregunta tal cual */ }
 
 let metaCorpus = '';
 try {
@@ -456,7 +466,7 @@ if (Recon) {
     if (final.trim()) {
       const p = separarEco(final.trim(), false);
       if (p.n && !p.resto.trim()) return;      // todo eco → no hay pregunta
-      pedirPorVoz(p.resto || final);
+      pedirPorVoz(corregirDictado(p.resto || final));
       return;
     }
     if (parcial.trim()) {

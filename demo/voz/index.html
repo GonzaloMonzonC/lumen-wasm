@@ -293,6 +293,7 @@ import { limpiarTodo, paraVoz } from './texto.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
 import { segmentar, paraElOido, configurarDiccionario } from './director.js';
 import { crearAlmacen, crearNucleo } from './core/index.js';
+import { crearCorrector } from './vocabulario.js';
 import { crearModalForm, leerEsquema } from './form-modal.js';
 
 const $ = (id) => document.getElementById(id);
@@ -574,6 +575,16 @@ fetch('pronunciacion.json')
   .then((d) => {
     const n = configurarDiccionario(d && d.dice ? d.dice : null);
     if (n) console.log('[voz] diccionario de pronunciación: ' + n + ' términos');
+  })
+  .catch(() => {});
+
+/* Diccionario de DICTADO: términos del corpus para corregir lo que el STT oye mal
+   («salo» → «Zalo»). Lo inverso del de pronunciación; se aplica al texto del micrófono. */
+let corregirDictado = (t) => t;
+fetch('vocabulario.json')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => {
+    if (d && Array.isArray(d.terminos)) corregirDictado = crearCorrector(d.terminos).corregir;
   })
   .catch(() => {});
 
@@ -1354,7 +1365,7 @@ else {
     $('mic').textContent = '🎤 Hablar';
     const p = voz.partir(oido);
     if (p.n && !p.resto.trim()) { $('eco').innerHTML = '<span class="chip amb">ignorado: era mi propia voz</span>'; return; }
-    $('dicho').value = p.resto || oido;
+    $('dicho').value = corregirDictado(p.resto || oido);
     if (p.n) $('eco').innerHTML = '<span class="chip amb">eco descartado: «' + p.eco + '»</span>' +
       '<span class="chip on">tuyo: «' + p.resto + '»</span>';
     $('va').click();
