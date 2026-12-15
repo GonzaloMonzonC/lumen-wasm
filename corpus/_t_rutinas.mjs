@@ -74,5 +74,14 @@ for (const f of ['explica.m', 'curioso.m', 'dev-top.m']) {
   const pr = await motor.correrSeca(txt);
   prueba(`${f}: no pregunta al usuario`, !pr.pregunta, 'pregunta=' + String(pr.pregunta || '').slice(0, 60));
 }
+// opinión sobre LUMEN: no se busca en el corpus (el RAG traía avisos viejos -> veredicto)
+{
+  const txt = fs.readFileSync(path.join(DIR, 'explica.m'), 'utf8');
+  const pr = await motor.correrSeca(txt, '¿qué te parece LUMEN?');
+  prueba('opinion: via=opinion y sin trozos', pr.via === 'opinion' && !String(pr.ctx || '').trim(),
+    'via=' + pr.via + ' ctx=' + String(pr.ctx || '').length);
+  const pr2 = await motor.correrSeca(txt, 'que es el digest recalculable');
+  prueba('pregunta normal: sigue buscando (ctx > 0)', String(pr2.ctx || '').length > 200, 'ctx=' + String(pr2.ctx || '').length);
+}
 console.log(`\nRESUMEN: ${ok} ok · ${mal} mal`);
 process.exit(mal ? 1 : 0);

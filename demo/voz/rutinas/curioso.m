@@ -13,7 +13,7 @@ VOZ ; Chaval de 15 anios que acaba de descubrir que los LLM existen — voicebot
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; DOM=1 si la pregunta va de LUMEN. Solo sirve para decidir si se avisa en voz alta
  ; de que algo no esta documentado: en charla ese aviso sobra (medido, 14-dic).
@@ -36,7 +36,15 @@ VOZ ; Chaval de 15 anios que acaba de descubrir que los LLM existen — voicebot
  ; SIEMPRE se busca la PREGUNTA (no el mapa): asi se sabe si el tema esta o no.
  ; "hablame de un chiste" se marca general por el verbo "hablame"; si se buscara el
  ; mapa, R nunca estaria vacio y el chiste acababa en el modelo (y en su eco).
- S R=$DEVICE("rag:query",Q,,4,,0)
+ ; --- 1b) OPINION sobre LUMEN: sin trozos. La busqueda trae avisos tecnicos viejos
+ ; (estudios de noviembre, ADR) y el modelo los lee como estado de hoy -> veredicto
+ ; exagerado. Aqui responde la persona, con su criterio, y solo si preguntan eso.
+ S QM=$TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ S OPIN=0
+ I $F(QM,"TE PARECE")!($F(QM,"QUE OPINAS"))!($F(QM,"QUE PIENSAS")) S OPIN=1
+ I OPIN S R="",DOMQ=0,GEN=0
+ I OPIN S P=P_" Es una pregunta de OPINION sobre LUMEN: contesta con tu criterio de persona, en 3 a 5 frases, sin repasar fases ni listar fallos como si fuera un informe. No afirmes estados del proyecto: no tienes datos de hoy. Si te piden opinion, dala; si es una pregunta tecnica, contesta eso."
+ I 'OPIN S R=$DEVICE("rag:query",Q,,4,,0)
  ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
  ; Se probaron tres caminos y dos salieron mal (medido, 14-dic):
  ;   · rama por vocabulario ("si dice lumen -> no esta documentado"): seca, y el
@@ -106,6 +114,7 @@ S P=P_" Eres Diego, un chaval de 15 años que sabe algo de python y acaba de des
  I INT'="" S P=P_" QUE ES LUMEN (documento de entrada; esta es la definicion buena):"_INT
  ; el mapa es ORIENTACION: solo viaja con la intro, y no se responde con el
  I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
+ I R'="" S P=P_" LOS TROZOS SON MATERIAL FUENTE, NO EL ESTADO DE HOY: un estudio, ADR, propuesta o documento de fecha antigua lo puede decir de entonces, no de ahora. Si el trozo trae una fecha (23-nov, 24-nov, etc.) no la presentes como actual: di cuando se escribio. Y si un trozo dice que algo estaba sin terminar, es el estado que decia el documento en su fecha; no lo generalices a todo LUMEN ni a todo el producto: no digas que una fase esta a medias ni que el corpus se pierde. Responde solo a la pregunta, sin inventar un juicio del proyecto a partir de una nota tecnica."
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  S P=P_" PREGUNTA:"_Q
  ; marca de fase: la pagina la lee para decir en que estamos y la quita
@@ -169,5 +178,6 @@ S P=P_" Eres Diego, un chaval de 15 años que sabe algo de python y acaba de des
  ; miraba el texto de la respuesta, y el modelo menciona "no esta en la documentacion"
  ; como matiz incluso cuando contesta con los trozos: etiquetaba mal todo.
  S ^VOZ("via")=$S(R="":"sin-documentar",F'="":"foco+modelo",GEN:"mapa+modelo",1:"rag+modelo")
+ I OPIN S ^VOZ("via")="opinion"
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
  Q

@@ -893,7 +893,8 @@ $('va').onclick = async () => {
   const etiqueta = { regla: 'la regla, sin modelo', 'foco+modelo': 'foco + modelo',
     'mapa+modelo': 'mapa + modelo', 'rag+modelo': 'rag + modelo',
     'rag-sin-modelo': 'rag, sin modelo', 'rag-vacio': 'sin resultados',
-    'sin-documentar': 'sin documentación · a mi criterio' }[r.via] || r.via || '?';
+    'sin-documentar': 'sin documentación · a mi criterio',
+    opinion: 'opinión · sin buscar en la documentación' }[r.via] || r.via || '?';
   if (r.error) {
     RESP.textContent = 'M: ' + r.error;
   } else if (!String(r.out || '').trim()) {
