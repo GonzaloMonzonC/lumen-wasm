@@ -26,8 +26,18 @@ prueba('«la» → larga', esperaSemantica('la'), 1000);
 prueba('«de» → larga', esperaSemantica('de'), 1000);
 
 // palabra plena → espera media
-prueba('«reconvergencia» → media 500', esperaSemantica('que dos piezas tiene el diseno de reconvergencia'), 500);
+prueba('«el diseno tiene cinco piezas de reconvergencia» → media 500', esperaSemantica('el diseno tiene cinco piezas de reconvergencia'), 500);
 prueba('«eso es» → media (es no es conector)', esperaSemantica('eso es'), 500);
+
+// interrogativas SIN signo de puntuación (el STT a veces no pone «?») → frase cerrada
+prueba('«que es el protocolo» (sin ?) → corta 250', esperaSemantica('que es el protocolo'), 250);
+prueba('«¿que es el protocolo» (sin cerrar) → corta', esperaSemantica('¿que es el protocolo'), 250);
+prueba('«como funciona la reconvergencia» → corta', esperaSemantica('como funciona la reconvergencia'), 250);
+prueba('«por que se usa» → corta', esperaSemantica('por que se usa'), 250);
+prueba('«cuanto cuesta el proyecto» → corta', esperaSemantica('cuanto cuesta el proyecto'), 250);
+prueba('«cual es el digest» → corta', esperaSemantica('cual es el digest'), 250);
+prueba('«que es el protocolo y» → larga (sigue la frase)', esperaSemantica('que es el protocolo y'), 1000);
+prueba('«quiero saber del protocolo» → media (no pregunta)', esperaSemantica('quiero saber del protocolo'), 500);
 
 // eagerness: high acorta, low alarga (la espera máxima, como semantic_vad de OpenAI)
 prueba('eagerness high ×0.6', esperaSemantica('reconvergencia', { eagerness: 'high' }), 300);

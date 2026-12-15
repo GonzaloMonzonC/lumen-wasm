@@ -24,8 +24,24 @@ export const CONECTORES = new Set([
   'sobre', 'tras', 'me', 'te', 'le', 'nos', 'os', 'se',
 ]);
 
+/* Palabras con las que empieza una pregunta en castellano (cuando el STT no pone «?»). */
+export const INTERROGATIVAS = new Set([
+  'que', 'como', 'cuando', 'donde', 'cual', 'cuales', 'cuanto', 'cuanta', 'cuantos',
+  'cuantas', 'quien', 'quienes', 'cómo', 'cuándo', 'dónde', 'cuál', 'cuáles', 'cuánto',
+  'cuánta', 'cuántos', 'cuántas', 'quién', 'quiénes',
+]);
+
 const FIN_FRASE = /[?!.…]$/;
 const ULTIMA_PALABRA = /[a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f10-9]+$/;
+const PRIMERA_PALABRA = /^[a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f10-9]+/;
+
+function esPregunta(t) {
+  if (/^¿/.test(t)) return true;
+  const low = t.toLowerCase();
+  if (/^por\s+qu[e\u00e9]\b/.test(low)) return true;
+  const m = low.match(PRIMERA_PALABRA);
+  return !!(m && INTERROGATIVAS.has(m[0]));
+}
 
 /* esperaSemantica(texto, { esIOS, eagerness }) → milisegundos de silencio a esperar */
 export function esperaSemantica(texto, opciones = {}) {
@@ -43,6 +59,7 @@ export function esperaSemantica(texto, opciones = {}) {
     } else {
       const m = t.toLowerCase().match(ULTIMA_PALABRA);
       if (m && CONECTORES.has(m[0])) ms = LARGA;    // "…quiero saber de" → va a seguir
+      else if (esPregunta(t)) ms = CORTA;           // "qué es el protocolo" sin «?» → pregunta cerrada
     }
   }
   if (eagerness === 'high') ms = Math.round(ms * 0.6);

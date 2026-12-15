@@ -244,6 +244,7 @@ async function hacerTurno(q) {
   $('via').textContent = 'preguntando…';
   voz.pararLaVoz();
   voz.reiniciarDicho();     // el eco se compara contra lo dicho en ESTE turno
+  try { voz.callarPasos(false); } catch { /* nada */ }   // turno nuevo: frases de espera otra vez
   const conVoz = $('usarLLM').checked;
   conVozAhora = conVoz;
   voz.motor = conVoz ? 'navegador' : 'silencio';   // sin voz: ni frase de espera ni nada
@@ -335,6 +336,9 @@ function decirRellenoEscucha() {
 /* lo de cortarVoz() sin tocar el motor: marca lo NO oído como pendiente y no habla más */
 function marcarCorte() {
   vozCortada = true;
+  // tras el corte el core puede seguir trabajando (otra llamada, [PASO:…]): que no vuelva
+  // a sonar una frase de espera — «Parar voz» debe callar de verdad hasta el próximo turno
+  try { voz.callarPasos(true); } catch { /* nada */ }
   if (frasesTerminadas < frasesEnviadas.length) {
     dichoHasta = frasesTerminadas > 0 ? frasesEnviadas[frasesTerminadas - 1] : 0;
   }
@@ -577,6 +581,10 @@ function cortarVoz() {
   pintarResp();
 }
 $('parar').onclick = cortarVoz;
+/* Tocar la respuesta mientras habla la calla (barge-in «de dedo»): en iOS no hay VAD ni
+ * barge-in por voz (el micro se suelta al hablar), y ChatGPT/Gemini también cortan al
+ * tocar la pantalla. Solo si está hablando: un clic normal no hace nada.             */
+$('resp').addEventListener('click', () => { if (hablando) cortarVoz(); });
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (qs.get('e2e')) {

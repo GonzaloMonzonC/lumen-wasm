@@ -167,10 +167,30 @@ prueba('H1 dos finales dentro de la gracia se unen (no se envia a medias)', h ==
 const esp = await page.evaluate(() => ({
   conector: window.__live.esperaDictado('me gustaría saber del protocolo y'),
   cierre: window.__live.esperaDictado('¿que es el protocolo?'),
-  media: window.__live.esperaDictado('que dos piezas tiene el diseno de reconvergencia'),
+  media: window.__live.esperaDictado('el diseno tiene cinco piezas de reconvergencia'),
+  pregunta: window.__live.esperaDictado('que es el protocolo'),
 }));
-prueba('I1 el live usa la gracia semántica (conector 1000 · cierre 250 · media 500)',
-  esp.conector === 1000 && esp.cierre === 250 && esp.media === 500, JSON.stringify(esp));
+prueba('I1 el live usa la gracia semántica (conector 1000 · cierre 250 · media 500 · pregunta sin ? 250)',
+  esp.conector === 1000 && esp.cierre === 250 && esp.media === 500 && esp.pregunta === 250, JSON.stringify(esp));
+
+/* K) TRAS UN CORTE no suenan frases de espera (decirPaso): «Parar voz» calla de verdad */
+const antesK = await page.evaluate(() => (window.__vozLog || []).length);
+await page.evaluate(() => {
+  document.getElementById('parar').click();              // cortarVoz → marcarCorte → callarPasos(true)
+  window.__live.nucleo.voz.decirPaso('CHARLA', true);    // el core "sigue trabajando" ([PASO:…])
+});
+await new Promise((r) => setTimeout(r, 200));
+const trasK = await page.evaluate(() => (window.__vozLog || []).length);
+prueba('K1 tras cortar, decirPaso NO habla (ni frases de espera)', trasK === antesK, JSON.stringify({ antesK, trasK }));
+
+/* L) TOCAR la respuesta mientras habla la calla (barge-in de dedo; iOS no tiene VAD) */
+await page.evaluate(() => { document.getElementById('dicho').value = 'que es el digest recalculable'; document.getElementById('va').click(); });
+await page.waitForFunction(() => document.getElementById('resp').classList.contains('oyendo'), { timeout: 60000 });
+const antesL = await page.evaluate(() => window.__vozCancel);
+await page.evaluate(() => document.getElementById('resp').click());
+await page.waitForFunction((c) => window.__vozCancel > c, { timeout: 5000 }, antesL).catch(() => {});
+const trasL = await page.evaluate(() => ({ cancel: window.__vozCancel, oyendo: document.getElementById('resp').classList.contains('oyendo') }));
+prueba('L1 tocar la respuesta mientras habla la calla', trasL.cancel > antesL, JSON.stringify({ antesL, trasL }));
 
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');

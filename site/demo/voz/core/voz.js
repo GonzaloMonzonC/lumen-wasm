@@ -74,6 +74,7 @@ export function crearVoz({
   let lineaDicha = '', tFinVoz = 0, hablando = false;
   let cortarPalabra = false, pararPalabraTimer = 0, cortarPalabraCb = null;
   let pasoDicho = '';
+  let pasosCallados = false;   // tras un corte («Parar voz»/barge-in): ni frases de espera
   let muletilla = 0;
   let vozCitaNombre = almacen.leerTexto('lw_voz_cita', '');
   let reproductor = null;
@@ -596,6 +597,7 @@ export function crearVoz({
    * La marca [PASO:X] la pone el motor al principio del prompt.                  */
   function decirPaso(clave, forzar) {
     if (motorVoz === 'silencio') return;
+    if (pasosCallados) return;     // corte en curso: no se dice «…» aunque el core siga trabajando
     if (!forzar && pasoDicho === clave) return;
     pasoDicho = clave;
     const frase = FRASES.siguiente(clave, pregunta() || dicho() || '');
@@ -613,6 +615,9 @@ export function crearVoz({
   const rearmarTts = () => { ttsReal = true; fallosTTS = 0; motivoTTS = ''; };
   const limpiarCacheTts = () => { cacheTTS.clear(); };
   const reiniciarPaso = () => { pasoDicho = ''; };
+  /* Corta las frases de espera (decirPaso) sin tocar el resto de la voz: lo llama el live
+   * al cortar (botón «Parar voz» / barge-in) y las rearma al empezar un turno.          */
+  const callarPasos = (v) => { pasosCallados = !!v; };
   /* Para el banco del anti-eco: simula que «acabo de decir» `texto`. */
   const simularDicho = (texto) => { lineaDicha = String(texto || ''); tFinVoz = performance.now(); };
   /* Nuevo turno: la linea contra la que se compara el eco es solo la de ESTE turno */
@@ -643,7 +648,7 @@ export function crearVoz({
     hablar, hablarNavegador, hablarReal, audioDe, pararLaVoz, pararAlAcabarPalabra, pausarLaVoz, pararAudio,
     calentarVozNavegador, decirPaso, relleno, probarAudio, avisarSiMudo, activarVoz,
     partir, partirEco, ecoPrimera, trocearBloques, vozEspanola, vozCita, vocesEspanolas, reiniciarDicho,
-    rearmarTts, limpiarCacheTts, reiniciarPaso, simularDicho, primerGesto, setCultura,
+    rearmarTts, limpiarCacheTts, reiniciarPaso, callarPasos, simularDicho, primerGesto, setCultura,
     armarSesionVoz, esIOS,
     TONOS, RELLENOS, MULETILLAS,
   };
