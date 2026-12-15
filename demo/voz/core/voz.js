@@ -299,6 +299,9 @@ export function crearVoz({
     const t = TONOS[String(tono || '').trim()] || TONOS.neutral;
 
     const arrancar = () => {
+      // hablarNavegador difiere el arranque 60 ms (setTimeout) y decirPaso pudo llamarse
+      // ANTES de pulsar parar (motor aún navegador): si ya está en silencio, no se habla
+      if (motorVoz === 'silencio') { hablando = false; tFinVoz = performance.now(); return; }
       try {
         let textoVoz = texto;
         if (opciones.refuerzo) {
@@ -467,7 +470,7 @@ export function crearVoz({
   }
 
   function calentarVozNavegador() {
-    if (motorCaliente || !speech || !Utterance) return;
+    if (motorCaliente || !speech || !Utterance || motorVoz === 'silencio') return;   // en silencio no se calienta (ni un susurro)
     motorCaliente = true;
     try {
       const u = new Utterance('Preparando la voz.');

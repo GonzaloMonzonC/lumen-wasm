@@ -309,6 +309,10 @@ const nucleo = crearNucleo({
   },
   foco: () => { const f = textoFoco(); return { txt: f.txt, n: f.n, slugs: foco.join('|') }; },
   largo: () => largo,
+  // como /live: respuesta SIN razonamiento (reasoning_effort none). Medido
+  // (tools/sonda_respuesta.py): con razonamiento 2.567-2.858 ms y 2 de 3
+  // finish=length (una vacía); con none 1.020-1.595 ms, finish=stop, misma respuesta.
+  razonamiento: 'none',
   usarLLM: () => { const u = $('usarLLM'); return u ? u.checked : true; },
   rutina: () => ($('rutina') ? $('rutina').value : ''),
   preguntarUsuario: (pregunta, opciones) => preguntarUsuario(pregunta, opciones),
@@ -510,7 +514,19 @@ $('cultura').value = voz.cultura;
 $('cultura').onchange = () => {
   voz.setCultura($('cultura').value);
 };
-$('pararvoz').onclick = () => voz.pararLaVoz();
+/* parar la voz silencia el RESTO del turno: sin esto, si se pulsa mientras piensa, el
+ * aviso tardío («Sigo mirando.») y la respuesta volvían a sonar más tarde. */
+let vozCortadaTurno = false;
+let motorAntesDeCortar = '';
+$('pararvoz').onclick = () => {
+  // parar calla el RESTO del turno: frases de fase (decirPaso), aviso tardío y respuesta.
+  // Motor en silencio hasta la siguiente pregunta (se rearma abajo); antes, tras parar,
+  // «Sigo mirando.» / «ya lo tengo aquí» / la respuesta volvían a sonar.
+  if (!vozCortadaTurno) motorAntesDeCortar = voz.motor;
+  vozCortadaTurno = true;
+  voz.pararLaVoz();
+  voz.motor = 'silencio';
+};
 $('pausarvoz').onclick = () => voz.pausarLaVoz();
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('mb').hidden && voz.estado.hablando) { voz.pararLaVoz(); }
@@ -521,6 +537,7 @@ $('largo').onchange = () => {
   $('meta').textContent = 'longitud: ' + largo;
 };
 $('motorvoz').onchange = () => {
+  motorAntesDeCortar = '';   // si el usuario cambia de motor, su elección manda
   voz.motor = $('motorvoz').value;
   localStorage.setItem('lw_voz_motor', voz.motor);
   voz.pararAudio(); if (window.speechSynthesis) speechSynthesis.cancel();
@@ -767,6 +784,8 @@ $('va').onclick = async () => {
   }
   const p = voz.partir(crudo);
   ultimaPregunta = crudo;
+  if (motorAntesDeCortar) { voz.motor = motorAntesDeCortar; motorAntesDeCortar = ''; }
+  vozCortadaTurno = false;
   motivoProveedor = '';
   proveedorUsado = '';
   voz.reiniciarPaso();
@@ -782,7 +801,7 @@ $('va').onclick = async () => {
   if (conVoz) voz.hablar(voz.relleno(), 'neutral');   // ya lleva muletilla: el corte cae ahí
   // si tarda, otro aviso encolado (forma, no contenido)
   const tardio = setTimeout(() => {
-    if (conVoz && $('resp').textContent.indexOf('pensando') >= 0) voz.hablar('Sigo mirando.', 'neutral', { encolar: true, sinMuletilla: true });
+    if (conVoz && !vozCortadaTurno && $('resp').textContent.indexOf('pensando') >= 0) voz.hablar('Sigo mirando.', 'neutral', { encolar: true, sinMuletilla: true });
   }, 2600);
   let r;
   try { r = await ejecutar(entrada); }
@@ -841,7 +860,7 @@ $('va').onclick = async () => {
   META.textContent = 'total ' + r.total.toFixed(0) + ' ms · modelo ' + r.tLLM.toFixed(0) + ' ms · ' +
     'memoria ' + memoria.leer().turnos.length + ' turno(s) · host ' +
     String(cadena.estado.host || cadena.hosts[0]).replace('https://', '') + ' · llamadas ' + cadena.estado.llamadas;
-  if (r.out) voz.hablar(paraVoz(r.out), r.tono, { encolar: conVoz && recitando() > 0 });
+  if (r.out && !vozCortadaTurno) voz.hablar(paraVoz(r.out), r.tono, { encolar: conVoz && recitando() > 0 });
 };
 
 /* ── asistente: pide un cambio de la rutina y la propone (validada) ────────── */
@@ -1230,6 +1249,7 @@ function pruebaEco() {
   });
 }
 const qs = new URLSearchParams(location.search);
+if (qs.get('dicho')) { $('dicho').value = qs.get('dicho'); setTimeout(() => $('va').click(), 0); }
 if (qs.get('test') === 'eco') {
   $('pie').innerHTML = pruebaEco().map((c) =>
     '<span class="chip ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? 'OK' : 'FALLO') + '</span> ' +
