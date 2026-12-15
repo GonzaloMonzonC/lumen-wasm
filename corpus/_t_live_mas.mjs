@@ -43,7 +43,7 @@ async function abrir({ query = '?e2e=1', modo = 'normal', estado }) {
         // OJO: solo cuenta el POST CON stream:true (el de la pregunta). Despues del turno
         // puede llegar otra llamada corta sin stream (sugerencias/modeloRapido) que antes
         // pisaba el registro y hacia fallar T3 por el modelo o el flag.
-        try { const j = JSON.parse(req.postData() || '{}'); if (j.stream === true) { estado.modelo = j.model; estado.stream = true; } } catch { /* nada */ }
+        try { const j = JSON.parse(req.postData() || '{}'); if (j.stream === true) { estado.modelo = j.model; estado.stream = true; estado.razon = j.reasoning_effort || ''; } } catch { /* nada */ }
         if (modo === 'xss') {
           const cuerpo = 'data: {"choices":[{"delta":{"content":"<img src=x onerror=\\"window.__xss=1\\">"}}]}\n\n' +
             'data: {"choices":[{"delta":{"content":" otra cosa."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
@@ -108,14 +108,14 @@ const leer = (page) => page.evaluate(() => ({
   const a = await abrir({ query: '?e2e=1&simple=1', modo: 'ver', estado: est });
   await pedirQ(a.page, '¿Qué es el digest recalculable?');
   await esperarFin(a.page);
-  prueba('T3 ?simple=1 pide lumen-ds-memory con stream:true', est.modelo === 'lumen-ds-memory' && est.stream === true, JSON.stringify(est));
+  prueba('T3 ?simple=1 pide lumen-ds-memory con stream:true y reasoning_effort:none', est.modelo === 'lumen-ds-memory' && est.stream === true && est.razon === 'none', JSON.stringify(est));
   await a.page.close();
 
   const est2 = {};
   const b = await abrir({ query: '?e2e=1', modo: 'ver', estado: est2 });
   await pedirQ(b.page, '¿Qué es el digest recalculable?');
   await esperarFin(b.page);
-  prueba('T3 por defecto pide lumen-ds-memory-plus con stream:true', est2.modelo === 'lumen-ds-memory-plus' && est2.stream === true, JSON.stringify(est2));
+  prueba('T3 por defecto pide lumen-ds-memory-plus con stream:true y reasoning_effort:none', est2.modelo === 'lumen-ds-memory-plus' && est2.stream === true && est2.razon === 'none', JSON.stringify(est2));
   await b.page.close();
 }
 

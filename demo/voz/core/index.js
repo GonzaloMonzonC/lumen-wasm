@@ -35,7 +35,7 @@ export { esDominio, esDominioHilo, esGenerica, pidenIntro, esAnafora } from './s
 export function crearNucleo({
   almacen,
   wasm, urlCorpus, urlRutina, fetchImpl,
-  worker, hosts, modelos, frontera,
+  worker, hosts, modelos, frontera, razonamiento = '',
   voz: opVoz = {},
   memoria: opMemoria = {}, notas: opNotas = {}, acta: opActa = {},
   cadena: opCadena = {},
@@ -43,7 +43,7 @@ export function crearNucleo({
 } = {}) {
   const al = almacen || crearAlmacen(almacenDeMemoria());
   const motor = crearMotor({ wasm, urlCorpus, urlRutina, fetchImpl });
-  const cadena = crearCadena({ almacen: al, fetchImpl, worker, hosts, modelos, frontera, ...opCadena });
+  const cadena = crearCadena({ almacen: al, fetchImpl, worker, hosts, modelos, frontera, razonamiento, ...opCadena });
   const voz = crearVoz({ almacen: al, pideApi: cadena.pideApi, ...opVoz });
   cadena.alPaso = voz.decirPaso;
   const memoria = crearMemoria({ almacen: al, ...opMemoria });

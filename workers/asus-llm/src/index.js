@@ -166,6 +166,9 @@ export default {
       temperature: body.temperature ?? 0.2,
       memory: true,
       ...(quieroFlujo ? { stream: true } : {}),
+      // reasoning_effort del cliente (p.ej. "none" para el turno de voz): se reenvia al nodo,
+      // que solo lo pasa a DeepSeek. Si no viene, no se manda nada.
+      ...(body.reasoning_effort ? { reasoning_effort: String(body.reasoning_effort).slice(0, 24) } : {}),
     };
 
     // ── reparto por turnos, con caída al otro nodo ───────────────────────────

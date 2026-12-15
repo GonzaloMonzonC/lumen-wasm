@@ -82,6 +82,11 @@ const nucleo = crearNucleo({
   // reasoning_effort:"none" son 543 ms, y la unión gana +4 hit@10 con 0 rotas (medido)
   // -> se usa por defecto. ?simple=1 pide «lumen-ds-memory» (sin expansión) para comparar.
   frontera: qs.get('simple') ? 'lumen-ds-memory' : 'lumen-ds-memory-plus',
+  // Turno de voz SIN razonamiento (idea de Zaelar: la voz la contesta un modelo rapido,
+  // no uno que razona). Medido (tools/sonda_respuesta.py, 15-dic-2026): con razonamiento
+  // 2.567-2.858 ms y 2 de 3 acabaron finish=length (una VACIA); con reasoning_effort
+  // "none": 1.020-1.595 ms, finish=stop y la misma respuesta. ?conrazon=1 lo quita.
+  razonamiento: qs.get('conrazon') ? '' : 'none',
   wasm: async () => import('../../pkg/lumen_mlight.js?n=' + Math.random()),
   urlCorpus: '../../rag/corpus.json',
   urlRutina: '../voz.m',

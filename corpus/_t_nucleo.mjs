@@ -178,5 +178,24 @@ const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } e
   prueba('flujo: con el texto parcial recibido', r3.texto.length >= 1, 'len=' + r3.texto.length);
 }
 
+/* ── razonamiento: la opcion 'razonamiento' viaja como reasoning_effort (solo si se pide) ── */
+{
+  const al = crearAlmacen(almacenDeMemoria());
+  let ultimo = null;
+  const fetchVer = async (url, op) => {
+    ultimo = JSON.parse(op.body || '{}');
+    const sse = 'data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n';
+    const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(sse)); c.close(); } });
+    return { ok: true, status: 200, body: stream };
+  };
+  const c1 = crearCadena({ almacen: al, fetchImpl: fetchVer, razonamiento: 'none' });
+  await c1.responderFlujo('p', { tope: 100 });
+  prueba('razonamiento: el flujo manda reasoning_effort', ultimo && ultimo.reasoning_effort === 'none', JSON.stringify(ultimo && ultimo.reasoning_effort));
+
+  const c2 = crearCadena({ almacen: crearAlmacen(almacenDeMemoria()), fetchImpl: fetchVer });
+  await c2.responderFlujo('p', { tope: 100 });
+  prueba('razonamiento: sin la opcion NO se manda reasoning_effort', ultimo && !('reasoning_effort' in ultimo), JSON.stringify(Object.keys(ultimo || {})));
+}
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

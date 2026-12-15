@@ -9,6 +9,7 @@ export function crearCadena({
   hosts = ['https://cadences.app', 'https://cadences.pages.dev'],
   modelos = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'],
   frontera = 'lumen-ds-memory-plus',
+  razonamiento = '',     // reasoning_effort para la frontera ('' = no se manda; 'none' = sin razonar)
   fetchImpl = (...a) => fetch(...a),
   almacen,
   timeout = 12000,
@@ -150,7 +151,7 @@ export function crearCadena({
           headers: nodo
             ? { 'Content-Type': 'application/json', 'X-Nodo': nodo }
             : { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: String(p) }], max_tokens: tp }),
+          body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: String(p) }], max_tokens: tp, ...(razonamiento ? { reasoning_effort: razonamiento } : {}) }),
         }, 60000).finally(() => clearTimeout(aviso));
         if (r.ok) {
           const d = await r.json();
@@ -271,7 +272,7 @@ export function crearCadena({
         headers: nodo
           ? { 'Content-Type': 'application/json', 'X-Nodo': nodo }
           : { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: prompt }], max_tokens: tope, stream: true }),
+        body: JSON.stringify({ model: frontera, messages: [{ role: 'user', content: prompt }], max_tokens: tope, stream: true, ...(razonamiento ? { reasoning_effort: razonamiento } : {}) }),
         signal: ctl.signal,
       });
       if (!r.ok || !r.body) {
