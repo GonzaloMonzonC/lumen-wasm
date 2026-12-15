@@ -296,6 +296,63 @@ hay detrás.</p>
 </table></div>
 <p>Con eso el host decide <strong>qué</strong> modelo, con <strong>qué</strong> clave y <strong>si</strong> se llama. El
 wasm pone la lógica; la página pone la red.</p>
+<p><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code> hace ese bucle
+por ti: llama a <code>llm_cb(id, proveedor, modelo, prompt, system, globals)</code> y a
+<code>user_cb(id, pregunta)</code>, inyecta las respuestas y reanuda hasta el final. Es la
+forma corta de dar a una rutina <code>$DEVICE("llm:call")</code> y/o
+<code>$DEVICE("user:ask")</code>; el bucle manual (<code>m_execute_resume</code> + <code>*_pending</code> +
+<code>*_inject</code>) se queda para cuando el host quiere controlar cada paso —por
+ejemplo, un modal con varias preguntas o widgets por campo.</p>
+<h2 id="trampas-medidas-de-m-light-wasm">Trampas medidas de M-Light (wasm)</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>expresión</th>
+<th>resultado</th>
+<th>por qué importa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>""=0</code></td>
+<td><strong>FALSO</strong></td>
+<td>no es MUMPS clásico: una variable vacía no entra en <code>I X=0</code></td>
+</tr>
+<tr>
+<td><code>+""=0</code></td>
+<td>verdadero</td>
+<td>si la variable puede estar vacía, usa <code>I +X=0</code> o <code>I X=""</code></td>
+</tr>
+<tr>
+<td><code>I X=0</code> con X sin definir</td>
+<td>falso</td>
+<td><code>$G</code> sobre una global inexistente devuelve <code>""</code>, no <code>0</code></td>
+</tr>
+<tr>
+<td><code>F</code> con cuerpo en la misma línea</td>
+<td><strong>una sola vuelta</strong></td>
+<td>usa bloque <code>D</code> con <code>.</code></td>
+</tr>
+<tr>
+<td>operador <code>[</code> (contiene)</td>
+<td><strong>MUNDEF</strong></td>
+<td>usa <code>$FIND</code></td>
+</tr>
+<tr>
+<td><code>I</code>, <code>D</code>, <code>K</code> como variables</td>
+<td>no valen</td>
+<td>renombradas siempre</td>
+</tr>
+<tr>
+<td>tras una cesión (<code>llm:call</code>, <code>user:ask</code>)</td>
+<td>se re-ejecuta el <strong>prólogo</strong></td>
+<td>lo que no esté en globals se pierde</td>
+</tr>
+</tbody>
+</table></div>
+<p>La última es la que más muerde: si entre <code>user:ask</code> y la continuación la rutina
+confía en una variable <code>NEW</code>, esa variable ya no está. Lo que tenga que
+sobrevivir a la cesión va en <code>^VOZ(...)</code> (o en la global que sea).</p>
 <h2 id="errores">Errores</h2>
 <p><code>m_compile</code> y <code>m_execute*</code> lanzan objetos del runtime, no <code>Error</code> de JavaScript:
 <code>String(e)</code> da el mensaje, pero <strong><code>e.message</code> puede venir <code>undefined</code></strong>. Si

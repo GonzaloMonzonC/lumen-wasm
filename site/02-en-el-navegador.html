@@ -309,6 +309,94 @@ voz del navegador:</p>
 <code>audio:say</code> + <code>audio:play</code> (espeak/aplay/arecord). En wasm esos devices no
 existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
 navegador.</p>
+<h2 id="perfiles-la-rutina-es-el-perfil">Perfiles: la rutina es el perfil</h2>
+<p>La demo de voz trae <strong>ocho rutinas de fábrica</strong> en <code>demo/voz/rutinas/</code>, y un
+desplegable las carga en el editor (grupo <strong>De fábrica</strong>), al lado de las que
+tú guardes (grupo <strong>Tuyos</strong>, en <code>localStorage</code>).</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>quién es</th>
+<th>qué cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>explica</code></td>
+<td>neutro</td>
+<td>la de fábrica: qué es, cómo funciona, para qué sirve</td>
+</tr>
+<tr>
+<td><code>cto</code></td>
+<td>Marta, CTO</td>
+<td>orden de decisión; <strong>pregunta al usuario</strong> (ver abajo)</td>
+</tr>
+<tr>
+<td><code>operaciones</code></td>
+<td>Paco, planta industrial</td>
+<td>turnos, caídas, «dame el número»</td>
+</tr>
+<tr>
+<td><code>dev-top</code></td>
+<td>Iván, senior</td>
+<td>el cómo, el límite, el fallo conocido</td>
+</tr>
+<tr>
+<td><code>negocio</code></td>
+<td>Jorge, comercial</td>
+<td>casos y cifras; si no hay, lo dice</td>
+</tr>
+<tr>
+<td><code>curioso</code></td>
+<td>Diego, 15 años</td>
+<td><strong>traduce toda sigla</strong>; analogías</td>
+</tr>
+<tr>
+<td><code>periodista</code></td>
+<td>Laura</td>
+<td>titular de dos frases + quién está detrás</td>
+</tr>
+<tr>
+<td><code>competidor</code></td>
+<td>busca el punto débil</td>
+<td>«si no hay nada en contra, lo dice»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lo importante: <strong>un perfil no es un parámetro, es un fichero M</strong>. El host no sabe
+de perfiles: coge <code>rutinas/&lt;id&gt;.m</code> y lo pone en el editor. Cada rutina decide por
+su cuenta cuántas veces llama al modelo, si devuelve HTML, o si pregunta.</p>
+<p>El contrato del harness (<code>corpus/_t_rutinas.mjs</code>) exige a todas: compilan,
+escriben <code>^VOZ("out")</code> y <code>^VOZ("via")</code>, y no inventan. Lo demás —persona, tono,
+reglas— es libre.</p>
+<p><code>rutinas/index.json</code> es solo el índice del desplegable (<code>id</code>, <code>nombre</code>, <code>desc</code>);
+la rutina que se ejecuta es siempre el <code>.m</code> que se carga en el editor.</p>
+<h3 id="preguntar-al-usuario-userask">Preguntar al usuario: <code>user:ask</code></h3>
+<p>Dentro de una rutina, <code>$DEVICE("user:ask", "pregunta")</code> <strong>abre un modal y
+espera</strong>. El motor cede, la página muestra la pregunta, tú respondes, y la rutina
+sigue con tu respuesta en la variable:</p>
+<pre><code class="language-m"> I NF=0 D
+ . S ASK1=$DEVICE(&quot;user:ask&quot;,&quot;¿Qué tamaño tiene tu empresa y dónde lo pondrías?&quot;)
+ . I ASK1'=&quot;&quot; S Q=Q_&quot; (contexto del CTO: &quot;_ASK1_&quot;)&quot;
+</code></pre>
+<p>Hay <strong>dos</strong> formas de resolverlo desde JS, y las dos funcionan:</p>
+<ol>
+<li><strong><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code></strong> — la que
+   usa <code>demo/voz/core/motor.js</code>. El bucle está en Rust (<code>wasm.rs</code>), y llama a
+   <code>user_cb(id, pregunta)</code> → <code>m_user_inject</code>.</li>
+<li><strong>Loop manual</strong> (<code>m_execute_resume</code> + <code>m_user_pending()</code> + <code>m_user_inject</code>) —
+   el patrón de ECOS <code>/play</code> (<code>askUserModal</code>). Más código, pero controlas tú el
+   modal, los widgets y el estado.</li>
+</ol>
+<p><strong>La trampa que costó finding</strong>: la guarda no puede ser <code>I ASK1=0</code>. En M-Light
+<code>""=0</code> es <strong>falso</strong> (a diferencia de MUMPS clásico), así que una variable vacía
+nunca entra en el <code>IF</code>. Lo que va es <code>I ASK1=""</code>, <code>I ASK1'=""</code> o <code>I +ASK1=0</code>
+(medido: <code>A=[] eq0_NO empty_SI plus_SI</code>).</p>
+<p>Consecuencia de diseño: <strong>la pregunta consume un turno del modelo si luego
+llamas al LLM</strong>, y el host deduplica por texto. Una rutina que pregunta dos
+veces hace dos <code>user:ask</code> y (si toca) varias <code>llm:call</code> — y está bien: es la
+rutina la que decide, no el host.</p>
 <h3 id="dos-motores-de-voz-y-por-que-se-conservan-los-dos">Dos motores de voz (y por qué se conservan los dos)</h3>
 <p>La demo deja elegir, y recuerda la elección:</p>
 <div class="tabla"><table>

@@ -148,6 +148,65 @@ En el nodo nativo la misma idea usa `audio:rec` → STT → `llm:call` →
 existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
 navegador.
 
+## Perfiles: la rutina es el perfil
+
+La demo de voz trae **ocho rutinas de fábrica** en `demo/voz/rutinas/`, y un
+desplegable las carga en el editor (grupo **De fábrica**), al lado de las que
+tú guardes (grupo **Tuyos**, en `localStorage`).
+
+| id | quién es | qué cambia |
+|---|---|---|
+| `explica` | neutro | la de fábrica: qué es, cómo funciona, para qué sirve |
+| `cto` | Marta, CTO | orden de decisión; **pregunta al usuario** (ver abajo) |
+| `operaciones` | Paco, planta industrial | turnos, caídas, «dame el número» |
+| `dev-top` | Iván, senior | el cómo, el límite, el fallo conocido |
+| `negocio` | Jorge, comercial | casos y cifras; si no hay, lo dice |
+| `curioso` | Diego, 15 años | **traduce toda sigla**; analogías |
+| `periodista` | Laura | titular de dos frases + quién está detrás |
+| `competidor` | busca el punto débil | «si no hay nada en contra, lo dice» |
+
+Lo importante: **un perfil no es un parámetro, es un fichero M**. El host no sabe
+de perfiles: coge `rutinas/<id>.m` y lo pone en el editor. Cada rutina decide por
+su cuenta cuántas veces llama al modelo, si devuelve HTML, o si pregunta.
+
+El contrato del harness (`corpus/_t_rutinas.mjs`) exige a todas: compilan,
+escriben `^VOZ("out")` y `^VOZ("via")`, y no inventan. Lo demás —persona, tono,
+reglas— es libre.
+
+`rutinas/index.json` es solo el índice del desplegable (`id`, `nombre`, `desc`);
+la rutina que se ejecuta es siempre el `.m` que se carga en el editor.
+
+### Preguntar al usuario: `user:ask`
+
+Dentro de una rutina, `$DEVICE("user:ask", "pregunta")` **abre un modal y
+espera**. El motor cede, la página muestra la pregunta, tú respondes, y la rutina
+sigue con tu respuesta en la variable:
+
+```m
+ I NF=0 D
+ . S ASK1=$DEVICE("user:ask","¿Qué tamaño tiene tu empresa y dónde lo pondrías?")
+ . I ASK1'="" S Q=Q_" (contexto del CTO: "_ASK1_")"
+```
+
+Hay **dos** formas de resolverlo desde JS, y las dos funcionan:
+
+1. **`m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)`** — la que
+   usa `demo/voz/core/motor.js`. El bucle está en Rust (`wasm.rs`), y llama a
+   `user_cb(id, pregunta)` → `m_user_inject`.
+2. **Loop manual** (`m_execute_resume` + `m_user_pending()` + `m_user_inject`) —
+   el patrón de ECOS `/play` (`askUserModal`). Más código, pero controlas tú el
+   modal, los widgets y el estado.
+
+**La trampa que costó finding**: la guarda no puede ser `I ASK1=0`. En M-Light
+`""=0` es **falso** (a diferencia de MUMPS clásico), así que una variable vacía
+nunca entra en el `IF`. Lo que va es `I ASK1=""`, `I ASK1'=""` o `I +ASK1=0`
+(medido: `A=[] eq0_NO empty_SI plus_SI`).
+
+Consecuencia de diseño: **la pregunta consume un turno del modelo si luego
+llamas al LLM**, y el host deduplica por texto. Una rutina que pregunta dos
+veces hace dos `user:ask` y (si toca) varias `llm:call` — y está bien: es la
+rutina la que decide, no el host.
+
 ### Dos motores de voz (y por qué se conservan los dos)
 
 La demo deja elegir, y recuerda la elección:

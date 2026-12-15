@@ -84,6 +84,30 @@ hay detrás.
 Con eso el host decide **qué** modelo, con **qué** clave y **si** se llama. El
 wasm pone la lógica; la página pone la red.
 
+`m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)` hace ese bucle
+por ti: llama a `llm_cb(id, proveedor, modelo, prompt, system, globals)` y a
+`user_cb(id, pregunta)`, inyecta las respuestas y reanuda hasta el final. Es la
+forma corta de dar a una rutina `$DEVICE("llm:call")` y/o
+`$DEVICE("user:ask")`; el bucle manual (`m_execute_resume` + `*_pending` +
+`*_inject`) se queda para cuando el host quiere controlar cada paso —por
+ejemplo, un modal con varias preguntas o widgets por campo.
+
+## Trampas medidas de M-Light (wasm)
+
+| expresión | resultado | por qué importa |
+|---|---|---|
+| `""=0` | **FALSO** | no es MUMPS clásico: una variable vacía no entra en `I X=0` |
+| `+""=0` | verdadero | si la variable puede estar vacía, usa `I +X=0` o `I X=""` |
+| `I X=0` con X sin definir | falso | `$G` sobre una global inexistente devuelve `""`, no `0` |
+| `F` con cuerpo en la misma línea | **una sola vuelta** | usa bloque `D` con `. ` |
+| operador `[` (contiene) | **MUNDEF** | usa `$FIND` |
+| `I`, `D`, `K` como variables | no valen | renombradas siempre |
+| tras una cesión (`llm:call`, `user:ask`) | se re-ejecuta el **prólogo** | lo que no esté en globals se pierde |
+
+La última es la que más muerde: si entre `user:ask` y la continuación la rutina
+confía en una variable `NEW`, esa variable ya no está. Lo que tenga que
+sobrevivir a la cesión va en `^VOZ(...)` (o en la global que sea).
+
 ## Errores
 
 `m_compile` y `m_execute*` lanzan objetos del runtime, no `Error` de JavaScript:
