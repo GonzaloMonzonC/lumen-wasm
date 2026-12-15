@@ -148,9 +148,18 @@ prueba('F1 watchdog: 12 s sin eventos → abort() y se relanza solo', f.abortos 
 
 /* G) DICCIONARIO DE DICTADO: «salo» (lo que oye el STT) → «Zalo» (termino del corpus) */
 await dicta('que es salo', true);
-await new Promise((r) => setTimeout(r, 400));
+await page.waitForFunction(() => document.getElementById('dicho').value === 'que es Zalo', { timeout: 3000 }).catch(() => {});
 const g = await page.evaluate(() => document.getElementById('dicho').value);
 prueba('G1 el dictado se corrige con el vocabulario (salo → Zalo)', g === 'que es Zalo', JSON.stringify(g));
+
+/* H) ENDPOINTING: iOS corta al pausar y da un FINAL; dos finales seguidos dentro de la
+ *    gracia de silencio se ACUMULAN en una sola pregunta (no se envia a medias).      */
+await dicta('que es el digest', true);
+await new Promise((r) => setTimeout(r, 180));            // < gracia (500 ms en escritorio)
+await dicta('recalculable', true);
+await page.waitForFunction(() => document.getElementById('dicho').value === 'que es el digest recalculable', { timeout: 3000 }).catch(() => {});
+const h = await page.evaluate(() => document.getElementById('dicho').value);
+prueba('H1 dos finales dentro de la gracia se unen (no se envia a medias)', h === 'que es el digest recalculable', JSON.stringify(h));
 
 prueba('sin pageerrors', errores.length === 0, errores.join('|'));
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');

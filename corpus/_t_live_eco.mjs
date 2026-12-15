@@ -138,10 +138,20 @@ const c2 = await page.evaluate(() => {
   return { eco, n: r.n, resto: r.resto };
 });
 prueba('C1 justo al parar (dentro de los 2 s) el eco sí se reconoce', c2.n > 0 && c2.resto === '', JSON.stringify(c2));
-await new Promise((r) => setTimeout(r, 3000));   // ventana 2 s + hasta 700 ms del corte «al acabar la palabra»
+// esperar a que la voz pare DE VERDAD y venza la ventana de 2 s (tras «parar», el core
+// puede seguir con una frase de espera; con la voz falsa cada frase dura varios segundos)
+for (let i = 0; i < 60; i++) {
+  await new Promise((r) => setTimeout(r, 250));
+  const listo = await page.evaluate(() => {
+    const e = window.__live.estado();
+    return !document.getElementById('resp').classList.contains('oyendo')
+      && e.hablando === false && performance.now() - (e.finVoz || 0) > 2300;
+  });
+  if (listo) break;
+}
 const c3 = await page.evaluate(() => {
   const r = window.__live.separarEco('el precio lo fija la regla no el modelo', false);
-  return { n: r.n, resto: r.resto };
+  return { n: r.n, resto: r.resto, oyendo: document.getElementById('resp').classList.contains('oyendo') };
 });
 prueba('C2 pasada la ventana de 2 s NO se filtra (tu pregunta se toma entera)', c3.n === 0 && c3.resto.length > 20, JSON.stringify(c3));
 

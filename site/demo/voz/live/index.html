@@ -437,6 +437,32 @@ function pedirPorVoz(texto) {
 }
 
 if (Recon) {
+  /* ── FIN DE VOZ del dictado (endpointing) ────────────────────────────────────
+   * iOS Safari/WebKit no respeta `continuous`: corta el reconocimiento en cuanto
+   * callas un momento y da un FINAL — con eso la pregunta se enviaba a medias
+   * (en Chrome de PC aguanta mejor la pausa). Se acumula el final y se espera una
+   * gracia de silencio antes de enviar; si antes llega mas dictado (parcial o
+   * final), se suma al texto y se reinicia la espera. Gracia mayor en iOS.      */
+  const ESPERA_DICTADO_MS = voz.esIOS ? 1100 : 500;
+  let dictadoPend = '', dictadoTimer = 0;
+  function volcarDictado() {
+    dictadoTimer = 0;
+    const q = dictadoPend.trim();
+    dictadoPend = '';
+    if (q) pedirPorVoz(corregirDictado(q));
+  }
+  function reiniciarEsperaDictado() {
+    clearTimeout(dictadoTimer);
+    dictadoTimer = setTimeout(volcarDictado, ESPERA_DICTADO_MS);
+  }
+  function encolarDictado(texto) {
+    const t = String(texto || '').trim();
+    if (!t) return;
+    dictadoPend = dictadoPend ? dictadoPend + ' ' + t : t;
+    $('dicho').value = dictadoPend;       // se ve lo que va a preguntarse
+    reiniciarEsperaDictado();
+  }
+
   recon = new Recon();
   recon.lang = 'es-ES';
   recon.continuous = true;
@@ -466,13 +492,15 @@ if (Recon) {
     if (final.trim()) {
       const p = separarEco(final.trim(), false);
       if (p.n && !p.resto.trim()) return;      // todo eco → no hay pregunta
-      pedirPorVoz(corregirDictado(p.resto || final));
+      encolarDictado(p.resto || final);        // espera un silencio antes de enviar
       return;
     }
     if (parcial.trim()) {
       const p = separarEco(parcial.trim(), true);
       if (p.n && !p.resto.trim()) return;      // parcial que es solo eco: ni se pinta
-      $('dicho').value = p.resto || parcial.trim();
+      // si habia dictado en espera (p.ej. iOS ya cerro la frase anterior), se suma
+      $('dicho').value = (dictadoPend ? dictadoPend + ' ' : '') + (p.resto || parcial.trim());
+      if (dictadoPend) reiniciarEsperaDictado();       // sigue hablando → alarga la espera
       if (hablando && !voz.esIOS) interrumpirPorVoz(); // barge-in: habla el usuario, no el eco
     }
   };
@@ -510,6 +538,7 @@ if (Recon) {
       try { recon.start(); } catch { /* nada */ }
       arrancarVad();                                  // canal solo-micro para el VAD
     } else {
+      clearTimeout(dictadoTimer); dictadoTimer = 0; dictadoPend = '';   // lo escrito queda en la casilla para Preguntar
       try { recon.stop(); } catch { /* nada */ }
       pararVad();
     }
@@ -547,6 +576,7 @@ $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' :
 if (qs.get('e2e')) {
   window.__live = { nucleo, preguntar, separarEco, alOirVozHumana,
     estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length,
+      hablando, finVoz: Math.round(finVoz),
       vad: !!vad, recon: { inicios: reconInicios, errores: reconErrores, ultimo: ultimoErrorRecon } }) };
 }
 const ini = qs.get('dicho');
