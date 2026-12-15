@@ -36,6 +36,13 @@ function stubs() {
     stop() { window.__rec.paradas++; try { this.onend && this.onend(); } catch { /* nada */ } }
   };
   window.SpeechRecognition = window.webkitSpeechRecognition;
+  // getUserMedia (el canal del VAD): en iOS NO debe abrirse (2º permiso + tapa la voz)
+  window.__gum = 0;
+  try {
+    if (navigator.mediaDevices) {
+      navigator.mediaDevices.getUserMedia = () => { window.__gum++; return Promise.reject(new Error('sin micro (banco)')); };
+    }
+  } catch { /* nada */ }
 }
 
 async function abrir(path, query = '?e2e=1') {
@@ -78,6 +85,8 @@ async function esperarRespuesta(page) {
 {
   const { page, errores } = await abrir('/demo/voz/live/');
   await page.click('#mic');                       // gesto real: arranca el micro
+  const gum = await page.evaluate(() => window.__gum || 0);
+  prueba('T2 (iPhone) NO se abre getUserMedia (un solo permiso de microfono)', gum === 0, 'getUserMedia=' + gum);
   const r0 = await page.evaluate(() => ({ ...window.__rec }));
   await page.evaluate(() => {
     document.getElementById('dicho').value = '¿Qué es el digest recalculable?';

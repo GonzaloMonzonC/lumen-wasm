@@ -339,6 +339,12 @@ function alOirVozHumana() {
   if (hablando) interrumpirPorVoz();
 }
 async function arrancarVad() {
+  // iOS (Safari y Chrome-iPhone, ambos WebKit): el micro y la voz comparten sesion de
+  // audio (AVAudioSession) → con getUserMedia abierto speechSynthesis NO suena; y ademas
+  // iOS pide permiso OTRA vez para esta segunda API (webkitSpeechRecognition ya pidio el
+  // suyo) → «permiso de microfono dos veces». En iOS NO se abre el VAD: alli el micro
+  // se suelta mientras habla la voz (pausaMicro) y el barge-in por voz no existe.
+  if (voz.esIOS) return;
   if (vadActivo) return;
   vadActivo = true;
   try { vad = await crearVadMicro({ onVoz: alOirVozHumana }); }
