@@ -52,14 +52,16 @@ export function esperaSemantica(texto, opciones = {}) {
   const LARGA = esIOS ? 1600 : 1000;
 
   const t = String(texto || '').trim();
+  // plano = minúsculas y SIN acentos — igual que hace la rutina M (demo/voz/espera.m)
+  const plano = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let ms = MEDIA;
   if (t) {
-    if (FIN_FRASE.test(t)) {
+    if (FIN_FRASE.test(plano)) {
       ms = CORTA;                                   // frase cerrada: ya está
     } else {
-      const m = t.toLowerCase().match(ULTIMA_PALABRA);
+      const m = plano.match(ULTIMA_PALABRA);
       if (m && CONECTORES.has(m[0])) ms = LARGA;    // "…quiero saber de" → va a seguir
-      else if (esPregunta(t)) ms = CORTA;           // "qué es el protocolo" sin «?» → pregunta cerrada
+      else if (esPregunta(plano)) ms = CORTA;       // "qué es el protocolo" sin «?» → pregunta cerrada
     }
   }
   if (eagerness === 'high') ms = Math.round(ms * 0.6);

@@ -172,6 +172,8 @@ const esp = await page.evaluate(() => ({
 }));
 prueba('I1 el live usa la gracia semántica (conector 1000 · cierre 250 · media 500 · pregunta sin ? 250)',
   esp.conector === 1000 && esp.cierre === 250 && esp.media === 500 && esp.pregunta === 250, JSON.stringify(esp));
+const esperaMotor = await page.evaluate(() => window.__live.esperaEnMotor());
+prueba('I2 la espera la decide el MOTOR (espera.m en la MVM), no el respaldo JS', esperaMotor === true, 'esperaEnMotor=' + esperaMotor);
 
 /* K) TRAS UN CORTE no suenan frases de espera (decirPaso): «Parar voz» calla de verdad */
 const antesK = await page.evaluate(() => (window.__vozLog || []).length);
