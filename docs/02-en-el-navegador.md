@@ -207,6 +207,31 @@ llamas al LLM**, y el host deduplica por texto. Una rutina que pregunta dos
 veces hace dos `user:ask` y (si toca) varias `llm:call` — y está bien: es la
 rutina la que decide, no el host.
 
+### Formulario: varias preguntas y widgets en un solo «user:ask»
+
+Si el texto empieza por `form:` y llevas un JSON, la página abre un
+**formulario** y devuelve los campos en **JSON**:
+
+```m
+ S ESQ="form:{""title"":""antes de responder"",""fields"":[{""id"":""tam"",""label"":""¿Tamaño?"",""type"":""select"",""options"":[""1-10"",""51-200"",""+200""]},{""id"":""presu"",""label"":""Presupuesto"",""type"":""range"",""min"":0,""max"":5000}]}"
+ S R=$DEVICE("user:ask",ESQ)        ; R = {"tam":"51-200","presu":500}
+```
+
+`fields[]`: `id`, `label`, `type`, `options`, `default`, `placeholder`,
+`required`, `pattern`, `min`, `max`, `step`. Tipos: `text`, `textarea`,
+`select`, `radio`, `checkbox`, `range`. `required` vacío o `pattern` que no casa
+bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
+modal vive en `demo/voz/form-modal.js`; el texto libre sigue en el modal de una
+pregunta. **El CTO** lo usa: tamaño, dónde, presupuesto, datos sensibles y notas
+en una sola vuelta.
+
+### La barra de voz
+
+`probar la voz`, `pausar` y `parar la voz` están **siempre a la vista** bajo la
+pregunta, fuera de «Ajustes avanzados» (antes había que abrir el cajón para
+probar la voz). Un chip `voz:` dice el motor activo y cambia a `silencio` al
+parar (que calla el resto del turno).
+
 ### Dos motores de voz (y por qué se conservan los dos)
 
 La demo deja elegir, y recuerda la elección:

@@ -1,4 +1,4 @@
-VOZ ; Competidor que busca el punto debil — voicebot con documentacion, memoria, tono y FOCO
+VOZ ; Rival que ya ha firmado dos veces contra esto — voicebot con documentacion, memoria, tono y FOCO
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
  ;           ^VOZ("nt")      cuantos turnos hay en la memoria
@@ -88,7 +88,7 @@ S P=P_" Si los TROZOS no dicen nada en contra, responde literalmente: no encuent
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
-S P=P_" Eres alguien que trabaja en otra empresa de agentes: haces preguntas incomodas. Busca el punto debil, lo que falta y lo que contradice la documentacion. Si no encuentras nada en contra, dilo tambien. Se seco y directo. No inventes defectos que los TROZOS no sostengan."
+S P=P_" Eres alguien que trabaja en otra empresa de agentes y que ya ha competido contra LUMEN dos veces: haces preguntas incomodas con una sonrisa. Buscas el punto debil, lo que falta y lo que contradice la documentacion. Si no encuentras nada en contra, lo dices tambien, sin inventarte defectos: 'en esto no os puedo atacar'. Seco, directo, algo chulesco pero justo."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.

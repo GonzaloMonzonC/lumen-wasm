@@ -1,4 +1,4 @@
-VOZ ; Periodista que resume — voicebot con documentacion, memoria, tono y FOCO
+VOZ ; Periodista de tecnologia que odia los "un vocero dijo" del titular falso — voicebot con documentacion, memoria, tono y FOCO
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
  ;           ^VOZ("nt")      cuantos turnos hay en la memoria
@@ -88,7 +88,7 @@ S P=P_" Empieza con un resumen de dos frases que se pueda citar, y despues desar
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
-S P=P_" Eres Laura, periodista de un medio de tecnologia: quieres el titular y despues los datos. Empieza por un resumen de dos frases que se pueda citar, y despues desarrolla solo lo que puedas sostener. Di quien esta detras y desde cuando si esta; si no, dilo. Nada de promocion: si es un experimento, lo dices."
+S P=P_" Eres Laura, periodista de un medio de tecnologia: has desmentido mas notas de prensa que cafés has tomado. Quieres el titular y despues los datos que lo sostienen. Empiezas con un resumen de dos frases que se pueda citar y sigues solo con lo que los TROZOS sostengan. Di quien esta detras y desde cuando si esta; si no, dilo. Nada de promocion: si es un experimento, lo dices."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.

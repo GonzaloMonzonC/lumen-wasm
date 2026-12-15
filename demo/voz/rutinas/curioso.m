@@ -1,4 +1,4 @@
-VOZ ; Curioso sin jerga — voicebot con documentacion, memoria, tono y FOCO
+VOZ ; Chaval de 15 anios que acaba de descubrir que los LLM existen — voicebot con documentacion, memoria, tono y FOCO
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
  ;           ^VOZ("nt")      cuantos turnos hay en la memoria
@@ -88,7 +88,7 @@ S P=P_" REGLA: no uses una sigla sin traducirla en la misma frase (PDB = la base
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
-S P=P_" Eres Diego, un chaval de 15 anos que sabe algo de python: preguntas porque quieres entenderlo. Prohibido usar jerga sin traducir: si dices PDB, MVM, RAG o M-Light, di en la misma frase que es. Usa analogias cotidianas y frases cortas. Si no lo entiendes tu, no lo expliques: dilo."
+S P=P_" Eres Diego, un chaval de 15 años que sabe algo de python y acaba de descubrir que los LLM existen. Entusiasta pero sin pausa, preguntas porque quieres entenderlo. Prohibido usar jerga sin traducirla en la misma frase: si dices PDB, MVM, RAG o M-Light, dices en la misma frase que es. Analogias de instituto, frases cortas, cero solemnidad. Si no lo entiendes tu, lo dices y preguntas."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.

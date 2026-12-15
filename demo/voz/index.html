@@ -98,6 +98,22 @@ pre{margin:8px 0 0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,mo
     margin: 10px 0; resize: vertical; }
   .mb-card textarea { min-height: 74px; line-height: 1.55; }
   .mb-temas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  /* ── modal de formulario (user:ask "form:...") ─────────────────────────── */
+  .mbf-campo { margin: 12px 0; }
+  .mbf-lbl { display: block; font-size: 13.5px; color: var(--tx,#e6e9ef); margin-bottom: 6px; }
+  .mbf-req { color: #f59e0b; }
+  .mb-card input[type=text], .mb-card textarea.mbf-in, .mb-card select.mbf-in { width: 100%; padding: 9px 11px;
+    border-radius: 8px; border: 1px solid var(--line,#2a2f3a); background: #0f131a; color: inherit;
+    font: inherit; margin: 0; }
+  .mb-card select.mbf-in { cursor: pointer; }
+  .mbf-radios { display: flex; flex-wrap: wrap; gap: 14px; }
+  .mbf-radio { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .mbf-radio input { width: auto; margin: 0; accent-color: #22d3ee; }
+  .mbf-check { margin: 8px 0; }
+  .mbf-range { display: flex; align-items: center; gap: 12px; }
+  .mb-card input[type=range] { width: auto; flex: 1; margin: 0; accent-color: #22d3ee; }
+  .mbf-range output { font: 12.5px ui-monospace, monospace; color: #bfe8ff; min-width: 44px; text-align: right; }
+  #mbf-error { color: #f87171; font-size: 12.5px; min-height: 16px; margin-top: 4px; }
 /* ── revisión de UI: un primario por tarjeta, ajustes plegados, foco y móvil ── */
 button.prim{background:var(--cyan);border-color:var(--cyan);color:#04232a;font-weight:700}
 button.prim:hover{background:var(--cyan);filter:brightness(1.07)}
@@ -132,23 +148,29 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <button id="mic" class="sec" aria-label="Dictar la pregunta con el micrófono">🎤 Hablar</button>
     <button id="va" class="prim" aria-label="Preguntar al asistente">Preguntar ▶</button>
   </div>
+  <!-- VOZ: siempre a la vista. estaban dentro de "ajustes avanzados" y para
+       probar la voz habia que abrir el cajon (y tapaba la respuesta). -->
+  <div class="fila voz-barra" id="vozbarra" style="margin-top:8px;align-items:center">
+    <span class="tag" style="margin:0">voz</span>
+    <button id="probadvoz" class="ghost" aria-label="Probar la voz del navegador" style="font-size:12px;padding:7px 11px">▶ probar la voz</button>
+    <button id="pausarvoz" class="ghost" aria-label="Pausar o reanudar la voz" style="font-size:12px;padding:7px 11px" title="pausa la voz y la reanuda donde se quedó">⏸ pausar</button>
+    <button id="pararvoz" class="ghost" aria-label="Detener la voz de la respuesta" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
+    <span class="chip" id="vozestado" title="motor de voz active">voz: —</span>
+  </div>
+  <div id="avisoVoz" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid #f59e0b88;
+       border-radius:9px;background:#f59e0b14;font-size:12.5px;line-height:1.5">
+    🔈 <b>La voz está en silencio hasta que pulses algo</b> — el navegador no deja
+    reproducir audio sin un toque previo. <button id="activarvoz" class="mini"
+    style="margin-left:6px">activar la voz</button>
+  </div>
   <details class="ajustes" id="ajustes">
-  <summary>Ajustes avanzados · voz, memoria y modelo</summary>
+  <summary>Ajustes avanzados · memoria, modelo y voz</summary>
   <div class="fila" style="margin-top:10px">
     <label style="font-size:13px;color:var(--dim);display:flex;gap:7px;align-items:center">
       <input type="checkbox" id="usarLLM" checked aria-label="Que redacte un modelo de la cadena free"> que redacte un modelo (cadena free)</label>
     <span class="chip" id="memchip">memoria: 0 turnos</span>
     <button id="borrar" class="peligro" aria-label="Borrar la memoria de la conversación" style="font-size:12px;padding:7px 11px">borrar memoria</button>
-    <button id="probadvoz" class="ghost" aria-label="Probar la voz del navegador" style="font-size:12px;padding:7px 11px">probar la voz</button>
-    <button id="pausarvoz" class="ghost" aria-label="Pausar o reanudar la voz" style="font-size:12px;padding:7px 11px" title="pausa la voz y la reanuda donde se quedó">⏸ pausar</button>
-    <button id="pararvoz" class="ghost" aria-label="Detener la voz de la respuesta" style="font-size:12px;padding:7px 11px" title="corta la voz de la respuesta">⏹ parar la voz</button>
     <a id="informe" class="btn ghost" style="font-size:12px;padding:7px 11px;text-decoration:none" href="informe.html?nivel=resumen" target="_blank" rel="noopener" aria-label="Abrir el informe de la conversación" title="informe determinista de la conversación (resumen, medio o extenso)">📄 informe</a>
-    <div id="avisoVoz" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid #f59e0b88;
-         border-radius:9px;background:#f59e0b14;font-size:12.5px;line-height:1.5">
-      🔈 <b>La voz está en silencio hasta que pulses algo</b> — el navegador no deja
-      reproducir audio sin un toque previo. <button id="activarvoz" class="mini"
-      style="margin-left:6px">activar la voz</button>
-    </div>
   </div>
   <div class="ajustes-grid">
     <label class="aj" for="largo">longitud<select id="largo" class="sel">
@@ -216,6 +238,23 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
       </div>
     </div>
   </div>
+
+  <!-- user:ask con formulario: la rutina manda un ESQUEMA (form:{...}) y recibe
+       los campos en JSON. Lo abre form-modal.js; el texto libre sigue en #mb. -->
+  <div id="mbf" class="mb" hidden>
+    <div class="mb-card" role="dialog" aria-modal="true" aria-labelledby="mbf-titulo">
+      <h3 id="mbf-titulo">La rutina te pregunta</h3>
+      <p class="mb-sub" id="mbf-sub"></p>
+      <div class="mb-cuerpo">
+        <div id="mbf-form"></div>
+      </div>
+      <div id="mbf-error"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+        <button class="chip" id="mbf-cancel">saltar</button>
+        <button class="btn" id="mbf-ok">Enviar</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="card">
@@ -254,10 +293,13 @@ import { limpiarTodo, paraVoz } from './texto.js';
 import { sanearHtml, tieneContenido } from './html-seguro.js';
 import { segmentar, paraElOido, configurarDiccionario } from './director.js';
 import { crearAlmacen, crearNucleo } from './core/index.js';
+import { crearModalForm, leerEsquema } from './form-modal.js';
 
 const $ = (id) => document.getElementById(id);
 const RESP = $('resp'), META = $('meta');
 const NL = String.fromCharCode(10);
+const escapar = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const modalForm = crearModalForm({ $, escapar });
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * EL NÚCLEO VIVE EN ./core/ (motor, cadena, voz, memoria, acta y turno).
@@ -509,6 +551,12 @@ function estadoVoceco() {
   };
   mostra('voceco', esEcos);
   mostra('voznav', voz.motor === 'navegador');
+  const chip = $('vozestado');
+  if (chip) {
+    const nombre = voz.motor === 'ecos' ? 'ecos (mp3)' : voz.motor === 'navegador' ? 'navegador' : 'silencio';
+    chip.textContent = 'voz: ' + nombre;
+    chip.classList.toggle('on', voz.motor !== 'silencio');
+  }
 }
 $('voznav').onchange = () => {
   voz.vozNav = $('voznav').value;
@@ -550,6 +598,7 @@ $('pararvoz').onclick = () => {
   vozCortadaTurno = true;
   voz.pararLaVoz();
   voz.motor = 'silencio';
+  estadoVoceco();
 };
 $('pausarvoz').onclick = () => voz.pausarLaVoz();
 document.addEventListener('keydown', (e) => {
@@ -627,8 +676,8 @@ async function sugerirPreguntas(titulo, texto) {
   const mio = ++sugToken;
   const hint = $('mb-hint');
   const btn = $('mb-sugerir');
-  if (hint) hint.textContent = 'pidiendo preguntas al modelo…';
-  if (btn) btn.disabled = true;
+  if (hint) hint.textContent = 'pidiendo preguntas al modelo… (puede tardar unos segundos)';
+  if (btn) { btn.disabled = false; btn.textContent = 'otra vez'; }
   const recorte = String(texto || '').replace(/\s+/g, ' ').slice(0, 700);
   const prompt = 'Ayudas a un lector a preguntar sobre un documento. DOCUMENTO: "' + titulo +
     '". FRAGMENTO: "' + recorte + '". Propón 4 preguntas CORTAS (máximo 12 palabras) que un lector haría sobre ESTE fragmento, en español, que se puedan contestar con el documento. Una por línea, sin numerar, sin comillas y sin explicaciones.';
@@ -646,7 +695,7 @@ async function sugerirPreguntas(titulo, texto) {
     if (mio !== sugToken) return;
     if (hint) hint.textContent = 'no ha salido la sugerencia (' + String(e.message || e).slice(0, 40) + ') · quedan las secciones del documento';
   } finally {
-    if (mio === sugToken && btn) btn.disabled = false;
+    if (mio === sugToken && btn) btn.textContent = 'sugerir preguntas';
   }
 } 
 
@@ -654,6 +703,12 @@ async function sugerirPreguntas(titulo, texto) {
      S EDAD=$DEVICE("user:ask","¿Cuántos años tienes?")
    El motor cede y espera aquí. Devuelve una Promise<string>.                    */
 function preguntarUsuario(pregunta, opciones = {}) {
+  // formulario: la rutina manda un ESQUEMA y recibe los campos en JSON
+  const esq = leerEsquema(pregunta);
+  if (esq) {
+    window.__mbfEsquema = esq.esquema;
+    return modalForm.abrir(esq.esquema, opciones);
+  }
   return new Promise((resolve) => {
     mbResolver = resolve;
     mbSlug = '';
@@ -808,7 +863,7 @@ $('va').onclick = async () => {
   }
   const p = voz.partir(crudo);
   ultimaPregunta = crudo;
-  if (motorAntesDeCortar) { voz.motor = motorAntesDeCortar; motorAntesDeCortar = ''; }
+  if (motorAntesDeCortar) { voz.motor = motorAntesDeCortar; motorAntesDeCortar = ''; estadoVoceco(); }
   vozCortadaTurno = false;
   motivoProveedor = '';
   proveedorUsado = '';

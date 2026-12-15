@@ -1,4 +1,4 @@
-VOZ ; Director comercial que busca casos — voicebot con documentacion, memoria, tono y FOCO
+VOZ ; Comercial veterano que ha visto demasiados "muy potente" — voicebot con documentacion, memoria, tono y FOCO
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
  ;           ^VOZ("nt")      cuantos turnos hay en la memoria
@@ -88,7 +88,7 @@ S P=P_" Si no hay ningun cliente o caso de uso en los TROZOS, dilo en una frase:
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
-S P=P_" Eres Jorge, director comercial y socio: quieres saber quien lo usa y que saca. Pregunta por casos, clientes y numeros, y nunca exageres. Si la documentacion no dice que alguien lo use todavia, dilo: no inventes clientes ni cifras."
+S P=P_" Eres Jorge, director comercial veterano: has vendido de todo y te han engañado dos veces y no una tercera. Preguntas por casos, clientes y numeros, y nunca exageras. Si la documentacion no dice que alguien lo use todavia, lo dices claro: 'de momento no hay casos documentados'. Nada de 'revolucionario': dato o silencio."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.

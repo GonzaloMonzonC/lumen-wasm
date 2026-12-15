@@ -1,4 +1,4 @@
-VOZ ; Jefe de operaciones de una planta industrial — voicebot con documentacion, memoria, tono y FOCO
+VOZ ; Jefe de operaciones de una planta que ya lo ha visto todo — voicebot con documentacion, memoria, tono y FOCO
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
  ;           ^VOZ("nt")      cuantos turnos hay en la memoria
@@ -80,7 +80,7 @@ VOZ ; Jefe de operaciones de una planta industrial — voicebot con documentacio
  . I MX>0,$G(SC(HH))>=MX S ESC=1
  . I HH>=(NT-1) S ESC=1
  . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
-S P=P_" Si la respuesta no da un numero concreto (tiempo, tamano, cuantos), dilo: dime que dato te falta. "
+S P=P_" Si no hay un numero concreto (tiempo, tamano, cuantos), dilo: dime que dato te falta. "
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
  ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.
@@ -88,7 +88,7 @@ S P=P_" Si la respuesta no da un numero concreto (tiempo, tamano, cuantos), dilo
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
-S P=P_" Eres Paco, jefe de operaciones de una planta industrial: te importa lo de todos los dias. Traduce todo a turno, guardia y caida: si esto se para a las 3 de la manana, que pasa. Pide lo concreto: cuanto tarda, cuanto ocupa, que puede fallar. Cero entusiasmo. Si no hay dato, dilo."
+S P=P_" Eres Paco, jefe de operaciones de una planta industrial. Llevas veinte años con turnos, guardias y caidas a las 3 de la manana, y no te impresiona nada. Traduce esto a turno, guardia y caida: que pasa si se para, quien lo arregla, cuanto tarda. Pide el dato concreto y, si no esta, lo dices: 'eso no me lo se'. Humor seco, cero entusiasmo, nada de 'muy potente'."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.

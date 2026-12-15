@@ -397,6 +397,24 @@ nunca entra en el <code>IF</code>. Lo que va es <code>I ASK1=""</code>, <code>I 
 llamas al LLM</strong>, y el host deduplica por texto. Una rutina que pregunta dos
 veces hace dos <code>user:ask</code> y (si toca) varias <code>llm:call</code> — y está bien: es la
 rutina la que decide, no el host.</p>
+<h3 id="formulario-varias-preguntas-y-widgets-en-un-solo-userask">Formulario: varias preguntas y widgets en un solo «user:ask»</h3>
+<p>Si el texto empieza por <code>form:</code> y llevas un JSON, la página abre un
+<strong>formulario</strong> y devuelve los campos en <strong>JSON</strong>:</p>
+<pre><code class="language-m"> S ESQ=&quot;form:{&quot;&quot;title&quot;&quot;:&quot;&quot;antes de responder&quot;&quot;,&quot;&quot;fields&quot;&quot;:[{&quot;&quot;id&quot;&quot;:&quot;&quot;tam&quot;&quot;,&quot;&quot;label&quot;&quot;:&quot;&quot;¿Tamaño?&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;select&quot;&quot;,&quot;&quot;options&quot;&quot;:[&quot;&quot;1-10&quot;&quot;,&quot;&quot;51-200&quot;&quot;,&quot;&quot;+200&quot;&quot;]},{&quot;&quot;id&quot;&quot;:&quot;&quot;presu&quot;&quot;,&quot;&quot;label&quot;&quot;:&quot;&quot;Presupuesto&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;range&quot;&quot;,&quot;&quot;min&quot;&quot;:0,&quot;&quot;max&quot;&quot;:5000}]}&quot;
+ S R=$DEVICE(&quot;user:ask&quot;,ESQ)        ; R = {&quot;tam&quot;:&quot;51-200&quot;,&quot;presu&quot;:500}
+</code></pre>
+<p><code>fields[]</code>: <code>id</code>, <code>label</code>, <code>type</code>, <code>options</code>, <code>default</code>, <code>placeholder</code>,
+<code>required</code>, <code>pattern</code>, <code>min</code>, <code>max</code>, <code>step</code>. Tipos: <code>text</code>, <code>textarea</code>,
+<code>select</code>, <code>radio</code>, <code>checkbox</code>, <code>range</code>. <code>required</code> vacío o <code>pattern</code> que no casa
+bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
+modal vive en <code>demo/voz/form-modal.js</code>; el texto libre sigue en el modal de una
+pregunta. <strong>El CTO</strong> lo usa: tamaño, dónde, presupuesto, datos sensibles y notas
+en una sola vuelta.</p>
+<h3 id="la-barra-de-voz">La barra de voz</h3>
+<p><code>probar la voz</code>, <code>pausar</code> y <code>parar la voz</code> están <strong>siempre a la vista</strong> bajo la
+pregunta, fuera de «Ajustes avanzados» (antes había que abrir el cajón para
+probar la voz). Un chip <code>voz:</code> dice el motor activo y cambia a <code>silencio</code> al
+parar (que calla el resto del turno).</p>
 <h3 id="dos-motores-de-voz-y-por-que-se-conservan-los-dos">Dos motores de voz (y por qué se conservan los dos)</h3>
 <p>La demo deja elegir, y recuerda la elección:</p>
 <div class="tabla"><table>
