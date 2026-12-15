@@ -484,7 +484,7 @@ $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar
  * botón Parar y el barge-in del micrófono. */
 function cortarVoz() {
   marcarCorte();
-  voz.pararLaVoz();
+  voz.pararAlAcabarPalabra();   // el boton «Parar voz» tambien acaba la palabra en curso
   pintarResp();
 }
 $('parar').onclick = cortarVoz;

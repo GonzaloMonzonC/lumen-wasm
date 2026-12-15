@@ -82,5 +82,27 @@ prueba('voz: db claramente arriba del silencio', aVoz.db > -30, aVoz.db.toFixed(
   prueba('voz muy baja no supera el umbral → no dispara', !dis.includes(true), 'db=' + baja.db.toFixed(1) + ' piso=' + (d.piso || 0).toFixed(1));
 }
 
+/* ── histeresis + silencio minimo (ideas de silero-vad, MIT) ────────────────────── */
+{
+  const d = crearDetector();
+  const F = analizar(SALA, SR);
+  for (let i = 0; i < 10; i++) d.push(F, 50);
+  const dis = [];
+  for (let i = 0; i < 6; i++) dis.push(d.push(aVoz, 50));   // dispara en el 5º
+  dis.push(d.push(F, 50));                                  // hueco de 50 ms (< silencioMs)
+  for (let i = 0; i < 5; i++) dis.push(d.push(aVoz, 50));   // sigue hablando
+  prueba('un hueco de 50 ms NO rearma ni vuelve a disparar', dis.filter(Boolean).length === 1, dis.join(','));
+}
+{
+  const d = crearDetector();
+  const F = analizar(SALA, SR);
+  for (let i = 0; i < 10; i++) d.push(F, 50);
+  const dis = [];
+  for (let i = 0; i < 6; i++) dis.push(d.push(aVoz, 50));
+  for (let i = 0; i < 4; i++) dis.push(d.push(F, 50));      // 200 ms de silencio (>= 120)
+  for (let i = 0; i < 6; i++) dis.push(d.push(aVoz, 50));   // nueva racha → dispara otra vez
+  prueba('silencio de 200 ms rearma y vuelve a disparar', dis.filter(Boolean).length === 2, dis.join(','));
+}
+
 console.log('\n' + ok + '/' + (ok + mal) + ' correctos');
 process.exit(mal ? 1 : 0);

@@ -138,7 +138,7 @@ const c2 = await page.evaluate(() => {
   return { eco, n: r.n, resto: r.resto };
 });
 prueba('C1 justo al parar (dentro de los 2 s) el eco sí se reconoce', c2.n > 0 && c2.resto === '', JSON.stringify(c2));
-await new Promise((r) => setTimeout(r, 2300));
+await new Promise((r) => setTimeout(r, 3000));   // ventana 2 s + hasta 700 ms del corte «al acabar la palabra»
 const c3 = await page.evaluate(() => {
   const r = window.__live.separarEco('el precio lo fija la regla no el modelo', false);
   return { n: r.n, resto: r.resto };

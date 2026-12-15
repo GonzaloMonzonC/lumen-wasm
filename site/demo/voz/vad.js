@@ -47,13 +47,21 @@ export function analizar(muestras, sr) {
   return { db, zcr, armonico };
 }
 
-/* Maquina de estados: push(analisis, ms) -> true cuando acaba de detectar VOZ HUMANA. */
-export function crearDetector({ umbralDb = 12, msVoz = MIN_MS_VOZ, armonicoMin = 0.45, fraccionArmonica = 0.5 } = {}) {
+/* Maquina de estados: push(analisis, ms) -> true cuando acaba de detectar VOZ HUMANA.
+ * Dos ideas copiadas de silero-vad (MIT, utils_vad.get_speech_timestamps):
+ *  - HISTERESIS: entra con `umbralDb` y se mantiene con `umbralDb - histeresisDb`
+ *    (silero: neg_threshold = threshold - 0.15) — un bajoncito dentro de la voz no
+ *    parte la racha ni vuelve a disparar;
+ *  - SILENCIO MINIMO (`silencioMs`, silero 100 ms): hace falta un hueco real para
+ *    rearmar — un hueco de 50 ms entre silabas no cuenta como fin de voz.        */
+export function crearDetector({ umbralDb = 12, msVoz = MIN_MS_VOZ, armonicoMin = 0.45, fraccionArmonica = 0.5,
+                                histeresisDb = 5, silencioMs = 120 } = {}) {
   let piso = null;      // ruido de fondo (dB), se aprende solo
   let racha = 0;        // ms seguidos con energia alta
   let frames = 0;       // frames de la racha
   let armon = 0;        // frames de la racha con caracter armonico (voz)
   let disparado = false;
+  let bajo = 0;         // ms seguidos por debajo (para rearmar)
   let total = 0;
 
   function push(a, ms = 50) {
@@ -61,12 +69,17 @@ export function crearDetector({ umbralDb = 12, msVoz = MIN_MS_VOZ, armonicoMin =
     total++;
     // los primeros 20 frames: el piso es el MINIMO visto (si arrancamos con ruido!)
     if (total <= 20 && a.db < piso) piso = a.db;
-    const alto = a.db > piso + umbralDb;
-    if (!alto) {
-      piso = piso * 0.97 + a.db * 0.03;      // el piso sigue despacio al ruido de la sala
-      racha = 0; frames = 0; armon = 0; disparado = false;
+    const entra = a.db > piso + umbralDb;
+    const sigue = racha > 0 && a.db > piso + umbralDb - histeresisDb;   // histeresis dentro de la racha
+    if (!entra && !sigue) {
+      bajo += ms;
+      if (bajo >= silencioMs) {               // silencio de verdad: se rearma
+        racha = 0; frames = 0; armon = 0; disparado = false;
+        piso = piso * 0.97 + a.db * 0.03;
+      }
       return false;
     }
+    bajo = 0;
     racha += ms; frames++;
     if (a.armonico >= armonicoMin) armon++;
     if (!disparado && racha >= msVoz && armon >= Math.max(1, Math.ceil(frames * fraccionArmonica))) {
@@ -79,7 +92,7 @@ export function crearDetector({ umbralDb = 12, msVoz = MIN_MS_VOZ, armonicoMin =
   return {
     push,
     get piso() { return piso; },
-    estado: () => ({ piso, racha, frames, armonico: armon, disparado }),
+    estado: () => ({ piso, racha, frames, armonico: armon, disparado, bajo }),
   };
 }
 
