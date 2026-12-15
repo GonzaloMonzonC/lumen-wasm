@@ -1,3 +1,6 @@
 node_modules/
 *.log
 _out_*.txt
+
+# capturas que regenera corpus/_t_live_fondo.mjs (evidencia local, no se versionan)
+corpus/_caps/
