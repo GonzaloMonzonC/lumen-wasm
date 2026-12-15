@@ -294,6 +294,8 @@ const leer = (page) => page.evaluate(() => ({
   await page.waitForFunction(() => (window.__vozLog || []).length >= 1 && document.getElementById('resp').classList.contains('oyendo') && (document.getElementById('resp').textContent || '').length > 50, { timeout: 60000 });
   const antes = await page.evaluate(() => ({ voces: window.__vozLog.length, cancel: window.__vozCancel }));
   await dicta(page, 'quiero parar', false);   // parcial del usuario encima (no es eco de lo que dice el bot)
+  // el corte es AL ACABAR la palabra en curso (boundary) o a los 700 ms si el motor no lo emite
+  await page.waitForFunction((c) => window.__vozCancel > c, { timeout: 5000 }, antes.cancel).catch(() => {});
   const tras = await page.evaluate(() => ({
     cancel: window.__vozCancel,
     pend: ((document.querySelector('#resp .pend') || {}).textContent || '').length,

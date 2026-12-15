@@ -71,6 +71,7 @@ a{color:var(--acc)}
 
 <script type="module">
 import { limpiarTodo } from '../texto.js';
+import { crearVadMicro } from '../vad.js';
 import { crearAlmacen, crearNucleo } from '../core/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -297,6 +298,48 @@ let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '';   // diagnóstico
 let pausaMicro = false;
 const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recon = null;
+let vad = null, vadActivo = false;
+
+/* ── VAD: canal SOLO de micro (getUserMedia, con cancelacion de eco) ──────────
+ * Interrumpe al asistente cuando detecta VOZ HUMANA (energia + caracter armonico
+ * + duracion: una tos es un golpe corto y ruidoso, no voz — ver vad.js). No
+ * depende de SpeechRecognition: si el reconocedor se ha caido, aqui se rearranca.
+ * El corte es AL ACABAR la palabra en curso (voz.pararAlAcabarPalabra) y luego un
+ * relleno de escucha mientras llega el dictado.                                  */
+const RELLENOS_ESCUCHA = ['Te escucho.', 'Dime.', 'A ver, te escucho.', 'Te escucho, dime.'];
+let nRellenoEscucha = 0;
+function decirRellenoEscucha() {
+  if (!micQuiere) return;
+  const f = RELLENOS_ESCUCHA[nRellenoEscucha++ % RELLENOS_ESCUCHA.length];
+  voz.hablar(f, 'neutral', { encolar: true, sinMuletilla: true });
+}
+/* lo de cortarVoz() sin tocar el motor: marca lo NO oído como pendiente y no habla más */
+function marcarCorte() {
+  vozCortada = true;
+  if (frasesTerminadas < frasesEnviadas.length) {
+    dichoHasta = frasesTerminadas > 0 ? frasesEnviadas[frasesTerminadas - 1] : 0;
+  }
+}
+function interrumpirPorVoz() {   // corte suave por voz: acaba la palabra en curso + relleno
+  if (!hablando) return;
+  marcarCorte();
+  voz.pararAlAcabarPalabra(() => decirRellenoEscucha());
+}
+function alOirVozHumana() {
+  if (!micQuiere) return;
+  if (!escuchando && recon) { try { recon.start(); } catch { /* nada */ } }   // activar STT
+  if (hablando) interrumpirPorVoz();
+}
+async function arrancarVad() {
+  if (vadActivo) return;
+  vadActivo = true;
+  try { vad = await crearVadMicro({ onVoz: alOirVozHumana }); }
+  catch (e) { vadActivo = false; vad = null; }   // sin VAD: queda el barge-in por texto
+}
+function pararVad() {
+  if (vad) { try { vad.parar(); } catch { /* nada */ } }
+  vad = null; vadActivo = false;
+}
 
 /* ── ANTI-ECO: el micro tambien oye lo que dice el altavoz ─────────────────
  * Antes cualquier dictado se tomaba por pregunta: el bot oia su propia voz
@@ -374,7 +417,7 @@ if (Recon) {
       const p = separarEco(parcial.trim(), true);
       if (p.n && !p.resto.trim()) return;      // parcial que es solo eco: ni se pinta
       $('dicho').value = p.resto || parcial.trim();
-      if (hablando && !voz.esIOS) cortarVoz(); // barge-in: habla el usuario, no el eco
+      if (hablando && !voz.esIOS) interrumpirPorVoz(); // barge-in: habla el usuario, no el eco
     }
   };
   recon.onerror = (ev) => {
@@ -404,8 +447,13 @@ if (Recon) {
     voz.armarSesionVoz();   // iOS: el clic es un gesto válido para la voz
     micQuiere = !micQuiere;
     clearTimeout(reconTimer);
-    if (micQuiere) { try { recon.start(); } catch { /* nada */ } }
-    else { try { recon.stop(); } catch { /* nada */ } }
+    if (micQuiere) {
+      try { recon.start(); } catch { /* nada */ }
+      arrancarVad();                                  // canal solo-micro para el VAD
+    } else {
+      try { recon.stop(); } catch { /* nada */ }
+      pararVad();
+    }
     pintarMic();
   };
 } else {
@@ -421,10 +469,7 @@ $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar
  * volvía a arrancar la voz y se seguía oyendo después de pulsar parar). Lo usan el
  * botón Parar y el barge-in del micrófono. */
 function cortarVoz() {
-  vozCortada = true;
-  if (frasesTerminadas < frasesEnviadas.length) {
-    dichoHasta = frasesTerminadas > 0 ? frasesEnviadas[frasesTerminadas - 1] : 0;
-  }
+  marcarCorte();
   voz.pararLaVoz();
   pintarResp();
 }
@@ -432,9 +477,9 @@ $('parar').onclick = cortarVoz;
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
 if (qs.get('e2e')) {
-  window.__live = { nucleo, preguntar, separarEco,
+  window.__live = { nucleo, preguntar, separarEco, alOirVozHumana,
     estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length,
-      recon: { inicios: reconInicios, errores: reconErrores, ultimo: ultimoErrorRecon } }) };
+      vad: !!vad, recon: { inicios: reconInicios, errores: reconErrores, ultimo: ultimoErrorRecon } }) };
 }
 const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; preguntar(); }

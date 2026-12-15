@@ -72,6 +72,7 @@ export function crearVoz({
   let cultura = culturaInicial || (almacen.leerTexto('lw_cultura', '') || 'es');
   const FRASES = crearSelector(undefined, { cultura });
   let lineaDicha = '', tFinVoz = 0, hablando = false;
+  let cortarPalabra = false, pararPalabraTimer = 0, cortarPalabraCb = null;
   let pasoDicho = '';
   let muletilla = 0;
   let vozCitaNombre = almacen.leerTexto('lw_voz_cita', '');
@@ -232,6 +233,9 @@ export function crearVoz({
   }
 
   function pararLaVoz() {
+    cortarPalabra = false;
+    clearTimeout(pararPalabraTimer);
+    cortarPalabraCb = null;
     try { if (speech) speech.cancel(); } catch { /* nada */ }
     cadenaVoz++;
     colaPendiente = null;
@@ -240,6 +244,26 @@ export function crearVoz({
     tFinVoz = performance.now();
     try { onHablando(false); } catch { /* nada */ }
     reiniciarPausa();
+  }
+
+  /* Corte «limpio»: parar AL ACABAR de leer la palabra que suena. La API de voz no
+   * tiene «para en fin de palabra», pero emite `boundary` al EMPEZAR cada palabra:
+   * se corta en el siguiente boundary (la palabra en curso ya se ha dicho entero).
+   * Red de seguridad: si el motor no emite boundaries, corta a los 700 ms.          */
+  function terminarCortePalabra() {
+    cortarPalabra = false;
+    clearTimeout(pararPalabraTimer);
+    const cb = cortarPalabraCb;
+    cortarPalabraCb = null;
+    pararLaVoz();
+    if (cb) { try { cb(); } catch { /* nada */ } }
+  }
+  function pararAlAcabarPalabra(cb = null) {
+    cortarPalabraCb = typeof cb === 'function' ? cb : null;
+    if (!hablando) { terminarCortePalabra(); return; }
+    cortarPalabra = true;
+    clearTimeout(pararPalabraTimer);
+    pararPalabraTimer = setTimeout(() => { if (cortarPalabra) terminarCortePalabra(); }, 700);
   }
 
   /* El arranque que suena a «fade in» es la rampa del dispositivo de audio: se le
@@ -514,6 +538,12 @@ export function crearVoz({
           try { alTerminar(f); } catch { /* nada */ }
         };
       }
+      // corte al acabar la palabra: `boundary` salta al EMPEZAR cada palabra
+      u.onboundary = (ev) => {
+        if (!cortarPalabra) return;
+        if (ev && ev.name && ev.name !== 'word') return;
+        terminarCortePalabra();
+      };
       speech.speak(u);
     });
   }
@@ -610,7 +640,7 @@ export function crearVoz({
     set modoTts(v) { modeTtsCache = MODOS_TTS.includes(v) ? v : 'frase'; almacen.escribirTexto('lw_tts', modeTtsCache); },
 
     /* hablar / parar / pausar */
-    hablar, hablarNavegador, hablarReal, audioDe, pararLaVoz, pausarLaVoz, pararAudio,
+    hablar, hablarNavegador, hablarReal, audioDe, pararLaVoz, pararAlAcabarPalabra, pausarLaVoz, pararAudio,
     calentarVozNavegador, decirPaso, relleno, probarAudio, avisarSiMudo, activarVoz,
     partir, partirEco, ecoPrimera, trocearBloques, vozEspanola, vozCita, vocesEspanolas, reiniciarDicho,
     rearmarTts, limpiarCacheTts, reiniciarPaso, simularDicho, primerGesto, setCultura,

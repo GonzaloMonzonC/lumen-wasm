@@ -1,0 +1,129 @@
+// Banco LOCAL del VAD/barge-in «corte al acabar la palabra» de /demo/voz/live.
+// SSE falso + voz falsa CON boundary de palabra → sin modelo, sin cuota, sin micro.
+//   (en site/) python3 -m http.server 8148 --bind 127.0.0.1
+//   VOZ_URL=http://127.0.0.1:8148 node corpus/_t_live_vad.mjs
+import puppeteer from 'puppeteer-core';
+
+const BASE = process.env.VOZ_URL || 'http://127.0.0.1:8148';
+let ok = 0, mal = 0;
+const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
+
+const nav = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--no-sandbox'] });
+const page = await nav.newPage();
+const errores = [];
+page.on('pageerror', (e) => errores.push(String(e.message || e).slice(0, 200)));
+
+await page.evaluateOnNewDocument(() => {
+  window.__vozLog = []; window.__vozCancel = 0; window.__epoca = 0;
+  const fake = {
+    paused: false, speaking: false, onvoiceschanged: null, getVoices: () => [],
+    speak: (u) => {
+      const txt = String(u.text || '');
+      const ep = window.__epoca;
+      window.__vozLog.push({ t: Math.round(performance.now()), texto: txt });
+      setTimeout(() => { if (ep === window.__epoca && u.onstart) { try { u.onstart(); } catch { /* nada */ } } }, 10);
+      const id = setInterval(() => {                 // boundary de palabra cada 800 ms
+        if (ep !== window.__epoca) { clearInterval(id); return; }
+        if (u.onboundary) { try { u.onboundary({ name: 'word', charIndex: 0 }); } catch { /* nada */ } }
+      }, 800);
+      setTimeout(() => {
+        if (ep !== window.__epoca) return;
+        clearInterval(id);
+        if (u.onend) { try { u.onend(); } catch { /* nada */ } }
+      }, 4000 + 40 * txt.length);
+    },
+    cancel: () => { window.__vozCancel++; window.__epoca++; },
+    pause: () => {}, resume: () => {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+  // sin micro en headless: getUserMedia rechaza y el VAD no se abre (se prueba su handler)
+  if (navigator.mediaDevices) {
+    try { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('sin micro (banco)')); } catch { /* nada */ }
+  }
+  window.__rec = { inst: null, inicios: 0, paradas: 0 };
+  window.webkitSpeechRecognition = class {
+    constructor() { this.lang = ''; this.continuous = false; this.interimResults = false; this.maxAlternatives = 1; window.__rec.inst = this; }
+    start() { window.__rec.inicios++; try { this.onstart && this.onstart(); } catch { /* nada */ } }
+    stop() { window.__rec.paradas++; try { this.onend && this.onend(); } catch { /* nada */ } }
+  };
+  window.SpeechRecognition = window.webkitSpeechRecognition;
+});
+
+let nStream = 0;
+await page.setRequestInterception(true);
+page.on('request', (req) => {
+  const u = req.url();
+  const alWorker = u.includes('/v1/chat/completions') && u.includes('workers.dev');
+  if (alWorker && req.method() === 'OPTIONS') {
+    return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-nodo,x-lumen-session', 'Access-Control-Allow-Methods': 'POST' } });
+  }
+  if (alWorker && req.method() === 'POST') {
+    try { if (JSON.parse(req.postData() || '{}').stream === true) nStream++; } catch { /* nada */ }
+    const cuerpo = 'data: {"choices":[{"delta":{"content":"El precio lo fija la regla, no el modelo."}}]}\n\n' +
+      'data: {"choices":[{"delta":{"content":" Eso dice la documentacion de LUMEN."},"finish_reason":"stop"}]}\n\n' +
+      'data: [DONE]\n\n';
+    return req.respond({ status: 200, headers: { 'Content-Type': 'text/event-stream', 'Access-Control-Allow-Origin': '*' }, body: cuerpo });
+  }
+  req.continue();
+});
+
+const dicta = (texto, esFinal) => page.evaluate((t, fin) => {
+  const r = window.__rec && window.__rec.inst;
+  if (!r || !r.onresult) return false;
+  const res = [{ 0: { transcript: t } }];
+  res[0].isFinal = fin;
+  r.onresult({ resultIndex: 0, results: res });
+  return true;
+}, texto, esFinal);
+
+await page.goto(BASE + '/demo/voz/live/?e2e=1', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => /trozos de \d+ documentos/.test(document.getElementById('meta').textContent), { timeout: 60000 });
+prueba('la página /live carga con el corpus (local)', true);
+
+await page.click('#mic');
+await page.evaluate(() => { document.getElementById('dicho').value = '¿Qué es el digest recalculable?'; document.getElementById('va').click(); });
+await page.waitForFunction(() => (window.__vozLog || []).length >= 1 && document.getElementById('resp').classList.contains('oyendo')
+  && ((window.__live.nucleo.voz.estado.lineaDicha) || '').length > 10, { timeout: 60000 });
+
+const antes = await page.evaluate(() => ({ cancel: window.__vozCancel, voces: window.__vozLog.length }));
+
+/* A) VAD oye VOZ HUMANA mientras el asistente habla: NO corta a media palabra */
+await page.evaluate(() => window.__live.alOirVozHumana());
+await new Promise((r) => setTimeout(r, 200));
+const inmediato = await page.evaluate(() => ({ cancel: window.__vozCancel, oyendo: document.getElementById('resp').classList.contains('oyendo') }));
+prueba('A1 al oír voz humana NO corta al instante (espera a la palabra)', inmediato.cancel === antes.cancel && inmediato.oyendo, JSON.stringify({ antes, inmediato }));
+
+/* B) …corta en el SIGUIENTE boundary de palabra (la palabra en curso se acaba) */
+await page.waitForFunction((c) => window.__vozCancel > c, { timeout: 3000 }, antes.cancel).catch(() => {});
+const tras = await page.evaluate(() => ({
+  cancel: window.__vozCancel,
+  oyendo: document.getElementById('resp').classList.contains('oyendo'),
+  pend: ((document.querySelector('#resp .pend') || {}).textContent || '').length,
+  voces: window.__vozLog.map((v) => v.texto),
+}));
+prueba('B1 corta en el siguiente boundary de palabra', tras.cancel > antes.cancel, JSON.stringify({ antes, tras: { cancel: tras.cancel, voces: tras.voces.slice(-2) } }));
+prueba('B2 lo no oído queda atenuado (.pend)', tras.pend > 0, 'pend=' + tras.pend);
+
+/* C) después del corte dice un relleno de escucha */
+const ultima = (tras.voces[tras.voces.length - 1] || '');
+prueba('C1 tras el corte dice un relleno de escucha', /te escucho|dime/i.test(ultima), JSON.stringify(ultima));
+
+/* D) si el reconocedor estaba caído, la voz humana lo reactiva (STT activo) */
+const d = await page.evaluate(() => {
+  const a = window.__rec.inicios;
+  window.__rec.inst.onend();            // reconocedor caído: escuchando = false
+  window.__live.alOirVozHumana();       // llega voz humana → debe arrancarlo
+  return { antes: a, despues: window.__rec.inicios };
+});
+prueba('D1 si el STT estaba caído, la voz humana lo reactiva', d.despues === d.antes + 1, JSON.stringify(d));
+
+/* E) el dictado sigue funcionando después (pregunta y contesta) */
+await dicta('¿Qué dos piezas tiene el diseño de reconvergencia?', true);
+await page.waitForFunction(() => document.getElementById('resp').classList.contains('lleno'), { timeout: 60000 });
+const e = await page.evaluate(() => ({ via: document.getElementById('via').innerText || '' }));
+prueba('E1 el dictado del usuario pregunta y contesta', /llamada/.test(e.via), e.via.slice(0, 80));
+
+prueba('sin pageerrors', errores.length === 0, errores.join('|'));
+console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
+await nav.close();
+process.exit(mal ? 1 : 0);
