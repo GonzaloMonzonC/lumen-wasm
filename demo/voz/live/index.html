@@ -86,8 +86,8 @@ const nucleo = crearNucleo({
   // reasoning_effort:"none" son 543 ms, y la unión gana +4 hit@10 con 0 rotas (medido)
   // -> se usa por defecto. ?simple=1 pide «lumen-ds-memory» (sin expansión) para comparar.
   frontera: qs.get('simple') ? 'lumen-ds-memory' : 'lumen-ds-memory-plus',
-  // Turno de voz SIN razonamiento (idea de Zaelar: la voz la contesta un modelo rapido,
-  // no uno que razona). Medido (tools/sonda_respuesta.py, 15-dic-2026): con razonamiento
+  // Turno de voz SIN razonamiento: la voz la contesta un modelo rápido, no uno que
+  // razona. Medido (tools/sonda_respuesta.py, 15-dic-2026): con razonamiento
   // 2.567-2.858 ms y 2 de 3 acabaron finish=length (una VACIA); con reasoning_effort
   // "none": 1.020-1.595 ms, finish=stop y la misma respuesta. ?conrazon=1 lo quita.
   razonamiento: qs.get('conrazon') ? '' : 'none',
@@ -134,8 +134,8 @@ function paraPantalla(t) {
   return s.replace(/^\s*TONO:[^\n]*\n+/, '');
 }
 /* Pinta #resp marcando lo que YA SE ESTÁ OYENDO y lo que falta por oír, con un cursor ▍
- * mientras suena (idea tomada de las «live captions» de Zaelar: el texto es lo que se
- * oye, no una pared que aparece entera). El cursor va en CSS (::after) para que el
+ * mientras suena (estilo «live captions»: el texto es lo que se oye, no una pared que
+ * aparece entera). El cursor va en CSS (::after) para que el
  * textContent del cajón siga siendo solo el texto. */
 function pintarResp() {
   const r = $('resp');
@@ -242,7 +242,7 @@ async function hacerTurno(q) {
   }
 }
 
-/* ── MICRÓFONO: dictado + BARGE-IN (idea de Zaelar) ───────────────────────────
+/* ── MICRÓFONO: dictado + BARGE-IN ─────────────────────────────────────────
  * Web Speech API del navegador (Chrome/Edge; en otros el botón queda desactivado).
  * Mientras el asistente habla, si el usuario empieza a hablar (onspeechstart) se calla
  * la voz (cortarVoz: lo no oído vuelve a atenuado); al llegar el dictado final se CANCELA
@@ -317,8 +317,8 @@ if (Recon) {
 
 $('va').onclick = preguntar;
 $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar(); });
-/* «lo cortado no cuenta como oído» (regla de Zaelar, mouth/say.py heard_words): lo que
- * NO llegó a decirse entero vuelve a «por oír» (atenuado) — se retrocede al final de la
+/* «lo cortado no cuenta como oído» (una frase que no terminó de sonar no se da por
+ * oída): lo que NO llegó a decirse entero vuelve a «por oír» — se retrocede al final de la
  * última frase TERMINADA — y ya no se habla más en este turno (antes, el siguiente delta
  * volvía a arrancar la voz y se seguía oyendo después de pulsar parar). Lo usan el
  * botón Parar y el barge-in del micrófono. */
