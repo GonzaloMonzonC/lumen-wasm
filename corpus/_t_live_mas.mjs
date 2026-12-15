@@ -69,7 +69,7 @@ async function abrir({ query = '?e2e=1', modo = 'normal', estado }) {
         // OJO: solo cuenta el POST CON stream:true (el de la pregunta). Despues del turno
         // puede llegar otra llamada corta sin stream (sugerencias/modeloRapido) que antes
         // pisaba el registro y hacia fallar T3 por el modelo o el flag.
-        try { const j = JSON.parse(req.postData() || '{}'); if (j.stream === true) { estado.modelo = j.model; estado.stream = true; estado.razon = j.reasoning_effort || ''; } } catch { /* nada */ }
+        try { const j = JSON.parse(req.postData() || '{}'); if (j.stream === true) { estado.modelo = j.model; estado.stream = true; estado.razon = j.reasoning_effort || ''; estado.peticiones = (estado.peticiones || 0) + 1; } } catch { /* nada */ }
         if (modo === 'xss') {
           const cuerpo = 'data: {"choices":[{"delta":{"content":"<img src=x onerror=\\"window.__xss=1\\">"}}]}\n\n' +
             'data: {"choices":[{"delta":{"content":" otra cosa."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
@@ -318,9 +318,10 @@ const leer = (page) => page.evaluate(() => ({
   await page.waitForFunction(() => (window.__vozLog || []).length >= 1 && document.getElementById('resp').classList.contains('oyendo'), { timeout: 60000 });
   const antes = await page.evaluate(() => ({
     voces: window.__vozLog.length, cancel: window.__vozCancel,
-    eco: (window.__live.nucleo.voz.estado.lineaDicha || '').slice(0, 80),
+    eco: (window.__live.nucleo.voz.estado.lineaDicha || '').split(' ').slice(0, 12).join(' '),
     dicho: document.getElementById('dicho').value,
   }));
+  const peticionesAntes = est.peticiones || 0;
   await dicta(page, antes.eco, false);              // lo que el micro oye del altavoz
   const tras = await page.evaluate(() => ({
     cancel: window.__vozCancel, dicho: document.getElementById('dicho').value,
@@ -332,7 +333,10 @@ const leer = (page) => page.evaluate(() => ({
   const trasFinal = await page.evaluate(() => ({
     cancel: window.__vozCancel, via: document.getElementById('via').textContent || '',
   }));
-  prueba('T12 eco final no lanza otra pregunta', !/preguntando/.test(trasFinal.via), trasFinal.via);
+  // «no pregunta» se mide por PÉTICIONES al worker: #via sigue en «preguntando…» mientras
+  // la PRIMERA respuesta está en vuelo (el modelo tarda; en local el SSE falso es instantáneo).
+  prueba('T12 eco final no lanza otra pregunta (mismo nº de peticiones al worker)',
+    (est.peticiones || 0) === peticionesAntes, JSON.stringify({ antes: peticionesAntes, ahora: est.peticiones || 0, via: trasFinal.via }));
   prueba('T12 eco final no calla la voz', trasFinal.cancel === antes.cancel, JSON.stringify(trasFinal));
   prueba('T12 sin pageerrors', errores.length === 0, errores.join('|'));
   await page.close();
