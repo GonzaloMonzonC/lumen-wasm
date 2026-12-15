@@ -106,7 +106,7 @@ prueba('B2 lo no oído queda atenuado (.pend)', tras.pend > 0, 'pend=' + tras.pe
 
 /* C) después del corte dice un relleno de escucha */
 const ultima = (tras.voces[tras.voces.length - 1] || '');
-prueba('C1 tras el corte dice un relleno de escucha', /te escucho|dime/i.test(ultima), JSON.stringify(ultima));
+prueba('C1 tras el corte dice un relleno de escucha', /ah|ok|vale/i.test(ultima), JSON.stringify(ultima));
 
 /* D) si el reconocedor estaba caído, la voz humana lo reactiva (STT activo) */
 const d = await page.evaluate(() => {

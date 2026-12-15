@@ -300,9 +300,12 @@ const leer = (page) => page.evaluate(() => ({
     cancel: window.__vozCancel,
     pend: ((document.querySelector('#resp .pend') || {}).textContent || '').length,
     oyendo: document.getElementById('resp').classList.contains('oyendo'),
+    ultima: (((window.__vozLog || []).slice(-1)[0]) || {}).texto || '',
   }));
-  prueba('T11 barge-in: hablar encima calla la voz (cancel)', tras.cancel > antes.cancel && !tras.oyendo, JSON.stringify({ antes, tras }));
+  // ojo: tras el corte suena el RELLENO de escucha → `oyendo` vuelve a estar activo (es el relleno)
+  prueba('T11 barge-in: hablar encima calla la voz (cancel)', tras.cancel > antes.cancel, JSON.stringify({ antes, tras }));
   prueba('T11 barge-in: lo no oído vuelve a atenuado', tras.pend > 0, 'pend=' + tras.pend);
+  prueba('T11 barge-in: dice un relleno de escucha tras el corte', /ah|ok|vale/i.test(tras.ultima), JSON.stringify(tras.ultima));
   await dicta(page, '¿Qué dos piezas tiene el diseño de reconvergencia?', true);
   await esperarFin(page, 90000);
   const r2 = await leer(page);

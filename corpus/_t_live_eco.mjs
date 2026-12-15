@@ -113,7 +113,7 @@ const antesB = await page.evaluate(() => ({
 await dicta('quiero parar la voz', false);
 // ahora el corte es al acabar la palabra en curso (o 700 ms de red si no hay boundary)
 await page.waitForFunction((c) => window.__vozCancel > c, { timeout: 5000 }, antesB.cancel).catch(() => {});
-await page.waitForFunction(() => (window.__vozLog || []).some((v) => /te escucho|dime/i.test(v.texto)), { timeout: 3000 }).catch(() => {});
+await page.waitForFunction(() => (window.__vozLog || []).some((v) => /ah|ok|vale/i.test(v.texto)), { timeout: 3000 }).catch(() => {});
 const trasB = await page.evaluate(() => ({
   cancel: window.__vozCancel, oyendo: document.getElementById('resp').classList.contains('oyendo'),
   pend: ((document.querySelector('#resp .pend') || {}).textContent || '').length,
@@ -121,7 +121,7 @@ const trasB = await page.evaluate(() => ({
 }));
 // ojo: tras el corte suena el RELLENO de escucha → `oyendo` vuelve a estar activo (es el relleno)
 prueba('B1 el usuario habla encima → la voz se calla (barge-in)', trasB.cancel > antesB.cancel && trasB.pend > 0, JSON.stringify({ antesB, trasB }));
-prueba('B1b y se dice un relleno de escucha', /te escucho|dime/i.test(trasB.ultima), JSON.stringify(trasB.ultima));
+prueba('B1b y se dice un relleno de escucha', /ah|ok|vale/i.test(trasB.ultima), JSON.stringify(trasB.ultima));
 
 await dicta('¿Qué dos piezas tiene el diseño de reconvergencia?', true);
 await page.waitForFunction(() => document.getElementById('resp').classList.contains('lleno'), { timeout: 60000 });

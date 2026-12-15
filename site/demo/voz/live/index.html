@@ -306,7 +306,7 @@ let vad = null, vadActivo = false;
  * depende de SpeechRecognition: si el reconocedor se ha caido, aqui se rearranca.
  * El corte es AL ACABAR la palabra en curso (voz.pararAlAcabarPalabra) y luego un
  * relleno de escucha mientras llega el dictado.                                  */
-const RELLENOS_ESCUCHA = ['Te escucho.', 'Dime.', 'A ver, te escucho.', 'Te escucho, dime.'];
+const RELLENOS_ESCUCHA = ['… Ah.', '… Ok.', '… Ah, ok.', '… Vale.'];
 let nRellenoEscucha = 0;
 function decirRellenoEscucha() {
   if (!micQuiere) return;
