@@ -72,7 +72,7 @@ a{color:var(--acc)}
 <script type="module">
 import { limpiarTodo } from '../texto.js';
 import { crearVadMicro } from '../vad.js';
-import { crearAlmacen, crearNucleo } from '../core/index.js';
+import { crearAlmacen, crearNucleo, palabras } from '../core/index.js';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -308,9 +308,16 @@ let vad = null, vadActivo = false;
  * relleno de escucha mientras llega el dictado.                                  */
 const RELLENOS_ESCUCHA = ['… Ah.', '… Ok.', '… Ah, ok.', '… Vale.'];
 let nRellenoEscucha = 0;
+/* El relleno es de UNA palabra: la regla anti-eco de «2+ palabras» no lo caza y el STT lo
+ * tomaba por pregunta → contestaba → se volvía a cortar → «Ah. Ok. Vale. Ok…» en bucle
+ * (visto en Chrome). Se recuerda el relleno dicho y se tapa el VAD un momentico.        */
+let rellenoEscucha = { palabras: [], hasta: 0 };
+let guardaVadHasta = 0;
 function decirRellenoEscucha() {
   if (!micQuiere) return;
   const f = RELLENOS_ESCUCHA[nRellenoEscucha++ % RELLENOS_ESCUCHA.length];
+  rellenoEscucha = { palabras: palabras(f), hasta: performance.now() + 4000 };
+  guardaVadHasta = performance.now() + 1500;
   voz.hablar(f, 'neutral', { encolar: true, sinMuletilla: true });
 }
 /* lo de cortarVoz() sin tocar el motor: marca lo NO oído como pendiente y no habla más */
@@ -327,6 +334,7 @@ function interrumpirPorVoz() {   // corte suave por voz: acaba la palabra en cur
 }
 function alOirVozHumana() {
   if (!micQuiere) return;
+  if (performance.now() < guardaVadHasta) return;   // es nuestro propio relleno, no el usuario
   if (!escuchando && recon) { try { recon.start(); } catch { /* nada */ } }   // activar STT
   if (hablando) interrumpirPorVoz();
 }
@@ -353,6 +361,12 @@ function pararVad() {
  * palabras de ella («¿y como funciona el digest?» → todo eco → no se oia).   */
 const VENTANA_ECO_MS = 2000;
 function separarEco(texto, parcial = false) {
+  // eco del relleno de escucha recien dicho (1-2 palabras: la regla de 2+ no lo caza)
+  const ws = palabras(texto);
+  if (rellenoEscucha.palabras.length && performance.now() < rellenoEscucha.hasta && ws.length
+      && ws.every((w) => rellenoEscucha.palabras.indexOf(w) >= 0)) {
+    return { eco: ws.join(' '), resto: '', n: ws.length };
+  }
   if (!hablando && performance.now() - finVoz > VENTANA_ECO_MS) return { eco: '', resto: texto, n: 0 };
   const linea = (voz.estado && voz.estado.lineaDicha) || '';
   return voz.partirEco(texto, linea, parcial);

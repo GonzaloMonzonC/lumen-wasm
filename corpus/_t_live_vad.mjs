@@ -108,7 +108,22 @@ prueba('B2 lo no oído queda atenuado (.pend)', tras.pend > 0, 'pend=' + tras.pe
 const ultima = (tras.voces[tras.voces.length - 1] || '');
 prueba('C1 tras el corte dice un relleno de escucha', /ah|ok|vale/i.test(ultima), JSON.stringify(ultima));
 
+/* C2/C3) EL BUCLE DE «Ah. Ok. Vale.» (visto en Chrome): el relleno es UNA palabra, la regla
+ * anti-eco exige 2+ → el STT lo oía y lo tomaba por pregunta → contestaba → se volvía a
+ * cortar → otro relleno… Ahora el eco del relleno recién dicho se descarta.            */
+const nStreamAntes = nStream;
+await dicta(ultima.replace(/[.…]/g, '').trim(), true);   // p.ej. «Ah»: final del eco del relleno
+await new Promise((r) => setTimeout(r, 600));
+prueba('C2 el eco del relleno (1 palabra) NO lanza otra pregunta', nStream === nStreamAntes, 'streams=' + nStream + ' antes=' + nStreamAntes);
+
+const cancelAntesC3 = await page.evaluate(() => window.__vozCancel);
+await dicta(ultima.replace(/[.…]/g, '').trim(), false);   // parcial del eco del relleno
+await new Promise((r) => setTimeout(r, 200));
+const trasC3 = await page.evaluate(() => ({ cancel: window.__vozCancel }));
+prueba('C3 el parcial del relleno NO corta la voz (no hay bucle)', trasC3.cancel === cancelAntesC3, JSON.stringify({ cancelAntesC3, trasC3 }));
+
 /* D) si el reconocedor estaba caído, la voz humana lo reactiva (STT activo) */
+await new Promise((r) => setTimeout(r, 1200));   // que expire la guarda del VAD tras el relleno
 const d = await page.evaluate(() => {
   const a = window.__rec.inicios;
   window.__rec.inst.onend();            // reconocedor caído: escuchando = false
