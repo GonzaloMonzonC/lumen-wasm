@@ -183,6 +183,27 @@ const leer = (page) => page.evaluate(() => ({
   await page.close();
 }
 
+/* ── T8: preguntar mientras la voz sigue sonando → la caja se vacía (no reaparece la vieja) */
+{
+  const est = {};
+  const { page, errores } = await abrir({ modo: 'ver', estado: est });
+  await pedirQ(page, '¿Qué es el digest recalculable?');
+  await esperarFin(page);
+  const tras1 = await leer(page);
+  // la voz sigue con la cola final (TTS de mentira lento): preguntamos otra cosa ya
+  const justo = await page.evaluate(() => {
+    document.getElementById('dicho').value = '¿Qué dos piezas tiene el diseño de reconvergencia?';
+    document.getElementById('va').click();
+    return document.getElementById('resp').textContent;
+  });
+  prueba('T8 con la voz aún sonando, al preguntar se vacía la caja', tras1.texto.length > 100 && justo === '', JSON.stringify(String(justo).slice(0, 40)));
+  await esperarFin(page);
+  const tras2 = await leer(page);
+  prueba('T8 y llega la nueva respuesta', tras2.texto.length > 60 && tras2.texto !== tras1.texto, 'len=' + tras2.texto.length);
+  prueba('T8 sin pageerrors', errores.length === 0, errores.join('|'));
+  await page.close();
+}
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 await nav.close();
 process.exit(mal ? 1 : 0);

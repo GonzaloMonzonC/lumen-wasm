@@ -19,6 +19,7 @@ button:hover{border-color:#2c2c3c}
 #resp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:80px;white-space:pre-wrap}
 #resp.lleno{border-color:#155e6b}
 .nosotros{font-size:12.5px;color:var(--dim)}
+a{color:var(--acc)}
 .chip{font:11px ui-monospace,monospace;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 8px;display:inline-block;margin:0 6px 4px 0}
 /* lo que falta por oír se ve atenuado; un cursor ▍ marca el punto de la voz mientras suena */
 #resp .pend{color:#6b7280}
@@ -32,7 +33,8 @@ button:hover{border-color:#2c2c3c}
   <span class="tag">demo de voz · live</span>
   <h1>Hablar mientras llega</h1>
   <p class="dim">El nodo reemite la respuesta por trozos (<code>stream:true</code> → SSE) y la voz
-  empieza en cuanto hay la primera frase. Si la frontera no está, se contesta de la forma normal.</p>
+  empieza en cuanto hay la primera frase. Si la frontera no está, se contesta de la forma normal.
+  <a href="./">demo completa</a></p>
 
   <div class="barra">
     <input id="dicho" type="text" aria-label="Pregunta" placeholder="pregunta algo… (p.ej. ¿qué es el digest recalculable?)" autocomplete="off">
@@ -52,14 +54,14 @@ import { limpiarTodo } from '../texto.js';
 import { crearAlmacen, crearNucleo } from '../core/index.js';
 
 const $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
 // tiempos máximos del flujo (para pruebas con ?primer_ms=&atasco_ms=&total_ms=; sin query
 // se usan los de por defecto: 45 s de cabeceras, 30 s de atasco, 150 s en total)
 const tiemposFlujo = (() => {
-  const p = new URLSearchParams(location.search);
   const t = {};
-  if (p.get('primer_ms')) t.primerByteMs = Number(p.get('primer_ms'));
-  if (p.get('atasco_ms')) t.atascoMs = Number(p.get('atasco_ms'));
-  if (p.get('total_ms')) t.totalMs = Number(p.get('total_ms'));
+  if (qs.get('primer_ms')) t.primerByteMs = Number(qs.get('primer_ms'));
+  if (qs.get('atasco_ms')) t.atascoMs = Number(qs.get('atasco_ms'));
+  if (qs.get('total_ms')) t.totalMs = Number(qs.get('total_ms'));
   return t;
 })();
 const almacen = crearAlmacen(localStorage);
@@ -74,16 +76,12 @@ const vozCallbacks = {
 
 const nucleo = crearNucleo({
   almacen,
-  // Medido (14-dic-2026): «lumen-ds-memory-plus» añade la reescritura de consulta, que es
-  // UNA LLAMADA al modelo ANTES de la principal y tarda ~2,5 s (log del nodo:
-  // expansion 2513 ms de memoria 2611 ms) → primer trozo a 4,2 s. Con «lumen-ds-memory»
-  // (sin expansión) el primer trozo llega a 1,3 s y la respuesta del demo sigue citando
-  // el documento. Para live manda la latencia.
-  // 14-dic-2026: la reescritura ya NO razona (reasoning_effort none en el nodo): 543 ms
-  // en vez de 2,5-3,3 s y además no falla por finish=length. Con eso se vuelve al modelo
-  // con expansión (mejor recuperación medida: unión +4 arregladas, 0 rotas) por defecto;
-  // ?simple=1 usa lumen-ds-memory (sin expansión) para comparar.
-  frontera: new URLSearchParams(location.search).get('simple') ? 'lumen-ds-memory' : 'lumen-ds-memory-plus',
+  // Frontera por defecto: «lumen-ds-memory-plus» (con reescritura de consulta). Esa
+  // reescritura es UNA llamada al modelo antes de la principal: con razonamiento tardaba
+  // 2,5-3,3 s y a veces acababa vacía (finish=length); desde que el nodo pide
+  // reasoning_effort:"none" son 543 ms, y la unión gana +4 hit@10 con 0 rotas (medido)
+  // -> se usa por defecto. ?simple=1 pide «lumen-ds-memory» (sin expansión) para comparar.
+  frontera: qs.get('simple') ? 'lumen-ds-memory' : 'lumen-ds-memory-plus',
   wasm: async () => import('../../pkg/lumen_mlight.js?n=' + Math.random()),
   urlCorpus: '../../rag/corpus.json',
   urlRutina: '../voz.m',
@@ -172,7 +170,7 @@ async function preguntar() {
   const q = $('dicho').value.trim();
   if (!q || preguntando) return;
   preguntando = true;
-  dichoHasta = 0; habladas = 0; ultimo = '';
+  dichoHasta = 0; habladas = 0; ultimo = ''; textoActual = '';
   $('resp').textContent = ''; $('resp').classList.remove('lleno');
   $('via').textContent = 'preguntando…';
   voz.pararLaVoz();
@@ -225,10 +223,10 @@ $('dicho').addEventListener('keydown', (e) => { if (e.key === 'Enter') preguntar
 $('parar').onclick = () => voz.pararLaVoz();
 $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
 
-if (new URLSearchParams(location.search).get('e2e')) {
+if (qs.get('e2e')) {
   window.__live = { nucleo, preguntar, estado: () => ({ habladas, dichoHasta }) };
 }
-const ini = new URLSearchParams(location.search).get('dicho');
+const ini = qs.get('dicho');
 if (ini) { $('dicho').value = ini; preguntar(); }
 </script>
 </body>
