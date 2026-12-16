@@ -209,6 +209,19 @@ const m2 = await page.evaluate(() => {
 });
 prueba('M2 eco de la respuesta con silaba antepuesta y rellenos -> todo eco', m2.n >= 4 && m2.resto === '', JSON.stringify(m2));
 
+/* M3) final de UNA palabra del eco: con el arranque reforzado («El El documento…») el STT
+ *     suelta un final «el» inmediato; con ECO_MIN=2 pasaba como dictado -> pregunta «el» ->
+ *     la voz se para (visto 16-dic). Una palabra del usuario que NO esta en lineaDicha pasa. */
+const m3 = await page.evaluate(() => {
+  window.__live.nucleo.voz.simularDicho('El El documento de entrada es el README, que es la entrada al producto.');
+  const r1 = window.__live.separarEco('el', false);
+  const r2 = window.__live.separarEco('el el documento de entrada es el readme', false);
+  const r3 = window.__live.separarEco('gracias', false);
+  return { r1: { n: r1.n, resto: r1.resto }, r2: { n: r2.n, resto: r2.resto }, r3: { n: r3.n, resto: r3.resto } };
+});
+prueba('M3 final de UNA palabra del eco ("el" del arranque reforzado) -> eco; ajena pasa',
+  m3.r1.n === 1 && m3.r1.resto === '' && m3.r2.resto === '' && m3.r3.n === 0 && m3.r3.resto === 'gracias', JSON.stringify(m3));
+
 /* K) TRAS UN CORTE no suenan frases de espera (decirPaso): «Parar voz» calla de verdad */
 const antesK = await page.evaluate(() => (window.__vozLog || []).length);
 await page.evaluate(() => {

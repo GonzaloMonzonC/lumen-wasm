@@ -517,6 +517,13 @@ function separarEco(texto, parcial = false) {
   }
   if (!hablando && performance.now() - finVoz > VENTANA_ECO_MS) return { eco: '', resto: texto, n: 0 };
   const linea = (voz.estado && voz.estado.lineaDicha) || '';
+  // Un final de UNA sola palabra que es palabra de lo que el bot dijo es ECO: el arranque
+  // reforzado «El El documento…» hace que el STT suelte un final «el» al instante; con
+  // ECO_MIN=2 pasaba como dictado → pregunta «el» → barge-in y se para la voz (visto
+  // 16-dic: «la voz empieza con el el, detecta el y se para… así cada vez»).
+  if (ws.length === 1 && palabras(linea).indexOf(ws[0]) >= 0) {
+    return { eco: ws[0], resto: '', n: 1 };
+  }
   const p = !hablando ? partirEcoCopia(texto, linea, parcial) : voz.partirEco(texto, linea, parcial);
   if (!p.n && ws.length >= 4) {
     // El STT a veces antepone una sílaba o pega rellenos: «h hola qué tal aquí ando listo
