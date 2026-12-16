@@ -13,6 +13,8 @@ let asr = null;
 let tMic0 = 0;
 let primeraParcial = 0;
 let ultimoParcial = 0;
+let midiendoEco = false;
+let ecoTexto = '';
 
 function pintarMetricas() {
   const res = performance.getEntriesByType('resource')
@@ -40,6 +42,7 @@ async function cargar() {
       marcas.listo = performance.now();
       $('estado').textContent = 'modelo listo';
       $('mic').disabled = false;
+      $('eco').disabled = false;
       log('listo en ' + Math.round(marcas.listo - marcas.init0) + ' ms');
       pintarMetricas();
     },
@@ -48,12 +51,14 @@ async function cargar() {
       if (!primeraParcial) primeraParcial = ahora;
       if (texto === ultimoParcial) return;
       ultimoParcial = texto;
+      if (midiendoEco) ecoTexto = texto;
       $('parcial').textContent = texto;
       log('parcial +' + Math.round(ahora - tMic0) + ' ms: ' + texto);
       pintarMetricas();
     },
     onResult: (texto) => {
       const ahora = performance.now();
+      if (midiendoEco) ecoTexto += ' ' + texto;
       $('final').textContent = texto;
       log('FINAL +' + Math.round(ahora - tMic0) + ' ms: ' + texto);
     },
@@ -125,8 +130,54 @@ async function simularStream(url) {
   };
 }
 
+/* ── PRUEBA DE AEC ────────────────────────────────────────────────────────────────
+ * Con el micro ABIERTO (getUserMedia con echoCancellation) se hace hablar al altavoz con
+ * speechSynthesis una frase conocida. Si el AEC del dispositivo hace su trabajo, el ASR
+ * NO debe transcribir esa frase (o casi nada): se cuentan cuántas palabras clave de lo
+ * dicho aparecen en lo oído durante la prueba. Sin AEC saldría la frase entera.          */
+const FRASE_ECO = 'El altavoz dice esta frase con el microfono abierto para ver si el eco se cancela';
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let pruebaEco = null;
+
+async function probarAec() {
+  if (!asr || !asr.isReady) return null;
+  if (!asr.isRecording) await mic();
+  if (!asr.isRecording) { $('ecoRes').textContent = 'sin micro'; return null; }
+  $('ecoRes').textContent = 'hablando por el altavoz…';
+  ecoTexto = ''; midiendoEco = true;
+  $('parcial').textContent = '';
+  const u = new SpeechSynthesisUtterance(FRASE_ECO);
+  u.lang = 'es-ES';
+  try {
+    const vs = (speechSynthesis.getVoices() || []).filter((v) => /^es/i.test(v.lang));
+    if (vs.length) u.voice = vs[0]; else { const v2 = ((speechSynthesis.getVoices() || []).find((v) => /es/i.test(v.lang))); if (v2) u.voice = v2; }
+  } catch { /* nada */ }
+  await new Promise((r) => {
+    let fin = false;
+    const acabar = () => { if (!fin) { fin = true; setTimeout(r, 1200); } };   // cola del eco en el ASR
+    u.onend = acabar; u.onerror = acabar;
+    try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { acabar(); }
+    setTimeout(acabar, 12000);                                                // red si onend no llega
+  });
+  midiendoEco = false;
+  const oido = ecoTexto.trim();
+  const pal = norm(oido).split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+  const clave = norm(FRASE_ECO).split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+  const comunes = pal.filter((w) => clave.includes(w));
+  const veredicto = !oido
+    ? 'sin eco: el ASR no ha transcrito nada del altavoz (AEC OK)'
+    : (comunes.length === 0
+      ? 'AEC OK: ha oído algo pero sin palabras de la frase («' + oido + '»)'
+      : 'ECO DETECTADO (' + comunes.length + ' palabras de la frase): ' + comunes.join(', ') + ' — oído: «' + oido + '»');
+  pruebaEco = { oido, comunes, veredicto };
+  $('ecoRes').textContent = veredicto;
+  log('prueba AEC → ' + veredicto);
+  return pruebaEco;
+}
+
 $('cargar').onclick = cargar;
 $('mic').onclick = mic;
+$('eco').onclick = probarAec;
 $('wav').onchange = conFichero;
 
 /* Expuesto para el banco headless */
@@ -135,6 +186,8 @@ window.__lab = {
   grabando: () => !!(asr && asr.isRecording),
   transcribirTexto: async (f) => (asr ? asr.transcribeFile(f) : null),
   simularStream,
+  probarAec,
+  pruebaEco: () => pruebaEco,
   metricas: () => ({
     cargaMs: marcas.listo ? Math.round(marcas.listo - marcas.init0) : null,
     primeraParcialMs: primeraParcial ? Math.round(primeraParcial - tMic0) : null,

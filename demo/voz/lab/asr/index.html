@@ -21,16 +21,19 @@
 <body>
 <h1>ASR lab — sherpa-onnx wasm (STT local) + micro con AEC</h1>
 <p class="lead">Prototipo para medir: modelo zipformer‑30M es (SURUS, int8) en WebAssembly, micro por
-<code>getUserMedia({echoCancellation:true})</code> en vez de <code>webkitSpeechRecognition</code>.</p>
+<code>getUserMedia({echoCancellation:true})</code> en vez de <code>webkitSpeechRecognition</code>.
+<b>Prueba AEC</b>: con el micro abierto hace hablar al altavoz y dice si el ASR transcribe el eco.</p>
 
 <div class="fila">
   <button id="cargar">Cargar modelo</button>
   <button id="mic" disabled>🎤 Micro</button>
+  <button id="eco" disabled>🔊 Probar AEC (altavoz + micro)</button>
   <label class="fila" style="margin:0">
     <input type="file" id="wav" accept="audio/*"> <span class="etq">probar fichero</span>
   </label>
 </div>
 <div id="estado">sin cargar</div>
+<div class="caja"><div class="etq">prueba AEC</div><div id="ecoRes">—</div></div>
 
 <div class="caja"><div class="etq">parcial (streaming)</div><div id="parcial"></div></div>
 <div class="caja"><div class="etq">final</div><div id="final"></div></div>
