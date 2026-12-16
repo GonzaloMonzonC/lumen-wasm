@@ -133,8 +133,10 @@ const nAntesC2b = nStream;
 await dicta('okay', true);
 await new Promise((r) => setTimeout(r, 300));
 await dicta('okay ah ah okay vale a ok a', true);
+await new Promise((r) => setTimeout(r, 400));
+await dicta('oh vale ok ah okay vale a .............................', true);
 await new Promise((r) => setTimeout(r, 600));
-prueba('C2b variantes del relleno (okay/a/vale) tampoco lanzan pregunta', nStream === nAntesC2b, 'streams=' + nStream + ' antes=' + nAntesC2b);
+prueba('C2b variantes del relleno (okay/a/vale/oh + puntos) tampoco lanzan pregunta', nStream === nAntesC2b, 'streams=' + nStream + ' antes=' + nAntesC2b);
 
 /* D) si el reconocedor estaba caído, la voz humana lo reactiva (STT activo) */
 await new Promise((r) => setTimeout(r, 1200));   // que expire la guarda del VAD tras el relleno

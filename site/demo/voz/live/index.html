@@ -330,16 +330,34 @@ let nRellenoEscucha = 0;
 let rellenoEscucha = { palabras: [], hasta: 0 };
 let guardaVadHasta = 0;
 const VARIANTES_RELLENO = {
-  ah: ['a', 'eh', 'ha', 'ahh'],
+  ah: ['a', 'eh', 'ha', 'ahh', 'oh', 'ohh', 'uh'],
   ok: ['okay', 'okey', 'oke', 'oc', 'okh'],
   vale: ['bale', 'val', 'bal', 'bel'],
 };
+/* ¿a y b a distancia 1 (una sustitución o una inserción/borrado)? — palabras cortas */
+function aUnCambio(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    let d = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
+    return d <= 1;
+  }
+  const corta = a.length < b.length ? a : b;
+  const larga = a.length < b.length ? b : a;
+  let i = 0, j = 0, saltos = 0;
+  while (i < corta.length && j < larga.length) {
+    if (corta[i] === larga[j]) { i++; j++; } else { saltos++; j++; if (saltos > 1) return false; }
+  }
+  return true;
+}
 function esPalabraDeRelleno(w, bases) {
   for (const b of bases) {
     if (w === b) return true;
     if (w.length >= 2 && b.length >= 2 && (w.indexOf(b) === 0 || b.indexOf(w) === 0)) return true;
     const vs = VARIANTES_RELLENO[b];
     if (vs && vs.indexOf(w) >= 0) return true;
+    if (w.length <= 4 && b.length <= 4 && aUnCambio(w, b)) return true;   // «oh»~«ah», «eh»~«ah»
   }
   return false;
 }
@@ -429,9 +447,14 @@ function partirEcoCopia(oido, linea, parcial = false) {
 function separarEco(texto, parcial = false) {
   // eco del relleno de escucha recien dicho (1-2 palabras: la regla de 2+ no lo caza)
   const ws = palabras(texto);
-  if (rellenoEscucha.palabras.length && performance.now() < rellenoEscucha.hasta && ws.length
-      && ws.every((w) => esPalabraDeRelleno(w, rellenoEscucha.palabras))) {
-    return { eco: ws.join(' '), resto: '', n: ws.length };
+  if (rellenoEscucha.palabras.length && performance.now() < rellenoEscucha.hasta && ws.length) {
+    const deRelleno = ws.reduce((n, w) => n + (esPalabraDeRelleno(w, rellenoEscucha.palabras) ? 1 : 0), 0);
+    // TODO o casi todo (>=70 %, mínimo 2 palabras) es relleno → es el eco de lo que acabamos
+    // de decir. Antes era todo-o-nada: una variante rara («oh», «uh») tiraba abajo la línea
+    // entera y el texto se colaba como pregunta (visto 16-dic: «oh vale ok ah okay vale a ...»).
+    if (deRelleno === ws.length || (ws.length >= 2 && deRelleno >= Math.ceil(ws.length * 0.7))) {
+      return { eco: ws.join(' '), resto: '', n: ws.length };
+    }
   }
   if (!hablando && performance.now() - finVoz > VENTANA_ECO_MS) return { eco: '', resto: texto, n: 0 };
   const linea = (voz.estado && voz.estado.lineaDicha) || '';
