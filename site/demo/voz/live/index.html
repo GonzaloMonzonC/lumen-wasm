@@ -189,6 +189,21 @@ const { motor, voz, sesion } = nucleo;
 /* DICCIONARIO DE DICTADO: terminos del corpus (vocabulario.json) para corregir lo que el
  * STT oye mal («salo» → «Zalo»). Lo aplica corregirDictado() al texto FINAL del dictado;
  * lo tecleado a mano no se toca. Si el JSON no carga, queda identidad.               */
+/* ?stt=local → dictado LOCAL en wasm (zipformer es) con micro por getUserMedia(AEC).
+ * Medido 16-dic-2026: el AEC de Chrome cancela el eco del TTS mp3 por WebAudio para el
+ * micro de getUserMedia, pero NO para la captura interna de webkitSpeechRecognition.
+ * OJO: va ANTES del bloque que carga el corpus — ese usa ReconLocalMod para precargar
+ * el modelo en segundo plano (si se declara después: TDZ «Cannot access before init»). */
+const STT_LOCAL = qs.get('stt') === 'local';
+let ReconLocalMod = null;
+let Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (STT_LOCAL) {
+  try {
+    ReconLocalMod = await import('../asr/recon_local.js');
+    Recon = ReconLocalMod.ReconLocal;
+  } catch (e) { console.warn('stt local no carga: ' + (e && e.message || e)); ReconLocalMod = null; }
+}
+
 let corregirDictado = (t) => t;
 try {
   const voc = await fetch('../vocabulario.json', { cache: 'no-cache' }).then((r) => r.json());
@@ -370,18 +385,6 @@ let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '', ultimoEventoRecon
 /* iOS Safari: el micro y la voz se pelean por la sesión de audio (ver recon.onstart).
  * Mientras suena la voz el reconocedor se suelta (pausaMicro) y al terminar se reanuda. */
 let pausaMicro = false;
-/* ?stt=local → dictado LOCAL en wasm (zipformer es) con micro por getUserMedia(AEC).
- * Medido 16-dic-2026: el AEC de Chrome cancela el eco del TTS mp3 por WebAudio para el
- * micro de getUserMedia, pero NO para la captura interna de webkitSpeechRecognition. */
-const STT_LOCAL = qs.get('stt') === 'local';
-let ReconLocalMod = null;
-let Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (STT_LOCAL) {
-  try {
-    ReconLocalMod = await import('../asr/recon_local.js');
-    Recon = ReconLocalMod.ReconLocal;
-  } catch (e) { console.warn('stt local no carga: ' + (e && e.message || e)); ReconLocalMod = null; }
-}
 let recon = null;
 let vad = null, vadActivo = false;
 
