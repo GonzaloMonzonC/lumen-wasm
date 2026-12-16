@@ -418,7 +418,9 @@ let vad = null, vadActivo = false;
  * depende de SpeechRecognition: si el reconocedor se ha caido, aqui se rearranca.
  * El corte es AL ACABAR la palabra en curso (voz.pararAlAcabarPalabra) y luego un
  * relleno de escucha mientras llega el dictado.                                  */
-const RELLENOS_ESCUCHA = ['… Ah.', '… Ok.', '… Ah, ok.', '… Vale.'];
+/* Frase de cortesía tras un barge-in: la primera es el «espérate, te escucho» explícito —
+ * al acabar de sonar, el dictado (Web Speech) se reanuda con ?halfduplex=1.               */
+const RELLENOS_ESCUCHA = ['… Vale, dime.', '… Ah.', '… Ok.', '… Ah, ok.'];
 let nRellenoEscucha = 0;
 /* El relleno es de UNA palabra: la regla anti-eco de «2+ palabras» no lo caza y el STT lo
  * tomaba por pregunta → contestaba → se volvía a cortar → «Ah. Ok. Vale. Ok…» en bucle
