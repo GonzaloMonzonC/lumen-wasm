@@ -153,7 +153,7 @@ const vozCallbacks = {
     // iOS: el micro se suelta mientras suena la voz (si no, speechSynthesis no suena).
     // try/catch: onHablando puede llegar antes de que existan estas variables (TDZ).
     try {
-      if (voz.esIOS) {
+      if (voz.esIOS || HALF_DUPLEX) {
         pausaMicro = !!v;
         if (pausaMicro) { if (recon) recon.stop(); }
         else if (micQuiere && escuchando === false && recon) { recon.start(); }
@@ -195,6 +195,11 @@ const { motor, voz, sesion } = nucleo;
  * OJO: va ANTES del bloque que carga el corpus — ese usa ReconLocalMod para precargar
  * el modelo en segundo plano (si se declara después: TDZ «Cannot access before init»). */
 const STT_LOCAL = qs.get('stt') === 'local';
+/* ?halfduplex=1 → mientras el bot habla, el dictado se PARA (como en iOS) y el micro lo
+ * vigila solo el VAD (getUserMedia con AEC). Así el dictado es el bueno (Web Speech) y no
+ * oye al bot; el barge-in por voz sigue por el VAD. Pensado con ?motor=ecos (TTS por
+ * WebAudio: el AEC sí cancela ese audio para el micro del VAD). */
+const HALF_DUPLEX = qs.has('halfduplex');
 let ReconLocalMod = null;
 let Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (STT_LOCAL) {
