@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASR lab · sherpa-onnx wasm + AEC</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 18px; max-width: 860px; }
+  h1 { font-size: 20px; }
+  p.lead { color: #555; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid #999; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  #estado { font-weight: 600; }
+  .caja { border: 1px solid #bbb; border-radius: 8px; padding: 10px; margin: 10px 0; min-height: 2.2em; }
+  .etq { font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; }
+  #log { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; max-height: 320px; overflow: auto; background: #f6f6f6; padding: 8px; border-radius: 8px; }
+  .ok { color: #157347; } .mal { color: #b02a37; }
+</style>
+</head>
+<body>
+<h1>ASR lab — sherpa-onnx wasm (STT local) + micro con AEC</h1>
+<p class="lead">Prototipo para medir: modelo zipformer‑30M es (SURUS, int8) en WebAssembly, micro por
+<code>getUserMedia({echoCancellation:true})</code> en vez de <code>webkitSpeechRecognition</code>.</p>
+
+<div class="fila">
+  <button id="cargar">Cargar modelo</button>
+  <button id="mic" disabled>🎤 Micro</button>
+  <label class="fila" style="margin:0">
+    <input type="file" id="wav" accept="audio/*"> <span class="etq">probar fichero</span>
+  </label>
+</div>
+<div id="estado">sin cargar</div>
+
+<div class="caja"><div class="etq">parcial (streaming)</div><div id="parcial"></div></div>
+<div class="caja"><div class="etq">final</div><div id="final"></div></div>
+<div class="caja"><div class="etq">métricas</div><div id="metricas">—</div></div>
+<pre id="log"></pre>
+
+<script type="module" src="./proto.js"></script>
+</body>
+</html>

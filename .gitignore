@@ -4,3 +4,7 @@ _out_*.txt
 
 # capturas que regenera corpus/_t_live_fondo.mjs (evidencia local, no se versionan)
 corpus/_caps/
+
+# banco ASR wasm (laboratorio): binarios gordos fuera de git
+demo/voz/lab/asr/asr/*.data
+demo/voz/lab/asr/asr/*.wasm

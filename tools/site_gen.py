@@ -280,7 +280,8 @@ def main() -> int:
         demo_dst = out / "demo"
         if demo_dst.exists():
             shutil.rmtree(demo_dst)
-        shutil.copytree(demo_src, demo_dst)
+        # 'lab' es el banco de experimentos (ASR wasm ~48 MB: wasm+data) — no va al sitio
+        shutil.copytree(demo_src, demo_dst, ignore=shutil.ignore_patterns("lab"))
         print("demo copiada: %s" % demo_dst)
 
     slugs = {r: slug_de(r) for _, items in BLOQUES for r, _ in items if (src / r).exists()}

@@ -1,0 +1,146 @@
+/* Prototipo medido: STT local en wasm (sherpa-onnx) con micro del dispositivo por
+ * getUserMedia({echoCancellation:true}) — la vía para tener el AEC del dispositivo
+ * actuando sobre lo que el reconocedor oye (webkitSpeechRecognition no acepta stream).
+ *
+ * Mide: peso/TIEMPO de carga (wasm+data), latencia a la primera parcial, cadencia de
+ * parciales, final, y — con la prueba de fichero — la precisión del modelo es.        */
+import { SpeechASR } from './speech-asr.esm.js';
+
+const $ = (id) => document.getElementById(id);
+const log = (m) => { const l = $('log'); l.textContent += m + '\n'; l.scrollTop = l.scrollHeight; };
+const marcas = {};
+let asr = null;
+let tMic0 = 0;
+let primeraParcial = 0;
+let ultimoParcial = 0;
+
+function pintarMetricas() {
+  const res = performance.getEntriesByType('resource')
+    .filter((r) => r.name.includes('/asr/'))
+    .map((r) => `${r.name.split('/').pop().split('?')[0]} ${Math.round(r.duration)} ms · ${Math.round((r.decodedBodySize || r.transferSize || 0) / 1024)} KB`);
+  const lineas = [];
+  if (marcas.listo) lineas.push('carga (init): ' + Math.round(marcas.listo - marcas.init0) + ' ms');
+  if (primeraParcial && tMic0) lineas.push('primera parcial: +' + Math.round(primeraParcial - tMic0) + ' ms desde mic');
+  if (primeraParcial && ultimoParcial) lineas.push('última parcial: +' + Math.round(ultimoParcial - tMic0) + ' ms');
+  lineas.push(...res);
+  $('metricas').textContent = lineas.join(' · ');
+}
+
+async function cargar() {
+  $('cargar').disabled = true;
+  $('estado').textContent = 'cargando modelo…';
+  marcas.init0 = performance.now();
+  asr = new SpeechASR({
+    vadMode: 'off',                      // sin VAD: el endpoint lo ponemos nosotros
+    twoPass: { enabled: false },
+    punctuation: { enabled: false },
+    sampleRate: 16000,
+    modelPaths: { m_path: './asr' },
+    onReady: () => {
+      marcas.listo = performance.now();
+      $('estado').textContent = 'modelo listo';
+      $('mic').disabled = false;
+      log('listo en ' + Math.round(marcas.listo - marcas.init0) + ' ms');
+      pintarMetricas();
+    },
+    onPartial: (texto) => {
+      const ahora = performance.now();
+      if (!primeraParcial) primeraParcial = ahora;
+      if (texto === ultimoParcial) return;
+      ultimoParcial = texto;
+      $('parcial').textContent = texto;
+      log('parcial +' + Math.round(ahora - tMic0) + ' ms: ' + texto);
+      pintarMetricas();
+    },
+    onResult: (texto) => {
+      const ahora = performance.now();
+      $('final').textContent = texto;
+      log('FINAL +' + Math.round(ahora - tMic0) + ' ms: ' + texto);
+    },
+    onError: (...a) => { log('ERROR ' + a.map((x) => (x && x.message) || String(x)).join(' · ')); },
+  });
+  try {
+    await asr.init();
+  } catch (e) {
+    $('estado').textContent = 'error al cargar: ' + (e && e.message || e);
+    log('init fallo: ' + (e && e.message || e));
+  }
+}
+
+async function mic() {
+  if (!asr || !asr.isReady) return;
+  if (asr.isRecording) {
+    asr.stop();
+    $('mic').textContent = '🎤 Micro';
+    $('estado').textContent = 'parado';
+    return;
+  }
+  primeraParcial = 0; ultimoParcial = 0;
+  tMic0 = performance.now();
+  $('estado').textContent = 'escuchando (AEC on)';
+  $('mic').textContent = '⏹ Parar';
+  try {
+    await asr.start();
+    log('mic abierto con echoCancellation/noiseSuppression/autoGainControl');
+  } catch (e) {
+    $('estado').textContent = 'error micro: ' + (e && e.message || e);
+    log('mic fallo: ' + (e && e.message || e));
+    $('mic').textContent = '🎤 Micro';
+  }
+}
+
+async function conFichero(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f || !asr || !asr.isReady) return;
+  const t0 = performance.now();
+  try {
+    const texto = await asr.transcribeFile(f);
+    const ms = Math.round(performance.now() - t0);
+    $('final').textContent = texto;
+    log(`fichero ${f.name} (${Math.round(f.size / 1024)} KB) → ${ms} ms → «${texto}»`);
+  } catch (e) {
+    log('transcribeFile fallo: ' + (e && e.message || e));
+  }
+}
+
+/* Banco: simula streaming a ritmo real (bloques de 256 ms = 4096 muestras a 16 kHz) por el
+ * mismo _processAudio del SDK y devuelve cuándo apareció la primera parcial. */
+async function simularStream(url) {
+  const buf = await (await fetch(url)).arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+  const audio = await ctx.decodeAudioData(buf);
+  const pcm = audio.getChannelData(0);
+  primeraParcial = 0; ultimoParcial = 0; tMic0 = performance.now();
+  $('parcial').textContent = '';
+  const tam = 4096;
+  for (let i = 0; i < pcm.length; i += tam) {
+    asr._processAudio(pcm.slice(i, i + tam));
+    await new Promise((r) => setTimeout(r, 256));
+  }
+  await new Promise((r) => setTimeout(r, 300));
+  return {
+    primeraParcialMs: primeraParcial ? Math.round(primeraParcial - tMic0) : null,
+    ultimaParcialMs: ultimoParcial ? Math.round(ultimoParcial - tMic0) : null,
+    parcial: $('parcial').textContent,
+  };
+}
+
+$('cargar').onclick = cargar;
+$('mic').onclick = mic;
+$('wav').onchange = conFichero;
+
+/* Expuesto para el banco headless */
+window.__lab = {
+  listo: () => !!(asr && asr.isReady),
+  grabando: () => !!(asr && asr.isRecording),
+  transcribirTexto: async (f) => (asr ? asr.transcribeFile(f) : null),
+  simularStream,
+  metricas: () => ({
+    cargaMs: marcas.listo ? Math.round(marcas.listo - marcas.init0) : null,
+    primeraParcialMs: primeraParcial ? Math.round(primeraParcial - tMic0) : null,
+    ultimaParcialMs: ultimoParcial ? Math.round(ultimoParcial - tMic0) : null,
+    parcial: $('parcial').textContent,
+    final: $('final').textContent,
+    log: $('log').textContent,
+  }),
+};
