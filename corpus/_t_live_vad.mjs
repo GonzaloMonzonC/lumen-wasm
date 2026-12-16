@@ -124,6 +124,18 @@ await new Promise((r) => setTimeout(r, 200));
 const trasC3 = await page.evaluate(() => ({ cancel: window.__vozCancel }));
 prueba('C3 el parcial del relleno NO corta la voz (no hay bucle)', trasC3.cancel === cancelAntesC3, JSON.stringify({ cancelAntesC3, trasC3 }));
 
+/* C2b) VARIANTES del relleno: el STT oye «okay»/«oc» por «ok» y «a»/«eh» por «ah», y varios
+ *      rellenos encadenados llegan en un final suelto («okay ah ah okay vale a ok a»,
+ *      visto en Chrome 16-dic: se llenó la casilla y lo mandó como pregunta).       */
+await page.evaluate(() => { window.__live.decirRellenoEscucha(); window.__live.decirRellenoEscucha(); window.__live.decirRellenoEscucha(); });   // Ok. · Ah, ok. · Vale.
+await new Promise((r) => setTimeout(r, 150));
+const nAntesC2b = nStream;
+await dicta('okay', true);
+await new Promise((r) => setTimeout(r, 300));
+await dicta('okay ah ah okay vale a ok a', true);
+await new Promise((r) => setTimeout(r, 600));
+prueba('C2b variantes del relleno (okay/a/vale) tampoco lanzan pregunta', nStream === nAntesC2b, 'streams=' + nStream + ' antes=' + nAntesC2b);
+
 /* D) si el reconocedor estaba caído, la voz humana lo reactiva (STT activo) */
 await new Promise((r) => setTimeout(r, 1200));   // que expire la guarda del VAD tras el relleno
 const d = await page.evaluate(() => {
@@ -186,6 +198,8 @@ const trasK = await page.evaluate(() => (window.__vozLog || []).length);
 prueba('K1 tras cortar, decirPaso NO habla (ni frases de espera)', trasK === antesK, JSON.stringify({ antesK, trasK }));
 
 /* L) TOCAR la respuesta mientras habla la calla (barge-in de dedo; iOS no tiene VAD) */
+// si el turno anterior (el dictado de H) sigue en vuelo, el clic de Preguntar se ignora
+await page.waitForFunction(() => window.__live.estado().preguntando === false, { timeout: 60000 }).catch(() => {});
 await page.evaluate(() => { document.getElementById('dicho').value = 'que es el digest recalculable'; document.getElementById('va').click(); });
 await page.waitForFunction(() => document.getElementById('resp').classList.contains('oyendo'), { timeout: 60000 });
 const antesL = await page.evaluate(() => window.__vozCancel);
