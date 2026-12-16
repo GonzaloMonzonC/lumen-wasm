@@ -69,6 +69,10 @@ export function crearVoz({
   let cadenaVoz = 0;
   let nLocuciones = 0;
   let colaPendiente = null;
+  /* Cola de bloques mp3: hablar(..., {encolar:true}) mientras suena la voz se ENCOLA aquí.
+   * Antes cada llamada subía cadenaVoz y lanzaba su audio sin parar el anterior → dos voces
+   * a la vez cuando el live habla frase a frase (visto 16-dic en ?motor=ecos).            */
+  const colaEcos = [];
   let cultura = culturaInicial || (almacen.leerTexto('lw_cultura', '') || 'es');
   const FRASES = crearSelector(undefined, { cultura });
   let lineaDicha = '', tFinVoz = 0, hablando = false;
@@ -240,6 +244,7 @@ export function crearVoz({
     try { if (speech) speech.cancel(); } catch { /* nada */ }
     cadenaVoz++;
     colaPendiente = null;
+    colaEcos.length = 0;
     pararAudio();
     hablando = false;
     tFinVoz = performance.now();
@@ -343,11 +348,17 @@ export function crearVoz({
       lineaDicha = (opciones.encolar && lineaDicha ? lineaDicha + ' ' : '') + dicho2;
       const bloques = trocearBloques(segmentar(paraElOido(dicho2), {}));
       if (!bloques.length) { hablando = false; tFinVoz = performance.now(); return; }
+      motorUsado = 'mp3';
+      if (opciones.encolar && (hablando || colaEcos.length)) {
+        colaEcos.push({ bloques, tono });   // sigue la ristra sin abrir otra cadena
+        return;
+      }
+      colaEcos.length = 0;
+      colaEcos.push({ bloques, tono });
       cadenaVoz++;
       colaPendiente = null;
-      motorUsado = 'mp3';
       if (!opciones.encolar) pararAudio();
-      hablarBloquesEcos(bloques, 0, cadenaVoz, tono);
+      hablarSiguienteEcos(cadenaVoz);
       return;
     }
     hablarNavegador(texto, tono, opciones);
@@ -448,9 +459,23 @@ export function crearVoz({
     return siguiente;
   }
 
+  /* Saca el siguiente bloque de la cola mp3 y lo habla (encadena llamadas encolar:true). */
+  function hablarSiguienteEcos(token) {
+    if (token !== cadenaVoz) return;
+    const sig = colaEcos.shift();
+    if (!sig) {
+      hablando = false; tFinVoz = performance.now();
+      try { onHablando(false); } catch { /* nada */ }
+      reiniciarPausa();
+      return;
+    }
+    hablarBloquesEcos(sig.bloques, 0, token, sig.tono);
+  }
+
   async function hablarBloquesEcos(bloques, i, token, tono, reintento = 0) {
     if (token !== cadenaVoz) return;
     if (i >= bloques.length) {
+      if (colaEcos.length) { hablarSiguienteEcos(token); return; }
       hablando = false; tFinVoz = performance.now();
       try { onHablando(false); } catch { /* nada */ }
       reiniciarPausa();

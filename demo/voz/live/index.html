@@ -380,6 +380,25 @@ async function hacerTurno(q) {
  * el turno en curso (AbortController → responderFlujo: no se arranca la cadena free) y se
  * pregunta lo dictado. Se relanza en onend para seguir escuchando mientras está activo. */
 let escuchando = false;
+/* ?dbg=1 → registro de lo que DEVUELVE el dictado (parcial/final crudos, antes del filtro de
+ * eco) en un panel fijo; también en __live.sttLog(). Para diagnosticar «el STT oye mal». */
+const DBG = qs.has('dbg');
+const sttLog = [];
+function anotarStt(tipo, texto) {
+  sttLog.push({ t: Math.round(performance.now()), tipo, texto });
+  if (sttLog.length > 200) sttLog.shift();
+  if (!DBG) return;
+  let el = document.getElementById('dbg');
+  if (!el) {
+    el = document.createElement('pre');
+    el.id = 'dbg';
+    el.style.cssText = 'position:fixed;left:8px;bottom:8px;max-width:62ch;max-height:38vh;overflow:auto;'
+      + 'background:rgba(0,0,0,.72);color:#9be7c4;font:11px/1.35 ui-monospace,monospace;padding:6px 8px;'
+      + 'border-radius:8px;z-index:99;margin:0;white-space:pre-wrap';
+    document.body.appendChild(el);
+  }
+  el.textContent = sttLog.slice(-16).map((x) => (x.t / 1000).toFixed(1) + 's ' + x.tipo + ': ' + x.texto).join('\n');
+}
 let micQuiere = false;
 let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '', ultimoEventoRecon = 0;   // diagnóstico + watchdog
 /* iOS Safari: el micro y la voz se pelean por la sesión de audio (ver recon.onstart).
@@ -674,12 +693,14 @@ if (Recon) {
       if (res.isFinal) final += t; else parcial += t;
     }
     if (final.trim()) {
+      anotarStt('FINAL', final.trim());
       const p = separarEco(final.trim(), false);
       if (p.n && !p.resto.trim()) return;      // todo eco → no hay pregunta
       encolarDictado(p.resto || final);        // espera un silencio antes de enviar
       return;
     }
     if (parcial.trim()) {
+      anotarStt('par', parcial.trim());
       const p = separarEco(parcial.trim(), true);
       if (p.n && !p.resto.trim()) return;      // parcial que es solo eco: ni se pinta
       // si habia dictado en espera (p.ej. iOS ya cerro la frase anterior), se suma
@@ -764,6 +785,7 @@ $('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? MOTOR_VOZ : '
 
 if (qs.get('e2e')) {
   window.__live = { nucleo, preguntar, separarEco, alOirVozHumana, decirRellenoEscucha,
+    sttLog: () => sttLog.slice(-40),
     esperaDictado: (t) => esperaDictadoMs(t),
     esperaEnMotor: () => !!esperaEnMotor,
     estado: () => ({ habladas, dichoHasta, terminadas: frasesTerminadas, enviadas: frasesEnviadas.length,
