@@ -490,12 +490,20 @@ function partirEcoCopia(oido, linea, parcial = false) {
  * dichas), sin exigir que empiece por h[0]. Devuelve {i, n}: h[i..i+n) = s[j..j+n).
  * Contiguo a propósito: una pregunta del usuario puede contener palabras sueltas de la
  * respuesta en el mismo orden («el modelo dice la documentacion») y eso NO es eco.     */
+/* ¿la palabra oída w casa con la dicha sw? Igual, o una es prefijo de la otra (el STT da
+ * palabras a medias: «encontra» de «encontrado»), o a un cambio en palabras cortas. */
+function palabraCasa(w, sw) {
+  if (w === sw) return true;
+  if (w.length >= 3 && sw.length >= 3 && (sw.indexOf(w) === 0 || w.indexOf(sw) === 0)) return true;
+  return aUnCambio(w, sw) && w.length >= 3 && sw.length >= 3;
+}
+
 function mejorAlineacionContigua(h, s) {
   let mejor = { i: 0, n: 0 };
   for (let i = 0; i < h.length; i++) {
     for (let j = 0; j < s.length; j++) {
       let n = 0;
-      while (i + n < h.length && j + n < s.length && h[i + n] === s[j + n]) n++;
+      while (i + n < h.length && j + n < s.length && palabraCasa(h[i + n], s[j + n])) n++;
       if (n > mejor.n) mejor = { i, n };
     }
     if (h.length - i <= mejor.n) break;
@@ -520,8 +528,9 @@ function separarEco(texto, parcial = false) {
   // Un final de UNA sola palabra que es palabra de lo que el bot dijo es ECO: el arranque
   // reforzado «El El documento…» hace que el STT suelte un final «el» al instante; con
   // ECO_MIN=2 pasaba como dictado → pregunta «el» → barge-in y se para la voz (visto
-  // 16-dic: «la voz empieza con el el, detecta el y se para… así cada vez»).
-  if (ws.length === 1 && palabras(linea).indexOf(ws[0]) >= 0) {
+  // 16-dic: «la voz empieza con el el, detecta el y se para… así cada vez»). También con
+  // la palabra A MEDIAS: «encontrado, encontrado» → el STT da «encontra» (prefijo).
+  if (ws.length === 1 && palabras(linea).some((sw) => palabraCasa(ws[0], sw))) {
     return { eco: ws[0], resto: '', n: 1 };
   }
   const p = !hablando ? partirEcoCopia(texto, linea, parcial) : voz.partirEco(texto, linea, parcial);

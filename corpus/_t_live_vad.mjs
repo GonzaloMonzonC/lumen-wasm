@@ -222,6 +222,16 @@ const m3 = await page.evaluate(() => {
 prueba('M3 final de UNA palabra del eco ("el" del arranque reforzado) -> eco; ajena pasa',
   m3.r1.n === 1 && m3.r1.resto === '' && m3.r2.resto === '' && m3.r3.n === 0 && m3.r3.resto === 'gracias', JSON.stringify(m3));
 
+/* M4) palabra A MEDIAS del eco (visto 16-dic: la voz dice «encontrado, encontrado» y el STT
+ *     da «encontra»): prefijo de una palabra de lineaDicha -> eco; y en frase, alineacion. */
+const m4 = await page.evaluate(() => {
+  window.__live.nucleo.voz.simularDicho('Encontrado, encontrado: el documento de entrada es el README.');
+  const r1 = window.__live.separarEco('encontra', false);
+  const r2 = window.__live.separarEco('encontra el documento de entrada', false);
+  return { r1: { n: r1.n, resto: r1.resto }, r2: { n: r2.n, resto: r2.resto } };
+});
+prueba('M4 palabra a medias del eco («encontra» de «encontrado») -> eco', m4.r1.n === 1 && m4.r1.resto === '' && m4.r2.resto === '', JSON.stringify(m4));
+
 /* K) TRAS UN CORTE no suenan frases de espera (decirPaso): «Parar voz» calla de verdad */
 const antesK = await page.evaluate(() => (window.__vozLog || []).length);
 await page.evaluate(() => {
