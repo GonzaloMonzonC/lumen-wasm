@@ -459,7 +459,18 @@ function separarEco(texto, parcial = false) {
   if (!hablando && performance.now() - finVoz > VENTANA_ECO_MS) return { eco: '', resto: texto, n: 0 };
   const linea = (voz.estado && voz.estado.lineaDicha) || '';
   if (!hablando) return partirEcoCopia(texto, linea, parcial);
-  return voz.partirEco(texto, linea, parcial);
+  const p = voz.partirEco(texto, linea, parcial);
+  // La cola que sobra tras el eco suele ser basura del STT: «pues yo diría a a» (frase de
+  // espera) casa el prefijo y deja «a a». Si lo que queda son 1-2 palabras cortas (<=3
+  // letras) → TODO eco: antes ese resto se encolaba como dictado y abría el bucle
+  // «a a» → pregunta → respuesta → frase de espera → … (visto 16-dic en Chrome).      */
+  if (p.n) {
+    const r = palabras(p.resto);
+    if (r.length === 0 || (r.length <= 2 && r.every((w) => w.length <= 3))) {
+      return { eco: texto.trim(), resto: '', n: p.n };
+    }
+  }
+  return p;
 }
 
 function pintarMic() {
