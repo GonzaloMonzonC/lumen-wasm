@@ -8,6 +8,42 @@ import { SpeechASR } from './speech-asr.esm.js';
 
 const $ = (id) => document.getElementById(id);
 const log = (m) => { const l = $('log'); l.textContent += m + '\n'; l.scrollTop = l.scrollHeight; };
+
+/* A/B de restricciones del micro: el SDK llama a getUserMedia con todo a true; aquí se
+ * reescriben según las casillas y se registran los settings REALES del track — si Chrome
+ * no aplica echoCancellation (o el micro no lo sostiene), se ve aquí. */
+(function envolverMicro() {
+  const md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) return;
+  const real = md.getUserMedia.bind(md);
+  md.getUserMedia = (c) => {
+    const a = Object.assign({}, (c && c.audio) || {});
+    a.echoCancellation = $('cAec') ? $('cAec').checked : true;
+    a.noiseSuppression = $('cNs') ? $('cNs').checked : true;
+    a.autoGainControl = $('cAgc') ? $('cAgc').checked : true;
+    return real({ ...c, audio: a }).then((s) => {
+      try {
+        const t = s.getAudioTracks()[0];
+        const st = t.getSettings ? t.getSettings() : {};
+        const cap = t.getCapabilities ? t.getCapabilities() : {};
+        const info = {
+          pedido: { ec: a.echoCancellation, ns: a.noiseSuppression, agc: a.autoGainControl },
+          activo: { ec: !!st.echoCancellation, ns: !!st.noiseSuppression, agc: !!st.autoGainControl },
+          sostiene: { ec: cap.echoCancellation, ns: cap.noiseSuppression, agc: cap.autoGainControl },
+          micro: t.label || '', rate: st.sampleRate || null,
+        };
+        window.__microInfo = info;
+        if ($('microInfo')) {
+          $('microInfo').textContent = 'pedido EC=' + info.pedido.ec + ' NS=' + info.pedido.ns + ' AGC=' + info.pedido.agc
+            + ' · activo EC=' + info.activo.ec + ' NS=' + info.activo.ns + ' AGC=' + info.activo.agc
+            + ' · soporta EC=' + info.sostiene.ec + ' · micro: ' + info.micro + ' · ' + info.rate + ' Hz';
+        }
+        log('micro: activo=' + JSON.stringify(info.activo) + ' sostiene=' + JSON.stringify(info.sostiene) + ' «' + info.micro + '»');
+      } catch (e) { log('settings fallo ' + (e && e.message || e)); }
+      return s;
+    });
+  };
+})();
 const marcas = {};
 let asr = null;
 let tMic0 = 0;
@@ -179,6 +215,19 @@ $('cargar').onclick = cargar;
 $('mic').onclick = mic;
 $('eco').onclick = probarAec;
 $('wav').onchange = conFichero;
+// cambiar una casilla de restricciones con el micro abierto: se para el micro (los settings
+// de un stream no se pueden cambiar en caliente) — la siguiente pulsación lo reabre con ellas
+for (const id of ['cAec', 'cNs', 'cAgc']) {
+  const el = $(id);
+  if (el) el.onchange = () => {
+    if (asr && asr.isRecording) {
+      asr.stop();
+      $('mic').textContent = '🎤 Micro';
+      $('estado').textContent = 'parado (casillas cambiadas)';
+      log('micro parado: ' + id + '=' + el.checked + ' → pulsa «Probar AEC» o 🎤 Micro para reabrir con las casillas');
+    }
+  };
+}
 
 /* Expuesto para el banco headless */
 window.__lab = {
@@ -188,6 +237,7 @@ window.__lab = {
   simularStream,
   probarAec,
   pruebaEco: () => pruebaEco,
+  micro: () => window.__microInfo || null,
   metricas: () => ({
     cargaMs: marcas.listo ? Math.round(marcas.listo - marcas.init0) : null,
     primeraParcialMs: primeraParcial ? Math.round(primeraParcial - tMic0) : null,
