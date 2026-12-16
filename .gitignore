@@ -8,3 +8,9 @@ corpus/_caps/
 # banco ASR wasm (laboratorio): binarios gordos fuera de git
 demo/voz/lab/asr/asr/*.data
 demo/voz/lab/asr/asr/*.wasm
+
+# ASR local (ReconLocal): binarios gordos fuera de git (tools/asr_assets.py los regenera)
+demo/voz/asr/sherpa-onnx-wasm-main-asr.wasm
+demo/voz/asr/model/
+site/demo/voz/asr/sherpa-onnx-wasm-main-asr.wasm
+site/demo/voz/asr/model/

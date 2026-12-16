@@ -202,6 +202,13 @@ try {
   $('meta').textContent = metaCorpus;
   $('estado').textContent = 'listo';
   for (const id of ['va', 'mic', 'parar']) $(id).disabled = false;
+  // ?stt=local: el modelo (36,9 MB en 2 trozos + wasm) se baja en segundo plano para que
+  // el primer clic en «Hablar» no espere 6-10 s
+  if (ReconLocalMod) {
+    ReconLocalMod.ReconLocal.cargar()
+      .then(() => { $('estado').textContent = 'listo · dictado local'; })
+      .catch((e) => console.warn('recon local no carga: ' + (e && e.message || e)));
+  }
 } catch (e) {
   $('resp').textContent = 'no se pudo cargar el corpus: ' + e;
 }
@@ -363,7 +370,18 @@ let reconInicios = 0, reconErrores = 0, ultimoErrorRecon = '', ultimoEventoRecon
 /* iOS Safari: el micro y la voz se pelean por la sesión de audio (ver recon.onstart).
  * Mientras suena la voz el reconocedor se suelta (pausaMicro) y al terminar se reanuda. */
 let pausaMicro = false;
-const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* ?stt=local → dictado LOCAL en wasm (zipformer es) con micro por getUserMedia(AEC).
+ * Medido 16-dic-2026: el AEC de Chrome cancela el eco del TTS mp3 por WebAudio para el
+ * micro de getUserMedia, pero NO para la captura interna de webkitSpeechRecognition. */
+const STT_LOCAL = qs.get('stt') === 'local';
+let ReconLocalMod = null;
+let Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (STT_LOCAL) {
+  try {
+    ReconLocalMod = await import('../asr/recon_local.js');
+    Recon = ReconLocalMod.ReconLocal;
+  } catch (e) { console.warn('stt local no carga: ' + (e && e.message || e)); ReconLocalMod = null; }
+}
 let recon = null;
 let vad = null, vadActivo = false;
 
