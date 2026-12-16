@@ -79,6 +79,7 @@ async function cargar() {
       $('estado').textContent = 'modelo listo';
       $('mic').disabled = false;
       $('eco').disabled = false;
+      $('ecoWav').disabled = false;
       log('listo en ' + Math.round(marcas.listo - marcas.init0) + ' ms');
       pintarMetricas();
     },
@@ -211,9 +212,51 @@ async function probarAec() {
   return pruebaEco;
 }
 
+/* Variante: reproduce el WAV por WebAudio (no speechSynthesis). Si Chrome solo cancela el
+ * eco del audio que pasa por su pipeline de WebAudio, aquí el veredicto será «sin eco». */
+const FRASE_WAV = 'que es el digest recalculable de lumen. el diseno de reconvergencia tiene cinco piezas. zalo y la p d b se sincronizan por d d p.';
+async function probarAecWav() {
+  if (!asr || !asr.isReady) return null;
+  if (!asr.isRecording) await mic();
+  if (!asr.isRecording) { $('ecoRes').textContent = 'sin micro'; return null; }
+  $('ecoRes').textContent = 'reproduciendo WAV por WebAudio…';
+  ecoTexto = ''; midiendoEco = true;
+  $('parcial').textContent = '';
+  try {
+    const buf = await (await fetch('./_es1.wav')).arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const audio = await ctx.decodeAudioData(buf);
+    const src = ctx.createBufferSource();
+    src.buffer = audio; src.connect(ctx.destination);
+    await new Promise((r) => {
+      let fin = false;
+      const acabar = () => { if (!fin) { fin = true; setTimeout(r, 1500); } };
+      src.onended = acabar;
+      src.start();
+      setTimeout(acabar, 15000);
+    });
+    try { await ctx.close(); } catch { /* nada */ }
+  } catch (e) { log('probarAecWav fallo: ' + (e && e.message || e)); }
+  midiendoEco = false;
+  const oido = ecoTexto.trim();
+  const pal = norm(oido).split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+  const clave = norm(FRASE_WAV).split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+  const comunes = pal.filter((w) => clave.includes(w));
+  const veredicto = !oido
+    ? 'WAV por WebAudio: sin eco (AEC OK)'
+    : (comunes.length === 0
+      ? 'WAV por WebAudio: AEC OK (oyó algo sin palabras del WAV: «' + oido + '»)'
+      : 'WAV por WebAudio: ECO DETECTADO (' + comunes.length + ' palabras): ' + comunes.join(', ') + ' — oído: «' + oido + '»');
+  pruebaEco = { oido, comunes, veredicto, tipo: 'wav' };
+  $('ecoRes').textContent = veredicto;
+  log('prueba AEC (WAV WebAudio) → ' + veredicto);
+  return pruebaEco;
+}
+
 $('cargar').onclick = cargar;
 $('mic').onclick = mic;
 $('eco').onclick = probarAec;
+$('ecoWav').onclick = probarAecWav;
 $('wav').onchange = conFichero;
 // cambiar una casilla de restricciones con el micro abierto: se para el micro (los settings
 // de un stream no se pueden cambiar en caliente) — la siguiente pulsación lo reabre con ellas
@@ -236,6 +279,7 @@ window.__lab = {
   transcribirTexto: async (f) => (asr ? asr.transcribeFile(f) : null),
   simularStream,
   probarAec,
+  probarAecWav,
   pruebaEco: () => pruebaEco,
   micro: () => window.__microInfo || null,
   metricas: () => ({
