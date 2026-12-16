@@ -119,6 +119,11 @@ import { crearAlmacen, crearNucleo, palabras } from '../core/index.js';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const EAGERNESS = qs.get('eager') || 'auto';   // low|auto|high — escala la gracia del dictado (como semantic_vad)
+/* Motor de voz: por defecto el del navegador (speechSynthesis). Con ?motor=ecos la voz sale
+ * en mp3 por WebAudio desde el TTS del ecosistema (cadences.app/api/tts): importante para
+ * el eco — medido 16-dic en el lab: el AEC de Chrome CANCELA el audio que sale por WebAudio
+ * (WAV por WebAudio → «sin eco») pero NO el de speechSynthesis (lo transcribía entero). */
+const MOTOR_VOZ = qs.get('motor') === 'ecos' ? 'ecos' : 'navegador';
 // tiempos máximos del flujo (para pruebas con ?primer_ms=&atasco_ms=&total_ms=; sin query
 // se usan los de por defecto: 45 s de cabeceras, 30 s de atasco, 150 s en total)
 const tiemposFlujo = (() => {
@@ -132,6 +137,13 @@ const almacen = crearAlmacen(localStorage);
 const vozCallbacks = {
   speech: window.speechSynthesis,
   Utterance: window.SpeechSynthesisUtterance,
+  ttsUrl: 'https://cadences.app/api/tts',   // TTS del ecosistema (mp3 por WebAudio) para ?motor=ecos
+  // voz.js usa pideApi SOLO para el TTS; cadena.pideApi antepone host+ruta, así que para una
+  // URL absoluta (cadences.app/api/tts) un fetch directo es lo correcto
+  pideApi: (ruta, opciones, ms) => {
+    const u = /^https?:\/\//.test(String(ruta)) ? String(ruta) : new URL(String(ruta), location.origin).href;
+    return fetch(u, { ...(opciones || {}), signal: AbortSignal.timeout(ms || 20000) });
+  },
   onMeta: (t) => { $('estado').textContent = hablando ? 'hablando · «' + t + '»' : 'voz: ' + t; },
   // voz.js avisa cuando empieza/termina de sonar: enciende/apaga el cursor de #resp
   onHablando: (v) => {
@@ -289,7 +301,7 @@ async function hacerTurno(q) {
   try { voz.callarPasos(false); } catch { /* nada */ }   // turno nuevo: frases de espera otra vez
   const conVoz = $('usarLLM').checked;
   conVozAhora = conVoz;
-  voz.motor = conVoz ? 'navegador' : 'silencio';   // sin voz: ni frase de espera ni nada
+  voz.motor = conVoz ? MOTOR_VOZ : 'silencio';   // sin voz: ni frase de espera ni nada
   $('estado').textContent = 'pensando…';
   $('estado').classList.add('vivo');
   $('resp').setAttribute('aria-busy', 'true');
@@ -727,7 +739,7 @@ $('parar').onclick = cortarVoz;
  * barge-in por voz (el micro se suelta al hablar), y ChatGPT/Gemini también cortan al
  * tocar la pantalla. Solo si está hablando: un clic normal no hace nada.             */
 $('resp').addEventListener('click', () => { if (hablando) cortarVoz(); });
-$('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? 'navegador' : 'silencio'; };
+$('usarLLM').onchange = () => { voz.motor = $('usarLLM').checked ? MOTOR_VOZ : 'silencio'; };
 
 if (qs.get('e2e')) {
   window.__live = { nucleo, preguntar, separarEco, alOirVozHumana, decirRellenoEscucha,
