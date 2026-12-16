@@ -189,16 +189,25 @@ prueba('I1 el live usa la gracia semántica (conector 1000 · cierre 250 · medi
 const esperaMotor = await page.evaluate(() => window.__live.esperaEnMotor());
 prueba('I2 la espera la decide el MOTOR (espera.m en la MVM), no el respaldo JS', esperaMotor === true, 'esperaEnMotor=' + esperaMotor);
 
-/* M) ECO DE FRASE DE ESPERA con cola basura: «pues yo diría a a» (frase de espera
- *    [PASO:…]) → TODO eco. Antes el resto «a a» se encolaba como dictado y abría el bucle
- *    «a a» → pregunta → respuesta → … (visto 16-dic en Chrome).                       */
-await page.evaluate(() => { window.__live.nucleo.voz.hablar('Pues yo diría…', 'neutral', { encolar: false, sinMuletilla: true }); });
-await new Promise((r) => setTimeout(r, 150));
+/* M) ECO con cola basura y con silaba antepuesta - se fija lineaDicha con simularDicho
+ *    (sincrono, sin altavoz: el banco no compite con frases en cola de la voz falsa).
+ *    M1: "pues yo diria a a" (frase de espera) -> todo eco (antes quedaba "a a" y abria bucle).
+ *    M2: "h hola que tal aqui ando listo para lo que necesites si ok a OK vale a OK a OK" ->
+ *        todo eco (visto 16-dic en Chrome: la "h" rompia el prefijo y se encolaba como
+ *        pregunta; la alineacion contigua lo recorta).                                  */
 const m = await page.evaluate(() => {
-  const r = window.__live.separarEco('pues yo diría a a', false);
+  window.__live.nucleo.voz.simularDicho('Pues yo diria...');
+  const r = window.__live.separarEco('pues yo diria a a', false);
   return { n: r.n, resto: r.resto, eco: r.eco };
 });
-prueba('M1 eco de frase de espera con cola basura («a a») se descarta entero', m.n > 0 && m.resto === '', JSON.stringify(m));
+prueba('M1 eco de frase de espera con cola basura ("a a") se descarta entero', m.n > 0 && m.resto === '', JSON.stringify(m));
+
+const m2 = await page.evaluate(() => {
+  window.__live.nucleo.voz.simularDicho('Hola que tal aqui ando listo para lo que necesites. Si quieres te cuento cualquier pieza de Lumen.');
+  const r = window.__live.separarEco('h hola que tal aqui ando listo para lo que necesites si ok a OK vale a OK a OK', false);
+  return { n: r.n, resto: r.resto };
+});
+prueba('M2 eco de la respuesta con silaba antepuesta y rellenos -> todo eco', m2.n >= 4 && m2.resto === '', JSON.stringify(m2));
 
 /* K) TRAS UN CORTE no suenan frases de espera (decirPaso): «Parar voz» calla de verdad */
 const antesK = await page.evaluate(() => (window.__vozLog || []).length);
