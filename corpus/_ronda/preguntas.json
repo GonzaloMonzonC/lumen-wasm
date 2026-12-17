@@ -1,0 +1,122 @@
+[
+ {
+  "persona": "astrid",
+  "q": "¿El protocolo de consenso de lumen-protocol está implementado o sigue solo propuesto? ¿Qué fecha tiene el documento que lo declara?"
+ },
+ {
+  "persona": "astrid",
+  "q": "¿Qué se decidió al final sobre el formato de las pruebas de verificación: se mantuvo el diseño inicial o se revisó? ¿En qué fecha?"
+ },
+ {
+  "persona": "astrid",
+  "q": "Hay dos documentos que dicen cosas distintas sobre el estado de la capa de cifrado: ¿cuál es el vigente y por qué se contradicen?"
+ },
+ {
+  "persona": "astrid",
+  "q": "¿Cuál es el límite exacto de tamaño de bloque que fija la especificación y en qué documento aparece con ese número?"
+ },
+ {
+  "persona": "astrid",
+  "q": "¿Qué funcionalidades figuran como \"pendientes\" en la última revisión y cuáles ya pasaron a \"implementado\" con evidencia?"
+ },
+ {
+  "persona": "critic",
+  "q": "¿El sistema de pagos de lumen-protocol está implementado o sigue solo propuesto? ¿Qué fecha tiene la última decisión al respecto?"
+ },
+ {
+  "persona": "critic",
+  "q": "Sobre la autenticación de nodos: ¿qué se decidió al final, JWT o mTLS? Cita los documentos y fechas donde se revisó."
+ },
+ {
+  "persona": "critic",
+  "q": "¿Qué dice el documento de arquitectura frente al de seguridad sobre el almacenamiento de claves? ¿Cuál está vigente?"
+ },
+ {
+  "persona": "critic",
+  "q": "¿Sigue en pie el límite de 1000 req/min por nodo o se cambió? ¿En qué documento y fecha aparece el valor actual?"
+ },
+ {
+  "persona": "critic",
+  "q": "¿El roadmap de Q3 y el changelog coinciden sobre el estado de LUMEN v2? ¿Cuál de los dos está desactualizado?"
+ },
+ {
+  "persona": "creative",
+  "q": "¿Qué es LUMEN exactamente y para quién está pensado, en una frase que pueda entender alguien que llega nuevo?"
+ },
+ {
+  "persona": "creative",
+  "q": "¿Qué se puede hacer hoy con LUMEN sin esperar a nada que esté propuesto o pendiente?"
+ },
+ {
+  "persona": "creative",
+  "q": "¿El roadmap de LUMEN y la visión de producto dicen lo mismo sobre qué viene después, o se contradicen?"
+ },
+ {
+  "persona": "creative",
+  "q": "¿Qué pasó al final con la propuesta de gobernanza de contribuciones: se aprobó, sigue pendiente o se descartó?"
+ },
+ {
+  "persona": "creative",
+  "q": "¿Cuántos nodos o agentes soporta LUMEN en la versión actual y con qué límite de latencia documentado?"
+ },
+ {
+  "persona": "roberto",
+  "q": "¿El relay de M-Light está implementado en el nodo o sigue en estado propuesto, y desde qué fecha?"
+ },
+ {
+  "persona": "roberto",
+  "q": "¿Qué documento fija el digest de replica y cuál es el valor exacto: SHA-256 o BLAKE3?"
+ },
+ {
+  "persona": "roberto",
+  "q": "¿El NAT traversal está implementado o pendiente? Dos documentos parecen contradecirse sobre el estado y la fecha."
+ },
+ {
+  "persona": "roberto",
+  "q": "¿El epoch actual del protocolo es el mismo en la spec y en el changelog, o hay desfase de versión?"
+ },
+ {
+  "persona": "roberto",
+  "q": "¿La dependencia del nodo LUMEN con el relay está conectada de verdad en el flujo, o solo documentada como propuesta?"
+ },
+ {
+  "persona": "smith",
+  "q": "¿Qué estado tiene ahora la propuesta de identidad descentralizada en lumen-protocol y en qué fecha se actualizó por última vez?"
+ },
+ {
+  "persona": "smith",
+  "q": "¿Qué decía el documento de arquitectura sobre el consenso y qué dice el documento de especificación actual? ¿Cuál está vigente?"
+ },
+ {
+  "persona": "smith",
+  "q": "¿Cuál es el límite máximo de tamaño de bloque en lumen-protocol y en qué documento y fecha aparece esa cifra?"
+ },
+ {
+  "persona": "smith",
+  "q": "¿Qué funcionalidades están marcadas como pendientes frente a implementadas en el roadmap, y con qué fechas?"
+ },
+ {
+  "persona": "smith",
+  "q": "¿Se contradicen el README y la especificación técnica sobre el formato de las claves de firma? ¿Cuál es la versión vigente?"
+ },
+ {
+  "persona": "zalo",
+  "q": "¿Qué partes de LUMEN están implementadas hoy y cuáles siguen siendo solo propuestas sin decisión cerrada?"
+ },
+ {
+  "persona": "zalo",
+  "q": "¿Cuál fue la decisión final sobre el transporte entre agentes: SHM zero-copy o HTTP? ¿Y cuándo se tomó?"
+ },
+ {
+  "persona": "zalo",
+  "q": "Sobre la herencia MUMPS del PDB: un documento la da por resuelta y otro la lista como pendiente. ¿Cuál es la versión vigente?"
+ },
+ {
+  "persona": "zalo",
+  "q": "¿Cuánto ocupa el motor M compilado a WebAssembly y con qué licencia se publica?"
+ },
+ {
+  "persona": "zalo",
+  "q": "Si llego nuevo y quiero entender la arquitectura en una tarde, ¿por dónde empiezo y qué dos documentos son obligatorios?"
+ }
+]

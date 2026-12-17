@@ -1,0 +1,8 @@
+Estoy preparando una ronda de pruebas del buscador documental del nodo LUMEN (RAG sobre 136 documentos de lumen-protocol). Necesito 5 preguntas que TÚ le harías — como Gonzalo o como un evaluador nuevo (un CTO curioso), que no ha leido la documentacion.
+
+Requisitos:
+1. Una linea por pregunta, numerada 1-5, en espanol, natural, sin jerga de prompt.
+2. Al menos 2 sobre cosas que cambian con el tiempo (si algo esta implementado, propuesto o pendiente; que se decidio al final).
+3. Al menos 1 que apunte a una contradiccion entre dos documentos.
+4. Al menos 1 tecnica con una cifra o un nombre propio (comprobable).
+5. Maximo 40 palabras por pregunta. SOLO la lista numerada, sin explicaciones.

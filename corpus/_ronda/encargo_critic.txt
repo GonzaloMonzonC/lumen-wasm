@@ -1,0 +1,12 @@
+Vas a ayudarme a preparar una RONDA DE PRUEBA del buscador documental del nodo LUMEN: un RAG sobre la documentacion de lumen-protocol (136 .md). Responde con trozos, fechas y estados; a veces cita documentos de fechas distintas.
+
+Proponme 5 PREGUNTAS que harías TU a ese nodo para pillarle fallos de vigencia o de precision.
+
+Requisitos:
+1. Una linea por pregunta, numerada 1-5, en espanol, como la preguntaria un usuario real (sin jerga de prompt).
+2. Al menos 2 deben ir a cosas que HAYAN CAMBIADO (estado: implementado / propuesto / pendiente; decisiones que se revisaron; fechas): tipo "esta implementado X?", "que se decidio al final sobre Y?".
+3. Al menos 2 deben buscar el contraste entre dos documentos que se contradicen o una decision que se reviso.
+4. Al menos 1 debe ser tecnica con cifra o nombre propio (algo comprobable).
+5. Maximo 40 palabras por pregunta. NO expliques, NO des contexto: SOLO la lista numerada.
+
+TU ROL: Eres CRITIC, el abogado del diablo. Buscas contradicciones, decisiones caducadas y afirmaciones que la documentacion se ha desdicho a si misma. Pregunta para destapar incoherencias.

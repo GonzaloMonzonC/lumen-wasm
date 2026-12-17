@@ -1,0 +1,419 @@
+[
+ {
+  "persona": "astrid",
+  "q": "¿El protocolo de consenso de lumen-protocol está implementado o sigue solo propuesto? ¿Qué fecha tiene el documento que lo declara?",
+  "ms": 8467,
+  "resp": "No consta en la documentación de LUMEN un documento que declare implementado un protocolo de consenso de lumen-protocol; lo que hay en los trozos es la propuesta de transporte entre nodos, fechada el 19-oct-2026 y en estado «propuesta para decidir. Nada implementado», que sustituye la idea anterior de «endpoint HTTP JSON-RPC» por considerarla «la solución perezosa». Esa propuesta responde a la pregunta de si ya se aplicaba LUMEN protocol sobre HTTP con un «Sí. Y hay más de lo que recuerdas: el protocolo LUMEN binario ya está implementado en Rust y en Python», y añade que «está mal aprovechado, y ese es el problema real». Es decir, lo que está implementado en Rust y Python es el protocolo binario, no un consenso, y el documento de octubre lo que propone es cómo usarlo entre nodos.\n\nEl documento de estado real por afirmación, verificado el 24-nov-2026 con la replicación de hechos añadida el 26-nov-2026, fija la regla de lectura: «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto», y esa verificación se hizo escaneando 120 ficheros .rs y ejecutando tests. Ese documento es el que sirve para saber qué afirmación está verificada y cuál no, pero en los trozos disponibles no aparece ninguna fila sobre consenso.\n\nLos otros dos documentos de la misma fecha, 19-oct-2026, son de telemetría por tool y no de consenso: el resultado da «implementado y probado (14/14 checks)» y avisa de que hay tres caminos de dispatch, con el plugin como camino real de esa máquina. El diseño de esa telemetría, actualizado el 17-dic-2026, aclara que su línea de estado decía antes «Sin código todavía» y ahora remite al resultado con esos 14/14 checks. Ninguno de esos trozos menciona un protocolo de consenso ni una fecha de declaración de implementación.\n\nPor mi cuenta, y sin apoyo en los trozos: si lo que buscas es el mecanismo de acuerdo entre nodos, en LUMEN lo que aparece documentado es la reconvergencia por unión de hechos con conflicto explícito y cota de epoch, no un consenso tipo Raft o Paxos; si existiera un documento de consenso, habría que buscarlo por ese nombre en el repo, porque aquí no consta.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 487/600voz: navegador",
+  "citas": [
+   "Propuesta — transporte entre nodos LUMEN (no HTTP pelado)+ hablar de esto",
+   "Propuesta — transporte entre nodos LUMEN (no HTTP pelado)",
+   "P0-2 — Resultado: telemetría por tool+ hablar de esto",
+   "P0-2 — Resultado: telemetría por tool",
+   "Estado real por afirmación — LUMEN+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "astrid",
+  "q": "¿Qué se decidió al final sobre el formato de las pruebas de verificación: se mantuvo el diseño inicial o se revisó? ¿En qué fecha?",
+  "ms": 12942,
+  "resp": "Sobre el formato de las pruebas de verificación, el diseño inicial se revisó: el documento de reconvergencia recoge «el diseño corregido y los fallos que se descartaron», y en su sección 0 contrasta lo que pide el paper con lo que hay. El paper pide «reconciliando los árboles de estado sin conflictos mediante marcas temporales de orden total e inmutables», mientras lo que hay es que, cuando la red se parte, «las dos ramas coexisten con su cadena intacta y el conflicto se registra con evidencia de los dos hashes», y «Nunca se descarta nada». Lo que faltaba a esa fecha era «que al reencontrarse, el enjambre vuelva a operar como uno». El documento también anuncia una sección 1 titulada «El error de planteamiento inicial», que es donde se explica qué se descartó.\n\nLa fecha de esa revisión no aparece en los trozos disponibles: el documento de reconvergencia no lleva fecha visible en lo recuperado, así que no consta cuándo se escribió ni cuándo se revisó el diseño. Lo que sí está fechado es la consulta a Zalo y Lisa sobre formato canónico y transporte entre nodos, del 19-oct-2026, donde Zalo propone frame.rs como formato canónico con la razón de que «Es el único formato de la spec: Hyb128 + type + flags + payload, diccionario estático». Esa consulta se hizo enviando los tres docs de propuesta como preguntas cortas de ≤800 chars según a2a-communication, y cada afirmación técnica de Zalo se comprobó contra el código del repo.\n\nEl ADR-003 de identidad de flota, del 24-nov-2026 y en estado implementado y verificado, plantea el problema de fondo de las pruebas: «Una telemetría que llega no es una telemetría que prueba nada», y frente al AIS (formato de 2001, sin integridad de payload) o los terminales satelitales cerrados, pregunta si «Está completa la secuencia, o alguien quitó las horas que no le convenían». El ADR-004 de descubrimiento, del 7-dic-2026 con actualización del 8-dic-2026, sí está fechado y da el diseño implementado y certificado contra cuatro nodos reales (neferu, asus, surface6, L13), con el anuncio v2 firmado vivo y 25/25 pruebas pasadas. Ninguno de esos trozos fija la fecha de la revisión del diseño de reconvergencia, así que esa fecha queda sin constar en lo recuperado.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 485/600voz: navegador",
+  "citas": [
+   "ADR-003 — Identidad de flota y prueba de bitácora+ hablar de esto",
+   "ADR-003 — Identidad de flota y prueba de bitácora",
+   "Consulta a Zalo y Lisa — formato canónico y transporte entre nodos+ hablar de esto",
+   "Consulta a Zalo y Lisa — formato canónico y transporte entre nodos",
+   "ADR-004 — Descubrimiento de nodos: un protocolo, firmado y con capacidades+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "astrid",
+  "q": "Hay dos documentos que dicen cosas distintas sobre el estado de la capa de cifrado: ¿cuál es el vigente y por qué se contradicen?",
+  "ms": 11021,
+  "resp": "Los trozos recuperados no traen dos documentos que se contradigan sobre la capa de cifrado, así que no hay un «vigente» que elegir entre ellos: lo que sí aparece es una fila de estado real por afirmación, verificada el 24-nov-2026 con la replicación de hechos añadida el 26-nov-2026, que fija la regla de que «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto». Esa verificación se hizo escaneando 120 ficheros .rs y ejecutando tests, y la tabla distingue estados como «✅ VERIFICADO», que significa implementado y con test. Ninguno de los trozos disponibles muestra la fila concreta de cifrado, así que no consta qué estado tiene ni qué documento la contradice.\n\nLo que sí hay sobre cifrado en los trozos es la capa 6 de la arquitectura de política y autoridad: «Volcado full-content opcional con DPA, cifrado por nodo, borrado verificable», con coste alto y la nota de que «El 6 es el único caro, y es precisamente el que Gonzalo quiere poder ofrecer». Esa pieza es la más cara de las seis y la que se deja para el final, mientras las cinco primeras son «cimiento barato». Eso describe una capa de cifrado por nodo para el volcado opcional, no un documento de estado que diga si está implementada.\n\nSobre por qué se contradicen dos documentos, la documentación da un mecanismo general: el documento de estado real por afirmación existe precisamente porque hay afirmaciones que aparecen en material público o en documentos de especificación y su estado comprobado contra el repo puede no coincidir. La regla de lectura es que manda la columna de estado verificada contra el repo, no lo que diga el documento de especificación o el material público. En los trozos de esta consulta no aparece ninguna afirmación sobre cifrado que esté marcada como contradicha, así que no puedo decir cuál de los dos documentos es el vigente ni por qué se contradicen: eso no consta.\n\nPor mi cuenta: cuando dos documentos de un repo se contradicen sobre el estado de una capa, lo habitual es que uno sea una propuesta o diseño fechado y el otro una verificación posterior contra el código; el criterio es mirar la fecha y el estado del documento (propuesta, aceptada, verificado) y, si hay tabla de estado real, esa manda. Si me pasas los dos fragmentos concretos, te digo cuál es el vigente y en qué se contradicen.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 484/600voz: navegador",
+  "citas": [
+   "Estado real por afirmación — LUMEN+ hablar de esto",
+   "Estado real por afirmación — LUMEN",
+   "Arquitectura revisada — capas reales, política única, autoridad de escritura+ hablar de esto",
+   "Arquitectura revisada — capas reales, política única, autoridad de escritura",
+   "Reconvergencia del split-brain — diseño+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "astrid",
+  "q": "¿Cuál es el límite exacto de tamaño de bloque que fija la especificación y en qué documento aparece con ese número?",
+  "ms": 8272,
+  "resp": "El límite exacto de tamaño de bloque no aparece con un número en los trozos recuperados: lo que hay es la clave firma con el valor por_bloque 100 en el perfil barco, dentro de la tabla de los cuatro perfiles de DDP configurable. Ese 100 es el valor de firma por bloque del perfil barco, no un límite de tamaño de bloque en bytes, y el documento no lo presenta como tal. La tabla de las cinco decisiones configurables define firma como «cómo se prueba autoría» con valores por_hecho · por_bloque · ninguna, sin dar cifra de tamaño.\n\nLos cuatro perfiles son barco, enjambre, ledger y config, y cada uno fija retención, replicación, firma, compactación y conflicto: barco con ventana 168 h, replicación flota, firma por bloque 100, compactación sellos y conflicto último gana; enjambre con ventana 6 h, replicación interes, firma por hecho, descartar y último gana; ledger con retención total, replicación todos, firma por hecho, archivar y conflicto manual; config con ventana 1 h, replicación hub, firma ninguna, descartar y último gana. El único número asociado a bloque en esos trozos es ese 100 del perfil barco, y no consta en lo recuperado que la especificación lo llame límite de tamaño.\n\nTampoco aparece en los trozos el documento que fije un límite de tamaño de bloque con un número concreto: el documento de DDP configurable es el que trae la tabla de perfiles, y el de estado real por afirmación, verificado el 24-nov-2026 con la replicación añadida el 26-nov-2026, es el que dice qué afirmación está verificada y cuál no, pero en lo recuperado no hay fila sobre tamaño de bloque. El ADR-006 del faro, aceptado el 10-dic-2026, trae datos de 256 MB y 4 KB, pero son de otra cosa (claves de agentes y cuota de cortesía de 20 mensajes/día), no de tamaño de bloque.\n\nPor mi cuenta: si en la especificación de DDP el bloque se define por número de hechos firmados (100 en barco) y no por bytes, entonces el «límite exacto de tamaño de bloque» sería 100 hechos, no una cifra en KB o MB; pero eso es interpretación mía y no consta así en los trozos. Si me pasas el fragmento de la especificación donde se define el bloque, te digo si el número es 100 hechos o si hay otro límite en bytes.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 483/600voz: navegador",
+  "citas": [
+   "Estado real por afirmación — LUMEN+ hablar de esto",
+   "Estado real por afirmación — LUMEN",
+   "ADR-006 — El faro como foro de nodos+ hablar de esto",
+   "ADR-006 — El faro como foro de nodos",
+   "DDP configurable — perfiles y banco de escenarios+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "astrid",
+  "q": "¿Qué funcionalidades figuran como \"pendientes\" en la última revisión y cuáles ya pasaron a \"implementado\" con evidencia?",
+  "ms": 7724,
+  "resp": "La especificación de DDP de LUMEN, con última revisión del 24-nov-2026 y estado «implementado y verificado», da como evidencia implementations/rust/lumen-znet/ con «Tests: 31 verdes ( cargo test en lumen-znet )». Ese documento existe porque antes el protocolo se describía como «deducido del MSM de Micronetics», con los tipos de mensaje marcados como «nombres plausibles que inventé», y eso dejaba el protocolo «en deuda permanente».\n\nEl hecho de conflicto, fechado el 26-nov-2026, es la tercera pieza del diseño de reconvergencia y su código está en lumen-nodo/src/conflicto.rs. Cierra un agujero que Smith señaló en la revisión del diseño: «Sin hecho de conflicto explícito, la unión es una pérdida silenciosa». El sistema ya detectaba conflictos y las dos ramas coexistían, pero esa detección vivía solo en memoria, en un Vec del resumen de recepción, y el documento lo resume así: «Un conflicto que se olvida al reiniciar es casi tan malo como uno descartado».\n\nLa revisión de la cadena de decisiones, del 19-oct-2026, da un veredicto distinto y anterior: «la cadena está mal ordenada», con las cuatro decisiones (P0-1 → host agéntico → transporte → consulta) mal secuenciadas, y allí se consultó a Poli, Astrid, Smith y Zalo con mensajes cortos sin acentos porque «el DLL rompe con UTF-8». Ese documento es de octubre y describe el orden de las decisiones, no el estado de implementación de cada pieza.\n\nEl documento de estado real por afirmación, verificado el 24-nov-2026 con la replicación de hechos añadida el 26-nov-2026, es el que fija la regla de lectura: «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto», y distingue «✅ VERIFICADO» (implementado y con test o medición), «🟡 PARCIAL» (existe, pero con límites que hay que decir al contarlo) y «🔵 DISEÑO» (documentado, no implementado). Esa verificación se hizo escaneando 120 ficheros .rs y ejecutando tests.\n\nCon lo recuperado, lo que figura como implementado con evidencia es DDP (31 tests verdes en lumen-znet, revisión del 24-nov-2026)",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 482/600voz: navegador",
+  "citas": [
+   "DDP de LUMEN — especificación+ hablar de esto",
+   "DDP de LUMEN — especificación",
+   "Revisión de la cadena de decisiones — Poli, Astrid, Smith y Zalo+ hablar de esto",
+   "Revisión de la cadena de decisiones — Poli, Astrid, Smith y Zalo",
+   "Estado real por afirmación — LUMEN+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "critic",
+  "q": "¿El sistema de pagos de lumen-protocol está implementado o sigue solo propuesto? ¿Qué fecha tiene la última decisión al respecto?",
+  "ms": 13165,
+  "resp": "Sobre los pagos de lumen-protocol, en los trozos recuperados no hay ningún documento que los trate, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí traen los trozos es el estado de otras piezas con sus fechas: la propuesta de transporte entre nodos, del 19-oct-2026, sigue en «propuesta para decidir. Nada implementado», y sustituye la idea anterior de «endpoint HTTP JSON-RPC» por considerarla «la solución perezosa». Esa propuesta reconoce que «el protocolo LUMEN binario ya está implementado en Rust y en Python», pero «está mal aprovechado, y ese es el problema real».\n\nLa propuesta de la MVM como host agéntico, también del 19-oct-2026, está igualmente en «propuesta para decidir. Nada implementado», y su hallazgo es que «casi todo está construido» tras el inventario real del host.rs. La telemetría por tool es el caso contrario: el diseño es del 19-oct-2026, pero la línea de estado se actualizó el 17-dic-2026 para decir que se implementó y probó después, con «14/14 checks», y que antes esa línea decía «Sin código todavía». El requisito de esa telemetría es «Saber qué tool se usa, cuántas veces, cuánto tarda y cuántas veces falla — y que sobreviva a un reinicio».\n\nEl documento de estado real por afirmación, con última verificación del 24-nov-2026 y la replicación de hechos añadida el 26-nov-2026, es el que manda para saber qué está implementado: escaneó 120 ficheros .rs y ejecutó tests, y fija que «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto». Su tabla distingue «✅ VERIFICADO» (implementado y con test o medición), «🟡 PARCIAL» (existe, pero con límites que hay que decir al contarlo) y «🔵 DISEÑO» (documentado, no implementado).\n\nPor mi cuenta: si «pagos» se refiere a un sistema de cobro o liquidación entre nodos, no hay rastro de eso en lo que tengo; si te refieres a los pagos como peajes o cuotas de uso del protocolo, tampoco consta. Lo que sí aparece fechado y en estado de propuesta es el transporte entre nodos y el host agéntico, ambos del 19 de octubre de 2026, y lo que figura como implementado con evidencia es la telemetría por tool (14/14 checks, actualizada el 17-dic-2026) y el estado real por afirmación verificado el 24-nov-2026.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 480/600voz: navegador",
+  "citas": [
+   "Propuesta — transporte entre nodos LUMEN (no HTTP pelado)+ hablar de esto",
+   "Propuesta — transporte entre nodos LUMEN (no HTTP pelado)",
+   "Estado real por afirmación — LUMEN+ hablar de esto",
+   "Estado real por afirmación — LUMEN",
+   "P0-2 — Telemetría por tool: diseño y plan+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "critic",
+  "q": "Sobre la autenticación de nodos: ¿qué se decidió al final, JWT o mTLS? Cita los documentos y fechas donde se revisó.",
+  "ms": 13017,
+  "resp": "Sobre la autenticación de nodos, en los trozos recuperados no hay ningún documento que trate JWT ni mTLS, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí aparece es el ADR-003 de identidad de flota, del 24-nov-2026 y en estado implementado y verificado, que plantea el problema de fondo de la autenticación: «Una telemetría que llega no es una telemetría que prueba nada», y frente al AIS (formato de 2001, sin integridad de payload) o los terminales satelitales cerrados, pregunta si «Está completa la secuencia, o alguien quitó las horas que no le convenían». Ese ADR es el que trata la identidad de los nodos, pero en lo recuperado no se ve si la solución que propone es JWT, mTLS u otra.\n\nEl ADR-004 de descubrimiento, del 7-dic-2026 con actualización del 8-dic-2026, sí está fechado y da el diseño implementado y certificado contra cuatro nodos reales (neferu, asus, surface6, L13), con el anuncio v2 firmado vivo y 25/25 pruebas pasadas. Ese documento habla de anuncio firmado y de certificación entre nodos, que es lo más cercano a autenticación de nodos que aparece en los trozos, pero no menciona JWT ni mTLS en lo recuperado.\n\nLa propuesta de transporte entre nodos, del 19-oct-2026, sigue en «propuesta para decidir. Nada implementado» y sustituye la idea anterior de «endpoint HTTP JSON-RPC» por considerarla «la solución perezosa». Esa propuesta reconoce que «el protocolo LUMEN binario ya está implementado en Rust y en Python», pero «está mal aprovechado, y ese es el problema real». Tampoco ahí aparece JWT ni mTLS en lo recuperado.\n\nEl documento de estado real por afirmación, con última verificación del 24-nov-2026 y la replicación de hechos añadida el 26-nov-2026, es el que manda para saber qué está implementado: escaneó 120 ficheros .rs y ejecutó tests, y fija que «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto». Su tabla distingue «✅ VERIFICADO» (implementado y con test o medición), «🟡 PARCIAL» (existe, pero con límites que hay que decir al contarlo) y «🔵 DISEÑO» (documentado, no implementado). En lo recuperado no hay fila sobre JWT ni mTLS, así que no consta su estado.\n\nPor mi cuenta: si lo que buscas es cómo se autentican los nodos en LUMEN, lo que aparece documentado es identidad de flota con anuncio firmado y certificación entre nodos (ADR-003 y ADR-004), no un esquema JWT ni mTLS; si existiera un documento que los mencione, no está en los trozos que tengo.",
+  "via": "rag + modelotts: frase · 19 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 478/600voz: navegador",
+  "citas": [
+   "Demo de voz: el bucle cognitivo hablando+ hablar de esto",
+   "Demo de voz: el bucle cognitivo hablando",
+   "Rendimiento del RAG — lo medido, con cifras+ hablar de esto",
+   "Rendimiento del RAG — lo medido, con cifras",
+   "ADR-009 — La interfaz del nodo: un árbol de nodos sobre WASM+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "critic",
+  "q": "¿Qué dice el documento de arquitectura frente al de seguridad sobre el almacenamiento de claves? ¿Cuál está vigente?",
+  "ms": 7668,
+  "resp": "Sobre JWT frente a mTLS, los trozos recuperados no traen ningún documento que nombre ninguno de los dos, así que no hay decisión que citar ni fecha de revisión que dar. Lo que sí aparece es la carpeta de Seguridad, descrita en el mapa como «Criptografía post-cuántica, identidades TLS, defensas de flota y hallazgos criptográficos por plataforma», con 5 documentos, y el mapa general fecha el estado de la documentación en 2026-12-04. Ese «identidades TLS» es lo más cercano a mTLS que hay en lo recuperado, pero el trozo no desarrolla el mecanismo ni menciona JWT.\n\nEl ADR-003 de identidad de flota, del 24-nov-2026 y en estado implementado y verificado, es el documento que trata la identidad de los nodos, y su planteamiento es que «Una telemetría que llega no es una telemetría que prueba nada», frente al AIS (formato de 2001, sin integridad de payload) o los terminales satelitales cerrados. El ADR-004 de descubrimiento, del 7-dic-2026 con actualización del 8-dic-2026, da el anuncio v2 firmado vivo y certificado contra cuatro nodos reales (neferu, asus, surface6, L13). Ninguno de los dos, en lo recuperado, elige entre JWT y mTLS.\n\nLa propuesta de transporte entre nodos, del 19-oct-2026, sigue en «propuesta para decidir. Nada implementado» y sustituye la idea anterior de «endpoint HTTP JSON-RPC» por considerarla «la solución perezosa». El documento de estado real por afirmación, verificado el 24-nov-2026 con la replicación de hechos añadida el 26-nov-2026, escaneó 120 ficheros .rs y ejecutó tests, y fija que «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto». En lo recuperado no hay fila sobre JWT ni mTLS, así que no consta su estado.\n\nPor mi cuenta: si tuviera que apostar por lo que encaja con lo documentado, «identidades TLS» en la carpeta de Seguridad apunta a TLS/mTLS como línea de trabajo, y JWT no aparece por ningún lado; pero eso es lectura mía del índice, no una decisión registrada. Si me pasas el documento de Seguridad o el ADR de identidad completo, te digo qué esquema fija y con qué fecha.",
+  "via": "rag + modelotts: frase · 19 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 477/600voz: navegador",
+  "citas": [
+   "Mapa de la documentacion de LUMEN+ hablar de esto",
+   "Mapa de la documentacion de LUMEN",
+   "Documentación de LUMEN+ hablar de esto",
+   "Documentación de LUMEN",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "critic",
+  "q": "¿Sigue en pie el límite de 1000 req/min por nodo o se cambió? ¿En qué documento y fecha aparece el valor actual?",
+  "ms": 13171,
+  "resp": "Sobre el límite de 1000 req/min por nodo, en los trozos recuperados no aparece ninguna cifra de ese tipo ni un documento que la fije o la cambie, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí traen los trozos son otros límites y cifras de rendimiento: el perfil de mapsize rechaza el ledger en 32 bits porque «pide 8 GB, que no caben en un nodo ARMv7», y el sistema lo detecta al validarse «en vez de fallar al escribir». Ese documento añade que «un nodo de 32 bits no puede ser hub de un ledger» y que «Ahora lo dice el sistema, no un documento».\n\nLa verificación de mapsize da cifras de flota sin pérdidas tras el cambio: 20 barcos con 240.000 hechos y 240.000 aceptados, 40 barcos con 240.000 y 240.000, y 40 barcos con 480.000 y 480.000, con «205 tests en lumen-nodo». Los cuatro perfiles JSON cargan con su mapsize en MB. Nada de eso es un límite de peticiones por minuto.\n\nEl ADR-009 de interfaz del nodo, del 11-dic-2026 y en estado propuesta, describe el coste de poner una pantalla nueva: «recompilar Rust (2 min en x86, 2 min en ARMv7, tres máquinas)» o escribir a mano una ruta con ^HTTP(\"req\"…) y su HTML dentro de la rutina. Su decisión es que «La interfaz es una rutina guardada, no HTML efímero», con el LLM escribiendo la interfaz una vez y quedando como rutina en ^UI con autor y fecha. Tampoco ahí hay límite de peticiones.\n\nEl caso de uso de agentes, del 15-jul-2026, describe la espera durable con wait_for={namespace,ref,min_version}: el Job guarda la condición, pide hibernación a la MVM, que registra el límite en ^SCHEDULE, y despierta al Job antes del timeout o lo reevalúa si no llega el aviso. El documento lo resume como «El timeout no implica fracaso: es una oportunidad durable de reevaluación». Eso es un límite de tiempo de espera, no de peticiones por minuto.\n\nEl plan de evolución, del 14-jul-2026, lleva la nota de que «La migración a Rust se completó en julio 2026 (S1-S4), y remite al estado actual en ROADMAP_MLIGHT.md y ARCHITECTURE.md [docs/architecture/PLAN_EVOLUCION.md#1117]. En lo recuperado no hay ninguna cifra de 1000 req/min ni documento que la fije o la revise, así que no consta de dónde sale ni si cambió.",
+  "via": "rag + modelotts: frase · 6 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 475/600voz: navegador",
+  "citas": [
+   "ADR-009 — La interfaz del nodo: un árbol de nodos sobre WASM+ hablar de esto",
+   "ADR-009 — La interfaz del nodo: un árbol de nodos sobre WASM",
+   "MAPSIZE en el perfil — una sola fuente de verdad+ hablar de esto",
+   "MAPSIZE en el perfil — una sola fuente de verdad",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "critic",
+  "q": "¿El roadmap de Q3 y el changelog coinciden sobre el estado de LUMEN v2? ¿Cuál de los dos está desactualizado?",
+  "ms": 14827,
+  "resp": "Sobre q3 y el changelog, en los trozos recuperados no aparece ninguno de los dos documentos ni la pregunta q3, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí traen los trozos es el estado de otras piezas con sus fechas: la validación con Zalo y Poli, del 19-oct-2026, concluye que «la idea se sostiene, pero tal como estaba planteada tenía un fallo que la mata», y que «Los tres consultados coinciden en cuál y en cómo arreglarlo». Ese documento añade que «Lo que Zalo encontró: 8 agujeros, no opiniones».\n\nEl diseño de split-brain, del 17-dic-2026, distingue dos casos para el operador: «Reinstalación legítima: epoch con cadena de firmas válida hasta la raíz» frente a «Partición: dos ramas con epoch válido y contemporáneo, sin firma de revocación». El documento avisa de que «Sin el campo \"quién revocó a quién y cuándo\", el operador no puede distinguirlos» y que «El log tiene que llevar la evidencia criptográfica, no una narrativa». Entre lo que no se hace, coinciden Poli y Smith en descartar «Consenso en el núcleo» y «\"El epoch más alto gana\" a secas».\n\nEl tipado de hechos, del 26-nov-2026, sostiene que «Un recurso exclusivo y una decisión de seguridad no convergen solos», porque el sistema convergería a «una divergencia exitosa». Su decisión central es que «el tipo va FIRMADO» y forma parte del contenido canónico del hecho v3, para que nadie pueda convertir un hecho de telemetría en uno de seguridad sin invalidar la firma. El documento lo llama «la pieza de seguridad de todo el diseño» y añade que «Sin ella, el tipado sería decorativo».\n\nEl documento de RAG-embeddings, del 21-nov-2026, da cifras concretas: modelo paraphrase-multilingual-MiniLM-L12-v2 de 384 dimensiones, 220 MB y CPU, sobre 341 trozos. Ahí se descarta all-MiniLM-L6-v2 con un «no usar: solo inglés» y se señala que e5-large (2,24 GB) es «desproporcionada para 341 trozos».\n\nPor mi cuenta: si q3 es una pregunta del banco de evaluación o del changelog de una pieza concreta, no tengo ese material delante y no puedo decir qué cambió ni en qué fecha; lo que sí consta fechado en los trozos es el tipado de hechos (26-nov-2026), el diseño de split-brain (17-dic-2026), la validación con Zalo y Poli (19-oct-2026) y el documento de RAG-embeddings (21-nov-2026). Si me pasas el fragmento del changelog o el texto de q3, te digo qué decía antes y qué dice ahora.",
+  "via": "rag + modelotts: frase · 22 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 473/600voz: navegador",
+  "citas": [
+   "Validación con Zalo y Poli — LUMEN como puente SaaS ↔ nodos+ hablar de esto",
+   "Validación con Zalo y Poli — LUMEN como puente SaaS ↔ nodos",
+   "RAG en M-Light: de TF-IDF a búsqueda vectorial+ hablar de esto",
+   "RAG en M-Light: de TF-IDF a búsqueda vectorial",
+   "Split-brain — diseño+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "creative",
+  "q": "¿Qué es LUMEN exactamente y para quién está pensado, en una frase que pueda entender alguien que llega nuevo?",
+  "ms": 7801,
+  "resp": "En una frase, y con las palabras del documento de entrada del 13-dic-2026: «LUMEN es un motor de ejecución determinista con su propia base de datos y su propio protocolo, que puede correr en un servidor, en un navegador o en una máquina de los años 90, y que usa modelos de lenguaje como redactores, nunca como jueces». Ese mismo documento avisa de que si alguien pregunta «¿qué es LUMEN?», «la respuesta empieza aquí y no en el wire format».\n\nPara alguien que llega nuevo, la versión corta sería: es un motor que ejecuta siempre igual, con su propia base de datos y su propio idioma para hablar con otros nodos, que corre lo mismo en un servidor que en un navegador o en una máquina vieja, y que usa los modelos de lenguaje para escribir, no para decidir. Lo de «redactores, nunca como jueces» es la parte que más conviene retener, porque marca dónde se pone la decisión y dónde no.\n\nEl documento de entrada añade una advertencia sobre las cifras: «Cada cifra con su contexto, porque son cosas distintas y mezclarlas lleva a error», y entre lo medido cita el motor en el navegador (WASM). Ahí aparecen valores como 11 ms, 5,5 ms, 1.548 ms y 283 veces, pero el trozo no desarrolla a qué corresponde cada uno, así que no los atribuyo.\n\nPara quién está pensado no hay una frase explícita en lo recuperado; lo que sí se ve es el tipo de escenario donde se usa: flota con barcos que firman sus hechos y un hub que los verifica, con la regla de que «el hub necesita la clave del barco para verificar» y de que si los hechos llegaran antes «tendría que guardarlos sin verificar o rechazarlos». Ese documento, con 210 tests en lumen-nodo todos verdes, resume el cambio en que antes y ahora ya no basta con que llegue una telemetría. Y el nodo real, el 26-nov-2026, aceptó por primera vez una escritura verificando que venía de un barco de la flota, con la frase «flota OK: 'BARCO-T' firmado y respaldado por la raíz del armador».",
+  "via": "rag + modelotts: frase · 18 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 472/600voz: navegador",
+  "citas": [
+   "Verificación de flota en la recepción del hub+ hablar de esto",
+   "Verificación de flota en la recepción del hub",
+   "El nodo real verifica flota de punta a punta+ hablar de esto",
+   "El nodo real verifica flota de punta a punta",
+   "Qué es LUMEN+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "creative",
+  "q": "¿Qué se puede hacer hoy con LUMEN sin esperar a nada que esté propuesto o pendiente?",
+  "ms": 13038,
+  "resp": "Con lo que está implementado y verificado, hoy se puede usar el motor determinista con su base de datos y su protocolo, que según el documento de entrada del 13-dic-2026 «puede correr en un servidor, en un navegador o en una máquina de los años 90». También se puede medir el motor en el navegador (WASM), donde «una ejecución tarda 11 ms con instancia nueva», y usar el buscador RAG en un nodo, donde «una consulta tarda 5,5 ms con índice y 1.548 ms sin índice: el índice acelera 283 veces». La flota con replicación de hechos firmados está «verificada de extremo a extremo».\n\nEn el nodo real, el 26-nov-2026, se aceptó por primera vez una escritura verificando que venía de un barco de la flota, con la frase «flota OK: 'BARCO-T' firmado y respaldado por la raíz del armador». La recepción de flota, con 210 tests en lumen-nodo todos verdes, ya exige que el hub tenga la clave del barco para verificar. El perfil de mapsize valida al arrancar y rechaza lo que no cabe, como el ledger en 32 bits que «pide 8 GB, que no caben en un nodo ARMv7», con 205 tests en lumen-nodo y flota sin pérdidas en las tres configuraciones probadas.\n\nLo que no conviene contar como disponible hoy es lo que los propios documentos marcan como propuesto o pendiente: la convención del sobre A2A y las idempotency keys están como «Contrato propuesto aquí», y el bootstrap multi-Namespace, el router agent_id → node_id → pid sobre ^PRESENCE, el lease autoritativo con fencing y la migración DDP coordinada figuran como «Pendiente de orquestador». El estudio del kanban compartido, del 19-oct-2026, propone como primer paso «añadir uid a ^KANBAN», que «no toca la web, no toca el transporte y desbloquea las tres arquitecturas». Y el documento de perfiles DDP, del 24-nov-2026, dejaba el perfil como «un diccionario en Python», con la firma «simulada (hash, no Ed25519 real)» y la replicación «en memoria».\n\nPor mi cuenta: lo que puedes hacer hoy sin esperar a nada es montar un nodo, usar su base de datos y su protocolo, medir el motor en el navegador y probar el buscador RAG con índice; lo que conviene dejar para cuando cierren los pendientes es el kanban compartido entre nodos, el lease con fencing y la migración DDP coordinada, porque los propios documentos los marcan como propuesta o pendiente de orquestador.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 470/600voz: navegador",
+  "citas": [
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos",
+   "Estudio — Kanban compartido entre nodos LUMEN y Hermes (punto único de verdad)+ hablar de esto",
+   "Estudio — Kanban compartido entre nodos LUMEN y Hermes (punto único de verdad)",
+   "El \"control de flujo\" no era control de flujo: era MDBMAPFULL+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "creative",
+  "q": "¿El roadmap de LUMEN y la visión de producto dicen lo mismo sobre qué viene después, o se contradicen?",
+  "ms": 7734,
+  "resp": "En los trozos recuperados no hay ningún documento de roadmap ni de visión de producto que se pueda comparar, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí aparece es una pregunta abierta sobre qué se libera y dónde queda la frontera entre lo abierto y lo propietario: el brief de la web OSS, en su sección 3, plantea «¿Todo el motor y las rutinas base? (ya está en el repo, MIT)», «¿Los agentes de referencia (astrid, elena, iris, lumi)? ¿Algunos?» y «¿El stack cognitivo completo (PDB, DDP, MVM)? ¿O parte queda en ECOS?». Ese mismo brief avisa de que «Sin esta respuesta, la web no puede decir con honestidad qué es OSS».\n\nEl brief también deja claro qué no debe ir en la web OSS: «Chat con agentes en vivo → ya existe en ecos.cadenceslab.com (propietario). Gonzalo lo descartó explícitamente», y «Tono comercial, superlativos, comparativas con otros frameworks». Y describe la estructura que siguen los proyectos de referencia, «hero → install → features → docs → contribuir».\n\nSobre lo que viene después, el documento de cierre de reconvergencia, fechado el 26-nov-2026, dice que «Las cinco piezas del diseño están construidas y en uso» y enumera lo que sigue sin estar: «sim_flota no usa recibir_hechos_con_cota», «El escrow no existe», «La reconvergencia completa no está» y «Soak de 40 drones». Ahí se añade que «Las piezas permiten detectar y registrar; la fusión automática de dos ramas no se ha escrito» y que «Nada impide que dos ramas reserven el mismo recurso: se detecta y se registra, pero no se previene».\n\nPor mi cuenta: sin el roadmap ni la visión de producto delante no puedo decir si coinciden o se contradicen; lo que sí consta fechado es la lista de pendientes del cierre de reconvergencia (26-nov-2026) y la pregunta abierta del brief sobre qué se libera. Si me pasas los dos documentos, te señalo punto por punto dónde coinciden y dónde chocan.",
+  "via": "rag + modelotts: frase · 14 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 469/600voz: navegador",
+  "citas": [
+   "Brief — Rediseño de lumen.cadences.app como sitio oficial OSS de lumen-protocol+ hablar de esto",
+   "Brief — Rediseño de lumen.cadences.app como sitio oficial OSS de lumen-protocol",
+   "Verificación de flota en la recepción del hub+ hablar de esto",
+   "Verificación de flota en la recepción del hub",
+   "Cierre de la reconvergencia — y el bug que apareció al cerrarla+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "creative",
+  "q": "¿Qué pasó al final con la propuesta de gobernanza de contribuciones: se aprobó, sigue pendiente o se descartó?",
+  "ms": 9324,
+  "resp": "En los trozos recuperados no aparece ninguna propuesta de gobernanza de contribuciones, así que no consta qué pasó con ella: ni si se aprobó, ni si sigue pendiente, ni si se descartó. Lo más cercano que traen es la validación del puente SaaS-nodos, del 19-oct-2026, que deja una decisión abierta antes de escribir código: «¿Presencia o uso? Si el nodo no…». Ese mismo documento mantiene que «Cadences aporta gobernanza; LUMEN aporta soberanía — sigue siendo la propuesta de valor, pero solo si el aislamiento es verificable».\n\nAhí la gobernanza se atribuye a Cadences, no a una propuesta de contribuciones, y se condiciona a que el aislamiento sea verificable. El estudio del puente, también del 19-oct-2026 y en estado propuesta, describe el reparto: la org obtiene «gobernanza, auditoría y respaldo» y el cliente mantiene soberanía y coste, con el lema «tu organización en la nube, tu inteligencia en tu nodo». En esa tabla, el respaldo pasa de «backup del proveedor» a «sincronización hacia cadences (index + auditoría)».\n\nLa revisión de la cadena de decisiones añade que el orden propuesto estaba invertido en dos ejes, y que las tres fuentes coinciden en señalarlo aunque discrepen en el detalle. Ahí se propone «Medir antes de podar», «Reconciliar identidad antes de dar autoridad de host» y «Separar contrato de freeze». Nada de eso es una gobernanza de contribuciones.\n\nPor mi cuenta: si por «gobernanza de contribuciones» te refieres a cómo se aceptan cambios de terceros en el repo o en el protocolo, eso no lo cubre ningún trozo; lo que sí consta es que la gobernanza se le atribuye a Cadences en el puente SaaS y que la decisión «¿Presencia o uso?» quedó abierta en la validación del 19-oct-2026. Si me pasas el documento donde se propuso, te digo en qué estado quedó según su fecha.",
+  "via": "rag + modelotts: frase · 21 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 468/600voz: navegador",
+  "citas": [
+   "Validación con Zalo y Poli — LUMEN como puente SaaS ↔ nodos+ hablar de esto",
+   "Validación con Zalo y Poli — LUMEN como puente SaaS ↔ nodos",
+   "Revisión de la cadena de decisiones — Poli, Astrid, Smith y Zalo+ hablar de esto",
+   "Revisión de la cadena de decisiones — Poli, Astrid, Smith y Zalo",
+   "Consulta a Zalo y Lisa — formato canónico y transporte entre nodos+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "creative",
+  "q": "¿Cuántos nodos o agentes soporta LUMEN en la versión actual y con qué límite de latencia documentado?",
+  "ms": 8051,
+  "resp": "En los trozos recuperados no hay una cifra de cuántos nodos o agentes soporta LUMEN en la versión actual, así que eso no está en la documentación que tengo delante. Lo que sí traen son cifras de reparto y de cuota en la puerta de nodos LLM: el reparto es «Round-robin con caída, no carrera», con un contador rr en KV, y el documento avisa de que «Una carrera (mandar a los dos y quedarse el primero) dobla el coste sin necesidad; el reparto ya baja la latencia». La cuota es por IP y día, con LIMITE = 20, y con clave de cortesía el límite es el de esa clave, con contador propio. Al agotarse devuelve «429 con type: 'cuota'» y la demo sigue en la cadena gratuita, sin error para el usuario, solo un chip que lo dice.\n\nSobre latencia documentada, el documento de entrada del 13-dic-2026 cita el motor en el navegador (WASM) con valores como 11 ms, 5,5 ms, 1.548 ms y 283 veces, pero el trozo no desarrolla a qué corresponde cada uno, así que no los atribuyo. Ese mismo documento advierte de que «Cada cifra con su contexto, porque son cosas distintas y mezclarlas lleva a error».\n\nLo que sí describe cómo se atiende a varios agentes es el caso de uso de agentes, del 15-jul-2026: el Job guarda wait_for={namespace,ref,min_version}, pide hibernación a la MVM, que registra el límite en ^SCHEDULE, y el nodo propietario lo despierta antes del timeout o lo reevalúa si no llega el aviso. El documento lo resume como «El timeout no implica fracaso: es una oportunidad durable de reevaluación». Eso es un mecanismo de espera durable, no un número máximo de agentes.\n\nPor mi cuenta: sin una cifra en los trozos, no puedo decir cuántos nodos o agentes aguanta la versión actual ni qué latencia máxima está documentada; lo que consta es el reparto round-robin con caída, la cuota de 20 por IP y día, y los valores de WASM sin atribución. Si me pasas el documento de capacidades o benchmarks, te digo qué cifra fija y de qué fecha es.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 467/600voz: navegador",
+  "citas": [
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos",
+   "DDP para los escenarios de los papers — qué hay, qué falta+ hablar de esto",
+   "DDP para los escenarios de los papers — qué hay, qué falta",
+   "Brief — Rediseño de lumen.cadences.app como sitio oficial OSS de lumen-protocol+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "roberto",
+  "q": "¿El relay de M-Light está implementado en el nodo o sigue en estado propuesto, y desde qué fecha?",
+  "ms": 7412,
+  "resp": "El relay de M-Light no está en estado propuesto: el ADR-006, actualizado el 17-dic-2026, dice que «El buzón con cursor ( POST /relay, GET /relay?desde=N ) quedó hecho y medido el 11-dic-2026 (commit 1f2ae95 de lumen-mvm )». Ese mismo ADR aclara que la línea anterior decía «sigue pendiente» y contradecía a ADR-005, y que la actualización del 17-dic-2026 corrige esa contradicción. Lo que sí sigue sin empezar es el relay de frames: «el relay de frames ( secure.rs cableado) sigue sin empezar».\n\nEl contexto del relay es el de nodos que no pueden ser alcanzados entre sí, y el ADR-006 remite a ADR-005 para ese caso. El buzón con cursor se expone como POST /relay y GET /relay?desde=N, es decir, con un cursor que marca desde dónde se lee. El ADR-006 enmarca el foro como asíncrono por diseño, con la idea de que «Un nodo dormido no se pierde nada», y sostiene que «el foro no añade ni un protocolo nuevo — es PDB + MCP + firmas, las tres piezas que ya existen».\n\nPor mi cuenta: si la pregunta es si el relay de M-Light está implementado en el nodo, la respuesta según el documento más reciente es que el buzón con cursor sí, medido el 11-dic-2026, y el relay de frames no, todavía sin empezar; la fecha que fija el estado es el 17-dic-2026, cuando se corrigió la línea que decía «sigue pendiente».",
+  "via": "rag + modelotts: frase · 4 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 466/600voz: navegador",
+  "citas": [
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos",
+   "ADR-006 — El faro como foro de nodos+ hablar de esto",
+   "ADR-006 — El faro como foro de nodos",
+   "ADR-004 — Descubrimiento de nodos: un protocolo, firmado y con capacidades+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "roberto",
+  "q": "¿Qué documento fija el digest de replica y cuál es el valor exacto: SHA-256 o BLAKE3?",
+  "ms": 7557,
+  "resp": "En los trozos recuperados no aparece el digest de réplica ni si es SHA-256 o BLAKE3, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí traen sobre hashes es la cadena de completitud de lumen-nodo/cadena.rs, descrita como «Completitud por cadena de hashes (Sha-256, sellos cada 100)» y marcada como «verificado, tests de manipulación». Ahí SHA-256 aparece como el hash de la cadena, no como digest de réplica.\n\nEl coste medido de esa cadena está en el documento de coste de verificación: con 21.600 hechos, «Solo cadena (21.600 SHA-256 encadenados)» tarda 432 ms, es decir 20,0 µs por hecho, frente a 179 ms y 8,3 µs por hecho de «Solo sellos (216 firmas Ed25519)». El documento concluye que «La cadena de hashes cuesta 2,4× más que todas las firmas del bloque» y que «no es la criptografía de curva elíptica lo que pesa, es encadenar SHA-256». El coste por hecho queda en «~76 µs verificando cada firma, ~29 µs con cadena + sellos».\n\nSobre el rendimiento de SHA-256 en hardware, el diagnóstico en ARM da 20 µs por hash en PC i7 y 50 µs en NAS Armada-370, un factor de 2,5×, y normalizado por ciclo «SHA-256 ~60.000 ~80.000 0,7×». La verificación Ed25519, en cambio, pasa de 78 µs a 3.555 µs, factor 45×, y por ciclo 13,7×. Nada de eso identifica el digest de réplica.\n\nPor mi cuenta: si el digest de réplica es el que usa pdb_sync_engine, el trozo de escenarios lo marca como «🔴 roto: solo replica claves», así que no hay en lo recuperado una definición de ese digest ni su algoritmo; lo único que consta es SHA-256 para la cadena de completitud y Ed25519 para la autoría. Si me pasas el documento de pdb_sync_engine o el de réplica, te digo qué digest fija y con qué fecha.",
+  "via": "rag + modelotts: frase · 15 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 465/600voz: navegador",
+  "citas": [
+   "DDP para los escenarios de los papers — qué hay, qué falta+ hablar de esto",
+   "DDP para los escenarios de los papers — qué hay, qué falta",
+   "Por qué Ed25519 es 45× más lento en la NAS — y qué implica para Raspberry+ hablar de esto",
+   "Por qué Ed25519 es 45× más lento en la NAS — y qué implica para Raspberry",
+   "Coste real de verificar — el cuello de un ledger+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "roberto",
+  "q": "¿El NAT traversal está implementado o pendiente? Dos documentos parecen contradecirse sobre el estado y la fecha.",
+  "ms": 8179,
+  "resp": "Los dos documentos no se contradicen en el fondo: el ADR-005, vigente desde el 9-10 dic 2026, dice que el salto de NAT está «B implementado y medido · C parcial», y la tabla de estado real, actualizada el 17-dic-2026, mantiene que «NAT traversal / ICE-STUN ❌ NO EXISTE» y añade que «ADR-002: mode=wan es parcial, QUIC funciona pero NAT no». La diferencia es de alcance: el ADR-005 describe la parte B como implementada y medida, mientras la tabla niega que exista ICE-STUN como tal y califica el modo WAN de parcial.\n\nEl contexto del ADR-005 explica por qué hacía falta: hoy la flota se descubre por multicast UDP en 239.255.77.77:9444 y se habla por HTTP/MCP contra la URL de cada par, y eso «funciona en una LAN y no funciona fuera de ella: el anuncio no cruza el router, y la URL del par es una IP privada». El protocolo ya preveía el caso, porque secure.rs define cifrado extremo a extremo X25519 «pensado para dar confidencialidad cuando el frame atraviesa un relay que termina TLS», aunque el relay nunca se construyó.\n\nLa tabla de estado real, en su verificación del 24-nov-2026 con replicación de hechos añadida el 26-nov-2026, marca como verificado el descubrimiento multicast: «ADR-004 (9-dic-2026): lumen-flota::descubrir, 3 nodos capturados en 239.255.77.77:9444», con la nota de que esa fila decía antes «NO EXISTE» y se actualizó el 17-dic-2026. Es decir, el descubrimiento sí está, y lo que no existe es el NAT traversal con ICE-STUN.\n\nPor mi cuenta: si la pregunta es si el NAT traversal está implementado o pendiente, la lectura más coherente con las fechas es que el ADR-005 declara implementada y medida la parte B del salto de NAT, mientras la tabla de estado real, más reciente en su actualización (17-dic-2026), sigue marcando ICE-STUN como no existente y el modo WAN como parcial; lo que no consta en los trozos es qué cubre exactamente esa parte B, así que no puedo decir si es un salto de NAT completo o solo una pieza de él.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 464/600voz: navegador",
+  "citas": [
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos",
+   "Estado real por afirmación — LUMEN+ hablar de esto",
+   "Estado real por afirmación — LUMEN",
+   "ADR-005 — Saltar el NAT entre nodos+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "roberto",
+  "q": "¿El epoch actual del protocolo es el mismo en la spec y en el changelog, o hay desfase de versión?",
+  "ms": 7157,
+  "resp": "En los trozos recuperados no aparece el número de epoch actual del protocolo ni una comparación entre la spec y el changelog, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí traen sobre epoch es el diseño de split-brain, donde el hecho pasa a llevar «instance id = qué proceso escribió (UUID al arrancar)» y un epoch, con la regla de que en una reinstalación «instance id nuevo + epoch que sube, con prueba». Ahí se distingue el caso de partición, en el que «Dos hubs aceptan escrituras del mismo barco» y «Ambos emiten seq», de modo que «Dos ramas con epoch válido → conflicto explícito».\n\nEl caso de uso de agentes usa el epoch como marca de autoridad en la migración: node-b «adquiere un nuevo lease.epoch e importa el estado con un PID local nuevo», y node-a «nunca volver a ejecutarlo con un epoch anterior». Ese mismo documento avisa de que «Exportar/importar ya existe en la MVM» y de que «La coordinación completa de HALTED, lease, fencing, transferencia DDP y ack es un protocolo de orquestación que debe implementarse encima». Nada de eso fija un número de epoch concreto.\n\nPor mi cuenta: sin la spec ni el changelog delante no puedo decir si el epoch coincide o hay desfase; lo que consta es que el diseño lo trata como un contador que sube con prueba en reinstalación y que se renueva en cada migración, no como una versión fija del protocolo. Si me pasas los dos documentos, te señalo si el valor coincide y en qué fecha se fijó cada uno.",
+  "via": "rag + modelotts: frase · 6 loc.tono duda1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 463/600voz: navegador",
+  "citas": [
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos",
+   "Split-brain — diseño+ hablar de esto",
+   "Split-brain — diseño",
+   "Verificación de flota en la recepción del hub+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "roberto",
+  "q": "¿La dependencia del nodo LUMEN con el relay está conectada de verdad en el flujo, o solo documentada como propuesta?",
+  "ms": 13024,
+  "resp": "En los trozos recuperados no hay una descripción del flujo de llamadas que conecte el nodo con el relay, así que eso no está en la documentación de LUMEN que tengo delante. Lo que sí consta es que el buzón con cursor existe y está medido: el ADR-006, actualizado el 17-dic-2026, dice que «El buzón con cursor ( POST /relay, GET /relay?desde=N ) quedó hecho y medido el 11-dic-2026 (commit 1f2ae95 de lumen-mvm )». Ese mismo ADR aclara que la línea anterior decía «sigue pendiente» y contradecía a ADR-005, y que la actualización del 17-dic-2026 corrige esa contradicción.\n\nEl ADR-005, vigente desde el 10-dic-2026, deja claro que el relay de frames no está construido: «el reenvío de frames por el faro no está construido», y añade que mientras eso no exista «el relay transporta bytes y no promete confidencialidad frente al faro». Ahí se explica que la fila del buzón decía «hecho y medido (10-dic-2026)» desde el día anterior y «no era cierto: git log -S RELAY-ENVIO --all estaba vacío, /relay devolvía 404 en los cinco nodos vivos y solo existían el cliente (tools/relay.py) y las pruebas». Esa corrección de fecha es del 11-dic-2026, y el ADR-006 la recoge después.\n\nSobre el plan, el ADR-005 fija la decisión «B ahora, C después. A nunca», y describe C como un faro donde los nodos se registran por conexión saliente y a través del cual se reenvían los frames, con el veredicto de que «sí, como segundo paso, cuando B se quede corto». El ADR-006 enmarca el foro como asíncrono por diseño, con la idea de que «Un nodo dormido no se pierde nada», y sostiene que «el foro no añade ni un protocolo nuevo — es PDB + MCP + firmas, las tres piezas que ya existen».\n\nPor mi cuenta: lo que consta es que el buzón con cursor está hecho y medido (11-dic-2026) y que el relay de frames sigue sin empezar, así que la dependencia del nodo con el relay está conectada al menos en la parte del buzón, pero no hay en los trozos una descripción del flujo que diga si el nodo lo usa en cada arranque o solo cuando no hay par alcanzable, ni qué hace con el cursor entre reinicios. Si me pasas el documento del cliente tools/relay.py o el de lumen-nodo donde se cablea, te digo qué pasos da el nodo y en qué fecha quedó fijado.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)continuada ×1extensafrontera · asus-lumen (lumen) · deepseek-flash · 461/600voz: navegador",
+  "citas": [
+   "ADR-005 — Saltar el NAT entre nodos+ hablar de esto",
+   "ADR-005 — Saltar el NAT entre nodos",
+   "Estudio — Kanban compartido entre nodos LUMEN y Hermes (punto único de verdad)+ hablar de esto",
+   "Estudio — Kanban compartido entre nodos LUMEN y Hermes (punto único de verdad)",
+   "ADR-006 — El faro como foro de nodos+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "smith",
+  "q": "¿Qué estado tiene ahora la propuesta de identidad descentralizada en lumen-protocol y en qué fecha se actualizó por última vez?",
+  "ms": 7601,
+  "resp": "En los trozos recuperados no aparece una propuesta llamada «identidad descentralizada» en lumen-protocol, así que no consta su estado ni su última fecha de actualización. Lo más cercano es el ADR-003, «Identidad de flota y prueba de bitácora», fechado el 24-nov-2026 y con estado «implementado y verificado». Ese ADR no es una propuesta abierta: se presenta como decisión ya implementada, con el contexto de ADR-002 (perfil de nodo) y el paper P2P de LUMEN.\n\nEl problema que aborda es que «Una telemetría que llega no es una telemetría que prueba nada», porque hoy en el mar se resuelve con AIS, «un formato de 2001, sin integridad de payload», o con terminales satelitales cerrados. Con esos medios no se pueden responder con pruebas cuatro preguntas, y la primera es «¿Está completa la secuencia, o alguien quitó las horas que no le convenían?». El ADR-003 se plantea precisamente para responderlas con pruebas.\n\nPor mi cuenta: si por «identidad descentralizada» te refieres a otra cosa distinta de la identidad de flota, no tengo en los trozos ni el documento ni la fecha; lo único que consta es el ADR-003 del 24-nov-2026 como implementado y verificado. Si me pasas el documento de esa propuesta, te digo en qué estado quedó y cuándo se tocó por última vez.",
+  "via": "rag + modelotts: frase · 17 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 460/600voz: navegador",
+  "citas": [
+   "Propuesta — transporte entre nodos LUMEN (no HTTP pelado)+ hablar de esto",
+   "Propuesta — transporte entre nodos LUMEN (no HTTP pelado)",
+   "P0-1 — Perfiles de catálogo: propuesta basada en el código real+ hablar de esto",
+   "P0-1 — Perfiles de catálogo: propuesta basada en el código real",
+   "Propuesta — la MVM como host agéntico (familia del stack)+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "smith",
+  "q": "¿Qué decía el documento de arquitectura sobre el consenso y qué dice el documento de especificación actual? ¿Cuál está vigente?",
+  "ms": 7869,
+  "resp": "El documento de arquitectura, reconvergencia-diseno, fechado el 26-nov-2026, es explícito sobre el consenso: «No promete consenso. No lo hay y no es necesario para lo». Ese mismo documento enumera lo que no se puede demostrar hoy con lo que hay en local, entre ello la «Partición asimétrica y larga (los tests usan simétricas); tormenta de merge al curar (40 drones sincronizando a la vez, backpressure QUIC)» y el «LMDB con escritor único → free list creciendo y disco llenándose», y concluye que «Solo el soak de semanas lo dice».\n\nEl documento de especificación, ddp-lumen-spec, está fechado el 24-nov-2026 y se declara «implementado y verificado», con 31 tests verdes en lumen-znet y última revisión el 2026-11-24. Ese documento nace para saldar una deuda: el protocolo se describía como «deducido del MSM de Micronetics», con tipos de mensaje marcados como «nombres plausibles que inventé», y así «nunca se podía decir si estaba bien o mal, porque dependía de un binario de 1999 que nadie podía verificar».\n\nEl diagnóstico de partición, en su sección de lo que no está hecho, señala que «El paper dice «sin conflictos» y «orden total»» y corrige: «El sistema registra conflictos explícitos y usa epoch + instancia, no un reloj de pared», con la tarea pendiente de «corregir el paper para que diga lo que el sistema hace». Ahí también figuran como no hechos el «Escrow de propiedad. Meses», la «Revocación y caducidad de certificados» y la «Réplica parcial a escala».\n\nPor mi cuenta: la especificación es la más reciente de las dos (24-nov frente a 26-nov del diseño, aunque ambas son de noviembre de 2026 y la spec se declara vigente), y no hay contradicción de fondo: la spec describe el protocolo implementado y verificado, mientras el diseño de reconvergencia dice que no hay consenso y que el soak de semanas es lo que falta para demostrar los casos difíciles. Lo que sí queda claro es que el paper con «sin conflictos» y «orden total» es lo que el propio diagnóstico pide corregir, no lo que el sistema hace.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 459/600voz: navegador",
+  "citas": [
+   "DDP de LUMEN — especificación+ hablar de esto",
+   "DDP de LUMEN — especificación",
+   "Reconvergencia del split-brain — diseño+ hablar de esto",
+   "Reconvergencia del split-brain — diseño",
+   "Partición y reconvergencia: estado real+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "smith",
+  "q": "¿Cuál es el límite máximo de tamaño de bloque en lumen-protocol y en qué documento y fecha aparece esa cifra?",
+  "ms": 7247,
+  "resp": "En los trozos recuperados no aparece el límite máximo de tamaño de bloque de lumen-protocol, ni el documento ni la fecha donde se fija esa cifra, así que eso no consta en la documentación que tengo delante. Lo único que se acerca al tema es el ADR-006, fechado el 10-dic-2026 y con estado «aceptada», que menciona cifras de 256 MB y 4 KB en el contexto de las claves de agentes y el faro. Ese ADR habla del skill como puerta de entrada, con /.well-known/lumen-faro.md como documento que cualquier agente puede leer y que contiene endpoint, herramientas, cómo autenticar y cómo pedir una clave, y con la regla de que «Una clave de cortesía publicada en el documento es aceptable solo si es revocable y con cuota baja (p. ej. 20 mensajes/día)». Nada de eso fija un tamaño máximo de bloque del protocolo.\n\nEl documento de estado real, con última verificación el 24-nov-2026 y replicación de hechos añadida el 26-nov-2026, explica cómo se lee la tabla: «si algo está en la columna «NO IMPLEMENTADO», no se puede presentar como característica del producto», y el escaneo cubrió «120 ficheros.rs» más tests ejecutados. Ahí tampoco aparece un límite de bloque.\n\nPor mi cuenta: si el límite existe, estará en la spec de DDP o en el wire format, y no en los trozos que me has pasado; las cifras de 256 MB y 4 KB del ADR-006 son de otro asunto (claves y faro), no del tamaño de bloque. Si me pasas el documento de wire format o la spec de DDP, te digo qué cifra fija y en qué fecha se escribió.",
+  "via": "rag + modelotts: frase · 4 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 458/600voz: navegador",
+  "citas": [
+   "ADR-006 — El faro como foro de nodos+ hablar de esto",
+   "ADR-006 — El faro como foro de nodos",
+   "Estado real por afirmación — LUMEN+ hablar de esto",
+   "Estado real por afirmación — LUMEN",
+   "Rendimiento del RAG — lo medido, con cifras+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "smith",
+  "q": "¿Qué funcionalidades están marcadas como pendientes frente a implementadas en el roadmap, y con qué fechas?",
+  "ms": 8947,
+  "resp": "El roadmap de M-Light, fechado el 27-jun-2026, marca como completadas las cuatro fases del Rust Cognitive OS: «Julio 2026: las 4 fases están completadas y en producción», y recuerda que el plan original dejaba «Fase 5.1: PdbHost nativo» como trabajo futuro. Dentro de S1, ya completado, figuran RedbHost con ^GLOBALS en Rust puro sobre redb y sin FFI Python, Device 8 como cliente HTTP nativo con O 8:\"GET url\" sobre reqwest async, y Device 9 como servidor webhook nativo con O 9:\":8767\" sobre axum. La traducción inglesa del mismo roadmap, fechada el 4-dic-2026, repite esas cuatro fases completas y en producción.\n\nLo que el roadmap deja como cobertura parcial es la emulación de memoria de sistema MSM: «MSM STU coverage: ~70% de sintaxis básica», con $VIEW incluido. Esa cifra del 70% aparece igual en la versión inglesa del 4-dic-2026.\n\nEl documento de nodo real de flota, en su apartado de qué significa para una versión funcional, dice que «No falta código. La replicación, la verificación de flota, la cadena, las firmas y la custodia de epoch están implementadas», y sitúa los fallos en el perfil mínimo por defecto, en que la raíz solo se lee con identity=pubkey y en que el registro de flota va en el almacén y no en la PDB. Ese documento no trae fecha en el trozo, así que no puedo decir cuándo se escribió.\n\nPor mi cuenta: el roadmap no lista funcionalidades pendientes con fecha propia más allá de la cobertura MSM al ~70% y del trabajo futuro que menciona como ya resuelto (PdbHost nativo); lo que sí queda claro es que las fases S1-S4 se declaran completas en julio de 2026 y que la traducción de diciembre de 2026 mantiene esa misma lectura.",
+  "via": "rag + modelotts: frase · 16 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 457/600voz: navegador",
+  "citas": [
+   "El nodo real verifica flota de punta a punta+ hablar de esto",
+   "El nodo real verifica flota de punta a punta",
+   "architecture/ROADMAP_MLIGHT.md+ hablar de esto",
+   "architecture/ROADMAP_MLIGHT.md",
+   "P0-1 visto desde el estudio del juego — y un hallazgo que lo amplía+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "smith",
+  "q": "¿Se contradicen el README y la especificación técnica sobre el formato de las claves de firma? ¿Cuál es la versión vigente?",
+  "ms": 7589,
+  "resp": "En los trozos recuperados no aparece el README ni la especificación técnica hablando del formato de las claves de firma, así que no consta que se contradigan ni cuál sería la versión vigente. Lo que sí traen sobre firmas es la tabla de estado real, con verificación del 24-nov-2026 y replicación de hechos añadida el 26-nov-2026, que marca como verificado que hay «Firma Ed25519 real del hecho» en identidad.rs, con «tests de firma, manipulación e impostor». Esa misma tabla da por verificado el «Formato v2 con versión (v1 y v2 conviven)» y la «Cadena de hashes por serie» con cadena::hash_muestra, que «verifica sin huecos».\n\nEl documento de tipado de hechos añade una tercera versión y explica por qué: «Los hechos v1 y v2 ya están firmados sin el campo tipo», y «Añadirlo al contenido firmado del v2 habría invalidado todos los hechos existentes». La tabla de versiones muestra que v1 no lleva instancia, epoch ni tipo; v2 lleva instancia y epoch pero no tipo; y v3 lleva los tres. El documento aclara que «Los v1 y v2 se siguen leyendo y verificando. No se re-firman (eso destruiría la inmutabilidad)».\n\nSobre el tipo firmado, el mismo documento lo presenta como pieza de seguridad: si el tipo no fuera parte del contenido canónico, «alguien podría convertir un hecho de telemetría en uno de seguridad sin invalidar la firma, y la regla de convergencia le obedecería». Ahí se dice que «Es la pieza de seguridad de todo el diseño. Sin ella, el tipado sería decorativo».\n\nPor mi cuenta: lo que consta es que hay tres versiones de hecho conviviendo (v1, v2 y v3), que la firma es Ed25519 y que el formato con versión está verificado; lo que no hay en los trozos es una descripción del formato de las claves de firma en sí (codificación, prefijo, longitud) ni el texto del README o de la especificación técnica que permita comparar. Si me pasas esos dos documentos, te digo si se contradicen y cuál manda por fecha.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 456/600voz: navegador",
+  "citas": [
+   "Arquitectura de sitios — las tres capas+ hablar de esto",
+   "Arquitectura de sitios — las tres capas",
+   "Estado real por afirmación — LUMEN+ hablar de esto",
+   "Estado real por afirmación — LUMEN",
+   "Tipado de hechos — la pieza que hace real la reconvergencia+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "zalo",
+  "q": "¿Qué partes de LUMEN están implementadas hoy y cuáles siguen siendo solo propuestas sin decisión cerrada?",
+  "ms": 7618,
+  "resp": "Lo que los trozos permiten fechar como decisión cerrada es el perfil de catálogo de P0-1, con fecha 2026-10-19: ahí se fija que thinking pasa de 82 a 17 tools (2.531 tok), que filesystem (13) y web (2) entran completos, que task_* entra como familia completa con 256 tareas vivas, y que el resto va a operator «sin borrar nada: 72 handlers siguen invocables». El perfil agent queda en 52 tools y ~6.156 tokens, con un ahorro de «−7.982 tokens por turno (−56 %)».\n\nLa telemetría de P0-2 aparece como diseño, no como decisión cerrada: el documento diseno-p0-2-telemetria plantea instrumentar el dispatch con _tool_stats y _record_tool, persistir en LUMEN_STATE_DIR y exponer tool_stats en server_stats, y dice que «Fase 1 sola responde la pregunta que bloquea P0-1: ¿cuáles de las 82 tools de thinking se usan?». Ese mismo documento reparte la cobertura por servidor y califica de «bajo» el coste en filesystem (13 tools) y pdb (20 tools) y de «trivial» en web (2 tools).\n\nEn hechos firmados, el tipado v3 está decidido y justificado: el tipo forma parte del contenido canónico, porque si no «alguien podría convertir un hecho de telemetría en uno de seguridad sin invalidar la firma», y se añadió como versión 3 porque meterlo en el v2 «habría invalidado todos los hechos existentes». La tabla de versiones deja v1 sin instancia, epoch ni tipo, v2 con instancia y epoch, y v3 con los tres.\n\nPor mi cuenta: con estos trozos no se puede dibujar un mapa completo de implementado frente a propuesta, porque solo cubren el catálogo de perfiles, la telemetría y el tipado de hechos; lo que sí se ve es que P0-1 tiene decisión cerrada del 19-oct-2026 y P0-2 sigue en fase de diseño. Para el resto de LUMEN haría falta el documento de estado real por afirmación, que es donde se separa lo verificado de lo que no.",
+  "via": "rag + modelotts: frase · 6 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 455/600voz: navegador",
+  "citas": [
+   "P0-1 — Perfiles de catálogo: propuesta basada en el código real+ hablar de esto",
+   "P0-1 — Perfiles de catálogo: propuesta basada en el código real",
+   "P0-2 — Telemetría por tool: diseño y plan+ hablar de esto",
+   "P0-2 — Telemetría por tool: diseño y plan",
+   "Demo de voz: el bucle cognitivo hablando+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "zalo",
+  "q": "¿Cuál fue la decisión final sobre el transporte entre agentes: SHM zero-copy o HTTP? ¿Y cuándo se tomó?",
+  "ms": 7774,
+  "resp": "En los trozos recuperados no aparece ninguna decisión sobre transporte entre agentes que compare SHM zero-copy con HTTP, ni la fecha en que se tomara, así que eso no consta en la documentación que tengo delante. Lo que sí traen los casos de uso A2A, fechados el 2026-07-15 y presentados como guía de arquitectura que complementa la spec M-Agent v0.3, es que la coordinación entre agentes se hace por Namespaces PDB replicados por DDP y por mailboxes. El documento describe el producto como «una red de agentes» que «comparte hechos y trabajo mediante Namespaces PDB replicados por DDP» y «se notifica mediante mailboxes, enviando referencias en vez de duplicar datos».\n\nSobre el mecanismo concreto, el documento explica que «El Namespace conserva el DAG y permite reanudarlo después de un reinicio», y que «El mailbox reduce latencia, pero cualquier agente puede recuperar trabajo pendiente recorriendo ^S7F3 WORKFLOW(run id,\"step\",..) con $ORDER». Es decir, el transporte que describe es el mailbox sobre la PDB, sin mencionar SHM ni HTTP como alternativa.\n\nEl flujo de trabajo que detalla tampoco nombra transporte: el agente elegido «reclama el step mediante lease, escribe el resultado y publica step.completed», los siguientes se despiertan cuando todas sus dependencias están completas, y el verificador escribe un veredicto reproducible con las referencias exactas de entrada y salida. En el caso de reparación, el agente de política emite un macaroon limitado al Namespace y a la duración de la reparación, el reparador registra intent, epoch e idempotency_key antes del efecto, y un verificador independiente marca RESOLVED, ROLLBACK o ESCALATE_TO_AGENT.\n\nPor mi cuenta: si la decisión SHM zero-copy frente a HTTP existe, estará en la spec M-Agent v0.3 o en un ADR posterior al 15-jul-2026, y no en estos trozos; lo único que consta aquí es que el diseño de julio de 2026 se apoya en Namespace PDB replicado por DDP más mailbox, con recuperación por $ORDER sobre ^S7F3_WORKFLOW. Si me pasas la spec M-Agent o el ADR de transporte, te digo qué se decidió y en qué fecha.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 454/600voz: navegador",
+  "citas": [
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos+ hablar de esto",
+   "Casos de uso A2A: agentes que comparten Namespaces entre nodos"
+  ]
+ },
+ {
+  "persona": "zalo",
+  "q": "Sobre la herencia MUMPS del PDB: un documento la da por resuelta y otro la lista como pendiente. ¿Cuál es la versión vigente?",
+  "ms": 8616,
+  "resp": "Sobre la herencia MUMPS del PDB, los trozos no muestran un documento que la dé por resuelta y otro que la liste como pendiente, así que no hay contradicción que resolver ni versión vigente que elegir entre ambos. Lo que sí consta es que la herencia MUMPS es definitoria del PDB: el pdb_primer, fechado el 2026-07-11, dice que PDB es «a hierarchical key-value store built on SQLite with MUMPS globals semantics» y que «PDB is a reincarnation of MUMPS globals». El documento que-es-lumen, fechado el 2026-12-13, describe la PDB como «base jerárquica con herencia MUMPS (^GLOBAL(sub,sub))» y la sitúa en SQLite, LMDB o en memoria. El cognitive_os la presenta como «23 tools · SQLite B-tree · Dual KV+SQL · Herencia MUMPS».\n\nEl plan_evolucion, fechado el 2026-07-14, lleva una nota que aclara su estatus: «Este documento describe el plan original (Python → Rust). La migración a Rust se completó en julio 2026 (S1-S4)» y «queda como referencia histórica del diseño inicial». Es decir, lo que ese documento diga sobre pendientes es histórico, no estado actual.\n\nPor mi cuenta: la herencia MUMPS aparece como característica consolidada del PDB en los tres documentos que la mencionan, con fechas de julio y diciembre de 2026, y el único documento que se declara histórico es el plan de evolución, que no habla de la herencia MUMPS como pendiente en los trozos. Si tienes a la vista el documento que la lista como pendiente, pásamelo y te digo si es anterior o posterior a los que la dan por hecha.",
+  "via": "rag + modelotts: frase · 5 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 453/600voz: navegador",
+  "citas": [
+   "Qué es LUMEN+ hablar de esto",
+   "Qué es LUMEN",
+   "Plan de evolución: PDB + M-Light + MVM+ hablar de esto",
+   "Plan de evolución: PDB + M-Light + MVM",
+   "LUMEN Cognitive OS — Arquitectura Completa+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "zalo",
+  "q": "¿Cuánto ocupa el motor M compilado a WebAssembly y con qué licencia se publica?",
+  "ms": 7236,
+  "resp": "El tamaño del motor compilado a WebAssembly no aparece en los trozos con esa cifra concreta; lo que sí consta es el tamaño del binario del producto, que la FAQ de evaluadores, fechada el 2026-12-13, describe como «un equipo pequeño basta: binario de ~4 MB y la base de datos en un fichero». Sobre la licencia, esa misma FAQ es explícita: «El software es MIT: no hay suscripción, ni precio por token, ni por usuario», y a la pregunta de si es open source de verdad o open core responde «Open source de verdad».\n\nEl documento de RAG y embeddings, fechado el 2026-11-21, da otra cifra de tamaño que conviene no confundir con el binario: habla de un «motor de 1,2 MB» que hace búsqueda semántica con 384 dimensiones, y explica que corre en WASM y en nodos de 32 bits. Ese mismo documento justifica por qué los vectores se calculan fuera: un modelo de embeddings ocupa 120-470 MB y no cabe en esos nodos, así que el motor solo hace producto escalar y, como los vectores están normalizados L2, ese producto escalar es el coseno.\n\nPor mi cuenta: lo que consta es que el software es MIT y que hay dos cifras de tamaño en juego, ~4 MB para el binario del producto y 1,2 MB para el motor que hace la búsqueda semántica; ninguna de las dos se presenta en los trozos como el tamaño del motor M compilado a WebAssembly en concreto. Si el dato exacto del .wasm está en algún documento de build o de despliegue, no está entre estos trozos.",
+  "via": "rag + modelotts: frase · 4 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 452/600voz: navegador",
+  "citas": [
+   "Preguntas frecuentes de quien evalúa LUMEN+ hablar de esto",
+   "Preguntas frecuentes de quien evalúa LUMEN",
+   "RAG en M-Light: de TF-IDF a búsqueda vectorial+ hablar de esto",
+   "RAG en M-Light: de TF-IDF a búsqueda vectorial",
+   "ADR-002 — Perfil de nodo: un binario, varias filas+ hablar de esto"
+  ]
+ },
+ {
+  "persona": "zalo",
+  "q": "Si llego nuevo y quiero entender la arquitectura en una tarde, ¿por dónde empiezo y qué dos documentos son obligatorios?",
+  "ms": 8987,
+  "resp": "En los trozos recuperados no hay una guía de lectura ni un orden de onboarding que diga por dónde empezar, así que eso no consta en la documentación que tengo delante. Lo que sí aparece es un documento que se presenta como puerta de entrada: el que-es-lumen, fechado el 2026-12-13, que describe la PDB como «base jerárquica con herencia MUMPS (^GLOBAL(sub,sub))» y la sitúa en SQLite, LMDB o en memoria. El pdb_primer, fechado el 2026-07-11, es el que explica la pieza central: PDB es «a hierarchical key-value store built on SQLite with MUMPS globals semantics» y «PDB is a reincarnation of MUMPS globals».\n\nPara el mapa de piezas, el cognitive_os resume la PDB como «23 tools · SQLite B-tree · Dual KV+SQL · Herencia MUMPS», y el roadmap_mlight, fechado el 2026-06-27, sitúa las cuatro fases del Rust Cognitive OS como completadas en julio de 2026, con RedbHost, Device 8 y Device 9 dentro de S1. La FAQ de evaluadores, fechada el 2026-12-13, da el encuadre de producto y coste: «El software es MIT: no hay suscripción, ni precio por token, ni por usuario» y «binario de ~4 MB y la base de datos en un fichero».\n\nPor mi cuenta, si tuviera que elegir dos obligatorios para una tarde, serían el que-es-lumen como visión de conjunto y el pdb_primer como explicación de la pieza sobre la que se apoya todo lo demás; a partir de ahí, el roadmap_mlight para saber qué está hecho y el cognitive_os para el inventario de piezas. Eso es criterio mío, no una recomendación que esté escrita en los trozos.",
+  "via": "rag + modelotts: frase · 12 loc.tono neutral1 llamada(s)extensafrontera · asus-lumen (lumen) · deepseek-flash · 451/600voz: navegador",
+  "citas": [
+   "Estudio — LUMEN como puente entre SaaS organizacional y nodos autónomos+ hablar de esto",
+   "Estudio — LUMEN como puente entre SaaS organizacional y nodos autónomos",
+   "poll() sin ambigüedad — Vacio | Cerrado+ hablar de esto",
+   "poll() sin ambigüedad — Vacio | Cerrado",
+   "Servidor QUIC paralelo — de 10 a 40 barcos+ hablar de esto"
+  ]
+ }
+]
