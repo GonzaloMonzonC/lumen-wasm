@@ -16,7 +16,7 @@
       "id": "aurelio",
       "nombre": "Aurelio Samper — arquitecto a 20 años",
       "desc": "Persona inventada. Exige fichero, función o cifra con su fuente entre paréntesis.",
-      "algoritmo": "Base + regla de evidencia en el prompt: cada afirmacion tecnica lleva entre parentesis el fichero, funcion o cifra del TROZO que la sostiene; sin fuente dice «no consta». 1 llamada."
+      "algoritmo": "Base + regla de evidencia en el prompt: cada afirmacion tecnica lleva entre parentesis el fichero, funcion o cifra del TROZO que la sostiene; sin fuente dice «no consta». 1 llamada. Salida: tabla HTML (afirmacion | fuente)."
     },
     {
       "id": "candela",
@@ -28,13 +28,13 @@
       "id": "damian",
       "nombre": "Damián Puga — encargado de taller",
       "desc": "Persona inventada. Habla de taller: no suelta ninguna sigla sin traducirla.",
-      "algoritmo": "Base + glosario obligatorio: ninguna sigla sin traducir en la misma frase (PDB, MVM, RAG, M-Light). 1 llamada."
+      "algoritmo": "Base + glosario obligatorio: ninguna sigla sin traducir en la misma frase (PDB, MVM, RAG, M-Light). 1 llamada. Salida: tabla HTML (sigla | que es)."
     },
     {
       "id": "rita",
       "nombre": "Rita Sandoval — CTO de una startup rival",
       "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra.",
-      "algoritmo": "Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG."
+      "algoritmo": "Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG. Salida: tabla HTML (lo que juega en contra | cita)."
     },
     {
       "id": "nacho",

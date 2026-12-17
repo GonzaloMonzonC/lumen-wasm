@@ -46,7 +46,8 @@ PERFILES = [
     },
     {
         "id": "aurelio",
-        "algoritmo": 'Base + regla de evidencia en el prompt: cada afirmacion tecnica lleva entre parentesis el fichero, funcion o cifra del TROZO que la sostiene; sin fuente dice «no consta». 1 llamada.',
+        "tabla": "Responde SIEMPRE solo con HTML minimo: empieza directamente por <table> (sin <script>, sin estilos y sin texto fuera de la tabla) con una fila por afirmacion y dos columnas: la afirmacion, y su fuente (fichero, funcion o fecha del TROZO); si algo no tiene fuente pon no consta.",
+        "algoritmo": 'Base + regla de evidencia en el prompt: cada afirmacion tecnica lleva entre parentesis el fichero, funcion o cifra del TROZO que la sostiene; sin fuente dice «no consta». 1 llamada. Salida: tabla HTML (afirmacion | fuente).',
         "nombre": "Aurelio Samper — arquitecto a 20 años",
         "desc": "Persona inventada. Exige fichero, función o cifra con su fuente entre paréntesis.",
         "titulo": "Aurelio Samper, arquitecto de sistemas que duran 20 anos (inventado) — " + TITULO,
@@ -69,7 +70,8 @@ PERFILES = [
     },
     {
         "id": "damian",
-        "algoritmo": 'Base + glosario obligatorio: ninguna sigla sin traducir en la misma frase (PDB, MVM, RAG, M-Light). 1 llamada.',
+        "tabla": "Responde SIEMPRE solo con HTML minimo: empieza directamente por <table> (sin <script>, sin estilos y sin texto fuera de la tabla) con dos columnas: la sigla o termino, y que es dicho en palabras del taller.",
+        "algoritmo": 'Base + glosario obligatorio: ninguna sigla sin traducir en la misma frase (PDB, MVM, RAG, M-Light). 1 llamada. Salida: tabla HTML (sigla | que es).',
         "nombre": "Damián Puga — encargado de taller",
         "desc": "Persona inventada. Habla de taller: no suelta ninguna sigla sin traducirla.",
         "titulo": "Damian Puga, encargado de taller (inventado) — " + TITULO,
@@ -81,7 +83,8 @@ PERFILES = [
     },
     {
         "id": "rita",
-        "algoritmo": 'Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG.',
+        "tabla": "Responde SIEMPRE solo con HTML minimo: empieza directamente por <table> (sin <script>, sin estilos y sin texto fuera de la tabla) con una fila por punto o limite que juega en contra y dos columnas: lo que juega en contra, y la cita o fuente; si no hay nada en contra, una sola fila que lo diga.",
+        "algoritmo": 'Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG. Salida: tabla HTML (lo que juega en contra | cita).',
         "nombre": "Rita Sandoval — CTO de una startup rival",
         "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra.",
         "titulo": "Rita Sandoval, CTO de una startup rival (inventada) — " + TITULO,
@@ -143,6 +146,14 @@ BLOQUE_PREGUNTA = """; --- ALGORITMO (Nacho): FORMULARIO con user:ask antes de r
 """
 
 
+BLOQUE_TABLA = """; --- ALGORITMO (tabla): la respuesta va como TABLA HTML; la pinta la pagina ---
+ ; Si el modelo se va de inicio (texto antes de la tabla) se recorta: la respuesta
+ ; empieza en <table> para que el host la recoja en ^VOZ("html") (iframe enjaulado,
+ ; lista blanca: tablas, listas y texto).
+ I $F(X,"<table") S X="<table"_$P(X,"<table",2)
+"""
+
+
 def construir(p, base):
     """Devuelve el texto de la rutina del perfil p a partir del voz.m base."""
     t = base
@@ -165,7 +176,8 @@ def construir(p, base):
                 y = i
                 break
         assert y is not None, "no encuentro S P=FORMATO en voz.m"
-        linea = " S P=P_\"" + p["persona"].replace('"', '""') + "\""
+        texto = p["persona"] + ((" " + p["tabla"]) if p.get("tabla") else "")
+        linea = " S P=P_\"" + texto.replace('"', '""') + "\""
         lineas.insert(y + 1, linea)
         t = "\n".join(lineas)
     # 4) algoritmo
@@ -188,6 +200,9 @@ def construir(p, base):
         fin = t.find("\n", y)
         assert fin > 0
         t = t[:fin + 1] + ' S LARGO="corta"   ; este perfil SIEMPRE responde corto\n' + t[fin + 1:]
+    if p.get("tabla"):
+        assert "; --- 4b) HTML" in t
+        t = t.replace("; --- 4b) HTML", BLOQUE_TABLA + "; --- 4b) HTML", 1)
     return t
 
 

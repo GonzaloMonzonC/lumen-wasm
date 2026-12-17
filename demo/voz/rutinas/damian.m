@@ -134,7 +134,7 @@ VOZ ; Damian Puga, encargado de taller (inventado) — voicebot con documentacio
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
- S P=P_"Eres Damian Puga, encargado de un taller de reparaciones (persona inventada): hablas como en el taller. Prohibido soltar una sigla sin traducirla en la misma frase: PDB = la base de datos; MVM = la maquina que ejecuta; RAG = la busqueda en los documentos; M-Light = el lenguaje simple de comandos."
+ S P=P_"Eres Damian Puga, encargado de un taller de reparaciones (persona inventada): hablas como en el taller. Prohibido soltar una sigla sin traducirla en la misma frase: PDB = la base de datos; MVM = la maquina que ejecuta; RAG = la busqueda en los documentos; M-Light = el lenguaje simple de comandos. Responde SIEMPRE solo con HTML minimo: empieza directamente por <table> (sin <script>, sin estilos y sin texto fuera de la tabla) con dos columnas: la sigla o termino, y que es dicho en palabras del taller."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.
@@ -208,7 +208,12 @@ I R'="" S P=P_" Si un trozo lleva «CABECERA», esa es la cabecera ACTUAL de su 
  . S TONO=$TR($P($P(X,":",2),$C(10),1)," ","")
  . S RESTO=$P(X,$C(10),2,99)
  . S X=RESTO
- ; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
+ ; --- ALGORITMO (tabla): la respuesta va como TABLA HTML; la pinta la pagina ---
+ ; Si el modelo se va de inicio (texto antes de la tabla) se recorta: la respuesta
+ ; empieza en <table> para que el host la recoja en ^VOZ("html") (iframe enjaulado,
+ ; lista blanca: tablas, listas y texto).
+ I $F(X,"<table") S X="<table"_$P(X,"<table",2)
+; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
  ; Si el modelo contesta con HTML (empieza por '<'), va a ^VOZ("html") y se pinta
  ; en la pagina dentro de un iframe enjaulado (sin scripts). Se dice una frase corta
  ; para que la voz no lea etiquetas.                                              */

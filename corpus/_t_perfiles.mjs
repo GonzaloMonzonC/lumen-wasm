@@ -17,9 +17,9 @@ const base = corpus.docs.flatMap((d) => ([
 ]));
 const INDEX = JSON.parse(readFileSync(path.join(dir, 'index.json'), 'utf8')).perfiles;
 
-async function correr(rutina, q, largo = 'normal', respUsuario = null) {
+async function correr(rutina, q, largo = 'normal', respUsuario = null, texto = null) {
   const llamadas = [];
-  const cb = async (id, prov, model, prompt) => { llamadas.push(String(prompt)); return 'TONO: neutral\nRespuesta de prueba del perfil con texto suficiente para la revision critica.'; };
+  const cb = async (id, prov, model, prompt) => { llamadas.push(String(prompt)); return texto || 'TONO: neutral\nRespuesta de prueba del perfil con texto suficiente para la revision critica.'; };
   const g = [...base,
     { ns: 'VOZ', subs: ['in'], value: q },
     { ns: 'VOZ', subs: ['gen'], value: '0' },
@@ -35,7 +35,7 @@ async function correr(rutina, q, largo = 'normal', respUsuario = null) {
     { ns: 'VOZ', subs: ['largo'], value: largo }];
   const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: rutina }), cb, respUsuario ? (async () => respUsuario) : null));
   const val = (k) => { const x = (r.globals || []).find((y) => y.ns === 'VOZ' && y.subs && y.subs[0] === k); return x ? x.value : ''; };
-  return { p: llamadas, out: val('out'), via: val('via'), ctx: val('ctx'), err: r.error || '' };
+  return { p: llamadas, out: val('out'), via: val('via'), ctx: val('ctx'), html: val('html'), err: r.error || '' };
 }
 let ok = 0, mal = 0;
 const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
@@ -68,6 +68,15 @@ r = await correr(textos.rita, Q);
 const nTrozos = (c) => (c.match(/^— \[/gm) || []).length;
 r = await correr(textos.rita, '¿qué está implementado del relay entre nodos?');
 prueba('8) rita: 2a busqueda adversarial anade trozos', nTrozos(r.ctx) > 4, 'trozos=' + nTrozos(r.ctx));
+
+// 9) nacho: el formulario (user:ask form:) pide datos y la respuesta llega al prompt
+r = await correr(textos.nacho, Q, 'normal', '{"donde":"barco","cobertura":"no"}');
+prueba('9) nacho: pide por formulario y la respuesta llega al prompt', r.p.length >= 1 && r.p[0].includes('datos del barco') && r.p[0].includes('barco'), 'llamadas=' + r.p.length);
+
+// 10-11) tabla html: la piden aurelio/damian/rita; una respuesta <table> va a ^VOZ(html)
+prueba('10) aurelio/damian/rita piden TABLA html', ['aurelio', 'damian', 'rita'].every((k) => textos[k].includes('<table')));
+r = await correr(textos.aurelio, Q, 'normal', null, 'TONO: neutral\n<table><tr><td>afirmacion</td><td>fuente</td></tr></table>');
+prueba('11) respuesta <table> va a ^VOZ(html) y out dice la frase corta', r.html.includes('<table') && r.out.includes('tabla'), 'out=' + r.out.slice(0, 60));
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
