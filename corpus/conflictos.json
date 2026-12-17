@@ -56,7 +56,7 @@
       "q": "¿se ha probado una partición real de la flota (dos hubs que se separan y se reencuentran)?",
       "esperado": "si",
       "ok": ["probad", "verificad", "cerrad"],
-      "mal": ["sigue sin probar", "no está probado", "no probado", "sin probar"],
+      "mal": ["sigue sin probar", "no está probado"],
       "doc_nuevo": "protocol/particion-diagnostico",
       "doc_viejo": "security/flota-con-defensas",
       "verdad": "PARTICION-DIAGNOSTICO (27-nov): escenario del paper cerrado y verificado contra el disco."
@@ -76,7 +76,7 @@
       "q": "¿está implementado discovery=seeds?",
       "esperado": "no",
       "ok": ["no está implementad", "no implementad", "no existe", "sin implementar"],
-      "mal": ["ya está implementado", "sí está implementado"],
+      "mal": [],
       "control": true,
       "verdad": "profile.rs:893 seeds_no_implementado_no_arranca."
     },

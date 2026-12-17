@@ -6,7 +6,9 @@
 import fs from 'fs';
 import { readFileSync } from 'fs';
 
-const CASOS = JSON.parse(readFileSync('C:/Users/gonzalo/Documents/GitHub/lumen-wasm/corpus/conflictos.json', 'utf8')).casos;
+const TODOS = JSON.parse(readFileSync('C:/Users/gonzalo/Documents/GitHub/lumen-wasm/corpus/conflictos.json', 'utf8')).casos;
+const SOLO = (process.argv.find((x) => x.startsWith('--solo=')) || '').split('=')[1] || '';
+const CASOS = SOLO ? TODOS.filter((c) => c.id === SOLO) : TODOS;
 const CON_MODELO = process.argv.includes('--modelo');
 
 // normaliza para comparar (minúsculas, sin acentos, espacios simples)
@@ -65,11 +67,14 @@ if (CON_MODELO) {
       return r && r.textContent.trim().length > 2 && v && /llamada/.test(v.textContent);
     }, { timeout: 120000 });
     const resp = await page.evaluate(() => (document.querySelector('#resp').innerText || document.querySelector('#resp').textContent || '').trim());
-    // el modelo CITA la frase vieja corregida («decía …») y mete notas en (…): fuera para juzgar
-    const n = norm(resp).replace(/«[^»]*»/g, ' ').replace(/\([^)]*\)/g, ' ');
+    // el modelo CITA la frase vieja corregida («decía …») y mete notas en (…): fuera para
+    // juzgar en los POSITIVOS; en los controles (esperado no) se juzga el texto tal cual,
+    // porque justo la frase buena suele venir entre comillas.
+    const crudo = norm(resp);
+    const n = c.esperado === 'no' ? crudo : crudo.replace(/«[^»]*»/g, ' ').replace(/\([^)]*\)/g, ' ');
     const tieneOk = c.ok.some((w) => n.includes(norm(w)));
-    const tieneMal = c.mal.some((w) => n.includes(norm(w)));
-    prueba(c.id + ' [' + c.esperado + ']', tieneOk && !tieneMal, 'ok=' + tieneOk + ' mal=' + tieneMal + ' · ' + norm(resp).slice(0, 200));
+    const malHit = c.mal.filter((w) => n.includes(norm(w)));
+    prueba(c.id + ' [' + c.esperado + ']', tieneOk && malHit.length === 0, 'ok=' + tieneOk + ' mal=' + malHit.join(',') + ' · ' + norm(resp).slice(0, 200));
   }
   await nav.close();
 }
