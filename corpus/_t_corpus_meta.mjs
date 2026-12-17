@@ -30,8 +30,10 @@ prueba('todos los trozos con fecha (0 sin f)', d.every((x) => x.f), d.filter((x)
 prueba('gf/gl presentes en casi todos', d.filter((x) => x.gf && x.gl).length >= 700, String(d.filter((x) => x.gf && x.gl).length));
 const queEs = d.find((x) => x.id === 'architecture/que-es-lumen#0');
 prueba('que-es-lumen (sin Fecha:) usa la de git: 2026-12-13', queEs && queEs.f === '2026-12-13' && queEs.gf === '2026-12-13', JSON.stringify(queEs && { f: queEs.f, gf: queEs.gf }));
+// split-brain: el doc se actualizo el 17-dic y la fecha del trozo pasa a la del cambio
+// (es lo que queremos: "gana el mas nuevo"); gf sigue siendo la creacion (25-nov).
 const sb = d.find((x) => x.id.startsWith('protocol/ddp-split-brain-diseno'));
-prueba('split-brain: f cabecera 2026-11-24, gf 2026-11-25, gl 2026-12-04', sb && sb.f === '2026-11-24' && sb.gf === '2026-11-25' && sb.gl === '2026-12-04', JSON.stringify(sb && { f: sb.f, gf: sb.gf, gl: sb.gl }));
+prueba('split-brain actualizado: f 2026-12-17 (nota), gf 2026-11-25, gl 2026-12-17', sb && sb.f === '2026-12-17' && sb.gf === '2026-11-25' && sb.gl === '2026-12-17', JSON.stringify(sb && { f: sb.f, gf: sb.gf, gl: sb.gl }));
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

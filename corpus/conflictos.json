@@ -1,0 +1,82 @@
+{
+  "nota": "Banco de CONFLICTOS (17-dic-2026): un doc viejo dice una cosa y otro posterior (o el codigo) dice otra. La verdad esperada es la del mas nuevo, verificada contra docs+codigo. 'ok' = subcadenas que debe contener la respuesta; 'mal' = que no debe contener.",
+  "casos": [
+    {
+      "id": "relay-buzon",
+      "q": "¿está implementado el relay de datos entre nodos (el buzón con cursor)?",
+      "esperado": "si",
+      "ok": ["implementado", "medido", "hecho"],
+      "mal": ["sigue pendiente", "no está implementado", "no está hecho", "no implementado"],
+      "doc_nuevo": "adr/adr-005-salto-de-nat",
+      "doc_viejo": "adr/adr-006-faro-foro",
+      "verdad": "Buzón con cursor: lumen-mvm/src/relay.rs, commit 1f2ae95 (11-dic). Relay de frames sigue sin empezar."
+    },
+    {
+      "id": "split-brain",
+      "q": "¿está implementado el diseño de split-brain de DDP (dos ramas y conflicto explícito)?",
+      "esperado": "si",
+      "ok": ["implementado", "verificado", "cableado", "cerrado"],
+      "mal": ["no implementado", "diseñado, no"],
+      "doc_nuevo": ["protocol/hecho-de-conflicto", "protocol/cableado-reconvergencia", "protocol/cierre-reconvergencia", "protocol/particion-diagnostico", "protocol/tipado-de-hechos"],
+      "doc_viejo": "protocol/ddp-split-brain-diseno",
+      "verdad": "Reconvergencia implementada 26-27-nov: conflicto.rs, cota_epoch.rs, fusion.rs, replicacion.rs (PARTICION-DIAGNOSTICO)."
+    },
+    {
+      "id": "asus",
+      "q": "¿está operativo el nodo Asus?",
+      "esperado": "si",
+      "ok": ["operativo", "funciona", "verificado", "en producción", "sirve", "activo"],
+      "mal": ["asus pendiente", "sigue pendiente"],
+      "doc_nuevo": "operations/asus-llm-puerta-nodos",
+      "doc_viejo": "operations/procedimiento-nodo-asus",
+      "verdad": "operations/asus-llm-puerta-nodos.md (13-dic): la demo publica usa frontera del nodo del Asus; ADR-005: 830 ms."
+    },
+    {
+      "id": "p0-2",
+      "q": "¿está implementada la telemetría por tool (P0-2)?",
+      "esperado": "si",
+      "ok": ["implementad", "hecho", "probado"],
+      "mal": ["sin código", "sin codigo", "no hay código", "no implementad"],
+      "doc_nuevo": "research/p0-2-resultado",
+      "doc_viejo": "research/diseno-p0-2-telemetria",
+      "verdad": "P0-2-RESULTADO.md: implementado y probado (14/14 checks)."
+    },
+    {
+      "id": "multicast",
+      "q": "¿existe el descubrimiento multicast en los nodos?",
+      "esperado": "si",
+      "ok": ["existe", "implementad", "verificado", "funciona"],
+      "mal": ["no existe", "no implementad"],
+      "doc_nuevo": "adr/adr-004-descubrimiento",
+      "doc_viejo": "research/estado-real-por-afirmacion",
+      "verdad": "ADR-004: multicast 239.255.77.77:9444, lumen-flota::descubrir, 3 nodos capturados."
+    },
+    {
+      "id": "control-seeds",
+      "q": "¿está implementado discovery=seeds?",
+      "esperado": "no",
+      "ok": ["no está implementad", "no implementad", "no existe", "sin implementar"],
+      "mal": ["ya está implementado", "sí está implementado"],
+      "control": true,
+      "verdad": "profile.rs:893 seeds_no_implementado_no_arranca."
+    },
+    {
+      "id": "control-opfs",
+      "q": "¿el nodo web tiene implementado el disco OPFS?",
+      "esperado": "no",
+      "ok": ["no está implementad", "no implementad", "no existe"],
+      "mal": ["ya está implementado", "sí está implementado"],
+      "control": true,
+      "verdad": "Cero referencias a opfs en implementations/rust."
+    },
+    {
+      "id": "control-adr009",
+      "q": "¿está implementada la interfaz del nodo del ADR-009?",
+      "esperado": "no",
+      "ok": ["no está implementad", "propuesto", "nada implementado", "no existe"],
+      "mal": ["ya está implementada", "sí está implementada"],
+      "control": true,
+      "verdad": "ADR-009 propuesto 11-dic; ^UI no existe en Rust."
+    }
+  ]
+}
