@@ -25,5 +25,13 @@ prueba('ADR-004: implementado y verificado -> vigente', adr4 && adr4.e === 'vige
 const mapa = d.find((x) => x.id === 'mapa#0');
 prueba('mapa#0 con fecha 2026-12-04', mapa && mapa.f === '2026-12-04', JSON.stringify(mapa && { f: mapa.f, e: mapa.e }));
 
+// git (--follow) registrado: gf/gl/gn; y fecha de creacion de respaldo si no habia Fecha
+prueba('todos los trozos con fecha (0 sin f)', d.every((x) => x.f), d.filter((x) => !x.f).length + ' sin f');
+prueba('gf/gl presentes en casi todos', d.filter((x) => x.gf && x.gl).length >= 700, String(d.filter((x) => x.gf && x.gl).length));
+const queEs = d.find((x) => x.id === 'architecture/que-es-lumen#0');
+prueba('que-es-lumen (sin Fecha:) usa la de git: 2026-12-13', queEs && queEs.f === '2026-12-13' && queEs.gf === '2026-12-13', JSON.stringify(queEs && { f: queEs.f, gf: queEs.gf }));
+const sb = d.find((x) => x.id.startsWith('protocol/ddp-split-brain-diseno'));
+prueba('split-brain: f cabecera 2026-11-24, gf 2026-11-25, gl 2026-12-04', sb && sb.f === '2026-11-24' && sb.gf === '2026-11-25' && sb.gl === '2026-12-04', JSON.stringify(sb && { f: sb.f, gf: sb.gf, gl: sb.gl }));
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

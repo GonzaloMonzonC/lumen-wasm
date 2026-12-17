@@ -16,6 +16,7 @@ import argparse
 import json
 import pathlib
 import re
+import subprocess
 import unicodedata
 
 MAX = 1100
@@ -106,6 +107,25 @@ def estado_de(cab: str) -> str:
     return ""
 
 
+def git_fechas(raiz: pathlib.Path, rel: str) -> tuple[str, str, int]:
+    """Historia del documento en git (--follow para atravesar el 'organize' del 4-dic):
+    (creado, ultimo_cambio, n_commits). ('', '', 0) si no hay git o el fichero no tiene historia.
+    Se usa para: (a) registrar gf/gl/gn en el corpus; (b) fecha de respaldo cuando el .md no
+    trae **Fecha:** en la cabecera."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(raiz), "log", "--follow", "--format=%cs", "--", rel],
+            capture_output=True, text=True, timeout=15)
+        if out.returncode != 0:
+            return ("", "", 0)
+        fechas = [x.strip() for x in out.stdout.splitlines() if x.strip()]
+        if not fechas:
+            return ("", "", 0)
+        return (min(fechas), max(fechas), len(fechas))
+    except Exception:
+        return ("", "", 0)
+
+
 # El device rag:query devuelve solo ~260 caracteres de cada trozo (medido el
 # 13-dic-2026): si el numero esta al final del trozo, se pierde y el modelo
 # contesta que no lo sabe aunque el documento lo diga. Se adelantan los datos
@@ -177,9 +197,14 @@ def main() -> int:
         titulo = titulo[:90]
         s = slug(rel)
         # 17-dic: fecha y estado del propio documento (cabecera) -> prefijo del trozo.
+        # git (--follow) da la historia del fichero: si el .md no trae Fecha, se usa la
+        # fecha de creacion; gf/gl/gn quedan registrados en el corpus.
         cabecera = crudo[:1200]
         fecha = fecha_de(cabecera)
         estado = estado_de(cabecera)
+        gf, gl, gn = git_fechas(raiz, rel)
+        if not fecha and gf:
+            fecha = gf
         etq = (f"[{fecha} {estado}] " if (fecha and estado)
                else f"[{fecha}] " if fecha
                else f"[{estado}] " if estado else "")
@@ -201,6 +226,11 @@ def main() -> int:
                 d["f"] = fecha
             if estado:
                 d["e"] = estado
+            if gf:
+                d["gf"] = gf
+                d["gl"] = gl
+                if gn > 1:
+                    d["gn"] = gn
             docs.append(d)
         # (probado y DESCARTADO: una "ficha" con todos los datos del documento por
         # separado mejora la recuperacion pero el modelo MEZCLA las cifras — contesto
