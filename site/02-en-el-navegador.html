@@ -310,68 +310,68 @@ voz del navegador:</p>
 existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
 navegador.</p>
 <h2 id="perfiles-la-rutina-es-el-perfil">Perfiles: la rutina es el perfil</h2>
-<p>La demo de voz trae <strong>ocho rutinas de fábrica</strong> en <code>demo/voz/rutinas/</code>, y un
+<p>La demo de voz trae <strong>siete rutinas de fábrica</strong> en <code>demo/voz/rutinas/</code>, y un
 desplegable las carga en el editor (grupo <strong>De fábrica</strong>), al lado de las que
-tú guardes (grupo <strong>Tuyos</strong>, en <code>localStorage</code>).</p>
+tú guardes (grupo <strong>Tuyos</strong>, en <code>localStorage</code>). Son <strong>personas inventadas</strong> y
+cada una trae su <strong>algoritmo</strong> (no solo su tono):</p>
 <div class="tabla"><table>
 <thead>
 <tr>
 <th>id</th>
-<th>quién es</th>
-<th>qué cambia</th>
+<th>quién es (inventada)</th>
+<th>algoritmo</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>explica</code></td>
-<td>neutro</td>
-<td>la de fábrica: qué es, cómo funciona, para qué sirve</td>
+<td>neutro, la de fábrica</td>
+<td>base: rag k=8, re-rank por estado, fecha/CABECERA, 1 <code>llm:call</code></td>
 </tr>
 <tr>
-<td><code>cto</code></td>
-<td>Marta, CTO</td>
-<td>orden de decisión; <strong>pregunta al usuario</strong> (ver abajo)</td>
+<td><code>vera</code></td>
+<td>Vera Lloret, auditora de compras</td>
+<td><strong>2ª ronda crítica</strong>: 2º <code>llm:call</code> revisa la respuesta contra los trozos, quita lo no sustentado y dice «no consta» si falta evidencia</td>
 </tr>
 <tr>
-<td><code>operaciones</code></td>
-<td>Paco, planta industrial</td>
-<td>turnos, caídas, «dame el número»</td>
+<td><code>aurelio</code></td>
+<td>Aurelio Samper, arquitecto a 20 años</td>
+<td>cada afirmación con su fuente; <strong>responde en tabla HTML</strong> (afirmación | fuente)</td>
 </tr>
 <tr>
-<td><code>dev-top</code></td>
-<td>Iván, senior</td>
-<td>el cómo, el límite, el fallo conocido</td>
+<td><code>candela</code></td>
+<td>Candela Ríos, periodista de tecnología</td>
+<td><strong>siempre corta</strong> (ignora el largo) + cita literal con fecha</td>
 </tr>
 <tr>
-<td><code>negocio</code></td>
-<td>Jorge, comercial</td>
-<td>casos y cifras; si no hay, lo dice</td>
+<td><code>damian</code></td>
+<td>Damián Puga, encargado de taller</td>
+<td>sin jerga: traduce toda sigla; <strong>tabla HTML</strong> (sigla | qué es)</td>
 </tr>
 <tr>
-<td><code>curioso</code></td>
-<td>Diego, 15 años</td>
-<td><strong>traduce toda sigla</strong>; analogías</td>
+<td><code>rita</code></td>
+<td>Rita Sandoval, CTO de una startup rival</td>
+<td><strong>2ª búsqueda adversarial</strong> (3 trozos con vocabulario de fallo), chip <code>aviso</code>, <strong>tabla HTML</strong> (contra | cita)</td>
 </tr>
 <tr>
-<td><code>periodista</code></td>
-<td>Laura</td>
-<td>titular de dos frases + quién está detrás</td>
-</tr>
-<tr>
-<td><code>competidor</code></td>
-<td>busca el punto débil</td>
-<td>«si no hay nada en contra, lo dice»</td>
+<td><code>nacho</code></td>
+<td>Nacho Beltrán, jefe de máquinas de un barco</td>
+<td><strong>formulario</strong> <code>user:ask form:</code> antes de responder; guarda los datos en una nota</td>
 </tr>
 </tbody>
 </table></div>
+<p>Lo que hace cada perfil a nivel de algoritmo viaja en <code>rutinas/index.json</code>
+(campo <code>algoritmo</code>) y se ve en la página con el botón <strong><code>+</code></strong> que hay junto al
+desplegable de perfiles.</p>
 <p>Lo importante: <strong>un perfil no es un parámetro, es un fichero M</strong>. El host no sabe
 de perfiles: coge <code>rutinas/&lt;id&gt;.m</code> y lo pone en el editor. Cada rutina decide por
 su cuenta cuántas veces llama al modelo, si devuelve HTML, o si pregunta.</p>
-<p>El contrato del harness (<code>corpus/_t_rutinas.mjs</code>) exige a todas: compilan,
-escriben <code>^VOZ("out")</code> y <code>^VOZ("via")</code>, y no inventan. Lo demás —persona, tono,
-reglas— es libre.</p>
-<p><code>rutinas/index.json</code> es solo el índice del desplegable (<code>id</code>, <code>nombre</code>, <code>desc</code>);
-la rutina que se ejecuta es siempre el <code>.m</code> que se carga en el editor.</p>
+<p>Los bancos: <code>corpus/_t_rutinas.mjs</code> es el contrato común (compilan, escriben
+<code>^VOZ("out")</code> y <code>^VOZ("via")</code>, no preguntan si no deben) y
+<code>corpus/_t_perfiles.mjs</code> es el banco por algoritmo (22 comprobaciones: crítica
+de vera, tabla HTML, formulario de nacho, aviso de rita…).</p>
+<p><code>rutinas/index.json</code> es el índice del desplegable (<code>id</code>, <code>nombre</code>, <code>desc</code>,
+<code>algoritmo</code>); la rutina que se ejecuta es siempre el <code>.m</code> que se carga en el editor.</p>
 <h3 id="preguntar-al-usuario-userask">Preguntar al usuario: <code>user:ask</code></h3>
 <p>Dentro de una rutina, <code>$DEVICE("user:ask", "pregunta")</code> <strong>abre un modal y
 espera</strong>. El motor cede, la página muestra la pregunta, tú respondes, y la rutina
@@ -408,13 +408,12 @@ rutina la que decide, no el host.</p>
 <code>select</code>, <code>radio</code>, <code>checkbox</code>, <code>range</code>. <code>required</code> vacío o <code>pattern</code> que no casa
 bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
 modal vive en <code>demo/voz/form-modal.js</code>; el texto libre sigue en el modal de una
-pregunta. <strong>El CTO</strong> lo usa: tamaño, dónde y presupuesto en una sola vuelta.</p>
+pregunta. <strong>Nacho</strong> lo usa: dónde va a ir y si hay cobertura en una sola vuelta.</p>
 <p><strong>Y no lo pregunta dos veces.</strong> Lo que responde el usuario se guarda en las
 <strong>notas</strong> (<code>^VOZ("nota",1..nNotas)</code>, el host guarda <code>^VOZ("notaNueva")</code> y las
-re-inyecta cada turno) como una línea <code>cto|tam=+200|donde=cpd|presu=2000</code>. Si
-está, la rutina <strong>no abre el formulario</strong> y mete los datos en el prompt como
-«datos ya sabidos»; si falta algo, pregunta; si el usuario dice «cambia mi
-tamaño» o «vuelve a preguntar», sí vuelve a preguntar.</p>
+re-inyecta cada turno) como una línea <code>nacho|{"donde":"barco","cobertura":"no"}</code>.
+Si está, la rutina <strong>no abre el formulario</strong> y mete los datos en el prompt como
+«datos ya sabidos».</p>
 <p>Un perfil es un fichero suelto (<code>demo/voz/rutinas/*.m</code>) que el host baja del
 servidor (<code>rutinas/index.json</code>); no hay que tocar JS para añadir o cambiar uno.</p>
 <h3 id="la-barra-de-voz">La barra de voz</h3>

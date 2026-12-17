@@ -150,31 +150,36 @@ navegador.
 
 ## Perfiles: la rutina es el perfil
 
-La demo de voz trae **ocho rutinas de fábrica** en `demo/voz/rutinas/`, y un
+La demo de voz trae **siete rutinas de fábrica** en `demo/voz/rutinas/`, y un
 desplegable las carga en el editor (grupo **De fábrica**), al lado de las que
-tú guardes (grupo **Tuyos**, en `localStorage`).
+tú guardes (grupo **Tuyos**, en `localStorage`). Son **personas inventadas** y
+cada una trae su **algoritmo** (no solo su tono):
 
-| id | quién es | qué cambia |
+| id | quién es (inventada) | algoritmo |
 |---|---|---|
-| `explica` | neutro | la de fábrica: qué es, cómo funciona, para qué sirve |
-| `cto` | Marta, CTO | orden de decisión; **pregunta al usuario** (ver abajo) |
-| `operaciones` | Paco, planta industrial | turnos, caídas, «dame el número» |
-| `dev-top` | Iván, senior | el cómo, el límite, el fallo conocido |
-| `negocio` | Jorge, comercial | casos y cifras; si no hay, lo dice |
-| `curioso` | Diego, 15 años | **traduce toda sigla**; analogías |
-| `periodista` | Laura | titular de dos frases + quién está detrás |
-| `competidor` | busca el punto débil | «si no hay nada en contra, lo dice» |
+| `explica` | neutro, la de fábrica | base: rag k=8, re-rank por estado, fecha/CABECERA, 1 `llm:call` |
+| `vera` | Vera Lloret, auditora de compras | **2ª ronda crítica**: 2º `llm:call` revisa la respuesta contra los trozos, quita lo no sustentado y dice «no consta» si falta evidencia |
+| `aurelio` | Aurelio Samper, arquitecto a 20 años | cada afirmación con su fuente; **responde en tabla HTML** (afirmación \| fuente) |
+| `candela` | Candela Ríos, periodista de tecnología | **siempre corta** (ignora el largo) + cita literal con fecha |
+| `damian` | Damián Puga, encargado de taller | sin jerga: traduce toda sigla; **tabla HTML** (sigla \| qué es) |
+| `rita` | Rita Sandoval, CTO de una startup rival | **2ª búsqueda adversarial** (3 trozos con vocabulario de fallo), chip `aviso`, **tabla HTML** (contra \| cita) |
+| `nacho` | Nacho Beltrán, jefe de máquinas de un barco | **formulario** `user:ask form:` antes de responder; guarda los datos en una nota |
+
+Lo que hace cada perfil a nivel de algoritmo viaja en `rutinas/index.json`
+(campo `algoritmo`) y se ve en la página con el botón **`+`** que hay junto al
+desplegable de perfiles.
 
 Lo importante: **un perfil no es un parámetro, es un fichero M**. El host no sabe
 de perfiles: coge `rutinas/<id>.m` y lo pone en el editor. Cada rutina decide por
 su cuenta cuántas veces llama al modelo, si devuelve HTML, o si pregunta.
 
-El contrato del harness (`corpus/_t_rutinas.mjs`) exige a todas: compilan,
-escriben `^VOZ("out")` y `^VOZ("via")`, y no inventan. Lo demás —persona, tono,
-reglas— es libre.
+Los bancos: `corpus/_t_rutinas.mjs` es el contrato común (compilan, escriben
+`^VOZ("out")` y `^VOZ("via")`, no preguntan si no deben) y
+`corpus/_t_perfiles.mjs` es el banco por algoritmo (22 comprobaciones: crítica
+de vera, tabla HTML, formulario de nacho, aviso de rita…).
 
-`rutinas/index.json` es solo el índice del desplegable (`id`, `nombre`, `desc`);
-la rutina que se ejecuta es siempre el `.m` que se carga en el editor.
+`rutinas/index.json` es el índice del desplegable (`id`, `nombre`, `desc`,
+`algoritmo`); la rutina que se ejecuta es siempre el `.m` que se carga en el editor.
 
 ### Preguntar al usuario: `user:ask`
 
@@ -222,14 +227,13 @@ Si el texto empieza por `form:` y llevas un JSON, la página abre un
 `select`, `radio`, `checkbox`, `range`. `required` vacío o `pattern` que no casa
 bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
 modal vive en `demo/voz/form-modal.js`; el texto libre sigue en el modal de una
-pregunta. **El CTO** lo usa: tamaño, dónde y presupuesto en una sola vuelta.
+pregunta. **Nacho** lo usa: dónde va a ir y si hay cobertura en una sola vuelta.
 
 **Y no lo pregunta dos veces.** Lo que responde el usuario se guarda en las
 **notas** (`^VOZ("nota",1..nNotas)`, el host guarda `^VOZ("notaNueva")` y las
-re-inyecta cada turno) como una línea `cto|tam=+200|donde=cpd|presu=2000`. Si
-está, la rutina **no abre el formulario** y mete los datos en el prompt como
-«datos ya sabidos»; si falta algo, pregunta; si el usuario dice «cambia mi
-tamaño» o «vuelve a preguntar», sí vuelve a preguntar.
+re-inyecta cada turno) como una línea `nacho|{"donde":"barco","cobertura":"no"}`.
+Si está, la rutina **no abre el formulario** y mete los datos en el prompt como
+«datos ya sabidos».
 
 Un perfil es un fichero suelto (`demo/voz/rutinas/*.m`) que el host baja del
 servidor (`rutinas/index.json`); no hay que tocar JS para añadir o cambiar uno.
