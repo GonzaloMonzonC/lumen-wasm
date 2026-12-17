@@ -52,6 +52,26 @@
       "verdad": "ADR-004: multicast 239.255.77.77:9444, lumen-flota::descubrir, 3 nodos capturados."
     },
     {
+      "id": "particion-real",
+      "q": "¿se ha probado una partición real de la flota (dos hubs que se separan y se reencuentran)?",
+      "esperado": "si",
+      "ok": ["probado", "verificado", "cerrado"],
+      "mal": ["sigue sin probar", "no está probado", "no probado", "sin probar"],
+      "doc_nuevo": "protocol/particion-diagnostico",
+      "doc_viejo": "security/flota-con-defensas",
+      "verdad": "PARTICION-DIAGNOSTICO (27-nov): escenario del paper cerrado y verificado contra el disco."
+    },
+    {
+      "id": "poll-cerrado",
+      "q": "¿distingue el poll() entre Vacio y Cerrado?",
+      "esperado": "si",
+      "ok": ["vacio", "cerrado", "lectura", "verificado", "resuelto"],
+      "mal": ["sigue pendiente", "no distingue"],
+      "doc_nuevo": ["research/poll-sin-ambiguedad", "operations/pump-estado", "research/estado-real-por-afirmacion"],
+      "doc_viejo": "architecture/map-full-diagnostico",
+      "verdad": "lumen_znet::Lectura{Vacio,Datos,Cerrado}; poll_estado/pump_estado en quic_backend.rs."
+    },
+    {
       "id": "control-seeds",
       "q": "¿está implementado discovery=seeds?",
       "esperado": "no",
