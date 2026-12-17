@@ -62,5 +62,11 @@ const ids = lineas.map((l) => (l.match(/\[([^\]]+)\]/) || [])[1]);
 prueba('7) 4 trozos distintos', new Set(ids).size === ids.length && ids.length <= 4, ids.join(','));
 prueba('8) todos con CABECERA', lineas.every((l) => l.includes('CABECERA [')), lineas.length + '');
 
+// 5) pregunta compuesta (19-dic): "explica la arquitectura, y los ADR-0xx" — la
+// consulta entera NO traia ningun ADR; las subconsultas por partes si lo meten.
+r = await correr('explica la arquitectura, y los ADR-0xx');
+prueba('9) compuesta: entra un ADR en el ctx', /adr\/adr-/.test(r.ctx), r.ctx.slice(0, 160));
+prueba('10) compuesta: y tambien arquitectura', r.ctx.includes('arquitectura'));
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

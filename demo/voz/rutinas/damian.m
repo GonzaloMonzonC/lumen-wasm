@@ -13,7 +13,7 @@ VOZ ; Damian Puga, encargado de taller (inventado) — voicebot con documentacio
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0,NQT,PT,KK,SB,RSB,KZ,DUP,NQ2
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
  ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
@@ -70,6 +70,27 @@ VOZ ; Damian Puga, encargado de taller (inventado) — voicebot con documentacio
  . . I EE="aceptada" S MUL=1.05
  . . I EE="propuesta" S MUL=0.85
  . . S ^TMPVOZ(JJ,"v")=PS*MUL,^TMPVOZ(JJ,"l")=LI
+ ; --- 2bis-bis) SUBCONSULTAS POR PARTES (19-dic): pregunta compuesta tipo
+ ; "explica la arquitectura, y los ADR-0xx" se parte por comas y por " y "; cada
+ ; parte se busca sola y su mejor trozo entra con plaza reservada (v=99.. en el
+ ; pool: MEJOR lo saca primero). Medido: la consulta entera NO traia ningun ADR
+ ; (el ruido de "explica la..." hundia "ADR"); la parte "los ADR-0xx" sola trae
+ ; 6 ADR en el top-8.
+ I 'OPIN K ^TMPVOZ("cu"),QSUB
+ I 'OPIN S NQT=0
+ I 'OPIN F KJ=1:1:$L(QX,",") D
+ . S PT=$P(QX,",",KJ)
+ . F KK=1:1:$L(PT," y ") D
+ . . S SB=$P(PT," y ",KK)
+ . . I $L(SB)>5,NQT<3 S NQT=NQT+1,QSUB(NQT)=SB
+ I 'OPIN F KJ=1:1:NQT D
+ . S RSB=$DEVICE("rag:query",QSUB(KJ),,"2",,"0")
+ . S LI=$P(RSB,$C(10),1)
+ . S IXX=$P($P(LI,"[",2),"]",1)
+ . I IXX'="" D
+ . . S DUP=0
+ . . F KZ=1:1:11 I $P($P($G(^TMPVOZ(KZ,"l")),"[",2),"]",1)=IXX S DUP=1
+ . . I 'DUP S NQ2=8+KJ,^TMPVOZ(NQ2,"v")=99-KJ,^TMPVOZ(NQ2,"l")=LI
  I 'OPIN F JJ=1:1:4 D
  . S BK=$$MEJOR^VOZ
  . S LI=""
@@ -77,7 +98,7 @@ VOZ ; Damian Puga, encargado de taller (inventado) — voicebot con documentacio
  . I LI'="" D
  . . S IXX=$P($P(LI,"[",2),"]",1),BAS=$P(IXX,"#",1)
  . . S IDL=BAS_"#0"
- . S H0=$G(^RAG("doc",IDL,"texto"))
+ . . S H0=$G(^RAG("doc",IDL,"texto"))
  . . S F0=$G(^RAG("meta",IXX,"f")),E0=$G(^RAG("meta",IXX,"e"))
  . . S H0=$TR($TR(H0,$C(10)," "),$C(13)," ")
  . . S R=R_$C(10)_LI_" · CABECERA ["_F0_" "_E0_"]: "_$E(H0,1,340)
@@ -231,6 +252,6 @@ I R'="" S P=P_" Si un trozo lleva «CABECERA», esa es la cabecera ACTUAL de su 
 MEJOR() ; indice del candidato con ^TMPVOZ(k,"v") mayor; "" si no queda
  N K,B,MX
  S MX=0,B=""
- F K=1:1:8 D
+ F K=1:1:11 D
  . I $G(^TMPVOZ(K,"v"))>MX S MX=$G(^TMPVOZ(K,"v")),B=K
  Q B
