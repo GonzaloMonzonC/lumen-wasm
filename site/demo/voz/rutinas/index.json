@@ -1,12 +1,34 @@
 {
   "perfiles": [
-    { "id": "explica", "nombre": "Explica (de fábrica)", "desc": "Neutro: qué es, cómo funciona y para qué sirve" },
-    { "id": "cto", "nombre": "CTO", "desc": "Marta, CTO: ¿me sirve?, ¿qué riesgo?; te pregunta por tu caso" },
-    { "id": "operaciones", "nombre": "Jefe de operaciones", "desc": "Paco: turnos, caídas, fiabilidad; pide el número" },
-    { "id": "dev-top", "nombre": "Ingeniero senior", "desc": "Iván: el cómo, el límite y el fallo conocido" },
-    { "id": "negocio", "nombre": "Director comercial", "desc": "Jorge: quién lo usa y qué saca; si no hay casos, lo dice" },
-    { "id": "curioso", "nombre": "Curioso (sin jerga)", "desc": "Diego, 15 años: traduce toda sigla" },
-    { "id": "periodista", "nombre": "Periodista", "desc": "Laura: titular de dos frases + quién está detrás" },
-    { "id": "competidor", "nombre": "Competidor", "desc": "Busca el punto débil; si no hay nada en contra, lo dice" }
+    {
+      "id": "explica",
+      "nombre": "Explica (de fábrica)",
+      "desc": "Neutro: qué es, cómo funciona y para qué sirve (la rutina base)"
+    },
+    {
+      "id": "vera",
+      "nombre": "Vera Lloret — auditora de compras",
+      "desc": "Persona inventada. 2ª ronda crítica: revisa su respuesta contra los trozos y quita lo no sustentado."
+    },
+    {
+      "id": "aurelio",
+      "nombre": "Aurelio Samper — arquitecto a 20 años",
+      "desc": "Persona inventada. Exige fichero, función o cifra con su fuente entre paréntesis."
+    },
+    {
+      "id": "candela",
+      "nombre": "Candela Ríos — periodista de tecnología",
+      "desc": "Persona inventada. Siempre corta: titular en 2 frases + cita literal con fecha."
+    },
+    {
+      "id": "damian",
+      "nombre": "Damián Puga — encargado de taller",
+      "desc": "Persona inventada. Habla de taller: no suelta ninguna sigla sin traducirla."
+    },
+    {
+      "id": "rita",
+      "nombre": "Rita Sandoval — CTO de una startup rival",
+      "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra."
+    }
   ]
 }

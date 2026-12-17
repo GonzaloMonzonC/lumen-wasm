@@ -1,4 +1,4 @@
-VOZ ; Rival que ya ha firmado dos veces contra esto — voicebot con documentacion, memoria, tono y FOCO
+VOZ ; Vera Lloret, auditora de compras (inventada) — voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Entrada:  ^VOZ("in")      pregunta (ya sin eco)
  ;           ^VOZ("gen")     1 si es pregunta general
  ;           ^VOZ("nt")      cuantos turnos hay en la memoria
@@ -13,8 +13,11 @@ VOZ ; Rival que ya ha firmado dos veces contra esto — voicebot con documentaci
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,PC,XC,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
+ ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
+ ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
+ S ANA=+$G(^VOZ("anafora")),CT=+$G(^VOZ("cambiatema"))
  ; DOM=1 si la pregunta va de LUMEN. Solo sirve para decidir si se avisa en voz alta
  ; de que algo no esta documentado: en charla ese aviso sobra (medido, 14-dic).
  S DOM=+$G(^VOZ("dominio")),DOMQ=+$G(^VOZ("dominioq"))
@@ -43,7 +46,41 @@ VOZ ; Rival que ya ha firmado dos veces contra esto — voicebot con documentaci
  S OPIN=0
  I $F(QM,"TE PARECE")!($F(QM,"QUE OPINAS"))!($F(QM,"QUE PIENSAS")) S OPIN=1
  I OPIN S R="",DOMQ=0,GEN=0
- I 'OPIN S R=$DEVICE("rag:query",Q,,4,,0)
+ ; --- 2bis) BUSCAR (17-dic): (b) si la pregunta pide estado, la consulta se amplia
+ ; con vocabulario de estado; (c) k=8 y re-rank por estado del trozo (vigente 1.10,
+ ; aceptada 1.05, propuesta 0.85); (a) cada trozo viaja con la CABECERA de su
+ ; documento (fecha/estado + nota de actualizacion), que manda si el cuerpo se
+ ; contradice. Medido: la #26 de Zalo decia "P0-2 sigue en fase de diseno" porque
+ ; el top-4 no traia p0-2-resultado; con la cabecera del diseno, que ya dice
+ ; "implementado y probado despues", deja de decirlo.
+ I 'OPIN S QX=Q
+ ; (b) ACOTADA (medido 17-dic): con la expansion sin tope el banco aguanta pero
+ ; preguntas reales empeoran (#24 smith: el roadmap salia del top-4; #2 astrid).
+ ; Solo se expande si la pregunta es corta (<=90) y pide estado de una pieza.
+ I 'OPIN,$L(Q)<=90,$F(QM,"IMPLEMENTAD")!($F(QM,"PROPUEST")) S QX=Q_" estado implementado verificado vigente propuesta"
+ I 'OPIN S RR=$DEVICE("rag:query",QX,,"8",,"0"),R=""
+ I 'OPIN K ^TMPVOZ
+ I 'OPIN F JJ=1:1:8 D
+ . S LI=$P(RR,$C(10),JJ)
+ . S IXX=$P($P(LI,"[",2),"]",1)
+ . S ^TMPVOZ(JJ,"v")=-1
+ . I IXX'="" D
+ . . S PS=+$P($P(LI,"(s=",2),")",1),EE=$G(^RAG("meta",IXX,"e")),MUL=1
+ . . I EE="vigente" S MUL=1.1
+ . . I EE="aceptada" S MUL=1.05
+ . . I EE="propuesta" S MUL=0.85
+ . . S ^TMPVOZ(JJ,"v")=PS*MUL,^TMPVOZ(JJ,"l")=LI
+ I 'OPIN F JJ=1:1:4 D
+ . S BK=$$MEJOR^VOZ
+ . S LI=""
+ . I BK'="" S LI=$G(^TMPVOZ(BK,"l")),^TMPVOZ(BK,"v")=-1
+ . I LI'="" D
+ . . S IXX=$P($P(LI,"[",2),"]",1),BAS=$P(IXX,"#",1)
+ . . S IDL=BAS_"#0"
+ . S H0=$G(^RAG("doc",IDL,"texto"))
+ . . S F0=$G(^RAG("meta",IXX,"f")),E0=$G(^RAG("meta",IXX,"e"))
+ . . S H0=$TR($TR(H0,$C(10)," "),$C(13)," ")
+ . . S R=R_$C(10)_LI_" · CABECERA ["_F0_" "_E0_"]: "_$E(H0,1,340)
  ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
  ; Se probaron tres caminos y dos salieron mal (medido, 14-dic):
  ;   · rama por vocabulario ("si dice lumen -> no esta documentado"): seca, y el
@@ -74,20 +111,22 @@ VOZ ; Rival que ya ha firmado dos veces contra esto — voicebot con documentaci
  ; (era el fallo de contestar "PDB vs SQL" con el historial de antes).
  ; Se toman los turnos que PUNTUAN (comparten palabra con la pregunta) + los 2
  ; ultimos, con tope de 4. Sin subindices calculados: S A(A(0))=x da MUNDEF (medido).
+ ; 17-dic: los 2 ultimos SIN puntuar solo si ANA=1 (seguimiento/anfora); si no comparten
+ ; palabras y no es seguimiento no viaja historial (cambio de tema); CT=1 lo vacia todo.
  K PW,SC S H="",NW=0,NC=0,MX=0
- F KX=1:1:10 D
- . S W=$P(Q," ",KX)
- . I $L(W)>4 S NW=NW+1,PW(NW)=W
- F HH=1:1:NT D
- . S SC(HH)=0,UU=$G(^VOZ("turno",HH,"u"))_" "_$G(^VOZ("turno",HH,"a"))
- . F KX=1:1:NW I $F(UU,PW(KX)) S SC(HH)=$G(SC(HH))+1
- F HH=1:1:NT I $G(SC(HH))>MX S MX=$G(SC(HH))
- F HH=1:1:NT D
- . S ESC=0
- . I MX>0,$G(SC(HH))>=MX S ESC=1
- . I HH>=(NT-1) S ESC=1
- . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
-S P=P_" Si los TROZOS no dicen nada en contra, responde literalmente: no encuentro en la documentacion nada que contradiga esto. "
+ I CT=0 D
+ . F KX=1:1:10 D
+ . . S W=$P(Q," ",KX)
+ . . I $L(W)>4 S NW=NW+1,PW(NW)=W
+ . F HH=1:1:NT D
+ . . S SC(HH)=0,UU=$G(^VOZ("turno",HH,"u"))_" "_$G(^VOZ("turno",HH,"a"))
+ . . F KX=1:1:NW I $F(UU,PW(KX)) S SC(HH)=$G(SC(HH))+1
+ . F HH=1:1:NT I $G(SC(HH))>MX S MX=$G(SC(HH))
+ . F HH=1:1:NT D
+ . . S ESC=0
+ . . I MX>0,$G(SC(HH))>=MX S ESC=1
+ . . I ANA,HH>=(NT-1) S ESC=1
+ . . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
  ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.
@@ -95,7 +134,7 @@ S P=P_" Si los TROZOS no dicen nada en contra, responde literalmente: no encuent
  I LARGO="corta" S FORMATO="Responde en espanol en una o dos frases cortas (maximo 350 caracteres), directo y sin rodeos"
  I LARGO="extensa" S FORMATO="Responde en espanol con detalle: apunta a 8 a 12 frases, con apartados cortos si ayuda en prosa ordenada y SIN titulos ni etiquetas (nada de 'Que es:' ni 'Como funciona:'). NO pases de 12 frases y NO rellenes con generalidades: si el material no da para 8, escribe las que den (minimo 5) y dilo en una frase, sin inventar"
  S P=FORMATO_". Usa los TROZOS y di con ellos que es, como funciona y para que sirve, con las cifras que aparezcan. CONTESTA con lo que digan los TROZOS aunque sea parcial: si mencionan el tema, responde con eso. No inventes cifras, datos ni nombres de LUMEN, y no confundas LUMEN con el microframework de PHP: LUMEN aqui es el motor cognitivo con PDB, M-Light y MVM. Cuando cites LITERALMENTE una frase de los TROZOS o del FOCO, ponla entre comillas angulares «» (asi se lee con otra voz y se distingue lo citado de lo tuyo)."
-S P=P_" Eres alguien que trabaja en otra empresa de agentes y que ya ha competido contra LUMEN dos veces: haces preguntas incomodas con una sonrisa. Buscas el punto debil, lo que falta y lo que contradice la documentacion. Si no encuentras nada en contra, lo dices tambien, sin inventarte defectos: 'en esto no os puedo atacar'. Seco, directo, algo chulesco pero justo."
+ S P=P_"Eres Vera Lloret, auditora de compras de una distribuidora de alimentacion (persona inventada, no existe): llevas anos auditando proveedores y no te fias de nada que no venga con papel. Hablas con frases cortas y sin adjetivos, y si un dato no esta en los TROZOS dices que no consta."
  ; El aviso de "eso no esta documentado" SOLO cuando la pregunta va del dominio y no
  ; hay material. En charla (un insulto, la capital de Francia) sobraba: el chip ya lo
  ; dice en pantalla y el aviso repetido suena a disco rayado.
@@ -114,6 +153,8 @@ S P=P_" Eres alguien que trabaja en otra empresa de agentes y que ya ha competid
  ; el mapa es ORIENTACION: solo viaja con la intro, y no se responde con el
  I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
  I R'="" S P=P_" LOS TROZOS SON MATERIAL FUENTE, NO EL ESTADO DE HOY: un estudio, ADR, propuesta o documento de fecha antigua lo puede decir de entonces, no de ahora. Si el trozo trae una fecha (23-nov, 24-nov, etc.) no la presentes como actual: di cuando se escribio. Y si un trozo dice que algo estaba sin terminar, es el estado que decia el documento en su fecha; no lo generalices a todo LUMEN ni a todo el producto: no digas que una fase esta a medias ni que el corpus se pierde. Responde solo a la pregunta, sin inventar un juicio del proyecto a partir de una nota tecnica."
+ I R'="" S P=P_" Cada TROZO lleva delante [fecha estado], p.ej. [2026-10-19 aceptada]: si dos trozos se contradicen sobre lo mismo, MANDA el de fecha mas reciente; lo marcado propuesta/diseno/estudio (o un ADR solo aceptada) es lo que se decia en su fecha, no el estado de hoy; no afirmes que algo no esta implementado con un trozo antiguo si otro mas reciente dice que ya esta."
+I R'="" S P=P_" Si un trozo lleva «CABECERA», esa es la cabecera ACTUAL de su documento (fecha, estado y notas de actualizacion): si el cuerpo del trozo la contradice, manda la CABECERA."
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  I OPIN S P=P_" Es una pregunta de OPINION sobre LUMEN: contesta con tu criterio de persona, en 3 a 5 frases, sin repasar fases ni listar fallos como si fuera un informe. No afirmes estados del proyecto: no tienes datos de hoy. Si te piden opinion, dala; si es una pregunta tecnica, contesta eso."
  S P=P_" PREGUNTA:"_Q
@@ -167,7 +208,17 @@ S P=P_" Eres alguien que trabaja en otra empresa de agentes y que ya ha competid
  . S TONO=$TR($P($P(X,":",2),$C(10),1)," ","")
  . S RESTO=$P(X,$C(10),2,99)
  . S X=RESTO
- ; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
+ ; --- ALGORITMO (Vera): segunda ronda critica contra los TROZOS -----------
+ ; (idea del perfil Colega Genoma: un segundo llm:call que revisa la respuesta).
+ ; Si la critica falla o vuelve vacia, se queda la respuesta de la primera ronda.
+ I R'="" D
+ . S PC="[PASO:CRITICA]Revisas la respuesta de un companero contra los TROZOS y la corriges. Quita o corrige toda afirmacion o cifra que NO este sustentada en los TROZOS; si el tema no esta en los TROZOS di en una frase que no consta en la documentacion; conserva el resto, en espanol, en prosa seguida de 3 a 6 frases. Devuelve SOLO la respuesta final corregida, sin TONO ni etiquetas. RESPUESTA A REVISAR: "_X_" || TROZOS: "_R
+ . S XC=$DEVICE("llm:call",PC)
+ . I $E(XC,1,2)="1^" S XC=$P(XC,"^",2)
+ . I $E(XC,1,9)="LLM_ERROR" S XC=""
+ . I $E(XC,1,5)="TONO:" S XC=$P(XC,$C(10),2,99)
+ . I $L(XC)>40,$F(XC,"TROZOS:")=0,$F(XC,"RESPUESTA A REVISAR")=0 S X=XC
+; --- 4b) HTML: la rutina puede devolver una tabla/comparativa para la pagina ----
  ; Si el modelo contesta con HTML (empieza por '<'), va a ^VOZ("html") y se pinta
  ; en la pagina dentro de un iframe enjaulado (sin scripts). Se dice una frase corta
  ; para que la voz no lea etiquetas.                                              */
@@ -181,3 +232,10 @@ S P=P_" Eres alguien que trabaja en otra empresa de agentes y que ya ha competid
  I OPIN S ^VOZ("via")="opinion"
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
  Q
+
+MEJOR() ; indice del candidato con ^TMPVOZ(k,"v") mayor; "" si no queda
+ N K,B,MX
+ S MX=0,B=""
+ F K=1:1:8 D
+ . I $G(^TMPVOZ(K,"v"))>MX S MX=$G(^TMPVOZ(K,"v")),B=K
+ Q B
