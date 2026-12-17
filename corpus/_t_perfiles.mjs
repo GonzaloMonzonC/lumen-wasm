@@ -17,7 +17,7 @@ const base = corpus.docs.flatMap((d) => ([
 ]));
 const INDEX = JSON.parse(readFileSync(path.join(dir, 'index.json'), 'utf8')).perfiles;
 
-async function correr(rutina, q, largo = 'normal') {
+async function correr(rutina, q, largo = 'normal', respUsuario = null) {
   const llamadas = [];
   const cb = async (id, prov, model, prompt) => { llamadas.push(String(prompt)); return 'TONO: neutral\nRespuesta de prueba del perfil con texto suficiente para la revision critica.'; };
   const g = [...base,
@@ -33,7 +33,7 @@ async function correr(rutina, q, largo = 'normal') {
     { ns: 'VOZ', subs: ['focoslugs'], value: '' },
     { ns: 'VOZ', subs: ['intro'], value: '' },
     { ns: 'VOZ', subs: ['largo'], value: largo }];
-  const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: rutina }), cb, null));
+  const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: rutina }), cb, respUsuario ? (async () => respUsuario) : null));
   const val = (k) => { const x = (r.globals || []).find((y) => y.ns === 'VOZ' && y.subs && y.subs[0] === k); return x ? x.value : ''; };
   return { p: llamadas, out: val('out'), via: val('via'), ctx: val('ctx'), err: r.error || '' };
 }
@@ -43,7 +43,7 @@ const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } e
 const Q = '¿qué está implementado del relay entre nodos?';
 const textos = {};
 for (const p of INDEX) textos[p.id] = readFileSync(path.join(dir, p.id + '.m'), 'utf8');
-prueba('1) index.json: 6 perfiles con su .m', INDEX.length === 6 && Object.values(textos).every((t) => t.length > 3000), INDEX.map((p) => p.id).join(','));
+prueba('1) index.json: 7 perfiles con su .m', INDEX.length === 7 && Object.values(textos).every((t) => t.length > 3000), INDEX.map((p) => p.id).join(','));
 
 for (const p of INDEX) {
   let compila = true; try { m_compile(textos[p.id]); } catch (e) { compila = false; }

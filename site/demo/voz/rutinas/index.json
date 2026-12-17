@@ -35,6 +35,12 @@
       "nombre": "Rita Sandoval — CTO de una startup rival",
       "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra.",
       "algoritmo": "Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG."
+    },
+    {
+      "id": "nacho",
+      "nombre": "Nacho Beltrán — jefe de máquinas de un barco",
+      "desc": "Persona inventada. Pinta un formulario (user:ask form:) y responde para ese caso.",
+      "algoritmo": "Base + FORMULARIO: user:ask con form: (dos selects: dónde va a ir y si hay cobertura) antes de responder; guarda las respuestas en una nota para no repreguntar, y las pega al contexto. 1 llamada + 1 formulario."
     }
   ]
 }

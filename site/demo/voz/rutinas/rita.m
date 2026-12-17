@@ -13,7 +13,7 @@ VOZ ; Rita Sandoval, CTO de una startup rival (inventada) — voicebot con docum
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,RC,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,RC,AV,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
  ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
@@ -100,6 +100,8 @@ VOZ ; Rita Sandoval, CTO de una startup rival (inventada) — voicebot con docum
  ; prompt de Rita lo dice.
  I 'OPIN S RC=$DEVICE("rag:query",Q_" no implementado pendiente limite falta fallo debilidad",,3,,0)
  I 'OPIN,RC'="" S R=R_$C(10)_RC,^VOZ("ctx")=R
+ I 'OPIN,RC'="" S AV=$L(RC,$C(10))
+ I 'OPIN,AV>0,$G(^VOZ("aviso"))="" S ^VOZ("aviso")="2a busqueda de fallo: +"_AV_" trozo(s)"
 
  ; --- 2b) el foco caduca por PERTINENCIA, no por tiempo: si ninguno de los
  ; documentos en foco aparece en los trozos de ESTA pregunta, se aparta para este
