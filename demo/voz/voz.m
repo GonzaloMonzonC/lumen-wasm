@@ -54,8 +54,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; el top-4 no traia p0-2-resultado; con la cabecera del diseno, que ya dice
  ; "implementado y probado despues", deja de decirlo.
  I 'OPIN S QX=Q
- I 'OPIN,$F(QM,"IMPLEMENTAD") S QX=Q_" estado implementado verificado vigente propuesta"
- I 'OPIN,$F(QM,"PROPUEST") S QX=Q_" estado implementado verificado vigente propuesta"
+ ; (b) ACOTADA (medido 17-dic): con la expansion sin tope el banco aguanta pero
+ ; preguntas reales empeoran (#24 smith: el roadmap salia del top-4; #2 astrid).
+ ; Solo se expande si la pregunta es corta (<=90) y pide estado de una pieza.
+ I 'OPIN,$L(Q)<=90,$F(QM,"IMPLEMENTAD")!($F(QM,"PROPUEST")) S QX=Q_" estado implementado verificado vigente propuesta"
  I 'OPIN S RR=$DEVICE("rag:query",QX,,"8",,"0"),R=""
  I 'OPIN K ^TMPVOZ
  I 'OPIN F JJ=1:1:8 D
