@@ -96,7 +96,11 @@ def estado_de(cab: str) -> str:
     v = _sinacentos(m.group(1).strip().lower())
     if re.search(r"obsolet|descart|superad|sustituid|deprecat", v):
         return "obsoleta"
-    if re.search(r"no implementad|sin implementar|sin codigo", v):
+    # 17-dic: "Nada implementado" / "no implementado" / "sin codigo" casaban con
+    # 'implementad' y salian VIGENTE (2 docs: propuesta-transporte, mvm-host-agentico).
+    # Las negativas van ANTES que las positivas.
+    if re.search(r"nada implementad|nada hecha|no implementad|sin implementar|sin codigo|"
+                 r"sin escribir|sin empezar|no existe|no hay codigo|no hay nada|pendiente de", v):
         return "propuesta"
     if re.search(r"implementad|vigente|verificad|en produccion|funciona", v):
         return "vigente"

@@ -13,7 +13,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
  ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
@@ -46,7 +46,39 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  S OPIN=0
  I $F(QM,"TE PARECE")!($F(QM,"QUE OPINAS"))!($F(QM,"QUE PIENSAS")) S OPIN=1
  I OPIN S R="",DOMQ=0,GEN=0
- I 'OPIN S R=$DEVICE("rag:query",Q,,4,,0)
+ ; --- 2bis) BUSCAR (17-dic): (b) si la pregunta pide estado, la consulta se amplia
+ ; con vocabulario de estado; (c) k=8 y re-rank por estado del trozo (vigente 1.10,
+ ; aceptada 1.05, propuesta 0.85); (a) cada trozo viaja con la CABECERA de su
+ ; documento (fecha/estado + nota de actualizacion), que manda si el cuerpo se
+ ; contradice. Medido: la #26 de Zalo decia "P0-2 sigue en fase de diseno" porque
+ ; el top-4 no traia p0-2-resultado; con la cabecera del diseno, que ya dice
+ ; "implementado y probado despues", deja de decirlo.
+ I 'OPIN S QX=Q
+ I 'OPIN,$F(QM,"IMPLEMENTAD") S QX=Q_" estado implementado verificado vigente propuesta"
+ I 'OPIN,$F(QM,"PROPUEST") S QX=Q_" estado implementado verificado vigente propuesta"
+ I 'OPIN S RR=$DEVICE("rag:query",QX,,"8",,"0"),R=""
+ I 'OPIN K ^TMPVOZ
+ I 'OPIN F JJ=1:1:8 D
+ . S LI=$P(RR,$C(10),JJ)
+ . S IXX=$P($P(LI,"[",2),"]",1)
+ . S ^TMPVOZ(JJ,"v")=-1
+ . I IXX'="" D
+ . . S PS=+$P($P(LI,"(s=",2),")",1),EE=$G(^RAG("meta",IXX,"e")),MUL=1
+ . . I EE="vigente" S MUL=1.1
+ . . I EE="aceptada" S MUL=1.05
+ . . I EE="propuesta" S MUL=0.85
+ . . S ^TMPVOZ(JJ,"v")=PS*MUL,^TMPVOZ(JJ,"l")=LI
+ I 'OPIN F JJ=1:1:4 D
+ . S BK=$$MEJOR^VOZ
+ . S LI=""
+ . I BK'="" S LI=$G(^TMPVOZ(BK,"l")),^TMPVOZ(BK,"v")=-1
+ . I LI'="" D
+ . . S IXX=$P($P(LI,"[",2),"]",1),BAS=$P(IXX,"#",1)
+ . . S IDL=BAS_"#0"
+ . S H0=$G(^RAG("doc",IDL,"texto"))
+ . . S F0=$G(^RAG("meta",IXX,"f")),E0=$G(^RAG("meta",IXX,"e"))
+ . . S H0=$TR($TR(H0,$C(10)," "),$C(13)," ")
+ . . S R=R_$C(10)_LI_" · CABECERA ["_F0_" "_E0_"]: "_$E(H0,1,340)
  ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
  ; Se probaron tres caminos y dos salieron mal (medido, 14-dic):
  ;   · rama por vocabulario ("si dice lumen -> no esta documentado"): seca, y el
@@ -119,6 +151,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
  I R'="" S P=P_" LOS TROZOS SON MATERIAL FUENTE, NO EL ESTADO DE HOY: un estudio, ADR, propuesta o documento de fecha antigua lo puede decir de entonces, no de ahora. Si el trozo trae una fecha (23-nov, 24-nov, etc.) no la presentes como actual: di cuando se escribio. Y si un trozo dice que algo estaba sin terminar, es el estado que decia el documento en su fecha; no lo generalices a todo LUMEN ni a todo el producto: no digas que una fase esta a medias ni que el corpus se pierde. Responde solo a la pregunta, sin inventar un juicio del proyecto a partir de una nota tecnica."
  I R'="" S P=P_" Cada TROZO lleva delante [fecha estado], p.ej. [2026-10-19 aceptada]: si dos trozos se contradicen sobre lo mismo, MANDA el de fecha mas reciente; lo marcado propuesta/diseno/estudio (o un ADR solo aceptada) es lo que se decia en su fecha, no el estado de hoy; no afirmes que algo no esta implementado con un trozo antiguo si otro mas reciente dice que ya esta."
+I R'="" S P=P_" Si un trozo lleva «CABECERA», esa es la cabecera ACTUAL de su documento (fecha, estado y notas de actualizacion): si el cuerpo del trozo la contradice, manda la CABECERA."
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  I OPIN S P=P_" Es una pregunta de OPINION sobre LUMEN: contesta con tu criterio de persona, en 3 a 5 frases, sin repasar fases ni listar fallos como si fuera un informe. No afirmes estados del proyecto: no tienes datos de hoy. Si te piden opinion, dala; si es una pregunta tecnica, contesta eso."
  S P=P_" PREGUNTA:"_Q
@@ -186,3 +219,10 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  I OPIN S ^VOZ("via")="opinion"
  ; --- 5) la memoria la guarda el host: aqui solo se LEE (turnos, no un bloque)
  Q
+
+MEJOR() ; indice del candidato con ^TMPVOZ(k,"v") mayor; "" si no queda
+ N K,B,MX
+ S MX=0,B=""
+ F K=1:1:8 D
+ . I $G(^TMPVOZ(K,"v"))>MX S MX=$G(^TMPVOZ(K,"v")),B=K
+ Q B

@@ -31,7 +31,14 @@ export function crearMotor({
     const datos = await (await fetchImpl(urlCorpus, { cache: 'no-cache' })).json();
     porId = new Map(datos.docs.map((d) => [d.id, d]));
     corpus = datos.docs;
-    base = datos.docs.map((d) => ({ ns: 'RAG', subs: ['doc', d.id, 'texto'], value: d.x }));
+    // 17-dic: meta por trozo (estado/fecha del .md) para el re-rank (c) y la
+    // cabecera (a) de voz.m. Va en ns RAG con sub[0]="meta": rag_docs() solo lee
+    // los globals con sub[0]="doc" y sub[2]="texto", asi que no los confunde.
+    base = datos.docs.flatMap((d) => ([
+      { ns: 'RAG', subs: ['doc', d.id, 'texto'], value: d.x },
+      { ns: 'RAG', subs: ['meta', d.id, 'e'], value: d.e || '' },
+      { ns: 'RAG', subs: ['meta', d.id, 'f'], value: d.f || '' },
+    ]));
     rutina = await (await fetchImpl(urlRutina, { cache: 'no-cache' })).text();
     carga = { trozos: datos.docs.length, docs: new Set(datos.docs.map((d) => d.url)).size, ms: performance.now() - t0 };
     return carga;
