@@ -13,8 +13,11 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
+ ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
+ ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
+ S ANA=+$G(^VOZ("anafora")),CT=+$G(^VOZ("cambiatema"))
  ; DOM=1 si la pregunta va de LUMEN. Solo sirve para decidir si se avisa en voz alta
  ; de que algo no esta documentado: en charla ese aviso sobra (medido, 14-dic).
  S DOM=+$G(^VOZ("dominio")),DOMQ=+$G(^VOZ("dominioq"))
@@ -74,19 +77,22 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; (era el fallo de contestar "PDB vs SQL" con el historial de antes).
  ; Se toman los turnos que PUNTUAN (comparten palabra con la pregunta) + los 2
  ; ultimos, con tope de 4. Sin subindices calculados: S A(A(0))=x da MUNDEF (medido).
+ ; 17-dic: los 2 ultimos SIN puntuar solo si ANA=1 (seguimiento/anfora); si no comparten
+ ; palabras y no es seguimiento no viaja historial (cambio de tema); CT=1 lo vacia todo.
  K PW,SC S H="",NW=0,NC=0,MX=0
- F KX=1:1:10 D
- . S W=$P(Q," ",KX)
- . I $L(W)>4 S NW=NW+1,PW(NW)=W
- F HH=1:1:NT D
- . S SC(HH)=0,UU=$G(^VOZ("turno",HH,"u"))_" "_$G(^VOZ("turno",HH,"a"))
- . F KX=1:1:NW I $F(UU,PW(KX)) S SC(HH)=$G(SC(HH))+1
- F HH=1:1:NT I $G(SC(HH))>MX S MX=$G(SC(HH))
- F HH=1:1:NT D
- . S ESC=0
- . I MX>0,$G(SC(HH))>=MX S ESC=1
- . I HH>=(NT-1) S ESC=1
- . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
+ I CT=0 D
+ . F KX=1:1:10 D
+ . . S W=$P(Q," ",KX)
+ . . I $L(W)>4 S NW=NW+1,PW(NW)=W
+ . F HH=1:1:NT D
+ . . S SC(HH)=0,UU=$G(^VOZ("turno",HH,"u"))_" "_$G(^VOZ("turno",HH,"a"))
+ . . F KX=1:1:NW I $F(UU,PW(KX)) S SC(HH)=$G(SC(HH))+1
+ . F HH=1:1:NT I $G(SC(HH))>MX S MX=$G(SC(HH))
+ . F HH=1:1:NT D
+ . . S ESC=0
+ . . I MX>0,$G(SC(HH))>=MX S ESC=1
+ . . I ANA,HH>=(NT-1) S ESC=1
+ . . I ESC,NC<4 S NC=NC+1,H=H_$C(10)_"U: "_$G(^VOZ("turno",HH,"u"))_$C(10)_"A: "_$G(^VOZ("turno",HH,"a"))
  ; --- 3) el prompt: foco primero, luego memoria y trozos
  ; LONGITUD: la decide el host (^VOZ("largo"): corta / normal / extensa) y aqui
  ; solo se traduce a instruccion. No se recorta el contenido, se pide el formato.
@@ -112,6 +118,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  ; el mapa es ORIENTACION: solo viaja con la intro, y no se responde con el
  I INT'="" S P=P_" MAPA (orientacion; NO respondas con esto si hay trozos):"_MAP
  I R'="" S P=P_" LOS TROZOS SON MATERIAL FUENTE, NO EL ESTADO DE HOY: un estudio, ADR, propuesta o documento de fecha antigua lo puede decir de entonces, no de ahora. Si el trozo trae una fecha (23-nov, 24-nov, etc.) no la presentes como actual: di cuando se escribio. Y si un trozo dice que algo estaba sin terminar, es el estado que decia el documento en su fecha; no lo generalices a todo LUMEN ni a todo el producto: no digas que una fase esta a medias ni que el corpus se pierde. Responde solo a la pregunta, sin inventar un juicio del proyecto a partir de una nota tecnica."
+ I R'="" S P=P_" Cada TROZO lleva delante [fecha estado], p.ej. [2026-10-19 aceptada]: si dos trozos se contradicen sobre lo mismo, MANDA el de fecha mas reciente; lo marcado propuesta/diseno/estudio (o un ADR solo aceptada) es lo que se decia en su fecha, no el estado de hoy; no afirmes que algo no esta implementado con un trozo antiguo si otro mas reciente dice que ya esta."
  I R'="" S P=P_" TROZOS DEL RESTO DE LA DOCUMENTACION:"_R
  I OPIN S P=P_" Es una pregunta de OPINION sobre LUMEN: contesta con tu criterio de persona, en 3 a 5 frases, sin repasar fases ni listar fallos como si fuera un informe. No afirmes estados del proyecto: no tienes datos de hoy. Si te piden opinion, dala; si es una pregunta tecnica, contesta eso."
  S P=P_" PREGUNTA:"_Q

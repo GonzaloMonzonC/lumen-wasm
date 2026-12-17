@@ -24,6 +24,7 @@ export function pidenIntro(q) {
 export const TERMINOS_DOMINIO = /\b(lumen|pdb|m-?light|mvm|mumps|nodo|nodos|flota|corpus|rag|digest|faro|ddp|edge|worker|protocolo|wasm|mesh|kanban)\b/i;
 export const esDominio = (q) => TERMINOS_DOMINIO.test(String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 const CAMBIA_TEMA = /cambi(?:emos|a|ando) de tema|otra (?:cosa|pregunta|historia)|dejando (?:eso|esto) a un lado|hablando de otra cosa|(?:nuevo|otro) tema/i;
+export const esCambioTema = (q) => CAMBIA_TEMA.test(String(q || '').toLowerCase());
 const ANAFORAS = new Set(['eso', 'esto', 'aquello', 'mismo', 'ahi', 'entonces', 'esos', 'esas', 'ese', 'esa']);
 export const esAnafora = (q) => {
   const ws = palabras(String(q || ''));
@@ -74,6 +75,11 @@ export function crearSesion({
       { ns: motor.ns, subs: ['dominio'], value: esDominioHilo(entrada, mem) ? '1' : '0' },
       // dominio de la pregunta SOLA (sin herencia): solo decide la FRASE de espera
       { ns: motor.ns, subs: ['dominioq'], value: esDominio(entrada) ? '1' : '0' },
+      // ?historial: la rutina solo deja viajar los turnos sin puntuar (los 2 ultimos) si la
+      // pregunta se APOYA en lo anterior (anáfora) o es corta (seguimiento típico: «¿y
+      // cuánto tarda?»). Con «cambiemos de tema» no viaja historia ninguna (17-dic).
+      { ns: motor.ns, subs: ['anafora'], value: (esAnafora(entrada) || palabras(entrada).length <= 4) ? '1' : '0' },
+      { ns: motor.ns, subs: ['cambiatema'], value: esCambioTema(entrada) ? '1' : '0' },
       { ns: motor.ns, subs: ['nt'], value: String(turnosAlPrompt.length) },
       ...turnosAlPrompt.flatMap((t, i) => ([
         { ns: motor.ns, subs: ['turno', String(i + 1), 'u'], value: String(t.u) },

@@ -1,0 +1,29 @@
+// Banco de METADATOS del corpus (17-dic): fecha/estado por trozo y su etiqueta en el texto.
+//   node corpus/_t_corpus_meta.mjs
+import fs from 'fs';
+const d = JSON.parse(fs.readFileSync('C:/Users/gonzalo/Documents/GitHub/lumen-wasm/demo/rag/corpus.json', 'utf8')).docs;
+let ok = 0, mal = 0;
+const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
+
+const conF = d.filter((x) => x.f);
+prueba('hay trozos con fecha y con estado', conF.length > 500 && d.some((x) => x.e), `f=${conF.length} e=${d.filter((x) => x.e).length}`);
+prueba('todas las f son ISO validas', conF.every((x) => /^20\d\d-\d\d-\d\d$/.test(x.f)));
+const estados = new Set(d.filter((x) => x.e).map((x) => x.e));
+prueba('estados solo de las clases esperadas', [...estados].every((e) => ['vigente', 'aceptada', 'propuesta', 'obsoleta'].includes(e)), [...estados].join(','));
+
+// la etiqueta [fecha estado] va DELANTE del texto indexado de cada trozo con fecha
+const malEtq = conF.filter((x) => !x.x.includes(`[${x.f}${x.e ? ' ' + x.e : ''}]`));
+prueba('cada trozo con fecha lleva su etiqueta en x', malEtq.length === 0, JSON.stringify(malEtq.slice(0, 2).map((x) => x.id)));
+
+// casos conocidos de los docs
+const adr1 = d.find((x) => x.id === 'adr/adr-001-lumen-tasks-proyeccion#0');
+prueba('ADR-001: 2026-10-19 aceptada', adr1 && adr1.f === '2026-10-19' && adr1.e === 'aceptada', JSON.stringify(adr1 && { f: adr1.f, e: adr1.e }));
+const adr9 = d.find((x) => x.id.startsWith('adr/adr-009'));
+prueba('ADR-009: propuesto (clasificado propuesta)', adr9 && adr9.e === 'propuesta', JSON.stringify(adr9 && { f: adr9.f, e: adr9.e }));
+const adr4 = d.find((x) => x.id.startsWith('adr/adr-004'));
+prueba('ADR-004: implementado y verificado -> vigente', adr4 && adr4.e === 'vigente', JSON.stringify(adr4 && { f: adr4.f, e: adr4.e }));
+const mapa = d.find((x) => x.id === 'mapa#0');
+prueba('mapa#0 con fecha 2026-12-04', mapa && mapa.f === '2026-12-04', JSON.stringify(mapa && { f: mapa.f, e: mapa.e }));
+
+console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
+process.exit(mal ? 1 : 0);

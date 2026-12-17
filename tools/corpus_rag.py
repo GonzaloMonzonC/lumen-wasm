@@ -50,6 +50,62 @@ def limpia(t: str) -> str:
     return re.sub(r"[ \t]+", " ", t).strip()
 
 
+# ---------------------------------------------------------------------------
+# Fecha y estado del DOCUMENTO (17-dic-2026)
+# El git log del repo NO sirve (todo lumen-protocol es de dic-2026) y el propio
+# .md trae la fecha buena en la cabecera (**Fecha:** / **Estado:** ...). De ahi:
+#   fecha_de()  -> 'AAAA-MM-DD' (la mas reciente citada en la cabecera) o ''
+#   estado_de() -> vigente | aceptada | propuesta | obsoleta | ''
+# Cada trozo lleva delante "[fecha estado] " (lo ve el modelo y el indice) y el
+# prompt manda: si dos trozos se contradicen, gana el de fecha mas reciente.
+MESES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6,
+         "jul": 7, "ago": 8, "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12}
+RE_FECHA_ISO = re.compile(r"\b(20\d\d)-(\d\d)-(\d\d)\b")
+RE_FECHA_ES = re.compile(r"\b(\d{1,2})[-/ ]([A-Za-z]{3})[-/ ](20\d\d)\b")
+
+
+def _sinacentos(s: str) -> str:
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+
+
+def fecha_de(cab: str) -> str:
+    cand = []
+    for m in RE_FECHA_ISO.finditer(cab):
+        cand.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    for m in RE_FECHA_ES.finditer(cab):
+        mes = MESES.get(m.group(2).lower()[:3])
+        if mes:
+            cand.append((int(m.group(3)), mes, int(m.group(1))))
+    cand = [c for c in cand if 1 <= c[1] <= 12 and 1 <= c[2] <= 31]
+    if not cand:
+        return ""
+    y, mo, d = max(cand)
+    return f"{y:04d}-{mo:02d}-{d:02d}"
+
+
+def estado_de(cab: str) -> str:
+    """Clase de estado del campo **Estado:** / **Status:** (con dos puntos: en tablas
+    hay 'Estado observable de...' que NO es el campo). Orden: obsoleta; 'no
+    implementado' es propuesta (no vigente); luego vigente; propuesta; aceptada."""
+    m = re.search(r"\*\*(?:Estado|Status)\*\*\s*:\s*([^\n|]{0,120})", cab, re.I)
+    if not m:
+        m = re.search(r"\*\*(?:Estado|Status)\s*:\*\*\s*([^\n|]{0,120})", cab, re.I)
+    if not m:
+        return ""
+    v = _sinacentos(m.group(1).strip().lower())
+    if re.search(r"obsolet|descart|superad|sustituid|deprecat", v):
+        return "obsoleta"
+    if re.search(r"no implementad|sin implementar|sin codigo", v):
+        return "propuesta"
+    if re.search(r"implementad|vigente|verificad|en produccion|funciona", v):
+        return "vigente"
+    if re.search(r"propuest|disen|estudio|roadmap|plan|borrador|pendiente|idea", v):
+        return "propuesta"
+    if re.search(r"aceptad|aprobad|decidid", v):
+        return "aceptada"
+    return ""
+
+
 # El device rag:query devuelve solo ~260 caracteres de cada trozo (medido el
 # 13-dic-2026): si el numero esta al final del trozo, se pierde y el modelo
 # contesta que no lo sabe aunque el documento lo diga. Se adelantan los datos
@@ -120,6 +176,13 @@ def main() -> int:
         titulo = re.sub(r"[*_`◆]", "", m.group(1)).strip() if m else rel
         titulo = titulo[:90]
         s = slug(rel)
+        # 17-dic: fecha y estado del propio documento (cabecera) -> prefijo del trozo.
+        cabecera = crudo[:1200]
+        fecha = fecha_de(cabecera)
+        estado = estado_de(cabecera)
+        etq = (f"[{fecha} {estado}] " if (fecha and estado)
+               else f"[{fecha}] " if fecha
+               else f"[{estado}] " if estado else "")
         # Un indice o un README troceado es una lista de rutas, no contenido:
         # gana BM25 por repetir nombres de fichero y arruina la respuesta.
         def sopa(t: str) -> bool:
@@ -132,8 +195,13 @@ def main() -> int:
             # ("hablame de Lumen") la unica senal util es el titulo del documento;
             # "lumen" aparece en todos y su IDF no discrimina nada.
             cab = datos_de(t)
-            cuerpo = (titulo + ". " + cab + t) if i == 0 else (cab + t)
-            docs.append({"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo, "x": cuerpo})
+            cuerpo = (titulo + ". " + etq + cab + t) if i == 0 else (etq + cab + t)
+            d = {"id": f"{s}#{i}", "url": f"{BASE_DOCS}/{s}.html", "t": titulo, "x": cuerpo}
+            if fecha:
+                d["f"] = fecha
+            if estado:
+                d["e"] = estado
+            docs.append(d)
         # (probado y DESCARTADO: una "ficha" con todos los datos del documento por
         # separado mejora la recuperacion pero el modelo MEZCLA las cifras — contesto
         # "tarda 11 ms, 5,5 ms y 1.548 ms" —. Las cifras deben viajar con su etiqueta.)
@@ -144,10 +212,14 @@ def main() -> int:
     for nombre in ("INDEX_ES.md", "INDEX.md"):
         fmapa = raiz / nombre
         if fmapa.exists():
-            limpio = limpia(fmapa.read_text(encoding="utf-8", errors="replace"))
+            crudo_mapa = fmapa.read_text(encoding="utf-8", errors="replace")
+            limpio = limpia(crudo_mapa)
+            fm = fecha_de(crudo_mapa[:1200])
             docs.append({"id": "mapa#0", "url": BASE_DOCS + "/",
                          "t": "Mapa de la documentacion de LUMEN",
-                         "x": ("Mapa de la documentacion de LUMEN. " + limpio)[:1600]})
+                         "x": ((f"[{fm}] " if fm else "") + "Mapa de la documentacion de LUMEN. " + limpio)[:1600]})
+            if fm:
+                docs[-1]["f"] = fm
             break
 
     destino = pathlib.Path(a.out)
