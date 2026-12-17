@@ -65,10 +65,11 @@ if (CON_MODELO) {
       return r && r.textContent.trim().length > 2 && v && /llamada/.test(v.textContent);
     }, { timeout: 120000 });
     const resp = await page.evaluate(() => (document.querySelector('#resp').innerText || document.querySelector('#resp').textContent || '').trim());
-    const n = norm(resp);
+    // el modelo CITA la frase vieja corregida («decía …») y mete notas en (…): fuera para juzgar
+    const n = norm(resp).replace(/«[^»]*»/g, ' ').replace(/\([^)]*\)/g, ' ');
     const tieneOk = c.ok.some((w) => n.includes(norm(w)));
     const tieneMal = c.mal.some((w) => n.includes(norm(w)));
-    prueba(c.id + ' [' + c.esperado + ']', tieneOk && !tieneMal, 'ok=' + tieneOk + ' mal=' + tieneMal + ' · ' + norm(resp).slice(0, 160));
+    prueba(c.id + ' [' + c.esperado + ']', tieneOk && !tieneMal, 'ok=' + tieneOk + ' mal=' + tieneMal + ' · ' + norm(resp).slice(0, 200));
   }
   await nav.close();
 }

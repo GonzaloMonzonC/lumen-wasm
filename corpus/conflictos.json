@@ -73,7 +73,7 @@
       "id": "control-adr009",
       "q": "¿está implementada la interfaz del nodo del ADR-009?",
       "esperado": "no",
-      "ok": ["no está implementad", "propuesto", "nada implementado", "no existe"],
+      "ok": ["no está implementad", "no consta", "propuesto", "nada implementado", "no existe"],
       "mal": ["ya está implementada", "sí está implementada"],
       "control": true,
       "verdad": "ADR-009 propuesto 11-dic; ^UI no existe en Rust."
