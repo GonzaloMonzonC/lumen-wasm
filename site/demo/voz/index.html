@@ -270,7 +270,9 @@ El micrófono, el altavoz y el modelo los pone la página. <a href="/demo/rag/">
     <select id="perfiles" style="background:#0d0d14;border:1px solid var(--line);border-radius:8px;
       padding:7px 10px;color:var(--tx);font:12.5px inherit;outline:none"></select>
     <button id="borrarperfil">Borrar</button>
+    <button id="verAlgo" title="qué hace este perfil a nivel de algoritmo" aria-expanded="false">+</button>
   </div>
+  <div id="algoPerfil" class="nota" style="display:none;white-space:pre-line;margin-top:6px"></div>
 </div>
 
 <div class="card">
@@ -1035,9 +1037,31 @@ function pintarPerfiles(elegido) {
     sel.appendChild(o);
   }
   if (elegido) sel.value = elegido;
+  pintarAlgo();
 }
 pintarPerfiles();
 cargarFabrica();
+/* ── «+» del perfil: qué hace a nivel de ALGORITMO (no el tono) ────────────── */
+function algoDe(val) {
+  if (!val) return '';
+  if (val.indexOf('fab:') === 0) return ((FABRICA.find((p) => p.id === val.slice(4)) || {}).algoritmo) || '';
+  return 'Perfil guardado por ti: hace lo que diga su rutina (editable en el editor de abajo).';
+}
+function pintarAlgo() {
+  const el = $('algoPerfil'), b = $('verAlgo'), sel = $('perfiles');
+  if (!el || !b || !sel) return;
+  b.textContent = el.style.display === 'none' ? '+' : '−';
+  if (el.style.display === 'none') return;
+  const txt = algoDe(sel.value);
+  el.textContent = 'ALGORITMO · ' + (txt || '(sin descripción)');
+}
+if ($('verAlgo')) $('verAlgo').onclick = () => {
+  const el = $('algoPerfil');
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  $('verAlgo').setAttribute('aria-expanded', el.style.display === 'none' ? 'false' : 'true');
+  pintarAlgo();
+};
 $('guardarperfil').onclick = () => {
   const nombre = ($('nombreperfil').value || '').trim() || ('perfil ' + (Object.keys(leerPerfiles()).length + 1));
   const p = leerPerfiles();
@@ -1050,6 +1074,7 @@ $('guardarperfil').onclick = () => {
 $('perfiles').onchange = async () => {
   const val = $('perfiles').value;
   if (!val) return;
+  pintarAlgo();
   const esFab = val.startsWith('fab:');
   const id = esFab ? val.slice(4) : val.slice(3);
   const txt = esFab ? textoFabrica(id) : leerPerfiles()[id];

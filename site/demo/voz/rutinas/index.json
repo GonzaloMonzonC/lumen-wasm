@@ -3,32 +3,38 @@
     {
       "id": "explica",
       "nombre": "Explica (de fábrica)",
-      "desc": "Neutro: qué es, cómo funciona y para qué sirve (la rutina base)"
+      "desc": "Neutro: qué es, cómo funciona y para qué sirve (la rutina base)",
+      "algoritmo": "Bucle base: (1) rag:query k=8 y re-rank por estado; (2) prompt con foco, historial puntuado y trozos con su CABECERA; (3) una llamada llm:call. Sin pasos extra."
     },
     {
       "id": "vera",
       "nombre": "Vera Lloret — auditora de compras",
-      "desc": "Persona inventada. 2ª ronda crítica: revisa su respuesta contra los trozos y quita lo no sustentado."
+      "desc": "Persona inventada. 2ª ronda crítica: revisa su respuesta contra los trozos y quita lo no sustentado.",
+      "algoritmo": "Base + SEGUNDA RONDA CRITICA: si hay trozos, segundo llm:call ([PASO:CRITICA]) que revisa la respuesta contra los TROZOS, tacha lo no sustentado, corrige cifras y si falta evidencia dice «no consta». Si la critica falla, se queda la primera respuesta. ~2 llamadas."
     },
     {
       "id": "aurelio",
       "nombre": "Aurelio Samper — arquitecto a 20 años",
-      "desc": "Persona inventada. Exige fichero, función o cifra con su fuente entre paréntesis."
+      "desc": "Persona inventada. Exige fichero, función o cifra con su fuente entre paréntesis.",
+      "algoritmo": "Base + regla de evidencia en el prompt: cada afirmacion tecnica lleva entre parentesis el fichero, funcion o cifra del TROZO que la sostiene; sin fuente dice «no consta». 1 llamada."
     },
     {
       "id": "candela",
       "nombre": "Candela Ríos — periodista de tecnología",
-      "desc": "Persona inventada. Siempre corta: titular en 2 frases + cita literal con fecha."
+      "desc": "Persona inventada. Siempre corta: titular en 2 frases + cita literal con fecha.",
+      "algoritmo": "Base + longitud SIEMPRE «corta» (ignora el selector de largo): 1-2 frases (<=350 chars) y cita literal con fecha. 1 llamada."
     },
     {
       "id": "damian",
       "nombre": "Damián Puga — encargado de taller",
-      "desc": "Persona inventada. Habla de taller: no suelta ninguna sigla sin traducirla."
+      "desc": "Persona inventada. Habla de taller: no suelta ninguna sigla sin traducirla.",
+      "algoritmo": "Base + glosario obligatorio: ninguna sigla sin traducir en la misma frase (PDB, MVM, RAG, M-Light). 1 llamada."
     },
     {
       "id": "rita",
       "nombre": "Rita Sandoval — CTO de una startup rival",
-      "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra."
+      "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra.",
+      "algoritmo": "Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG."
     }
   ]
 }

@@ -26,12 +26,14 @@ TITULO = "voicebot con documentacion, memoria, tono y FOCO de documentos"
 PERFILES = [
     {
         "id": "explica",
+        "algoritmo": 'Bucle base: (1) rag:query k=8 y re-rank por estado; (2) prompt con foco, historial puntuado y trozos con su CABECERA; (3) una llamada llm:call. Sin pasos extra.',
         "nombre": "Explica (de fábrica)",
         "desc": "Neutro: qué es, cómo funciona y para qué sirve (la rutina base)",
         "titulo": TITULO,
     },
     {
         "id": "vera",
+        "algoritmo": 'Base + SEGUNDA RONDA CRITICA: si hay trozos, segundo llm:call ([PASO:CRITICA]) que revisa la respuesta contra los TROZOS, tacha lo no sustentado, corrige cifras y si falta evidencia dice «no consta». Si la critica falla, se queda la primera respuesta. ~2 llamadas.',
         "nombre": "Vera Lloret — auditora de compras",
         "desc": "Persona inventada. 2ª ronda crítica: revisa su respuesta contra los trozos y quita lo no sustentado.",
         "titulo": "Vera Lloret, auditora de compras (inventada) — " + TITULO,
@@ -40,10 +42,11 @@ PERFILES = [
                     "de nada que no venga con papel. Hablas con frases cortas y sin adjetivos, y si "
                     "un dato no esta en los TROZOS dices que no consta."),
         "nuevas": "PC,XC",
-        "algoritmo": "VERIFICA",
+        "alg": "VERIFICA",
     },
     {
         "id": "aurelio",
+        "algoritmo": 'Base + regla de evidencia en el prompt: cada afirmacion tecnica lleva entre parentesis el fichero, funcion o cifra del TROZO que la sostiene; sin fuente dice «no consta». 1 llamada.',
         "nombre": "Aurelio Samper — arquitecto a 20 años",
         "desc": "Persona inventada. Exige fichero, función o cifra con su fuente entre paréntesis.",
         "titulo": "Aurelio Samper, arquitecto de sistemas que duran 20 anos (inventado) — " + TITULO,
@@ -51,20 +54,22 @@ PERFILES = [
                     "(persona inventada): desconfias de lo que no se puede abrir y leer. Pides siempre "
                     "la pieza exacta: el fichero, la funcion o la cifra, entre parentesis detras de cada "
                     "afirmacion tecnica; si falta la fuente o la pieza, dices que no consta."),
-        "algoritmo": "CITA",
+        "alg": "CITA",
     },
     {
         "id": "candela",
+        "algoritmo": 'Base + longitud SIEMPRE «corta» (ignora el selector de largo): 1-2 frases (<=350 chars) y cita literal con fecha. 1 llamada.',
         "nombre": "Candela Ríos — periodista de tecnología",
         "desc": "Persona inventada. Siempre corta: titular en 2 frases + cita literal con fecha.",
         "titulo": "Candela Rios, periodista de tecnologia (inventada) — " + TITULO,
         "persona": ("Eres Candela Rios, periodista de tecnologia (persona inventada): das un titular "
                     "en dos frases sin adjetivos de folleto y, si hay material, una cita literal entre "
                     "comillas angulares con su fecha. Si no hay material, lo dices claro."),
-        "algoritmo": "CORTA",
+        "alg": "CORTA",
     },
     {
         "id": "damian",
+        "algoritmo": 'Base + glosario obligatorio: ninguna sigla sin traducir en la misma frase (PDB, MVM, RAG, M-Light). 1 llamada.',
         "nombre": "Damián Puga — encargado de taller",
         "desc": "Persona inventada. Habla de taller: no suelta ninguna sigla sin traducirla.",
         "titulo": "Damian Puga, encargado de taller (inventado) — " + TITULO,
@@ -72,10 +77,11 @@ PERFILES = [
                     "hablas como en el taller. Prohibido soltar una sigla sin traducirla en la misma "
                     "frase: PDB = la base de datos; MVM = la maquina que ejecuta; RAG = la busqueda en "
                     "los documentos; M-Light = el lenguaje simple de comandos."),
-        "algoritmo": "SINJERGA",
+        "alg": "SINJERGA",
     },
     {
         "id": "rita",
+        "algoritmo": 'Base + SEGUNDA BUSQUEDA ADVERSARIAL: rag:query con «no implementado pendiente limite falta fallo debilidad» (3 trozos extra al contexto) y el prompt manda decir lo que juega en contra con cita; si no hay nada, lo dice. 1 llamada, 2 consultas RAG.',
         "nombre": "Rita Sandoval — CTO de una startup rival",
         "desc": "Persona inventada. 2ª búsqueda con lentes de fallo: dice lo que juega en contra.",
         "titulo": "Rita Sandoval, CTO de una startup rival (inventada) — " + TITULO,
@@ -85,7 +91,7 @@ PERFILES = [
                     "limite, falta): di que juega en contra CON CITA; si no hay nada en contra, dilo. "
                     "No inventas."),
         "nuevas": "RC",
-        "algoritmo": "ADVERSARIAL",
+        "alg": "ADVERSARIAL",
     },
 ]
 
@@ -136,7 +142,7 @@ def construir(p, base):
         lineas.insert(y + 1, linea)
         t = "\n".join(lineas)
     # 4) algoritmo
-    alg = p.get("algoritmo")
+    alg = p.get("alg")
     if alg == "VERIFICA":
         assert "; --- 4b) HTML" in t
         t = t.replace("; --- 4b) HTML", BLOQUE_VERIFICA + "; --- 4b) HTML", 1)
@@ -164,7 +170,7 @@ def main():
         (RUT / (p["id"] + ".m")).write_text(texto, encoding="utf-8", newline="\n")
         print("escrito", p["id"] + ".m", len(texto.split("\n")), "lineas")
     index = {"perfiles": [
-        {"id": p["id"], "nombre": p["nombre"], "desc": p["desc"]} for p in PERFILES
+        {"id": p["id"], "nombre": p["nombre"], "desc": p["desc"], "algoritmo": p.get("algoritmo", "")} for p in PERFILES
     ]}
     (RUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("index.json:", len(PERFILES), "perfiles")
