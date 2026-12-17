@@ -133,7 +133,7 @@ VOZ ; Nacho Beltran, jefe de maquinas de un barco de cabotaje (inventado) — vo
  S NACHO="",ASK1="",KX=""
  I NI>0 D
  . F HH=1:1:NI S KX=$G(^VOZ("nota",HH)) S:$E(KX,1,6)="nacho|" NACHO=KX
- I NACHO="" D
+ I 'OPIN,NACHO="" D
  . S ASK1=$DEVICE("user:ask","form:{""title"":""Dos datos del barco"",""sub"":""Dime donde va a ir y si hay cobertura, y te contesto para ese caso."",""fields"":[{""id"":""donde"",""label"":""Dónde va a ir?"",""type"":""select"",""options"":[""barco"",""pc"",""nas""],""default"":""barco""},{""id"":""cobertura"",""label"":""Tienes cobertura?"",""type"":""select"",""options"":[""si"",""no""],""default"":""no""}]}")
  . I ASK1'="" S Q=Q_" (datos del barco: "_ASK1_")",^VOZ("notaNueva")="nacho|"_ASK1
  I NACHO'="" S Q=Q_" (datos ya sabidos: "_NACHO_")"

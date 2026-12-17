@@ -95,5 +95,9 @@ prueba('14) rita: en OPINION no hay trozos ni 2a busqueda', (r.ctx.match(/^— \
 r = await correr(textos.rita, Q);
 prueba('15) rita: aviso "2a busqueda de fallo: +N trozo(s)"', r.aviso.includes('2a busqueda de fallo: +'), r.aviso);
 
+// 16) nacho con pregunta de OPINION: NO pide el formulario
+r = await correr(textos.nacho, '¿qué te parece LUMEN?');
+prueba('16) nacho: en OPINION no abre el formulario', r.p[0].includes('pregunta de OPINION') && !r.p[0].includes('datos del barco'), r.p[0].slice(-80));
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
