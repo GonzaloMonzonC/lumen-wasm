@@ -17,7 +17,7 @@ const base = corpus.docs.flatMap((d) => ([
 ]));
 const INDEX = JSON.parse(readFileSync(path.join(dir, 'index.json'), 'utf8')).perfiles;
 
-async function correr(rutina, q, largo = 'normal', respUsuario = null, texto = null) {
+async function correr(rutina, q, largo = 'normal', respUsuario = null, texto = null, extraG = null) {
   const llamadas = [];
   const cb = async (id, prov, model, prompt) => { llamadas.push(String(prompt)); return texto || 'TONO: neutral\nRespuesta de prueba del perfil con texto suficiente para la revision critica.'; };
   const g = [...base,
@@ -32,10 +32,10 @@ async function correr(rutina, q, largo = 'normal', respUsuario = null, texto = n
     { ns: 'VOZ', subs: ['focon'], value: '0' },
     { ns: 'VOZ', subs: ['focoslugs'], value: '' },
     { ns: 'VOZ', subs: ['intro'], value: '' },
-    { ns: 'VOZ', subs: ['largo'], value: largo }];
+    { ns: 'VOZ', subs: ['largo'], value: largo }, ...(extraG || [])];
   const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: rutina }), cb, respUsuario ? (async () => respUsuario) : null));
   const val = (k) => { const x = (r.globals || []).find((y) => y.ns === 'VOZ' && y.subs && y.subs[0] === k); return x ? x.value : ''; };
-  return { p: llamadas, out: val('out'), via: val('via'), ctx: val('ctx'), html: val('html'), err: r.error || '' };
+  return { p: llamadas, out: val('out'), via: val('via'), ctx: val('ctx'), html: val('html'), aviso: val('aviso'), err: r.error || '' };
 }
 let ok = 0, mal = 0;
 const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
@@ -77,6 +77,23 @@ prueba('9) nacho: pide por formulario y la respuesta llega al prompt', r.p.lengt
 prueba('10) aurelio/damian/rita piden TABLA html', ['aurelio', 'damian', 'rita'].every((k) => textos[k].includes('<table')));
 r = await correr(textos.aurelio, Q, 'normal', null, 'TONO: neutral\n<table><tr><td>afirmacion</td><td>fuente</td></tr></table>');
 prueba('11) respuesta <table> va a ^VOZ(html) y out dice la frase corta', r.html.includes('<table') && r.out.includes('tabla'), 'out=' + r.out.slice(0, 60));
+
+// 12) vera con respuesta HTML (comparativa): la critica NO se lanza y la tabla sobrevive
+r = await correr(textos.vera, 'compara PDB y SQL con una tabla', 'normal', null, 'TONO: neutral\n<table><tr><td>a</td><td>b</td></tr></table>');
+prueba('12) vera: si la 1a respuesta es HTML no la pisa la critica', r.p.length === 1 && r.html.includes('<table') && r.out.includes('tabla'), 'llamadas=' + r.p.length + ' out=' + r.out.slice(0, 40));
+
+// 13) nacho con la nota ya guardada: NO vuelve a preguntar
+const notasN = [{ ns: 'VOZ', subs: ['nNotas'], value: '1' }, { ns: 'VOZ', subs: ['nota', '1'], value: 'nacho|{"donde":"nas","cobertura":"si"}' }];
+r = await correr(textos.nacho, Q, 'normal', null, null, notasN);
+prueba('13) nacho: si ya hay nota nacho|... no repregunta y usa los datos', r.p[0].includes('datos ya sabidos') && r.p[0].includes('cobertura'), r.p[0].slice(-160));
+
+// 14) rita con pregunta de OPINION: no busca ni lanza la 2a busqueda
+r = await correr(textos.rita, '¿qué te parece LUMEN?');
+prueba('14) rita: en OPINION no hay trozos ni 2a busqueda', (r.ctx.match(/^— \[/gm) || []).length === 0, 'ctx=' + r.ctx.slice(0, 60));
+
+// 15) rita: el chip de aviso se rellena con los trozos de fallo
+r = await correr(textos.rita, Q);
+prueba('15) rita: aviso "2a busqueda de fallo: +N trozo(s)"', r.aviso.includes('2a busqueda de fallo: +'), r.aviso);
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

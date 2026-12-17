@@ -114,7 +114,7 @@ PERFILES = [
 BLOQUE_VERIFICA = """; --- ALGORITMO (Vera): segunda ronda critica contra los TROZOS -----------
  ; (idea del perfil Colega Genoma: un segundo llm:call que revisa la respuesta).
  ; Si la critica falla o vuelve vacia, se queda la respuesta de la primera ronda.
- I R'="" D
+ I R'="",$E(X,1,1)'="<" D
  . S PC="[PASO:CRITICA]Revisas la respuesta de un companero contra los TROZOS y la corriges. Quita o corrige toda afirmacion o cifra que NO este sustentada en los TROZOS; si el tema no esta en los TROZOS di en una frase que no consta en la documentacion; conserva el resto, en espanol, en prosa seguida de 3 a 6 frases. Devuelve SOLO la respuesta final corregida, sin TONO ni etiquetas. RESPUESTA A REVISAR: "_X_" || TROZOS: "_R
  . S XC=$DEVICE("llm:call",PC)
  . I $E(XC,1,2)="1^" S XC=$P(XC,"^",2)
