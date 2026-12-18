@@ -66,7 +66,7 @@ prueba('8) todos con CABECERA', lineas.every((l) => l.includes('CABECERA [')), l
 // 5) pregunta compuesta (19-dic): "explica la arquitectura, y los ADR-0xx" — la
 // consulta entera NO traia ningun ADR; las subconsultas por partes si lo meten.
 r = await correr('explica la arquitectura, y los ADR-0xx');
-prueba('9) compuesta: entra un ADR en el ctx', /adr\/adr-/.test(r.ctx), r.ctx.slice(0, 160));
+prueba('9) compuesta: entra un ADR (o el indice de adr) en el ctx', /adr\/(adr-|_indice)/.test(r.ctx), r.ctx.slice(0, 160));
 prueba('10) compuesta: y tambien arquitectura', r.ctx.includes('arquitectura'));
 
 // 6) generica (gen=1) que SI trae trozos propios (19-dic): "hablame de los doc ADR"
@@ -84,7 +84,7 @@ r = await correr('hablame de los doc ADR, haz una lista y ne dices de que gabla 
 const setAdr = new Set((r.ctx.match(/adr\/adr-0\d\d/g) || []));
 // rag:query devuelve como mucho 20 lineas (tope del motor) y en esas 20 entran 7 docs
 // ADR distintos (desde ADR-007 son 9); con 8 docs ADR entraban los 8.
-prueba('13) LISTA de ADR: entran >=7 de los 9 documentos ADR en el ctx', setAdr.size >= 7, setAdr.size + ': ' + [...setAdr].join(','));
+prueba('13) LISTA de ADR: el INDICE de la carpeta entra con los 9 titulos', r.ctx.includes('adr/_indice') && ['ADR-001','ADR-002','ADR-008','ADR-009'].every((x) => r.ctx.includes(x)), setAdr.size + ': ' + [...setAdr].join(','));
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

@@ -182,6 +182,7 @@ def main() -> int:
     a = ap.parse_args()
     raiz = pathlib.Path(a.docs).resolve()
     docs = []
+    por_carpeta = {}
     for f in sorted(raiz.rglob("*.md")):
         rel = f.relative_to(raiz).as_posix()
         if rel.startswith(("history/", "archive/")):
@@ -212,6 +213,7 @@ def main() -> int:
         etq = (f"[{fecha} {estado}] " if (fecha and estado)
                else f"[{fecha}] " if fecha
                else f"[{estado}] " if estado else "")
+        por_carpeta.setdefault(rel.split("/", 1)[0] if "/" in rel else "(raiz)", []).append((s, titulo, fecha, estado))
         # Un indice o un README troceado es una lista de rutas, no contenido:
         # gana BM25 por repetir nombres de fichero y arruina la respuesta.
         def sopa(t: str) -> bool:
@@ -255,6 +257,34 @@ def main() -> int:
             if fm:
                 docs[-1]["f"] = fm
             break
+
+    # 19-dic-2026: INDICE POR CARPETA (trozo sintetico): id <carpeta>/_indice#0.
+    # Las listas ("lista de los documentos ADR") no caben en un top-4 ni en las 20
+    # lineas que devuelve rag:query, y el README de la seccion (el menu) se excluye
+    # a proposito. Un trozo-indice por carpeta da la familia entera en UNA consulta;
+    # la rama LISTA de voz.m lo prefiere (su slug lleva el nombre de la carpeta).
+    # Lineas secas (titulo + fecha + estado), sin descripciones: no debe ganar a las
+    # respuestas de verdad.
+    for carpeta in sorted(por_carpeta):
+        if carpeta == "(raiz)":
+            continue
+        filas = sorted(por_carpeta[carpeta])
+        if len(filas) < 2:
+            continue
+        partes = []
+        for _s, tit, fe, es in filas:
+            cola = (" " + " ".join(x for x in (fe, es) if x)).strip()
+            partes.append(f"{tit} ({cola})" if cola else tit)
+        fechas = [fe for _s, _t, fe, _e in filas if fe]
+        fmax = max(fechas) if fechas else ""
+        texto = ((f"[{fmax}] " if fmax else "")
+                 + f"Indice de la carpeta {carpeta}: {len(filas)} documentos. "
+                 + " || ".join(partes))
+        docs.append({"id": f"{carpeta}/_indice#0", "url": f"{BASE_DOCS}/{carpeta}/",
+                     "t": f"Indice de la carpeta {carpeta} (documentos)",
+                     "x": texto[:3500]})
+        if fmax:
+            docs[-1]["f"] = fmax
 
     destino = pathlib.Path(a.out)
     destino.parent.mkdir(parents=True, exist_ok=True)

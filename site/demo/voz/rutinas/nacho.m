@@ -13,7 +13,7 @@ VOZ ; Nacho Beltran, jefe de maquinas de un barco de cabotaje (inventado) — vo
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,NACHO,ASK1,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0,NQT,PT,KK,SB,RSB,KZ,DUP,NQ2,R2,QM2,LISTA,LQ,CLQ,CLQL,CLS,RL,NLD,LJ,LW
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,NACHO,ASK1,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0,NQT,PT,KK,SB,RSB,KZ,DUP,NQ2,KZ2,R2,QM2,LISTA,LQ,CLQ,CLQL,CLS,RL,NLD,LJ,LW
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
  ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
@@ -88,9 +88,10 @@ VOZ ; Nacho Beltran, jefe de maquinas de un barco de cabotaje (inventado) — vo
  . S LI=$P(RSB,$C(10),1)
  . S IXX=$P($P(LI,"[",2),"]",1)
  . I IXX'="" D
- . . S DUP=0
- . . F KZ=1:1:11 I $P($P($G(^TMPVOZ(KZ,"l")),"[",2),"]",1)=IXX S DUP=1
- . . I 'DUP S NQ2=8+KJ,^TMPVOZ(NQ2,"v")=99-KJ,^TMPVOZ(NQ2,"l")=LI
+ . . S KZ2=0
+ . . F KZ=1:1:11 I $P($P($G(^TMPVOZ(KZ,"l")),"[",2),"]",1)=IXX S KZ2=KZ
+ . . I KZ2>0 S ^TMPVOZ(KZ2,"v")=99-KJ
+ . . I KZ2=0 S NQ2=8+KJ,^TMPVOZ(NQ2,"v")=99-KJ,^TMPVOZ(NQ2,"l")=LI
  I 'OPIN F JJ=1:1:4 D
  . S BK=$$MEJOR^VOZ
  . S LI=""
