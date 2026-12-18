@@ -123,7 +123,7 @@ VOZ ; Voicebot con documentacion, memoria, tono y FOCO de documentos
  . . S LI=$P(RL,$C(10),LJ)
  . . S IXX=$P($P(LI,"[",2),"]",1)
  . . S BAS=$P(IXX,"#",1)
- . . I IXX'="",$F(BAS,CLS)>0,$G(^TMPVOZ("vt",BAS))="",$F(R,"["_BAS_"#")=0,NLD<8 D
+ . . I IXX'="",$F(BAS,CLS)>0,$G(^TMPVOZ("vt",BAS))="",$F(R,"["_BAS_"#")=0,NLD<10 D
  . . . S ^TMPVOZ("vt",BAS)=1,NLD=NLD+1
  . . . S IDL=BAS_"#0"
  . . . S H0=$G(^RAG("doc",IDL,"texto"))
