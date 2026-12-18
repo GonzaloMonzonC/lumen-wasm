@@ -18,6 +18,8 @@ const ORIGENES = [
   'https://lumen-wasm.pages.dev',
   'http://127.0.0.1:8148',
   'http://localhost:8148',
+  'http://127.0.0.1:8150',
+  'http://localhost:8150',
 ];
 const MODELOS = /^lumen-ds(-memory|-memory-plus)?$/;
 
