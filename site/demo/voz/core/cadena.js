@@ -317,8 +317,12 @@ export function crearCadena({
       proveedorUsado = 'frontera · flujo';
       const limpio = sinFirma(texto);
       if (!limpio.trim()) return { texto: 'NADA', error: 'respuesta vacía', ms: performance.now() - t0, prompt };
-      if (alTrozo) alTrozo('', limpio);
-      return { texto: limpio, error: '', ms: performance.now() - t0, prompt };
+      // 19-dic-2026: en FLUJO no habia continuacion. Una respuesta cortada por
+      // max_tokens (finish=length) acababa a mitad de palabra ("...es «Cifra").
+      // Si no cierra con signo, se continua igual que en `responder` (2 intentos).
+      const final = terminada(limpio) ? limpio : await completar(limpio, tope, (p, tp) => crudo(p, tp, paso));
+      if (alTrozo) alTrozo('', final);
+      return { texto: final, error: '', ms: performance.now() - t0, prompt };
     } catch (e) {
       desarmar();
       try { if (ctl) ctl.abort(); } catch { /* nada */ }
