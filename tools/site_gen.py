@@ -249,6 +249,11 @@ def genera_og(out: pathlib.Path) -> bool:
 
 def nav_html(slugs, actual=None):
     out = []
+    # 19-dic-2026: las demos van arriba (voz = protagonista; laboratorio y banco detras)
+    out.append("<h4>Demos</h4>")
+    out.append('<a href="/demo/voz/">Demo de voz</a>')
+    out.append('<a href="/demo/bench/">Banco con metricas</a>')
+    out.append('<a href="/demo/regla/">Laboratorio (M, digest)</a>')
     for bloque, items in BLOQUES:
         out.append("<h4>%s</h4>" % bloque)
         for ruta, corto in items:
@@ -373,7 +378,11 @@ def main() -> int:
                                 % (slugs[ruta], html.escape(corto), html.escape(descs[ruta][:110] + "…")))
     # La portada ES la demo. Un solo lugar canónico (demo/regla/index.html):
     # se copia reescribiendo sus rutas relativas y se le pone la franja de nav.
-    demo_home = src / "demo" / "regla" / "index.html"
+    # 19-dic-2026: la portada nueva (reorientada: voz protagonista) vive en
+    # demo/portada/; si no existe, se cae a la consola de siempre (demo/regla).
+    demo_home = src / "demo" / "portada" / "index.html"
+    if not demo_home.exists():
+        demo_home = src / "demo" / "regla" / "index.html"
     if demo_home.exists():
         h = demo_home.read_text(encoding="utf-8")
         h = h.replace('"../pkg/', '"./demo/pkg/').replace('"../casos-digest.json"', '"./demo/casos-digest.json"')
