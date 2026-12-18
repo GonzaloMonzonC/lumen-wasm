@@ -20,6 +20,7 @@ const ORIGENES = [
   'http://localhost:8148',
   'http://127.0.0.1:8150',
   'http://localhost:8150',
+  'https://lumen-inmo.pages.dev',
 ];
 const MODELOS = /^lumen-ds(-memory|-memory-plus)?$/;
 
