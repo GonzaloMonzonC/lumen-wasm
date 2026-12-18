@@ -95,6 +95,24 @@ if (fallos.length) { console.log('  fallos recall:'); for (const f of fallos) co
 if (fallosC.length) { console.log('  fallos control:'); for (const f of fallosC) console.log('   - ' + f); }
 // GATE: por ahora solo recall (linea base); la abstencion queda MEDIDA (hoy 3/6:
 // el umbral 0.70 del motor no separa las preguntas fuera de dominio -> D4).
+// 19-dic-2026: se estampa el resultado para la pagina publica (demo/bench/)
+{
+  const fs = await import('fs');
+  const st = fs.statSync(path.join(dir, 'rag/corpus.json'));
+  const out = {
+    fecha: new Date().toISOString().slice(0, 10),
+    maquina: `${process.platform}-${process.arch} · node ${process.version}`,
+    modelo: 'simulado (NADA) — sin LLM: mide recuperacion, no redaccion',
+    corpus: { trozos: corpus.docs.length, docs: new Set(corpus.docs.map((d) => String(d.url || ''))).size, kb: Math.round(st.size / 1024) },
+    preguntas: n, recall4: { aciertos: recalls, total: n, pct: Math.round((recalls / n) * 100) },
+    mrr: Number(mrr.toFixed(3)),
+    abstencion: { ok: absten, total: CONTROL.length, umbral: 0.70 },
+    fallos_recall: fallos, fallos_control: fallosC,
+  };
+  fs.mkdirSync(path.join(dir, 'bench'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'bench/resultados.json'), JSON.stringify(out, null, 2));
+  console.log('  -> demo/bench/resultados.json');
+}
 const ok = recall >= 0.75;
 console.log(ok ? '\nRESUMEN: OK (recall>=75%) - abstencion medida, baseline 3/6 a mejorar en D4' : '\nRESUMEN: FALLO');
 process.exit(ok ? 0 : 1);
