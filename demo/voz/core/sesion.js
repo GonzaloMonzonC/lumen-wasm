@@ -98,7 +98,14 @@ export function crearSesion({
     let tLLM = 0;
     let errorModelo = '';
     const usar = opciones.usarLLM ?? usarLLM();
-    const tope = () => (largo() === 'extensa' ? 700 : largo() === 'corta' ? 400 : 800);
+    // tope de tokens de salida: 19-dic-2026 — si la pregunta pide LISTA/ENUMERACION
+    // (o "todos los/cada uno"), sube a 1400: la lista de ADR (9+1 lineas) se cortaba
+    // a mitad con 700. El worker admite hasta 2000 (asus-llm Math.min(2000,...)).
+    const PIDE_LISTA = /(lista|listado|enumera|enumerame|enumérame|todos los|todas las|cada uno|cuáles|cuales)/i;
+    const tope = () => {
+      const base = largo() === 'extensa' ? 700 : largo() === 'corta' ? 400 : 800;
+      return PIDE_LISTA.test(String(entrada || '')) ? Math.max(base, 1400) : base;
+    };
     // flujo (streaming): si se pasa alTrozo, se responde por SSE y se avisa por trozos
     const flujo = typeof opciones.alTrozo === 'function' ? opciones.alTrozo : null;
 
