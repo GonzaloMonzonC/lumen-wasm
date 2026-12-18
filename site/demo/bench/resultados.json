@@ -9,19 +9,17 @@
   },
   "preguntas": 16,
   "recall4": {
-    "aciertos": 15,
+    "aciertos": 16,
     "total": 16,
-    "pct": 94
+    "pct": 100
   },
-  "mrr": 0.661,
+  "mrr": 0.74,
   "abstencion": {
     "ok": 3,
     "total": 6,
     "umbral": 0.7
   },
-  "fallos_recall": [
-    "¿qué dice el ADR-002? -> adr/adr-010-rag-demo-evaluacion | adr/adr-004-descubrimiento | adr/adr-003-identidad-de-flota | adr/adr-004-descubrimiento"
-  ],
+  "fallos_recall": [],
   "fallos_control": [
     "¿cuánto cuesta la suscripción de Netflix? -> architecture/faq-evaluadores | 2026-12-13 | datos: 4 MB",
     "¿quién ganó el mundial de fútbol de 2022? -> architecture/rag-embeddings",

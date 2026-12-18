@@ -58,7 +58,27 @@ VOZ ; Vera Lloret, auditora de compras (inventada) — voicebot con documentacio
  ; preguntas reales empeoran (#24 smith: el roadmap salia del top-4; #2 astrid).
  ; Solo se expande si la pregunta es corta (<=90) y pide estado de una pieza.
  I 'OPIN,$L(Q)<=90,$F(QM,"IMPLEMENTAD")!($F(QM,"PROPUEST")) S QX=Q_" estado implementado verificado vigente propuesta"
- I 'OPIN S RR=$DEVICE("rag:query",QX,,"8",,"0"),R=""
+ ; 19-dic-2026 (ADR-010 D4): IDENTIFICADOR GENERICO. Si la pregunta nombra algo que
+ ; esta en el id de un documento (ADR-002, P0-2, split-brain, telemetria...), la
+ ; consulta se FILTRA a esos documentos: dentro del id sale el trozo que toca.
+ ; Prueba con tokens "que parecen nombre": con digito/guion (SOLO'=""), o de 6+ letras.
+ ; El filtro es por prefijo de id y admite varios con "|" (FiltroRag del host).
+ ; Maximo 4 docs; si el token salpica a mas (p.ej. "documentos"), no filtra.
+ S FILAD=""
+ I 'OPIN K ^TMPVOZ("dch")
+ I 'OPIN S RDC=$DEVICE("rag:docs")
+ I 'OPIN F LK=2:1:140 S LI=$P(RDC,$C(10),LK),IDD=$P($P(LI,"— ",2)," · ",1) I IDD'="" S ^TMPVOZ("dch",LK)=IDD
+ I 'OPIN F FJ=1:1:14 D
+ . S FW=$TR($P(QX," ",FJ),"?,.;:¡!¿""''()","")
+ . I $L(FW)>=3 D
+ . . S FWL=$TR(FW,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),SOLO=$TR(FWL,"abcdefghijklmnopqrstuvwxyz","")
+ . . I SOLO'=""!($L(FWL)>=6) D
+ . . . S NF=0,FOUND=""
+ . . . F LK=2:1:140 D
+ . . . . S IDD=$G(^TMPVOZ("dch",LK))
+ . . . . I IDD'="",$F(IDD,FWL)>0 S FOUND=$S(FOUND="":IDD,1:FOUND_"|"_IDD),NF=NF+1
+ . . . I NF>=1,NF<=4,FILAD="" S FILAD=FOUND
+ I 'OPIN S RR=$DEVICE("rag:query",QX,,"8",FILAD,"0"),R=""
  I 'OPIN K ^TMPVOZ
  I 'OPIN F JJ=1:1:8 D
  . S LI=$P(RR,$C(10),JJ)
