@@ -178,7 +178,7 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <style>{css}</style></head><body><div class="wrap" id="top">
 <header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
 <div class="sub">{sub}</div></header>
-<details class="mob"><summary>Menú ☰</summary><div class="idx">{nav}</div></details>
+<details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
 <nav class="side"><div class="idx">{nav}</div></nav>
 <main>{cuerpo}</main>
 {pie}
