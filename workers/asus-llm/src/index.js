@@ -22,6 +22,7 @@ const ORIGENES = [
   'http://localhost:8150',
   'https://lumen-inmo.pages.dev',
   'https://lumen-inmo.cadences.app',
+  'https://lumen-inmo-nodo.pages.dev',
 ];
 const MODELOS = /^lumen-ds(-memory|-memory-plus)?$/;
 
