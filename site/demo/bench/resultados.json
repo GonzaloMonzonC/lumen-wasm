@@ -3,7 +3,7 @@
   "maquina": "win32-x64 · node v22.14.0",
   "modelo": "simulado (NADA) — sin LLM: mide recuperacion, no redaccion",
   "corpus": {
-    "trozos": 1275,
+    "trozos": 1274,
     "docs": 625,
     "kb": 1084
   },

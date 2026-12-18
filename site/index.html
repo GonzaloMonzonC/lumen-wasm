@@ -6,7 +6,18 @@
 <title>LUMEN WASM — el motor en tu navegador</title>
 <style>
   :root { --bg:#0a0a0f; --card:#111118; --line:#1e1e2a; --tx:#f3f4f6; --dim:#9ca3af; --ok:#22d3ee; }
-  body { margin:0; background:var(--bg); color:var(--tx); font:15.5px/1.6 Inter,system-ui,sans-serif }
+  body { margin:0; background:var(--bg); color:var(--tx); min-height:100vh; font:15.5px/1.6 Inter,system-ui,sans-serif;
+    background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+      linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+    background-size:100% 100%,64px 64px,64px 64px; background-attachment:fixed }
+  .mobm { display:none }
+  @media (max-width:720px) {
+    .menu.desk { display:none }
+    .mobm { display:block; margin:6px 0 10px }
+    .mobm summary { cursor:pointer; color:#9ca3af; font-size:13.5px; padding:6px 0 }
+    .mobm .menu { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px }
+  }
   .wrap { max-width:900px; margin:0 auto; padding:26px 22px 60px }
   h1 { font-size:2rem; line-height:1.15; margin:22px 0 8px; letter-spacing:-.01em }
   h2 { font-size:1.15rem; margin:34px 0 8px }
@@ -28,7 +39,15 @@
 </head>
 <body><div class="wrap">
 
-<nav class="menu">
+<details class="mobm"><summary>Menú ☰</summary><div class="menu">
+  <a href="/demo/voz/"><b>Demo de voz</b></a>
+  <a href="/01-que-es.html">Qué es</a>
+  <a href="/02-en-el-navegador.html">Qué hay dentro</a>
+  <a href="/demo/regla/">Laboratorio</a>
+  <a href="/demo/bench/">Banco</a>
+  <a href="https://github.com/GonzaloMonzonC/lumen-wasm">Código</a>
+</div></details>
+<nav class="menu desk">
   <a href="/demo/voz/"><b>Demo de voz</b></a>
   <a href="/01-que-es.html">Qué es</a>
   <a href="/02-en-el-navegador.html">Qué hay dentro</a>
