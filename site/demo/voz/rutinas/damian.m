@@ -119,12 +119,12 @@ VOZ ; Damian Puga, encargado de taller (inventado) — voicebot con documentacio
  . . I $L(LW)>2,'$$PARADA^VOZ(LW) S CLQ=$S(CLQ="":LW,1:CLQ_" "_LW)
  . I CLQ="" S CLQ=LQ
  . S CLQL=$TR(CLQ,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),CLS=$E(CLQL,1,6),NLD=0
- . S RL=$DEVICE("rag:query",CLQ,,"32",,"0")
- . F LJ=1:1:20 D
+ . S RL=$DEVICE("rag:query",CLQ,,"32",CLS,"0")
+ . F LJ=1:1:32 D
  . . S LI=$P(RL,$C(10),LJ)
  . . S IXX=$P($P(LI,"[",2),"]",1)
  . . S BAS=$P(IXX,"#",1)
- . . I IXX'="",$F(BAS,CLS)>0,$G(^TMPVOZ("vt",BAS))="",$F(R,"["_BAS_"#")=0,NLD<10 D
+ . . I IXX'="",$F(BAS,CLS)>0,$G(^TMPVOZ("vt",BAS))="",$F(R,"["_BAS_"#")=0,NLD<12 D
  . . . S ^TMPVOZ("vt",BAS)=1,NLD=NLD+1
  . . . S IDL=BAS_"#0"
  . . . S H0=$G(^RAG("doc",IDL,"texto"))
