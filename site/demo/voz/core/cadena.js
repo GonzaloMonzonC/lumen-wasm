@@ -188,7 +188,9 @@ export function crearCadena({
         const mas = sinFirma(String(await pedir(
           'Continúa EXACTAMENTE donde se cortó este texto. No repitas nada de lo ya escrito, '
           + 'no saludes, no expliques y no empieces de cero: sigue la frase y termínala.' + NL + NL
-          + 'TEXTO HASTA EL CORTE:' + NL + cola, 500)).trim());
+          // 19-dic-2026: con 500 tokens la frontera contesta 502 (<800) y la
+          // continuacion fallaba en silencio: se devolvia el texto cortado.
+          + 'TEXTO HASTA EL CORTE:' + NL + cola, Math.max(800, Math.min(topeBase || 800, 1200)))).trim());
         if (!mas) break;
         t = unirSinSolape(t, mas);
         continuaciones++;
