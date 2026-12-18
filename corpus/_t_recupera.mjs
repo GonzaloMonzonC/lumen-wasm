@@ -77,5 +77,12 @@ prueba('11) generica con trozos: no cae al mapa y entra un ADR', r.via !== 'mapa
 r = await correr('hablame de un chiste', '1');
 prueba('12) generica sin trozos (charla): el mapa sigue mandando', r.ctx.includes('index_es') && !/adr\/adr-/.test(r.ctx), 'ctx=' + r.ctx.slice(0, 90));
 
+// 7) LISTA (19-dic): "hablame de los doc ADR, haz una lista ... de que habla cada
+//    uno" — el top-4 solo daba 2 ADR; la rama LISTA limpia el tema ("ADR"), busca
+//    con k=32 y cuelga un trozo por documento ADR distinto (los 8).
+r = await correr('hablame de los doc ADR, haz una lista y ne dices de que gabla cada uno', '1');
+const setAdr = new Set((r.ctx.match(/adr\/adr-0\d\d/g) || []));
+prueba('13) LISTA de ADR: entran los 8 documentos ADR en el ctx', setAdr.size === 8, [...setAdr].join(','));
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

@@ -13,7 +13,7 @@ VOZ ; Rita Sandoval, CTO de una startup rival (inventada) — voicebot con docum
  ; Limites del motor (medidos): G a etiqueta=MLABEL · F con cuerpo en la misma
  ; linea da UNA vuelta (usa bloque D) · el operador [ da MUNDEF (usa $FIND) ·
  ; I, D y K no valen como variables · tras una cesion se re-ejecuta el prologo.
- N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,RC,AV,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0,NQT,PT,KK,SB,RSB,KZ,DUP,NQ2,R2
+ N Q,R,H,F,NF,P,X,GEN,TONO,MAP,INT,NT,I2,HH,AJS,FS,K2,HH2,NI,I3,NN,KX,W,NW,UU,SC,ESC,MX,NC,PW,PRE,RESTO,P2,LARGO,FORMATO,PASO,DOM,DOMQ,OPIN,QM,ANA,CT,RC,AV,QX,RR,LI,IXX,PS,EE,MUL,BK,JJ,IDL,BAS,F0,E0,H0,NQT,PT,KK,SB,RSB,KZ,DUP,NQ2,R2,QM2,LISTA,LQ,CLQ,CLQL,CLS,RL,NLD,LJ,LW
  S Q=$G(^VOZ("in")),GEN=+$G(^VOZ("gen")),H="",NT=+$G(^VOZ("nt"))
  ; ANA: la pregunta se apoya en lo anterior (anfora, o corta) -> puede viajar el historial
  ; CT : cambiemos de tema -> el historial NO viaja (contaminaba la respuesta, 17-dic)
@@ -102,6 +102,34 @@ VOZ ; Rita Sandoval, CTO de una startup rival (inventada) — voicebot con docum
  . . S F0=$G(^RAG("meta",IXX,"f")),E0=$G(^RAG("meta",IXX,"e"))
  . . S H0=$TR($TR(H0,$C(10)," "),$C(13)," ")
  . . S R=R_$C(10)_LI_" · CABECERA ["_F0_" "_E0_"]: "_$E(H0,1,340)
+ ; --- 2bis-ter) LISTA (19-dic): "haz una lista ... de que habla cada uno"
+ ; El top-4 no da una familia entera. Si la pregunta pide lista: se limpia la
+ ; primera parte de palabras de relleno (hablame, los, doc...) para quedarse con
+ ; el TEMA ("ADR"), se busca con k=32 y se anade UN TROZO POR DOCUMENTO distinto
+ ; cuyo slug lleva el tema (hasta 8), con su CABECERA.
+ S QM2=$TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ S LISTA=0
+ I $F(QM2,"LISTA")!($F(QM2,"ENUMERA"))!($F(QM2,"CADA UNO")) S LISTA=1
+ I 'OPIN,LISTA D
+ . K ^TMPVOZ("vt")
+ . S LQ=$P(QX,",",1),CLQ=""
+ . F LJ=1:1:12 D
+ . . S LW=$TR($P(LQ," ",LJ),"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ . . I $L(LW)>2,'$$PARADA^VOZ(LW) S CLQ=$S(CLQ="":LW,1:CLQ_" "_LW)
+ . I CLQ="" S CLQ=LQ
+ . S CLQL=$TR(CLQ,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),CLS=$E(CLQL,1,6),NLD=0
+ . S RL=$DEVICE("rag:query",CLQ,,"32",,"0")
+ . F LJ=1:1:20 D
+ . . S LI=$P(RL,$C(10),LJ)
+ . . S IXX=$P($P(LI,"[",2),"]",1)
+ . . S BAS=$P(IXX,"#",1)
+ . . I IXX'="",$F(BAS,CLS)>0,$G(^TMPVOZ("vt",BAS))="",$F(R,"["_BAS_"#")=0,NLD<8 D
+ . . . S ^TMPVOZ("vt",BAS)=1,NLD=NLD+1
+ . . . S IDL=BAS_"#0"
+ . . . S H0=$G(^RAG("doc",IDL,"texto"))
+ . . . S F0=$G(^RAG("meta",IXX,"f")),E0=$G(^RAG("meta",IXX,"e"))
+ . . . S H0=$TR($TR(H0,$C(10)," "),$C(13)," ")
+ . . . S R=R_$C(10)_LI_" · CABECERA ["_F0_" "_E0_"]: "_$E(H0,1,340)
  ; --- 2a) QUE HACER CUANDO NO HAY TROZOS -------------------------------------
  ; Se probaron tres caminos y dos salieron mal (medido, 14-dic):
  ;   · rama por vocabulario ("si dice lumen -> no esta documentado"): seca, y el
@@ -271,3 +299,7 @@ MEJOR() ; indice del candidato con ^TMPVOZ(k,"v") mayor; "" si no queda
  F K=1:1:11 D
  . I $G(^TMPVOZ(K,"v"))>MX S MX=$G(^TMPVOZ(K,"v")),B=K
  Q B
+
+PARADA(W) ; 1 si la palabra es de relleno (la consulta de TEMA en las listas)
+ I $F(",HABLAME,CUENTAME,EXPLICA,EXPLICAME,RESUME,RESUMEME,DIME,DESCRIBE,SOBRE,DE,DEL,LA,EL,LOS,LAS,UN,UNA,QUE,CUAL,CUALES,CADA,UNO,ME,DICES,HAZ,HAZME,ES,SON,DOC,DOCS,DOCUMENTO,DOCUMENTOS,ESO,ESTE,ESTA,HAY,EN,CON,PARA,POR,LISTA,LISTADO,",","_W_",")>0 Q 1
+ Q 0
