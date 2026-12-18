@@ -3,9 +3,9 @@
   "maquina": "win32-x64 · node v22.14.0",
   "modelo": "simulado (NADA) — sin LLM: mide recuperacion, no redaccion",
   "corpus": {
-    "trozos": 770,
-    "docs": 124,
-    "kb": 920
+    "trozos": 1275,
+    "docs": 625,
+    "kb": 1084
   },
   "preguntas": 16,
   "recall4": {
@@ -13,7 +13,7 @@
     "total": 16,
     "pct": 100
   },
-  "mrr": 0.74,
+  "mrr": 0.693,
   "abstencion": {
     "ok": 3,
     "total": 6,
@@ -23,6 +23,6 @@
   "fallos_control": [
     "¿cuánto cuesta la suscripción de Netflix? -> architecture/faq-evaluadores | 2026-12-13 | datos: 4 MB",
     "¿quién ganó el mundial de fútbol de 2022? -> architecture/rag-embeddings",
-    "¿cómo se hace un armario de madera? -> architecture/rag-mvm-nativa | 2026-11-21 | research/poll-sin-ambiguedad"
+    "¿cómo se hace un armario de madera? -> research/poll-sin-ambiguedad | 2026-11-24 | architecture/rag-mvm-nativa"
   ]
 }

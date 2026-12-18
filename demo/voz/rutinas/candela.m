@@ -82,7 +82,7 @@ VOZ ; Candela Rios, periodista de tecnologia (inventada) — voicebot con docume
  ; commits/versiones, se busca en el indice de cambios (ids cambios/<repo>/<hash>#0) y
  ; en cualquier otro caso se EXCLUYE con "-cambios/" (FiltroRag): asi los dos indices
  ; viven en el mismo corpus.json pero NO se mezclan en la recuperacion.
- S CAMB=0,QCU=$TR(QX,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ S CAMB=0,QCU=$TR(Q,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
  I $F(QCU,"CAMBIO")!$F(QCU,"HISTORIAL")!$F(QCU,"COMMIT")!$F(QCU,"VERSION")!$F(QCU,"SE TOC") S CAMB=1
  I CAMB S FILAD="cambios/"
  I 'CAMB S FILAD=$S(FILAD="":"-cambios/",1:FILAD_",-cambios/")
