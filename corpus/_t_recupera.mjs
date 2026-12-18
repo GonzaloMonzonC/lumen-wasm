@@ -16,12 +16,12 @@ const base = corpus.docs.flatMap((d) => ([
   { ns: 'RAG', subs: ['meta', d.id, 'f'], value: d.f || '' },
 ]));
 
-async function correr(q) {
+async function correr(q, gen = '0') {
   let primero = '';
   const cb = async (id, prov, model, p) => { if (!primero) primero = String(p); return 'NADA'; };
   const g = [...base,
     { ns: 'VOZ', subs: ['in'], value: q },
-    { ns: 'VOZ', subs: ['gen'], value: '0' },
+    { ns: 'VOZ', subs: ['gen'], value: gen },
     { ns: 'VOZ', subs: ['dominio'], value: '1' },
     { ns: 'VOZ', subs: ['dominioq'], value: '1' },
     { ns: 'VOZ', subs: ['nt'], value: '0' },
@@ -34,7 +34,8 @@ async function correr(q) {
     { ns: 'VOZ', subs: ['largo'], value: 'normal' }];
   const r = JSON.parse(await m_execute_async(m_compile('D ^VOZ'), JSON.stringify(g), JSON.stringify({ VOZ: voz }), cb, null));
   const ctx = ((r.globals || []).find((x) => x.ns === 'VOZ' && x.subs && x.subs[0] === 'ctx') || {}).value || '';
-  return { p: primero, ctx, err: r.error || '' };
+  const via = ((r.globals || []).find((x) => x.ns === 'VOZ' && x.subs && x.subs[0] === 'via') || {}).value || '';
+  return { p: primero, ctx, via, err: r.error || '' };
 }
 let ok = 0, mal = 0;
 const prueba = (n, c, extra) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (extra ? ' · ' + extra : '')); } };
@@ -67,6 +68,14 @@ prueba('8) todos con CABECERA', lineas.every((l) => l.includes('CABECERA [')), l
 r = await correr('explica la arquitectura, y los ADR-0xx');
 prueba('9) compuesta: entra un ADR en el ctx', /adr\/adr-/.test(r.ctx), r.ctx.slice(0, 160));
 prueba('10) compuesta: y tambien arquitectura', r.ctx.includes('arquitectura'));
+
+// 6) generica (gen=1) que SI trae trozos propios (19-dic): "hablame de los doc ADR"
+//    caia en la rama GEN y tiraba el top-4 para poner el mapa -> "el mapa no tiene
+//    seccion de ADR". Ahora responde como normal, con el mapa de apoyo detras.
+r = await correr('hablame de los doc ADR', '1');
+prueba('11) generica con trozos: via rag (no mapa) y entra un ADR', r.via === 'rag+modelo' && /adr\/adr-/.test(r.ctx), 'via=' + r.via + ' ' + r.ctx.slice(0, 120));
+r = await correr('hablame de un chiste', '1');
+prueba('12) generica sin trozos (charla): el mapa sigue mandando', r.via === 'mapa+modelo' && r.ctx.length > 0 && !/adr\/adr-/.test(r.ctx), 'via=' + r.via);
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
