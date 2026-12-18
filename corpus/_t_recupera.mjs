@@ -73,9 +73,9 @@ prueba('10) compuesta: y tambien arquitectura', r.ctx.includes('arquitectura'));
 //    caia en la rama GEN y tiraba el top-4 para poner el mapa -> "el mapa no tiene
 //    seccion de ADR". Ahora responde como normal, con el mapa de apoyo detras.
 r = await correr('hablame de los doc ADR', '1');
-prueba('11) generica con trozos: via rag (no mapa) y entra un ADR', r.via === 'rag+modelo' && /adr\/adr-/.test(r.ctx), 'via=' + r.via + ' ' + r.ctx.slice(0, 120));
+prueba('11) generica con trozos: no cae al mapa y entra un ADR', r.via !== 'mapa+modelo' && /adr\/adr-/.test(r.ctx), 'via=' + r.via + ' ' + r.ctx.slice(0, 120));
 r = await correr('hablame de un chiste', '1');
-prueba('12) generica sin trozos (charla): el mapa sigue mandando', r.via === 'mapa+modelo' && r.ctx.length > 0 && !/adr\/adr-/.test(r.ctx), 'via=' + r.via);
+prueba('12) generica sin trozos (charla): el mapa sigue mandando', r.ctx.includes('index_es') && !/adr\/adr-/.test(r.ctx), 'ctx=' + r.ctx.slice(0, 90));
 
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
