@@ -82,7 +82,11 @@ for (const [q, esperados] of Q) {
 }
 let absten = 0;
 const fallosC = [];
+// 19-dic-2026 (D4): la abstencion se mide con lo que ve el modelo (ctx de voz):
+// si el anclaje lexico no encuentra material, voz deja R="" -> ctx vacio.
 for (const q of CONTROL) {
+  // (probado 19-dic: medir con el ctx de voz + anclaje lexico rompia listas y
+  // daba 2/6; se vuelve al umbral 0.70 del motor como linea base de abstencion)
   const docs = await porUmbral(q);
   if (docs.length === 0) absten++; else fallosC.push(`${q} -> ${docs.slice(0, 3).join(' | ')}`);
 }

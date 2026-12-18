@@ -286,9 +286,42 @@ def main() -> int:
         if fmax:
             docs[-1]["f"] = fmax
 
+    # ── ADR-011 (19-dic-2026): indice de CAMBIOS (git log) en el MISMO corpus.json ──
+    # ids "cambios/<repo>/<hash>#0" (otro indice, separado por filtro en voz.m).
+    # Tope: ultimos 250 commits de cada repo para no engordar el corpus.
+    import subprocess
+    repos = [("lumen-protocol", raiz.parent), ("lumen-wasm", pathlib.Path.cwd())]
+    for nombre, rdir in repos:
+        try:
+            out_g = subprocess.run(["git", "-C", str(rdir), "log", "-n", "250", "--date=short",
+                                    "--format=@@%h|%ad|%an|%s", "--name-only"],
+                                   capture_output=True, text=True, timeout=120).stdout
+        except Exception:
+            continue
+        for blk in out_g.split("@@"):
+            ls = [l for l in blk.splitlines() if l.strip()]
+            if not ls:
+                continue
+            head = ls[0].split("|", 3)
+            if len(head) < 4:
+                continue
+            h, fe, au, asu = head
+            files = " ".join(x.split("/")[-1] for x in ls[1:6])
+            txt = f"[{fe}] cambios {nombre} {h} — {asu[:180]} · toca: {files[:110]}"
+            docs.append({"id": f"cambios/{nombre}/{h}#0", "url": f"../{nombre}/commit/{h}",
+                         "t": f"cambio {nombre} {h}", "x": txt, "f": fe})
+
+    # anclaje repo<->corpus: hash de los .md de los que salio el corpus (ADR-010 D6)
+    import hashlib
+    hm = hashlib.sha1()
+    for f in sorted(raiz.rglob("*.md")):
+        hm.update(f.relative_to(raiz).as_posix().encode())
+        hm.update(str(f.stat().st_size).encode())
+    meta = {"hash_docs": hm.hexdigest()[:16], "fecha_gen": __import__("datetime").date.today().isoformat()}
+
     destino = pathlib.Path(a.out)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(json.dumps({"docs": docs}, ensure_ascii=False),
+    destino.write_text(json.dumps({"docs": docs, "meta": meta}, ensure_ascii=False),
                        encoding="utf-8")
     kb = destino.stat().st_size / 1024
     print(f"corpus: {len(docs)} trozos de {len({d['url'] for d in docs})} documentos -> {destino} ({kb:.0f} KB)")

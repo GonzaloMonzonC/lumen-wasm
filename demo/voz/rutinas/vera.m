@@ -78,6 +78,14 @@ VOZ ; Vera Lloret, auditora de compras (inventada) — voicebot con documentacio
  . . . . S IDD=$G(^TMPVOZ("dch",LK))
  . . . . I IDD'="",$F(IDD,FWL)>0 S FOUND=$S(FOUND="":IDD,1:FOUND_"|"_IDD),NF=NF+1
  . . . I NF>=1,NF<=4,FILAD="" S FILAD=FOUND
+ ; 19-dic-2026 (ADR-011): INTENCION CAMBIOS. Si la pregunta habla de cambios/historial/
+ ; commits/versiones, se busca en el indice de cambios (ids cambios/<repo>/<hash>#0) y
+ ; en cualquier otro caso se EXCLUYE con "-cambios/" (FiltroRag): asi los dos indices
+ ; viven en el mismo corpus.json pero NO se mezclan en la recuperacion.
+ S CAMB=0,QCU=$TR(QX,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+ I $F(QCU,"CAMBIO")!$F(QCU,"HISTORIAL")!$F(QCU,"COMMIT")!$F(QCU,"VERSION")!$F(QCU,"SE TOC") S CAMB=1
+ I CAMB S FILAD="cambios/"
+ I 'CAMB S FILAD=$S(FILAD="":"-cambios/",1:FILAD_",-cambios/")
  I 'OPIN S RR=$DEVICE("rag:query",QX,,"8",FILAD,"0"),R=""
  I 'OPIN K ^TMPVOZ
  I 'OPIN F JJ=1:1:8 D
@@ -104,7 +112,7 @@ VOZ ; Vera Lloret, auditora de compras (inventada) — voicebot con documentacio
  . . S SB=$P(PT," y ",KK)
  . . I $L(SB)>5,NQT<3 S NQT=NQT+1,QSUB(NQT)=SB
  I 'OPIN F KJ=1:1:NQT D
- . S RSB=$DEVICE("rag:query",QSUB(KJ),,"2",,"0")
+ . S RSB=$DEVICE("rag:query",QSUB(KJ),,"2","-cambios/","0")
  . S LI=$P(RSB,$C(10),1)
  . S IXX=$P($P(LI,"[",2),"]",1)
  . I IXX'="" D
@@ -139,7 +147,7 @@ VOZ ; Vera Lloret, auditora de compras (inventada) — voicebot con documentacio
  . . I $L(LW)>2,'$$PARADA^VOZ(LW) S CLQ=$S(CLQ="":LW,1:CLQ_" "_LW)
  . I CLQ="" S CLQ=LQ
  . S CLQL=$TR(CLQ,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),CLS=$E(CLQL,1,6),NLD=0
- . S RL=$DEVICE("rag:query",CLQ,,"32",CLS,"0")
+ . S RL=$DEVICE("rag:query",CLQ,,"32",CLS_",-cambios/","0")
  . F LJ=1:1:32 D
  . . S LI=$P(RL,$C(10),LJ)
  . . S IXX=$P($P(LI,"[",2),"]",1)
