@@ -396,7 +396,12 @@ def main() -> int:
                   '<span style="color:#4b5563">·</span>' + enlaces +
                   ' · <a href="https://github.com/GonzaloMonzonC/lumen-wasm" '
                   'style="color:#9ca3af;text-decoration:none">MIT</a></div>')
-        h = h.replace("<h1>", franja + "<h1>", 1)
+        # 19-dic-2026: la portada nueva (demo/portada) YA trae su cabecera y su nav:
+        # no se le injerta la franja (salia LUMEN WASM y los enlaces dos veces).
+        if (src / "demo" / "portada" / "index.html").exists():
+            pass
+        else:
+            h = h.replace("<h1>", franja + "<h1>", 1)
         (out / "index.html").write_text(h, encoding="utf-8", newline="\n")
 
     # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir

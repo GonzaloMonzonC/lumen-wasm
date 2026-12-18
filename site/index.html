@@ -29,6 +29,7 @@
   .nota { color:var(--dim); font-size:12.5px; margin-top:10px }
   .cards { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0 }
   .card { flex:1; min-width:190px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; text-decoration:none; color:inherit }
+  .card svg { color:#22d3ee; display:block; margin-bottom:8px }
   .card b { display:block; margin-bottom:4px }
   .card span { color:var(--dim); font-size:13px }
   .menu { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin:0 0 6px }
@@ -88,7 +89,7 @@
     <a href="/06-limites.html">Límites</a>
   </div></nav>
 
-<div style="max-width:1280px;margin:0 auto 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px"><span class="brand" style="font-weight:600;color:#f3f4f6">LUMEN <span style="color:#22d3ee">WASM</span></span><span style="color:#4b5563">·</span><a href="/01-que-es.html" style="color:#9ca3af;text-decoration:none">Qué es esto</a> · <a href="/02-en-el-navegador.html" style="color:#9ca3af;text-decoration:none">En el navegador</a> · <a href="/03-api.html" style="color:#9ca3af;text-decoration:none">La API del módulo</a> · <a href="/04-construir.html" style="color:#9ca3af;text-decoration:none">Construirlo</a> · <a href="/05-determinismo.html" style="color:#9ca3af;text-decoration:none">Determinismo</a> · <a href="/06-limites.html" style="color:#9ca3af;text-decoration:none">Límites</a> · <a href="https://github.com/GonzaloMonzonC/lumen-wasm" style="color:#9ca3af;text-decoration:none">MIT</a></div><h1>LUMEN-WASM: el motor en tu navegador</h1>
+<h1>LUMEN-WASM: el motor en tu navegador</h1>
 <p class="lead">El <b>motor M-Light</b> —un intérprete de lenguaje tipo MUMPS escrito en Rust, con PDB en memoria, RAG local y <i>devices</i>— compilado a WebAssembly y ejecutándose tal cual en tu navegador. Esta web es su demo.</p>
 
 <div class="hero">
@@ -100,10 +101,10 @@
 
 <h2>Qué hay dentro</h2>
 <div class="cards">
-  <a class="card" href="/02-en-el-navegador.html"><b>El motor en wasm</b><span>M-Light interpretado en el navegador: ceder turno, PDB en memoria</span></a>
-  <a class="card" href="/01-que-es.html"><b>El corpus</b><span>1.275 trozos · 124 documentos · 500 commits (lumen-protocol y lumen-wasm)</span></a>
-  <a class="card" href="/demo/voz/"><b>7 perfiles de voz</b><span>explica, vera, aurelio, candela, damian, rita, nacho: persona y algoritmo propios</span></a>
-  <a class="card" href="/demo/bench/"><b>Banco con métricas</b><span>recall@4, MRR y abstención, medidos y publicados</span></a>
+  <a class="card" href="/02-en-el-navegador.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg><b>El motor en wasm</b><span>M-Light interpretado en el navegador: ceder turno, PDB en memoria</span></a>
+  <a class="card" href="/01-que-es.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b>El corpus</b><span>1.275 trozos · 124 documentos · 500 commits (lumen-protocol y lumen-wasm)</span></a>
+  <a class="card" href="/demo/voz/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4M8 22h8"/></svg><b>7 perfiles de voz</b><span>explica, vera, aurelio, candela, damian, rita, nacho: persona y algoritmo propios</span></a>
+  <a class="card" href="/demo/bench/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><b>Banco con métricas</b><span>recall@4, MRR y abstención, medidos y publicados</span></a>
 </div>
 
 <h2>Determinismo verificable</h2>
