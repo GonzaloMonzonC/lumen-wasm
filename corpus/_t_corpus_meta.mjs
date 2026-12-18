@@ -35,5 +35,11 @@ prueba('que-es-lumen (sin Fecha:) usa la de git: 2026-12-13', queEs && queEs.f =
 const sb = d.find((x) => x.id.startsWith('protocol/ddp-split-brain-diseno'));
 prueba('split-brain actualizado: f 2026-12-17 (nota), gf 2026-11-25, gl 2026-12-17', sb && sb.f === '2026-12-17' && sb.gf === '2026-11-25' && sb.gl === '2026-12-17', JSON.stringify(sb && { f: sb.f, gf: sb.gf, gl: sb.gl }));
 
+// ADR-010 D6 / ADR-011: meta con hash_docs y la familia cambios/ (commits)
+const _j = JSON.parse(fs.readFileSync('C:/Users/gonzalo/Documents/GitHub/lumen-wasm/demo/rag/corpus.json', 'utf8'));
+prueba('meta: hash_docs de 16 hex y fecha_gen', /^[0-9a-f]{16}$/.test(((_j.meta || {}).hash_docs) || '') && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(((_j.meta || {}).fecha_gen) || ''), JSON.stringify(_j.meta));
+const _c = _j.docs.filter((x) => x.id.startsWith('cambios/'));
+prueba('cambios: >=100 trozos con fecha de los dos repos', _c.length >= 100 && _c.every((x) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x.f || '')) && _c.some((x) => x.id.startsWith('cambios/lumen-protocol/')) && _c.some((x) => x.id.startsWith('cambios/lumen-wasm/')), String(_c.length));
+
 console.log('\nRESUMEN: ' + ok + ' ok · ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

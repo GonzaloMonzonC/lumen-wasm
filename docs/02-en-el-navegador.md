@@ -260,3 +260,14 @@ come ~0,5 s del arranque de la primera locución y no expone el búfer. Se mitig
 anteponiendo una muletilla corta («Mira, …») para que lo cortado sea relleno, y
 calentando el sintetizador con una frase a volumen casi cero. Con el mp3 el
 problema desaparece porque manda el reproductor, no el sintetizador.
+
+## Banco con metricas (19-dic-2026)
+
+`/demo/bench/` publica lo que el RAG mide hoy sobre lo que recibe el modelo: **recall@4**,
+**MRR** y **abstencion** en preguntas de control, con fecha, maquina y tamano del corpus
+(identificador `hash_docs` en `corpus.json`). Es determinista (modelo simulado) y se
+regenera con `node corpus/_t_bench.mjs`; la cadena completa es `bash tools/cadena.sh`
+(corpus -> rutinas -> bancos -> banco con metricas -> sitio; un banco rojo para).
+Las decisiones estan en el ADR-010 (RAG de la demo) y el ADR-011 (indice de cambios:
+los commits de lumen-protocol y lumen-wasm viajan como `cambios/<repo>/<hash>#0` y se
+consultan cuando la pregunta habla de cambios/historial/commits/versiones).
