@@ -23,6 +23,12 @@ bash scripts/build_wasm.sh          # release
 bash scripts/build_wasm.sh --debug  # debug
 ```
 
+El script deja **dos** paquetes: `pkg/` (`--target nodejs`, para Node/tests) y
+`pkg-web/` (`--target web`, ESM, el que va a las webs). **No mezclarlos**: el de
+nodejs usa `require('fs')` y `module.exports` → en una página da
+`exports is not defined`. Lo que se copia a `lumen-wasm/demo/pkg` y a
+`lumen-site/site/console/pkg` es **`pkg-web/`**.
+
 ## El tropiezo: `minreq → rustls → ring → getrandom`
 
 Con los features por defecto (`sqlite`, `minreq`, `dll`) el build **falla**, y el

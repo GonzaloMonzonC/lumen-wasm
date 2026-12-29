@@ -173,6 +173,11 @@ cargo build --release --lib --target wasm32-unknown-unknown \
 <pre><code class="language-bash">bash scripts/build_wasm.sh          # release
 bash scripts/build_wasm.sh --debug  # debug
 </code></pre>
+<p>El script deja <strong>dos</strong> paquetes: <code>pkg/</code> (<code>--target nodejs</code>, para Node/tests) y
+<code>pkg-web/</code> (<code>--target web</code>, ESM, el que va a las webs). <strong>No mezclarlos</strong>: el de
+nodejs usa <code>require('fs')</code> y <code>module.exports</code> → en una página da
+<code>exports is not defined</code>. Lo que se copia a <code>lumen-wasm/demo/pkg</code> y a
+<code>lumen-site/site/console/pkg</code> es <strong><code>pkg-web/</code></strong>.</p>
 <h2 id="el-tropiezo-minreq-rustls-ring-getrandom">El tropiezo: <code>minreq → rustls → ring → getrandom</code></h2>
 <p>Con los features por defecto (<code>sqlite</code>, <code>minreq</code>, <code>dll</code>) el build <strong>falla</strong>, y el
 mensaje habla de otra cosa:</p>
