@@ -394,6 +394,8 @@ def main() -> int:
                   '<span class="brand" style="font-weight:600;color:#f3f4f6">LUMEN '
                   '<span style="color:#22d3ee">WASM</span></span>'
                   '<span style="color:#4b5563">·</span>' + enlaces +
+                  ' · <a href="https://lumen-protocol.cadences.app/architecture/m-light-wasm-js" '
+                  'style="color:#9ca3af;text-decoration:none">doc del motor (M-Light)</a>'
                   ' · <a href="https://github.com/GonzaloMonzonC/lumen-wasm" '
                   'style="color:#9ca3af;text-decoration:none">MIT</a></div>')
         # 19-dic-2026: la portada nueva (demo/portada) YA trae su cabecera y su nav:

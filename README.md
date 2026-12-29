@@ -7,6 +7,7 @@ sepa instanciar un módulo wasm.
 - **Web:** [lumen-wasm.cadences.app](https://lumen-wasm.cadences.app)
 - **Consola en vivo:** [/demo/index.html](https://lumen-wasm.cadences.app/demo/index.html)
 - **Motor:** [`lumen-protocol`](https://github.com/GonzaloMonzonC/lumen-protocol), crate `lumen-m-light` (MIT)
+- **Doc del motor en WASM/JS:** [M-LIGHT-WASM-JS.md](https://github.com/GonzaloMonzonC/lumen-protocol/blob/main/docs/architecture/M-LIGHT-WASM-JS.md)
 - **Nodo completo (lo mismo, con máquina alrededor):** [lumen-mvm.cadences.app](https://lumen-mvm.cadences.app)
 
 ## Qué hay aquí
