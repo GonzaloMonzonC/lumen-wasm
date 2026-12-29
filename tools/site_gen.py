@@ -154,7 +154,7 @@ footer.site .acciones a{white-space:nowrap}
 }
 """
 
-BASE = "https://lumen-wasm.pages.dev"
+BASE = "https://lumen-wasm.cadences.app"
 CONTACTO = "gonzalo@cadenceslab.com"
 REPO = "https://github.com/GonzaloMonzonC/lumen-wasm"
 
@@ -241,7 +241,7 @@ def genera_og(out: pathlib.Path) -> bool:
            font=fuente(36), fill="#9ca3af")
     d.text((80, 420), "1,4 MB, sin servidor, mismo resultado que el motor nativo.",
            font=fuente(36), fill="#9ca3af")
-    d.text((80, 526), "lumen-wasm.pages.dev  ·  Cadences Lab",
+    d.text((80, 526), "lumen-wasm.cadences.app  ·  Cadences Lab",
            font=fuente(34), fill="#7b8494")
     im.save(out / "og.png", optimize=True)
     return True
