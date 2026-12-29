@@ -405,9 +405,7 @@ def main() -> int:
         (out / "index.html").write_text(h, encoding="utf-8", newline="\n")
 
     # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir
-    # 29-dic-2026: URLs del sitemap CON .html (los ficheros son X.html, igual que
-    # los enlaces internos; antes iban sin extension)
-    rutas = [""] + [slugs[r] + ".html" for r in orden] + (["demo/index.html"] if (src / "demo").is_dir() else [])
+    rutas = [""] + [slugs[r] for r in orden] + (["demo/index"] if (src / "demo").is_dir() else [])
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
