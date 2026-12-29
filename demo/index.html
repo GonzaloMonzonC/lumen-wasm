@@ -3,182 +3,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>⬡ MVM Console</title>
+<title>⬡ MVM Console — LUMEN WASM</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,sans-serif;background:#0a0a0f;color:#ddd;height:100vh;display:flex;flex-direction:column}
-#h{background:#111;padding:6px 10px;font-size:12px;border-bottom:1px solid #222;flex-shrink:0;display:flex;justify-content:space-between}
-#h .s{color:#51cf66;font-size:10px}#h .ns{color:#888;font-size:10px}
-#out{flex:1;overflow-y:auto;padding:6px 10px;font-family:Consolas,monospace;font-size:13px;line-height:1.4}
-.inp{display:flex;padding:6px;background:#111;border-top:1px solid #222;flex-shrink:0}
-.inp input{flex:1;background:#1a1a22;border:1px solid #333;color:#ddd;padding:8px;font-family:Consolas,monospace;font-size:14px;border-radius:4px;outline:none}
-.inp button{background:#51cf6622;border:1px solid #51cf6644;color:#51cf66;padding:8px 14px;margin-left:6px;border-radius:4px;font-size:13px;cursor:pointer}
+:root{--bg:#0a0a0f;--panel:#111118;--line:#1e1e2a;--tx:#d7dbe4;--dim:#8b93a3;--cyan:#22d3ee;--ok:#51cf66;--err:#ff6b6b;--val:#ffd43b}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column}
+#h{background:#111;padding:6px 10px;font-size:12px;border-bottom:1px solid #222;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#h .s{color:var(--ok);font-size:10px}#h .ns{color:#888;font-size:10px}
+#h .top{display:flex;gap:10px;align-items:center}
+#h a{color:var(--dim);text-decoration:none;font-size:11px}
+#h a:hover{color:var(--cyan)}
+#main{flex:1;display:flex;min-height:0}
+#side{width:290px;border-right:1px solid #1c1c26;background:var(--panel);overflow-y:auto;flex-shrink:0}
+#side h3{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;padding:10px 10px 4px}
+#side .cat{padding:0 8px 6px}
+#side .cat button{display:block;width:100%;text-align:left;background:#15151f;border:1px solid #22222e;color:var(--tx);
+ padding:7px 9px;border-radius:7px;font:12.5px inherit;cursor:pointer;margin:3px 0}
+#side .cat button:hover{border-color:var(--cyan);color:var(--cyan)}
+#side .cat button b{display:block;font-size:12.5px}
+#side .cat button span{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+#side .cat button .dev{color:var(--val);font-size:10px;margin-top:3px;font-family:ui-monospace,monospace}
+#side .dando{display:block}
+#side .dando button{display:inline-block;width:auto;margin:2px 4px 2px 0;padding:4px 8px;font-size:11.5px}
+#side #busc{border:1px solid #22222e;background:#0d0d14;color:var(--tx);border-radius:7px;padding:6px 8px;
+ font:12px inherit;outline:none;margin:4px 8px 8px;width:calc(100% - 16px)}
+#side #busc:focus{border-color:var(--cyan)}
+#out{flex:1;overflow-y:auto;padding:8px 10px;font-family:Consolas,monospace;font-size:13px;line-height:1.45}
+.inp{display:flex;padding:6px;background:#111;border-top:1px solid #222;flex-shrink:0;gap:6px}
+.inp textarea{flex:1;background:#1a1a22;border:1px solid #333;color:#ddd;padding:8px;font-family:Consolas,monospace;
+ font-size:13.5px;border-radius:4px;outline:none;resize:vertical;min-height:38px;max-height:160px}
+.inp textarea:focus{border-color:var(--cyan)}
+.inp button{background:#51cf6622;border:1px solid #51cf6644;color:var(--ok);padding:8px 14px;border-radius:4px;
+ font-size:13px;cursor:pointer;white-space:nowrap}
 .inp button:active{background:#51cf6644}
-.log{color:#888;font-size:11px}.ok{color:#51cf66}.err{color:#ff6b6b}.val{color:#ffd43b}
+.log{color:#888;font-size:11px}.ok{color:var(--ok)}.err{color:var(--err)}.val{color:var(--val)}
+.hint{color:#5c6675;font-size:11px}
+@media(max-width:760px){#side{position:absolute;left:0;top:32px;bottom:0;z-index:10;box-shadow:4px 0 20px #000a} #side.off{display:none}}
 </style>
 </head>
 <body>
-<div id="h"><span>⬡ MVM <span id="nsLabel" class="ns">[*]</span></span><span class="s" id="status">●</span></div>
-<pre id="out"><span class="log">Cargando...</span></pre>
-<div class="inp"><input id="cmd" placeholder="CD ^NS | S ^a=1 | D ^%GL" autofocus><button id="btnRun">▶</button></div>
+<div id="h">
+  <div class="top"><span>⬡ MVM <span id="nsLabel" class="ns">[*]</span></span>
+    <button id="btnSide" style="background:none;border:1px solid #333;color:#aaa;border-radius:6px;padding:2px 7px;cursor:pointer">☰ ayuda</button></div>
+  <div class="top"><span class="s" id="status">●</span>
+    <a href="/demo/ejemplos/">ejemplos</a><a href="/demo/voz/">voz</a><a href="/">← inicio</a></div>
+</div>
+<div id="main">
+  <div id="side">
+    <input id="busc" placeholder="buscar snippet… (p. ej. order, ask, pdb)">
+    <div id="snipps"></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <pre id="out"><span class="log">Cargando...</span></pre>
+    <div class="inp">
+      <textarea id="cmd" rows="2" placeholder="Escribe M y pulsa ▶  (Ctrl+Enter). Ej.: W &quot;hola&quot;   ·   S ^C(1)=\"romero\"   ·   W $DEVICE(&quot;rag:query&quot;,&quot;digest&quot;)"></textarea>
+      <button id="btnRun">▶ Ejecutar</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 import * as wasm from "./pkg/lumen_mlight.js";
 await wasm.default();
 
-// Precompiled routines
-const SYS = {};
-function def(n, code) { try { SYS[n] = wasm.m_compile(code); } catch(e) {} }
-def("^%SS", `%SS W "Engine: WASM v0.1",!
-Q`);
-def("^%GL", `%GL N ns S ns=""
-G1 S ns=$O(^GLOBAL_SIZES(ns))
-I ns="" Q
-W "  ^",ns," = ",$G(^GLOBAL_SIZES(ns)),!
-G G1`);
+/* ── Snippets: la «ayuda» no es un manual, son trozos que se ejecutan al clic ── */
+const SNIPPETS = [
+ { g:"Primeros pasos", t:"Hola mundo", s:"W escribe en la salida", c:'W "hola desde M en tu pestaña",!' },
+ { g:"Primeros pasos", t:"Variables y aritmética", s:"S asigna, I si, K borra", c:'S a=2,b=3\nW "a+b = ",a+b,! \nK a' },
+ { g:"Primeros pasos", t:"Bucle FOR", s:"F i=1:1:5 …", c:'F i=1:1:5 w " ",i\nW !' },
+ { g:"Primeros pasos", t:"Si / si no", s:"$S = switch", c:'S x=42\nW $S(x>50:"grande",1:"pequeño"),!' },
+ { g:"Texto", t:"$PIECE trocear", s:"$P(s, sep, n)", c:'S s="LUMEN:un:protocolo"\nW "campos=",$L(s,":")," campo 2=",$P(s,":",2),!' },
+ { g:"Texto", t:"$LENGTH / $EXTRACT", s:"longitud y trozo", c:'S s="hola mundo"\nW "len=",$L(s)," ultimo=",$E(s,$L(s)),!' },
+ { g:"Texto", t:"$TRANSLATE", s:"sustituye caracteres", c:'W $TR("Hola Mundo","ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),!' },
+ { g:"Texto", t:"$FIND", s:"dónde está (no hay operador [)", c:'S s="uno dos tres"\nW "posicion de dos: ",$F(s,"dos"),!' },
+ { g:"PDB / globals", t:"Escribir y leer un global", s:"S ^G(sub)=valor", c:'S ^PEDIDO("cliente")="ana"\nS ^PEDIDO("total")=42.10\nW ^PEDIDO("cliente")," -> ",^PEDIDO("total")," EUR",!\nK ^PEDIDO' },
+ { g:"PDB / globals", t:"$ORDER: recorrer", s:"la manera de iterar un registro", c:'S ^CLI("ana")="Madrid"\nS ^CLI("beto")="Pamplona"\nS c="" F  S c=$O(^CLI(c)) Q:c=""  W c," -> ",^CLI(c),!\nK ^CLI' },
+ { g:"PDB / globals", t:"Subíndices anidados", s:"^G(a,b,c)", c:'S ^C(1,"nombre")="romero"\nS ^C(1,"precio")=2.9\nS ^C(2,"nombre")="albahaca"\nS ^C(2,"precio")=1.5\nS k="" F  S k=$O(^C(k)) Q:k=""  W k,": ",^C(k,"nombre")," ",^C(k,"precio")," EUR",!\nK ^C' },
+ { g:"PDB / globals", t:"$GET con default", s:"y si no existe, el default", c:'W "existe: ",$G(^NOEXISTE,"(nada)"),!' },
+ { g:"Control", t:"FOR con QUIT", s:"Q rompe el bucle", c:'F i=1:1:100 Q:i>5  W i," ",!' },
+ { g:"Control", t:"Bucle D (bloque)", s:"líneas con . + Q", c:'S n=3\nF j=1:1:5 D  Q:j>n  . W "vuelta ",j,!' },
+ { g:"Devices", t:"rag:query — buscar en la doc", s:"BM25 sobre el corpus", dev:["RAG"],
+   c:'S r=$DEVICE("rag:query","que es el digest recalculable",,3,,0)\nW r,!',
+   notas:"El corpus va como globals ^RAG(\"doc\",id,\"texto\"). Sin índice: recorre el corpus y puntúa BM25." },
+ { g:"Devices", t:"user:ask — preguntar", s:"el motor cede el turno al usuario", dev:["USER"],
+   c:'S n=$DEVICE("user:ask","Como te llamas?")\nW "Hola ",n,"!",!' },
+ { g:"Devices", t:"llm:call — modelo", s:"la regla decide, el modelo redacta", dev:["LLM"],
+   c:'S P="Responde en una frase: que es un digest?"\nW $DEVICE("llm:call",P),!' },
+ { g:"Devices", t:"$DEVICE general", s:"lista los devices disponibles", dev:[],
+   c:'W $DEVICE("sys:devices"),!' },
+ { g:"Rutinas", t:"Rutina %SS", s:"D ^%SS (rutina precompilada)", c:'D ^%SS' },
+ { g:"Rutinas", t:"Ver un global (ZW)", s:"como en MUMPS", c:'ZW ^GLOBAL_SIZES' },
+];
 
-// State
-let _sessionGlobals = [];
-let _ddpGlobals = [];
-let _currentNS = "*";
-// Host del hub DDP. Configurable por query (?base=) o por el propio origen.
-// No se publica una IP interna en el repo: usa ?base=http://TU-HUB:8081
+/* Consola: estado */
+let _sessionGlobals = [], _ddpGlobals = [], _currentNS = "*";
 const BASE = new URLSearchParams(location.search).get("base")
-          || localStorage.getItem("lumen_base")
-          || location.origin;
+          || localStorage.getItem("lumen_base") || location.origin;
 
-// UI
 const out = document.getElementById("out");
 const status = document.getElementById("status");
 const nsLabel = document.getElementById("nsLabel");
+const cmdEl = document.getElementById("cmd");
 status.textContent = "v" + wasm.m_version();
-log("⬡ MVM listo | CD ^NS | LOAD ^R | D ^%GL", "ok");
+log("⬡ MVM listo. Pulsa un snippet a la izquierda o escribe M abajo.", "ok");
+log("Comandos: CD ^NS · CD * · D ^RUTINA · ZW ^NS", "hint");
 
-function log(m, cls) { out.innerHTML += `<span class="${cls}">${m}</span>\n`; out.scrollTop = out.scrollHeight; }
+function log(m, cls) { out.innerHTML += `<span class="${cls || "ok"}">${m}</span>\n`; out.scrollTop = out.scrollHeight; }
 
+/* ── Pintar el asistente de snippets ── */
+const porCat = {};
+for (const s of SNIPPETS) (porCat[s.g] = porCat[s.g] || []).push(s);
+
+function pintarSnippets(filtro) {
+  const cont = document.getElementById("snipps");
+  cont.innerHTML = "";
+  const f = (filtro || "").toLowerCase().trim();
+  for (const [g, items] of Object.entries(porCat)) {
+    const vis = items.filter(s => !f || (s.t + " " + s.s + " " + s.c + " " + (s.dev||[]).join(" ")).toLowerCase().includes(f));
+    if (!vis.length) continue;
+    const d = document.createElement("div");
+    d.className = "cat";
+    d.innerHTML = `<h3>${g}</h3>`;
+    for (const s of vis) {
+      const b = document.createElement("button");
+      b.innerHTML = `<b>${s.t}</b><span>${s.s}</span>` + (s.dev && s.dev.length ? `<span class="dev">cede: ${s.dev.join(", ")}</span>` : "");
+      b.onclick = () => {
+        cmdEl.value = s.c;
+        document.getElementById("btnRun").click();
+      };
+      d.appendChild(b);
+    }
+    cont.appendChild(d);
+  }
+}
+document.getElementById("busc").addEventListener("input", (e) => pintarSnippets(e.target.value));
+pintarSnippets("");
+
+/* ── DDP (opcional): los globals del hub si hay ?base= ── */
 async function ddpRefresh() {
-    try {
-        const ns = _currentNS === "*" ? "_all_" : _currentNS;
-        const r = await fetch(BASE + "/ddp/pull?ns=" + ns + "&limit=500");
-        const d = await r.json();
-        if (d.success && d.entries) _ddpGlobals = d.entries;
-    } catch(e) {}
+  try {
+    const ns = _currentNS === "*" ? "_all_" : _currentNS;
+    const r = await fetch(BASE + "/ddp/pull?ns=" + ns + "&limit=500");
+    const d = await r.json();
+    if (d.success && d.entries) _ddpGlobals = d.entries;
+  } catch (e) { /* sin hub: se sigue con lo local */ }
 }
 
 function mergeGlobals() {
-    const m = _currentNS === "*" ? [..._ddpGlobals] : _ddpGlobals.filter(e => e.ns === _currentNS);
-    for (const sg of _sessionGlobals) {
-        if (_currentNS !== "*" && sg.ns !== _currentNS) continue;
-        const idx = m.findIndex(e => e.ns === sg.ns && JSON.stringify(e.subs) === JSON.stringify(sg.subs));
-        if (idx >= 0) m[idx] = sg; else m.push(sg);
-    }
-    // ^GLOBAL_SIZES recalculado en cada merge (para "D ^%GL" / "ZW ^GLOBAL_SIZES")
-    const sizes = {};
-    for (const e of m) if (e.ns !== "GLOBAL_SIZES") sizes[e.ns] = (sizes[e.ns] || 0) + 1;
-    const sizesExtra = Object.keys(sizes).sort().map(ns => ({ns: "GLOBAL_SIZES", subs: [ns], value: sizes[ns]}));
-    return JSON.stringify(m.filter(e => e.ns !== "GLOBAL_SIZES").concat(sizesExtra));
+  const m = _currentNS === "*" ? [..._ddpGlobals] : _ddpGlobals.filter(e => e.ns === _currentNS);
+  for (const sg of _sessionGlobals) {
+    if (_currentNS !== "*" && sg.ns !== _currentNS) continue;
+    const idx = m.findIndex(e => e.ns === sg.ns && JSON.stringify(e.subs) === JSON.stringify(sg.subs));
+    if (idx >= 0) m[idx] = sg; else m.push(sg);
+  }
+  const sizes = {};
+  for (const e of m) if (e.ns !== "GLOBAL_SIZES") sizes[e.ns] = (sizes[e.ns] || 0) + 1;
+  const sizesExtra = Object.keys(sizes).sort().map(ns => ({ ns: "GLOBAL_SIZES", subs: [ns], value: sizes[ns] }));
+  return JSON.stringify(m.filter(e => e.ns !== "GLOBAL_SIZES").concat(sizesExtra));
+}
+
+let _corpus = null;
+async function corpusGlobals() {
+  if (_corpus) return _corpus;
+  const datos = await (await fetch("rag/corpus.json").catch(() => fetch("./rag/corpus.json"))).json();
+  _corpus = datos.docs.map(d => ({ ns: "RAG", subs: ["doc", d.id, "texto"], value: d.x }));
+  return _corpus;
 }
 
 function flatSubs(w) {
-    return w.subs.map(s => typeof s === 'object' ? (s.String || String(s.Number || "")) : String(s));
+  return w.subs.map(s => typeof s === "object" ? (s.String || String(s.Number || "")) : String(s));
 }
 
-// ── RUN ──
+/* ── Ejecutar ── */
 document.getElementById("btnRun").onclick = async function() {
-    let cmd = document.getElementById("cmd").value.trim();
-    if (!cmd) return;
-    document.getElementById("cmd").value = "";
-    log("> " + cmd, "val");
+  let cmd = cmdEl.value.trim();
+  if (!cmd) return;
+  log("> " + cmd.replace(/\n/g, " ⏎ "), "val");
 
-    // LOAD ^ROUTINE
-    const loadMatch = cmd.match(/^load\s+\^?([\w%]+)/i);
-    if (loadMatch) {
-        const rn = loadMatch[1].toUpperCase();
-        try {
-            const r = await fetch(BASE + "/ddp/routine?name=" + rn);
-            const d = await r.json();
-            if (!d.success || !d.code) { log("Not found: " + rn, "err"); return; }
-            SYS["^" + rn] = wasm.m_compile(d.code);
-            const lc = (d.code.match(/\n/g) || []).length;
-            log("Loaded ^" + rn + " (" + lc + " lines)", "ok");
-        } catch(e) { log("Error: " + e.message, "err"); }
-        status.textContent = "●";
-        return;
+  if (/^cd\s+\^?([\w%]+(?:\/[\w%]+)*)/i.test(cmd)) {
+    const m = cmd.match(/^cd\s+\^?([\w%]+(?:\/[\w%]+)*)/i);
+    const parts = m[1].toUpperCase().split("/");
+    _currentNS = parts.join("_"); nsLabel.textContent = "[" + parts.join("/") + "]";
+    log("CD ^" + parts.join("/"), "val"); await ddpRefresh(); return;
+  }
+  if (/^cd$/i.test(cmd)) { _currentNS = "*"; nsLabel.textContent = "[*]"; log("CD *", "val"); return; }
+
+  try {
+    await ddpRefresh();
+    const base = JSON.parse(mergeGlobals());
+    const comp = wasm.m_compile(cmd);
+    const t0 = performance.now();
+    // devices que ceden turno (user:ask, llm:call, rag:query...) -> async con callbacks
+    const usaDev = /\$DEVICE\s*\(\s*"(user:|llm:|rag:|mcp:|http:)/i.test(cmd);
+    let salida = "", errmsg = "";
+    if (usaDev) {
+      const gl = /rag:query/i.test(cmd) ? base.concat(await corpusGlobals()) : base;
+      const cbLLM = async () => "(respuesta del modelo simulado)";
+      const cbUser = async () => "(respuesta del usuario)";
+      const r = JSON.parse(await wasm.m_execute_async(comp, JSON.stringify(gl), "{}", cbLLM, cbUser));
+      salida = (r.state && r.state.output) || r.output || "";
+      errmsg = r.error || "";
+      if (r.globals) for (const g of r.globals) _sessionGlobals.push(g);
+    } else {
+      const raw = JSON.parse(wasm.m_execute_ddp(comp, JSON.stringify(base), "*"));
+      salida = raw.output || "";
+      errmsg = raw.error || "";
+      if (raw.writes) for (const w of raw.writes) {
+        w.subs = flatSubs(w);
+        _sessionGlobals = _sessionGlobals.filter(e => !(e.ns === w.ns && JSON.stringify(e.subs) === JSON.stringify(w.subs)));
+        _sessionGlobals.push({ ns: w.ns, subs: w.subs, value: w.value });
+      }
     }
-
-    // CD ^NS/sub
-    const cdMatch = cmd.match(/^cd\s+\^?([\w%]+(?:\/[\w%]+)*)/i);
-    if (cdMatch) {
-        const parts = cdMatch[1].toUpperCase().split("/");
-        _currentNS = parts.join("_");
-        nsLabel.textContent = "[" + parts.join("/") + "]";
-        log("CD ^" + parts.join("/"), "val");
-        await ddpRefresh();
-        status.textContent = "●";
-        return;
-    }
-
-    // CD *
-    if (cmd.match(/^cd$/i)) {
-        _currentNS = "*"; nsLabel.textContent = "[*]"; log("CD *", "val");
-        await ddpRefresh(); status.textContent = "●"; return;
-    }
-
-    // D ^ROUTINE
-    const dMatch = cmd.match(/^d\s+\^?([\w%]+)/i);
-    const rn = dMatch ? "^" + dMatch[1].toUpperCase() : null;
-
-    // ZW ^NS
-    const zwMatch = cmd.match(/^zw\s+\^?(\w+)/i);
-    if (zwMatch) {
-        const ns = zwMatch[1].toUpperCase();
-        cmd = "N k,j W \"=== ^" + ns + " ===\",!" +
-              "\nS k=\"\"" +
-              "\nZ1 S k=$O(^" + ns + "(k))" +
-              "\nI k=\"\" G Z9" +
-              "\nW \"  \",k" +
-              "\nS j=\"\"" +
-              "\nZ2 S j=$O(^" + ns + "(k,j))" +
-              "\nI j=\"\" G Z1" +
-              "\nW \"    \",j,\" = \",$G(^" + ns + "(k,j)),!" +
-              "\nG Z2" +
-              "\nZ9 Q";
-    }
-
-    try {
-        await ddpRefresh();
-        const globals = mergeGlobals();
-        const compiled = (rn && SYS[rn]) ? SYS[rn] : wasm.m_compile(cmd);
-        const t0 = performance.now();
-        const raw = JSON.parse(wasm.m_execute_ddp(compiled, globals, "*"));
-        const ms = (performance.now() - t0).toFixed(1);
-
-        if (raw.output) log(raw.output, "ok");
-        if (raw.error) log("<" + raw.error + ">", "err");
-
-        if (raw.writes) {
-            for (const w of raw.writes) {
-                w.subs = flatSubs(w);
-                _sessionGlobals = _sessionGlobals.filter(e => !(e.ns === w.ns && JSON.stringify(e.subs) === JSON.stringify(w.subs)));
-                _sessionGlobals.push({ns: w.ns, subs: w.subs, value: w.value});
-                fetch(BASE + "/ddp/push", {
-                    method: "POST", headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({ns: w.ns, entries: [{subs: w.subs, value: w.value}]})
-                }).catch(() => {});
-            }
-        }
-        log(ms + "ms", "log");
-        status.textContent = "●";
-    } catch(e) {
-        const m = String(e).substring(0, 120);
-        if (m.includes("compile error")) log("<SYNTAX> " + m.split("compile error: ")[1], "err");
-        else if (m.includes("runtime error")) log("<RUNTIME> " + m.split("runtime error: ")[1], "err");
-        else log(m, "err");
-        status.textContent = "●";
-    }
+    if (salida) log(salida.replace(/\n$/, ""), "ok");
+    if (errmsg) log("<" + errmsg + ">", "err");
+    log((performance.now() - t0).toFixed(1) + " ms" + (usaDev ? " · cedió el turno" : ""), "hint");
+  } catch (e) {
+    const m = String(e).substring(0, 200);
+    log(m.includes("compile error") ? "<SYNTAX> " + m.split("compile error: ")[1]
+        : m.includes("runtime error") ? "<RUNTIME> " + m.split("runtime error: ")[1] : m, "err");
+  }
 };
 
-document.getElementById("cmd").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("btnRun").click(); });
+cmdEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); document.getElementById("btnRun").click(); }
+});
+
+document.getElementById("btnSide").onclick = () => document.getElementById("side").classList.toggle("off");
 </script>
 </body>
 </html>

@@ -255,6 +255,8 @@ def nav_html(slugs, actual=None):
     out.append('<a href="/demo/voz/">Demo de voz</a>')
     out.append('<a href="/demo/bench/">Banco con metricas</a>')
     out.append('<a href="/demo/regla/">Laboratorio (M, digest)</a>')
+    out.append('<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>')
+    out.append('<a href="/demo/">Consola MVM</a>')
     for bloque, items in BLOQUES:
         out.append("<h4>%s</h4>" % bloque)
         for ruta, corto in items:
