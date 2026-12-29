@@ -405,6 +405,9 @@ def main() -> int:
         (out / "index.html").write_text(h, encoding="utf-8", newline="\n")
 
     # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir
+    # OJO 29-dic-2026: las URLs del sitemap van SIN .html A PROPOSITO. Cloudflare
+    # Pages responde 308 (redirect) a /x.html -> /x, asi que la URL canonica es
+    # la sin extension. Poner .html en el sitemap apunta a la forma que redirige.
     rutas = [""] + [slugs[r] for r in orden] + (["demo/index"] if (src / "demo").is_dir() else [])
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
