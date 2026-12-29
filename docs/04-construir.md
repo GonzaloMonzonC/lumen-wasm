@@ -9,9 +9,12 @@ en eso: cuando el wasm del MVM no compila, casi siempre es la cadena
 
 ```bash
 cd lumen-protocol/implementations/rust/lumen-m-light
-cargo build --release --target wasm32-unknown-unknown \
+cargo build --release --lib --target wasm32-unknown-unknown \
   --no-default-features --features wasm
 ```
+
+`--lib` es obligatorio: sin él cargo compila también los **binarios** del crate
+(`mvm-mcp-serve` usa `rusqlite`) y el build muere ahí.
 
 Y para el navegador (glue con `--target web`, que es el que usa la demo):
 

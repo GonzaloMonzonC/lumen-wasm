@@ -190,6 +190,16 @@ cómo se resuelven, en vez de disimularlas.</p>
 <td>no existen en el sandbox del navegador</td>
 <td>no se usan en las rutinas que van al cliente</td>
 </tr>
+<tr>
+<td><code>py:call</code> / <code>py:status</code></td>
+<td>necesita un proceso Python y memoria compartida</td>
+<td>no compila en wasm (<code>#[cfg(not(target_arch="wasm32"))]</code>); el device existe pero devuelve error claro</td>
+</tr>
+<tr>
+<td><code>ext:call</code> / <code>ext:list</code> / <code>ext:info</code></td>
+<td><code>dlopen</code> de <code>.dll</code>/<code>.so</code></td>
+<td>igual: fuera de wasm. El resto de devices nuevos <strong>sí</strong> están: <code>json:set</code>/<code>json:del</code>, <code>pdb:json*</code>, <code>shell:exec</code>, <code>file:*</code> (75 devices en <code>sys:devices</code>)</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="lo-que-si-hay-y-es-lo-que-importa">Lo que sí hay, y es lo que importa</h2>

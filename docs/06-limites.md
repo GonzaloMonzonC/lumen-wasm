@@ -11,6 +11,8 @@ cómo se resuelven, en vez de disimularlas.
 | SQLite / LMDB | necesitan sistema de ficheros y mmap | el estado viaja como JSON; la persistencia la elige el host |
 | GPU | no hay acceso a Vulkan/DirectML desde wasm | el motor funciona en CPU; la GPU es cosa del nodo nativo |
 | Sockets, procesos, SSH | no existen en el sandbox del navegador | no se usan en las rutinas que van al cliente |
+| `py:call` / `py:status` | necesita un proceso Python y memoria compartida | no compila en wasm (`#[cfg(not(target_arch="wasm32"))]`); el device existe pero devuelve error claro |
+| `ext:call` / `ext:list` / `ext:info` | `dlopen` de `.dll`/`.so` | igual: fuera de wasm. El resto de devices nuevos **sí** están: `json:set`/`json:del`, `pdb:json*`, `shell:exec`, `file:*` (75 devices en `sys:devices`) |
 
 ## Lo que sí hay, y es lo que importa
 

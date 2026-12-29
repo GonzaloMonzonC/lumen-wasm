@@ -164,9 +164,11 @@ en eso: cuando el wasm del MVM no compila, casi siempre es la cadena
 <code>minreq → rustls → ring → getrandom</code> que se explica más abajo.</p>
 <h2 id="el-comando">El comando</h2>
 <pre><code class="language-bash">cd lumen-protocol/implementations/rust/lumen-m-light
-cargo build --release --target wasm32-unknown-unknown \
+cargo build --release --lib --target wasm32-unknown-unknown \
   --no-default-features --features wasm
 </code></pre>
+<p><code>--lib</code> es obligatorio: sin él cargo compila también los <strong>binarios</strong> del crate
+(<code>mvm-mcp-serve</code> usa <code>rusqlite</code>) y el build muere ahí.</p>
 <p>Y para el navegador (glue con <code>--target web</code>, que es el que usa la demo):</p>
 <pre><code class="language-bash">bash scripts/build_wasm.sh          # release
 bash scripts/build_wasm.sh --debug  # debug
