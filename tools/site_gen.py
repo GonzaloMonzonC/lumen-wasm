@@ -177,13 +177,14 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 {og_image}
 <style>{css}</style></head><body><div class="wrap" id="top">
 <header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
-<div class="sub">{sub}</div></header>
-<details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
+<div class="sub">{sub}</div>
+<span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
+<details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx">{nav}</div></details>
 <nav class="side"><div class="idx">{nav}</div></nav>
 <main>{cuerpo}</main>
 {pie}
 {pie_sitio}
-</div></body></html>"""
+</div><script src="/i18n.js"></script></body></html>"""
 
 
 def pie_sitio(url: str, titulo: str) -> str:
@@ -418,6 +419,10 @@ def main() -> int:
         + "</urlset>\n", encoding="utf-8", newline="\n")
     (out / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8", newline="\n")
+    # 29-dic-2026: i18n.js (boton EN/ES) - vive en tools/ y se copia a site/
+    _i = pathlib.Path(__file__).resolve().parent / "i18n.js"
+    if _i.exists():
+        (out / "i18n.js").write_text(_i.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
 
     print("sitio: %d documentos + portada -> %s" % (len(orden), out))
     if faltan:

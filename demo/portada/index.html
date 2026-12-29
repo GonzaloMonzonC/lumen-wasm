@@ -59,7 +59,7 @@
 </head>
 <body><div class="wrap">
 
-<header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a><div class="sub">el motor en tu navegador</div></header>
+<header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a><div class="sub" data-en="the engine in your browser" data-es="el motor en tu navegador">el motor en tu navegador</div><span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
 <details class="mob"><summary>Índice</summary><div class="idx">
     <h4>Demos</h4>
     <a href="/demo/voz/">Demo de voz</a>
@@ -89,37 +89,37 @@
     <a href="/06-limites.html">Límites</a>
   </div></nav>
 
-<h1>LUMEN-WASM: el motor en tu navegador</h1>
-<p class="lead">El <b>motor M-Light</b> —un intérprete de lenguaje tipo MUMPS escrito en Rust, con PDB en memoria, RAG local y <i>devices</i>— compilado a WebAssembly y ejecutándose tal cual en tu navegador. Esta web es su demo.</p>
+<h1 data-en="LUMEN-WASM: the engine in your browser" data-es="LUMEN-WASM: el motor en tu navegador">LUMEN-WASM: el motor en tu navegador</h1>
+<p class="lead" data-en-html="The <b>M-Light engine</b> —a MUMPS-like language interpreter written in Rust, with an in-memory PDB, local RAG and <i>devices</i>— compiled to WebAssembly and running as is in your browser. This site is its demo." data-es-html="El <b>motor M-Light</b> —un intérprete de lenguaje tipo MUMPS escrito en Rust, con PDB en memoria, RAG local y <i>devices</i>— compilado a WebAssembly y ejecutándose tal cual en tu navegador. Esta web es su demo.">El <b>motor M-Light</b> —un intérprete de lenguaje tipo MUMPS escrito en Rust, con PDB en memoria, RAG local y <i>devices</i>— compilado a WebAssembly y ejecutándose tal cual en tu navegador. Esta web es su demo.</p>
 
 <div class="hero">
-  <h2 style="margin-top:0">Habla con el motor</h2>
-  <p>Tu voz entra, el motor busca en un corpus real y responde citando las fuentes. No es un envoltorio de JavaScript: la rutina la ejecuta el motor en wasm, pregunta por <code>rag:query</code> y llama al modelo por <code>llm:call</code>.</p>
-  <p><a class="cta" href="/demo/voz/">Probar la demo de voz ▶</a></p>
-  <p class="nota">Prueba en Chrome con micrófono, o escribe la pregunta. La cuota diaria del modelo es limitada (chip <code>x/600</code>). Tu audio no se guarda: lo que viaja es la transcripción. La respuesta la redacta un modelo remoto; lo que decide y busca es el motor.</p>
+  <h2 style="margin-top:0" data-en="Talk to the engine" data-es="Habla con el motor">Habla con el motor</h2>
+  <p data-en-html="Your voice comes in, the engine searches a real corpus and answers citing its sources. This is not a JavaScript wrapper: the routine is executed by the wasm engine, which asks for <code>rag:query</code> and calls the model via <code>llm:call</code>." data-es-html="Tu voz entra, el motor busca en un corpus real y responde citando las fuentes. No es un envoltorio de JavaScript: la rutina la ejecuta el motor en wasm, pregunta por <code>rag:query</code> y llama al modelo por <code>llm:call</code>.">Tu voz entra, el motor busca en un corpus real y responde citando las fuentes. No es un envoltorio de JavaScript: la rutina la ejecuta el motor en wasm, pregunta por <code>rag:query</code> y llama al modelo por <code>llm:call</code>.</p>
+  <p><a class="cta" href="/demo/voz/" data-en="Try the voice demo ▶" data-es="Probar la demo de voz ▶">Probar la demo de voz ▶</a></p>
+  <p class="nota" data-en-html="Try it in Chrome with a microphone, or type the question. The model's daily quota is limited (chip <code>x/600</code>). Your audio is not stored: what travels is the transcript. The answer is written by a remote model; what decides and searches is the engine." data-es-html="Prueba en Chrome con micrófono, o escribe la pregunta. La cuota diaria del modelo es limitada (chip <code>x/600</code>). Tu audio no se guarda: lo que viaja es la transcripción. La respuesta la redacta un modelo remoto; lo que decide y busca es el motor.">Prueba en Chrome con micrófono, o escribe la pregunta. La cuota diaria del modelo es limitada (chip <code>x/600</code>). Tu audio no se guarda: lo que viaja es la transcripción. La respuesta la redacta un modelo remoto; lo que decide y busca es el motor.</p>
 </div>
 
-<h2>Qué hay dentro</h2>
+<h2 data-en="What is inside" data-es="Qué hay dentro">Qué hay dentro</h2>
 <div class="cards">
-  <a class="card" href="/02-en-el-navegador.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg><b>El motor en wasm</b><span>M-Light interpretado en el navegador: ceder turno, PDB en memoria</span></a>
-  <a class="card" href="/01-que-es.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b>El corpus</b><span>1.275 trozos · 124 documentos · 500 commits (lumen-protocol y lumen-wasm)</span></a>
-  <a class="card" href="/demo/voz/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4M8 22h8"/></svg><b>7 perfiles de voz</b><span>explica, vera, aurelio, candela, damian, rita, nacho: persona y algoritmo propios</span></a>
-  <a class="card" href="/demo/bench/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><b>Banco con métricas</b><span>recall@4, MRR y abstención, medidos y publicados</span></a>
+  <a class="card" href="/02-en-el-navegador.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg><b data-en="The engine in wasm" data-es="El motor en wasm">El motor en wasm</b><span data-en="M-Light interpreted in the browser: yielding the turn, in-memory PDB" data-es="M-Light interpretado en el navegador: ceder turno, PDB en memoria">M-Light interpretado en el navegador: ceder turno, PDB en memoria</span></a>
+  <a class="card" href="/01-que-es.html"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b data-en="The corpus" data-es="El corpus">El corpus</b><span data-en="1,275 chunks · 124 documents · 500 commits (lumen-protocol and lumen-wasm)" data-es="1.275 trozos · 124 documentos · 500 commits (lumen-protocol y lumen-wasm)">1.275 trozos · 124 documentos · 500 commits (lumen-protocol y lumen-wasm)</span></a>
+  <a class="card" href="/demo/voz/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4M8 22h8"/></svg><b data-en="7 voice profiles" data-es="7 perfiles de voz">7 perfiles de voz</b><span data-en="explica, vera, aurelio, candela, damian, rita, nacho: each with its own persona and algorithm" data-es="explica, vera, aurelio, candela, damian, rita, nacho: persona y algoritmo propios">explica, vera, aurelio, candela, damian, rita, nacho: persona y algoritmo propios</span></a>
+  <a class="card" href="/demo/bench/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><b data-en="Benchmark with metrics" data-es="Banco con métricas">Banco con métricas</b><span data-en="recall@4, MRR and abstention, measured and published" data-es="recall@4, MRR y abstención, medidos y publicados">recall@4, MRR y abstención, medidos y publicados</span></a>
 </div>
 
-<h2>Determinismo verificable</h2>
-<p>El wasm y el motor nativo producen el mismo resultado; el <i>digest</i> es la huella de ese estado. Se comprueba en el <a href="/demo/regla/">laboratorio</a> (consola M, casos digest) y se explica en <a href="/05-determinismo.html">Determinismo</a>.</p>
+<h2 data-en="Verifiable determinism" data-es="Determinismo verificable">Determinismo verificable</h2>
+<p data-en-html="The wasm and the native engine produce the same result; the <i>digest</i> is the fingerprint of that state. It is checked in the <a href=&quot;/demo/regla/&quot;>lab</a> (M console, digest cases) and explained in <a href=&quot;/05-determinismo.html&quot;>Determinism</a>." data-es-html="El wasm y el motor nativo producen el mismo resultado; el <i>digest</i> es la huella de ese estado. Se comprueba en el <a href=&quot;/demo/regla/&quot;>laboratorio</a> (consola M, casos digest) y se explica en <a href=&quot;/05-determinismo.html&quot;>Determinismo</a>.">El wasm y el motor nativo producen el mismo resultado; el <i>digest</i> es la huella de ese estado. Se comprueba en el <a href="/demo/regla/">laboratorio</a> (consola M, casos digest) y se explica en <a href="/05-determinismo.html">Determinismo</a>.</p>
 
-<h2>Límites honestos</h2>
-<p>Qué no compila en wasm, tamaño del motor y qué queda fuera: <a href="/06-limites.html">Límites</a>. La API del módulo, en <a href="/03-api.html">La API</a>; cómo se construye, en <a href="/04-construir.html">Construirlo</a>.</p>
+<h2 data-en="Honest limits" data-es="Límites honestos">Límites honestos</h2>
+<p data-en-html="What does not compile in wasm, engine size and what is left out: <a href=&quot;/06-limites.html&quot;>Limits</a>. The module API, in <a href=&quot;/03-api.html&quot;>The API</a>; how to build it, in <a href=&quot;/04-construir.html&quot;>Building it</a>." data-es-html="Qué no compila en wasm, tamaño del motor y qué queda fuera: <a href=&quot;/06-limites.html&quot;>Límites</a>. La API del módulo, en <a href=&quot;/03-api.html&quot;>La API</a>; cómo se construye, en <a href=&quot;/04-construir.html&quot;>Construirlo</a>.">Qué no compila en wasm, tamaño del motor y qué queda fuera: <a href="/06-limites.html">Límites</a>. La API del módulo, en <a href="/03-api.html">La API</a>; cómo se construye, en <a href="/04-construir.html">Construirlo</a>.</p>
 
 <footer>
   <a href="https://github.com/GonzaloMonzonC/lumen-wasm">github.com/GonzaloMonzonC/lumen-wasm</a> ·
-  <a href="https://lumen-protocol.cadences.app/architecture/m-light-wasm-js">doc del motor (M-Light)</a> ·
+  <a href="https://lumen-protocol.cadences.app/architecture/m-light-wasm-js">data-en="engine docs (M-Light)" data-es="doc del motor (M-Light)">doc del motor (M-Light)</a> ·
   <a href="https://lumen-protocol.cadences.app">lumen-protocol</a> ·
   <a href="https://lumen-mvm.cadences.app">lumen-mvm</a> · MIT ·
-  <a href="/demo/regla/">laboratorio</a> · <a href="/demo/bench/">banco</a>
+  <a href="/demo/regla/" data-en="lab" data-es="laboratorio">laboratorio</a> · <a href="/demo/bench/" data-en="benchmark" data-es="banco">banco</a>
 </footer>
 
-</div></body>
+</div><script src="/i18n.js"></script></body>
 </html>
