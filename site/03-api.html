@@ -1,19 +1,19 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!doctype html><html lang="en" data-par="/03-api-es.html"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La API del módulo · LUMEN</title>
-<meta name="description" content="Todo lo que exporta lumen_mlight_bg.wasm , con el contrato que devuelve de verdad — no el que parece por el nombre.">
+<title>The module API · LUMEN</title>
+<meta name="description" content="Everything lumen_mlight_bg.wasm exports, with the contract it actually returns — not the one the name suggests.">
 <link rel="canonical" href="https://lumen-wasm.cadences.app/03-api">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LUMEN">
-<meta property="og:locale" content="es_ES">
-<meta property="og:title" content="La API del módulo · LUMEN">
-<meta property="og:description" content="Todo lo que exporta lumen_mlight_bg.wasm , con el contrato que devuelve de verdad — no el que parece por el nombre.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="The module API · LUMEN">
+<meta property="og:description" content="Everything lumen_mlight_bg.wasm exports, with the contract it actually returns — not the one the name suggests.">
 <meta property="og:url" content="https://lumen-wasm.cadences.app/03-api">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="La API del módulo · LUMEN">
-<meta name="twitter:description" content="Todo lo que exporta lumen_mlight_bg.wasm , con el contrato que devuelve de verdad — no el que parece por el nombre.">
+<meta name="twitter:title" content="The module API · LUMEN">
+<meta name="twitter:description" content="Everything lumen_mlight_bg.wasm exports, with the contract it actually returns — not the one the name suggests.">
 <meta property="og:image" content="https://lumen-wasm.cadences.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -131,112 +131,109 @@ footer.site .acciones a{white-space:nowrap}
 }
 </style></head><body><div class="wrap" id="top">
 <header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
-<div class="sub">La API del módulo</div>
+<div class="sub">The module API</div>
 <span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
 <details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html" class="on">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html">Determinismo</a>
-<a href="/06-limites.html">Límites</a></div></details>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html">In the browser</a>
+<a href="/03-api.html" class="on">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html">Determinism</a>
+<a href="/06-limites.html">Limits</a></div></details>
 <nav class="side"><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html" class="on">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html">Determinismo</a>
-<a href="/06-limites.html">Límites</a></div></nav>
-<main><h1>La API del módulo</h1>
-<p>Todo lo que exporta <code>lumen_mlight_bg.wasm</code>, con el contrato que devuelve <strong>de
-verdad</strong> — no el que parece por el nombre. Los ejemplos de esta página se
-ejecutaron en un navegador contra el <code>.wasm</code> de <code>demo/pkg/</code>.</p>
-<h2 id="compilar-y-ejecutar">Compilar y ejecutar</h2>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html">In the browser</a>
+<a href="/03-api.html" class="on">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html">Determinism</a>
+<a href="/06-limites.html">Limits</a></div></nav>
+<main><h1>The module API</h1>
+<p>Everything <code>lumen_mlight_bg.wasm</code> exports, with the contract it <strong>actually</strong>
+returns — not the one the name suggests. The examples on this page were run in a
+browser against the <code>.wasm</code> in <code>demo/pkg/</code>.</p>
+<p><a href="/03-api-es.html">Español</a></p>
+<h2 id="compile-and-execute">Compile and execute</h2>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Función</th>
-<th>Firma</th>
-<th>Qué hace</th>
+<th>Function</th>
+<th>Signature</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>m_version</code></td>
 <td><code>() -&gt; string</code></td>
-<td>versión del motor (<code>0.1.0</code>)</td>
+<td>engine version (<code>0.1.0</code>)</td>
 </tr>
 <tr>
 <td><code>m_compile</code></td>
 <td><code>(codigo: string) -&gt; Uint8Array</code></td>
-<td>compila M a bytecode; lanza si no compila</td>
+<td>compiles M to bytecode; throws if it does not compile</td>
 </tr>
 <tr>
 <td><code>m_execute</code></td>
 <td><code>(compilado, globals_json) -&gt; string</code></td>
-<td>ejecuta y devuelve <strong>la salida</strong> del programa</td>
+<td>runs it and returns <strong>the output</strong> of the program</td>
 </tr>
 <tr>
 <td><code>m_execute_raw</code></td>
 <td><code>(compilado, globals_json) -&gt; string</code></td>
-<td>igual, sin las ayudas del modo normal</td>
+<td>same, without the helpers of normal mode</td>
 </tr>
 <tr>
 <td><code>m_execute_ddp</code></td>
 <td><code>(compilado, globals_json, ns_escribible) -&gt; string</code></td>
-<td>ejecuta y devuelve <strong>las escrituras</strong> (ver abajo)</td>
+<td>runs it and returns <strong>the writes</strong> (see below)</td>
 </tr>
 <tr>
 <td><code>m_execute_routines</code></td>
 <td><code>(compilado, globals_json, rutinas_json) -&gt; string</code></td>
-<td>añade rutinas para <code>D ^RUTINA</code></td>
+<td>adds routines for <code>D ^RUTINA</code></td>
 </tr>
 <tr>
 <td><code>m_execute_routines_out</code></td>
 <td><code>(compilado, globals_json, rutinas_json) -&gt; string</code></td>
-<td>igual, devolviendo también la salida</td>
+<td>same, also returning the output</td>
 </tr>
 <tr>
 <td><code>m_execute_async</code></td>
 <td><code>(compilado, globals_json, rutinas_json, llm_cb?, user_cb?) -&gt; Promise</code></td>
-<td>variante con callbacks para LLM y usuario</td>
+<td>variant with callbacks for LLM and user</td>
 </tr>
 <tr>
 <td><code>m_execute_resume</code></td>
 <td><code>(compilado, globals_json, state_json?) -&gt; string</code></td>
-<td>reanuda tras inyectar una respuesta</td>
+<td>resumes after injecting a response</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="el-estado-un-array-no-un-mapa">El estado: un array, no un mapa</h2>
-<p><code>globals_json</code> es una <strong>lista de entradas</strong> con <code>ns</code>, <code>subs</code> y <code>value</code>:</p>
+<h2 id="the-state-an-array-not-a-map">The state: an array, not a map</h2>
+<p><code>globals_json</code> is a <strong>list of entries</strong> with <code>ns</code>, <code>subs</code> and <code>value</code>:</p>
 <pre><code class="language-json">[{&quot;ns&quot;: &quot;Q&quot;, &quot;subs&quot;: [&quot;a&quot;], &quot;value&quot;: &quot;7&quot;}]
 </code></pre>
-<p>Eso es <code>^Q("a")=7</code>. Una global sin subíndices (<code>^a=1</code>) es <code>{"ns": "a", "subs": [], "value": 1}</code>.</p>
-<p>Comprobado en el navegador:</p>
+<p>That is <code>^Q("a")=7</code>. A global without subscripts (<code>^a=1</code>) is <code>{"ns": "a", "subs": [], "value": 1}</code>.</p>
+<p>Checked in the browser:</p>
 <pre><code class="language-js">const comp = wasm.m_compile('W &quot;leido=&quot;,$G(^Q(&quot;a&quot;)),!');
 wasm.m_execute(comp, '[{&quot;ns&quot;:&quot;Q&quot;,&quot;subs&quot;:[&quot;a&quot;],&quot;value&quot;:&quot;7&quot;}]');
 // -&gt; &quot;leido=7&quot;
 </code></pre>
-<p>Si le pasas un objeto <code>{...}</code> en vez de una lista, el motor responde
-<code>Parse globals JSON: invalid type: map, expected a sequence</code>. Es el primer
-tropiezo de cualquiera que use la API.</p>
-<h2 id="m_execute_ddp-las-escrituras-no-el-estado"><code>m_execute_ddp</code>: las escrituras, no el estado</h2>
-<p>Devuelve un sobre con lo que el programa <strong>cambió</strong>:</p>
+<p>If you pass an object <code>{...}</code> instead of a list, the engine answers
+<code>Parse globals JSON: invalid type: map, expected a sequence</code>. It is the first
+stumble for anyone using the API.</p>
+<h2 id="m_execute_ddp-the-writes-not-the-state"><code>m_execute_ddp</code>: the writes, not the state</h2>
+<p>It returns an envelope with what the program <strong>changed</strong>:</p>
 <pre><code class="language-js">wasm.m_execute_ddp(wasm.m_compile('S ^a=1 S ^b=2'), &quot;[]&quot;, &quot;*&quot;);
 // {&quot;error&quot;:null,&quot;ok&quot;:true,&quot;output&quot;:&quot;&quot;,
 //  &quot;writes&quot;:[{&quot;ns&quot;:&quot;a&quot;,&quot;subs&quot;:[],&quot;value&quot;:1.0},
@@ -245,137 +242,136 @@ tropiezo de cualquiera que use la API.</p>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Campo</th>
-<th>Qué es</th>
+<th>Field</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ok</code></td>
-<td>si la ejecución terminó bien</td>
+<td>whether the execution finished well</td>
 </tr>
 <tr>
 <td><code>error</code></td>
-<td>el error, o <code>null</code></td>
+<td>the error, or <code>null</code></td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td>lo que el programa escribió (<code>W</code>)</td>
+<td>what the program wrote (<code>W</code>)</td>
 </tr>
 <tr>
 <td><code>writes</code></td>
-<td>las globales que cambiaron, listas para fusionar en tu estado</td>
+<td>the globals that changed, ready to merge into your state</td>
 </tr>
 </tbody>
 </table></div>
-<p>Ese tercer argumento (<code>"*"</code>) es el espacio de nombres escribible: el motor no
-deja tocar fuera de ahí. Es la misma idea que el <code>--ro</code> del nodo, pero por
-namespace.</p>
-<h2 id="ceder-el-turno-el-llmcall-no-falla-se-queda-pendiente">Ceder el turno: el <code>llm:call</code> no falla, se queda pendiente</h2>
+<p>That third argument (<code>"*"</code>) is the writable namespace: the engine does not allow
+touching outside it. It is the same idea as the node's <code>--ro</code>, but per namespace.</p>
+<h2 id="yielding-the-turn-llmcall-does-not-fail-it-stays-pending">Yielding the turn: <code>llm:call</code> does not fail, it stays pending</h2>
 <pre><code class="language-js">wasm.m_execute(wasm.m_compile('S ^r=$DEVICE(&quot;llm:call&quot;,&quot;di hola&quot;)'), &quot;[]&quot;);
 wasm.m_llm_pending();
 // [[1,&quot;deepseek&quot;,&quot;deepseek-v4-flash&quot;,&quot;di hola&quot;,&quot;&quot;]]
 </code></pre>
-<p>Llega una petición estructurada —<code>[id, proveedor, modelo, prompt, extra]</code>— y
-<strong>ninguna excepción</strong>. El motor se detiene ahí, sin red y sin saber qué modelo
-hay detrás.</p>
+<p>A structured request arrives —<code>[id, proveedor, modelo, prompt, extra]</code>— and
+<strong>no exception at all</strong>. The engine stops there, without network and without
+knowing what model is behind it.</p>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Función</th>
-<th>Firma</th>
-<th>Qué hace</th>
+<th>Function</th>
+<th>Signature</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>m_llm_pending</code></td>
 <td><code>() -&gt; string</code></td>
-<td>la petición pendiente, en JSON</td>
+<td>the pending request, in JSON</td>
 </tr>
 <tr>
 <td><code>m_llm_inject</code></td>
 <td><code>(id: number, resultado: string)</code></td>
-<td>le entrega la respuesta</td>
+<td>hands it the response</td>
 </tr>
 <tr>
 <td><code>m_user_pending</code></td>
 <td><code>() -&gt; string</code></td>
-<td>la petición de entrada de usuario</td>
+<td>the user input request</td>
 </tr>
 <tr>
 <td><code>m_user_inject</code></td>
 <td><code>(id: bigint, respuesta: string)</code></td>
-<td>la respuesta (ojo: <code>bigint</code>)</td>
+<td>the response (careful: <code>bigint</code>)</td>
 </tr>
 </tbody>
 </table></div>
-<p>Con eso el host decide <strong>qué</strong> modelo, con <strong>qué</strong> clave y <strong>si</strong> se llama. El
-wasm pone la lógica; la página pone la red.</p>
-<p><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code> hace ese bucle
-por ti: llama a <code>llm_cb(id, proveedor, modelo, prompt, system, globals)</code> y a
-<code>user_cb(id, pregunta)</code>, inyecta las respuestas y reanuda hasta el final. Es la
-forma corta de dar a una rutina <code>$DEVICE("llm:call")</code> y/o
-<code>$DEVICE("user:ask")</code>; el bucle manual (<code>m_execute_resume</code> + <code>*_pending</code> +
-<code>*_inject</code>) se queda para cuando el host quiere controlar cada paso —por
-ejemplo, un modal con varias preguntas o widgets por campo.</p>
-<h2 id="trampas-medidas-de-m-light-wasm">Trampas medidas de M-Light (wasm)</h2>
+<p>With that the host decides <strong>which</strong> model, with <strong>which</strong> key and <strong>whether</strong> it is
+called. The wasm provides the logic; the page provides the network.</p>
+<p><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code> does that loop for
+you: it calls <code>llm_cb(id, proveedor, modelo, prompt, system, globals)</code> and
+<code>user_cb(id, pregunta)</code>, injects the responses and resumes to the end. It is the
+short way to give a routine <code>$DEVICE("llm:call")</code> and/or <code>$DEVICE("user:ask")</code>; the
+manual loop (<code>m_execute_resume</code> + <code>*_pending</code> + <code>*_inject</code>) is kept for when the
+host wants to control each step —for example, a modal with several questions or
+per-field widgets.</p>
+<h2 id="measured-m-light-traps-wasm">Measured M-Light traps (wasm)</h2>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>expresión</th>
-<th>resultado</th>
-<th>por qué importa</th>
+<th>expression</th>
+<th>result</th>
+<th>why it matters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>""=0</code></td>
-<td><strong>FALSO</strong></td>
-<td>no es MUMPS clásico: una variable vacía no entra en <code>I X=0</code></td>
+<td><strong>FALSE</strong></td>
+<td>it is not classic MUMPS: an empty variable does not enter <code>I X=0</code></td>
 </tr>
 <tr>
 <td><code>+""=0</code></td>
-<td>verdadero</td>
-<td>si la variable puede estar vacía, usa <code>I +X=0</code> o <code>I X=""</code></td>
+<td>true</td>
+<td>if the variable can be empty, use <code>I +X=0</code> or <code>I X=""</code></td>
 </tr>
 <tr>
-<td><code>I X=0</code> con X sin definir</td>
-<td>falso</td>
-<td><code>$G</code> sobre una global inexistente devuelve <code>""</code>, no <code>0</code></td>
+<td><code>I X=0</code> with X undefined</td>
+<td>false</td>
+<td><code>$G</code> on a nonexistent global returns <code>""</code>, not <code>0</code></td>
 </tr>
 <tr>
-<td><code>F</code> con cuerpo en la misma línea</td>
-<td><strong>una sola vuelta</strong></td>
-<td>usa bloque <code>D</code> con <code>.</code></td>
+<td><code>F</code> with the body on the same line</td>
+<td><strong>one single pass</strong></td>
+<td>use a <code>D</code> block with <code>.</code></td>
 </tr>
 <tr>
-<td>operador <code>[</code> (contiene)</td>
+<td><code>[</code> operator (contains)</td>
 <td><strong>MUNDEF</strong></td>
-<td>usa <code>$FIND</code></td>
+<td>use <code>$FIND</code></td>
 </tr>
 <tr>
-<td><code>I</code>, <code>D</code>, <code>K</code> como variables</td>
-<td>no valen</td>
-<td>renombradas siempre</td>
+<td><code>I</code>, <code>D</code>, <code>K</code> as variables</td>
+<td>not allowed</td>
+<td>always rename them</td>
 </tr>
 <tr>
-<td>tras una cesión (<code>llm:call</code>, <code>user:ask</code>)</td>
-<td>se re-ejecuta el <strong>prólogo</strong></td>
-<td>lo que no esté en globals se pierde</td>
+<td>after a yield (<code>llm:call</code>, <code>user:ask</code>)</td>
+<td>the <strong>prologue</strong> is re-executed</td>
+<td>whatever is not in globals is lost</td>
 </tr>
 </tbody>
 </table></div>
-<p>La última es la que más muerde: si entre <code>user:ask</code> y la continuación la rutina
-confía en una variable <code>NEW</code>, esa variable ya no está. Lo que tenga que
-sobrevivir a la cesión va en <code>^VOZ(...)</code> (o en la global que sea).</p>
-<h2 id="errores">Errores</h2>
-<p><code>m_compile</code> y <code>m_execute*</code> lanzan objetos del runtime, no <code>Error</code> de JavaScript:
-<code>String(e)</code> da el mensaje, pero <strong><code>e.message</code> puede venir <code>undefined</code></strong>. Si
-necesitas capturarlo, usa <code>String(e)</code> y no <code>e.message</code>.</p></main>
+<p>The last one bites the most: if between <code>user:ask</code> and the continuation the routine
+relies on a <code>NEW</code> variable, that variable is gone. Whatever has to survive the yield
+goes in <code>^VOZ(...)</code> (or whatever global).</p>
+<h2 id="errors">Errors</h2>
+<p><code>m_compile</code> and <code>m_execute*</code> throw runtime objects, not JavaScript <code>Error</code>:
+<code>String(e)</code> gives the message, but <strong><code>e.message</code> may come back <code>undefined</code></strong>. If you
+need to capture it, use <code>String(e)</code>, not <code>e.message</code>.</p></main>
 <footer class="nav">
-<a href="/02-en-el-navegador.html">← En el navegador</a>
-<a href="/04-construir.html">Construirlo →</a>
+<a href="/02-en-el-navegador.html">← In the browser</a>
+<a href="/04-construir.html">Building it →</a>
 </footer>
-<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=La%20API%20del%20m%C3%B3dulo%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F03-api" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=The%20module%20API%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F03-api" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
 </div><script src="/i18n.js"></script></body></html>

@@ -2,10 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lumen-wasm.cadences.app/</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/01-que-es</loc></url>
+  <url><loc>https://lumen-wasm.cadences.app/01-que-es-es</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/02-en-el-navegador</loc></url>
+  <url><loc>https://lumen-wasm.cadences.app/02-en-el-navegador-es</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/03-api</loc></url>
+  <url><loc>https://lumen-wasm.cadences.app/03-api-es</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/04-construir</loc></url>
+  <url><loc>https://lumen-wasm.cadences.app/04-construir-es</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/05-determinismo</loc></url>
+  <url><loc>https://lumen-wasm.cadences.app/05-determinismo-es</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/06-limites</loc></url>
+  <url><loc>https://lumen-wasm.cadences.app/06-limites-es</loc></url>
   <url><loc>https://lumen-wasm.cadences.app/demo/index</loc></url>
 </urlset>

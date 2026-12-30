@@ -1,0 +1,483 @@
+<!doctype html><html lang="es" data-par="/02-en-el-navegador.html"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>En el navegador · LUMEN</title>
+<meta name="description" content="La demo (demo/index.html) es una consola M real: escribes una línea, el motor la compila y la ejecuta, y devuelve las globals como JSON.">
+<link rel="canonical" href="https://lumen-wasm.cadences.app/02-en-el-navegador-es">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="En el navegador · LUMEN">
+<meta property="og:description" content="La demo (demo/index.html) es una consola M real: escribes una línea, el motor la compila y la ejecuta, y devuelve las globals como JSON.">
+<meta property="og:url" content="https://lumen-wasm.cadences.app/02-en-el-navegador-es">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="En el navegador · LUMEN">
+<meta name="twitter:description" content="La demo (demo/index.html) es una consola M real: escribes una línea, el motor la compila y la ejecuta, y devuelve las globals como JSON.">
+<meta property="og:image" content="https://lumen-wasm.cadences.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://lumen-wasm.cadences.app/og.png">
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);text-decoration:none}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
+<div class="sub">En el navegador</div>
+<span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
+<details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx"><h4>Demos</h4>
+<a href="/demo/voz/">Demo de voz</a>
+<a href="/demo/bench/">Banco con metricas</a>
+<a href="/demo/regla/">Laboratorio (M, digest)</a>
+<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
+<a href="/demo/">Consola MVM</a>
+<a href="/01-que-es-es.html">Qué es esto</a>
+<a href="/02-en-el-navegador-es.html" class="on">En el navegador</a>
+<a href="/03-api-es.html">La API del módulo</a>
+<a href="/04-construir-es.html">Construirlo</a>
+<a href="/05-determinismo-es.html">Determinismo</a>
+<a href="/06-limites-es.html">Límites</a></div></details>
+<nav class="side"><div class="idx"><h4>Demos</h4>
+<a href="/demo/voz/">Demo de voz</a>
+<a href="/demo/bench/">Banco con metricas</a>
+<a href="/demo/regla/">Laboratorio (M, digest)</a>
+<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
+<a href="/demo/">Consola MVM</a>
+<a href="/01-que-es-es.html">Qué es esto</a>
+<a href="/02-en-el-navegador-es.html" class="on">En el navegador</a>
+<a href="/03-api-es.html">La API del módulo</a>
+<a href="/04-construir-es.html">Construirlo</a>
+<a href="/05-determinismo-es.html">Determinismo</a>
+<a href="/06-limites-es.html">Límites</a></div></nav>
+<main><h1>En el navegador</h1>
+<p>La <a href="demo/index.html">demo</a> es una consola M real: escribes una línea, el motor la
+compila y la ejecuta, y devuelve las globals como JSON.</p>
+<h2 id="como-funciona-por-dentro">Cómo funciona por dentro</h2>
+<pre><code class="language-js">import * as wasm from &quot;./pkg/lumen_mlight.js&quot;;
+await wasm.default();                       // instancia el módulo
+
+const compilado = wasm.m_compile(codigo);   // M -&gt; bytecode (Uint8Array)
+const salida    = wasm.m_execute(compilado, JSON.stringify(estado));
+                                            // ejecuta y devuelve la salida
+const sobre     = wasm.m_execute_ddp(compilado, JSON.stringify(estado), &quot;*&quot;);
+                                            // ...o el sobre con las escrituras
+</code></pre>
+<p><code>m_compile</code> separa compilar de ejecutar. Eso permite compilar una rutina <strong>una
+vez</strong> (o traerla ya compilada) y ejecutarla muchas, que es lo que hace la consola
+con <code>^%GL</code> y <code>^%SS</code> al arrancar.</p>
+<h2 id="el-detalle-que-hace-esto-interesante-el-motor-cede">El detalle que hace esto interesante: el motor CEDE</h2>
+<p>Un <code>$DEVICE("llm:call",…)</code> dentro de una rutina no puede resolver dentro del
+wasm: no hay red. En vez de fallar, el motor <strong>se suspende y devuelve el control</strong>:</p>
+<pre><code>m_execute(...)      → &quot;&quot; (nada: el motor se detuvo) y sin excepción
+m_llm_pending()     → la petición, estructurada:
+                      [[1,&quot;deepseek&quot;,&quot;deepseek-v4-flash&quot;,&quot;di hola&quot;,&quot;&quot;]]
+   ...la página hace el fetch al LLM que ella quiera...
+m_llm_inject(id, respuesta)
+m_execute_resume(...) → sigue donde se quedó, ya con la respuesta
+</code></pre>
+<h2 id="el-bucle-que-hay-que-escribir-y-sus-cinco-trampas">El bucle que hay que escribir (y sus cinco trampas)</h2>
+<p>Ceder el turno no es una llamada: es un <strong>bucle</strong>. El <code>resume</code> devuelve un sobre
+con <code>state</code> y <code>yielded</code>, y hay que arrastrar el estado y volver a entrar hasta que
+el motor no pida nada:</p>
+<pre><code class="language-js">let r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
+for (let it = 0; it &lt; 30; it++) {
+  if (r.error) break;
+  globalsJSON = JSON.stringify(r.globals);   // 1) volcar ANTES de mirar yielded
+  estado = r.state;
+  if (!r.yielded) break;
+  const jobs = JSON.parse(m_llm_pending());
+  if (!jobs.length) { r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado)); continue; }
+  for (const [id, , , prompt] of jobs) {
+    const texto = await tuFuncionQueLlamaAlModelo(prompt);
+    m_llm_inject(id, texto ? &quot;1^&quot; + texto : &quot;1^NADA&quot;);   // 2) el formato
+  }
+  r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
+}
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Trampa</th>
+<th>Qué pasa si se ignora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volcar <code>globals</code> antes de mirar <code>yielded</code></strong></td>
+<td>se restauran las globals viejas y <strong>se pierden todas las escrituras</strong> de esa vuelta</td>
+</tr>
+<tr>
+<td><strong>El formato es <code>"1^" + texto</code></strong></td>
+<td>sin el <code>1^</code>, M recibe basura; y si no hubo respuesta hay que inyectar <code>"1^NADA"</code>, no cadena vacía</td>
+</tr>
+<tr>
+<td><strong><code>state</code> hay que devolverlo tal cual</strong></td>
+<td>si no se pasa, el motor reejecuta desde el principio (o falla)</td>
+</tr>
+<tr>
+<td><strong>Tope de iteraciones</strong></td>
+<td>un yield que nadie resuelve cuelga la página en bucle infinito</td>
+</tr>
+<tr>
+<td><strong><code>m_llm_pending()</code> vacía la cola</strong></td>
+<td>pedirla dos veces en la misma vuelta <strong>pierde el job</strong>: se pide una vez y se guarda</td>
+</tr>
+<tr>
+<td><strong>Reanudar sobre un módulo ya usado</strong></td>
+<td>con <code>estado=""</code> el motor reproduce el estado final de la vez anterior en vez de ejecutar: cada ejecución nueva necesita instancia nueva (~11 ms)</td>
+</tr>
+<tr>
+<td><strong>Distinguir «el modelo respondió» de «se cayó»</strong></td>
+<td>una caída disfrazada de respuesta es peor que un fallo declarado: cuenta las llamadas, los fallbacks y el modo sin red por separado</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ese último punto es una decisión de producto, no de código: la regla debe seguir
+funcionando <strong>sin</strong> LLM, y la página tiene que decir si respondió el modelo, si
+cayó, o si se apagó a propósito.</p>
+<p>Lo mismo con la entrada del usuario (<code>m_user_pending</code> / <code>m_user_inject</code>). Eso
+convierte al navegador en el <strong>host</strong>: el wasm pone la lógica, la página pone la
+red, la clave y el modelo. El motor nunca necesita red, ni credenciales, ni
+permiso de nada.</p>
+<p>Es la misma idea que en el nodo, donde el device LLM también cede el turno para
+no bloquear: allí lo reanuda el servidor, aquí lo reanuda el JavaScript.</p>
+<h2 id="la-consola-en-la-practica">La consola, en la práctica</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Escribes</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W "hola",!</code></td>
+<td>escribe en la salida</td>
+</tr>
+<tr>
+<td><code>S ^a=1 W ^a,!</code></td>
+<td>crea una global y la lee</td>
+</tr>
+<tr>
+<td><code>CD ^NS</code></td>
+<td>cambia de espacio de nombres</td>
+</tr>
+<tr>
+<td><code>D ^%GL</code></td>
+<td>lista las globals con su tamaño</td>
+</tr>
+<tr>
+<td><code>D ^%SS</code></td>
+<td>estado del motor</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las globals persisten <strong>en la página</strong> (se pasan al motor en cada ejecución y se
+recuperan al terminar). No hay base de datos en disco: si quieres persistencia,
+la pones tú — <code>localStorage</code>, IndexedDB, o un <code>POST</code> a donde quieras.</p>
+<h2 id="rag-en-el-navegador-funciona-pero-sin-indice">RAG en el navegador: funciona, pero sin índice</h2>
+<p><code>rag:query</code> <strong>está en el wasm y responde</strong>. El corpus es una global por trozo:</p>
+<pre><code class="language-m">S ^RAG(&quot;doc&quot;,&quot;adr/adr-001#0&quot;,&quot;texto&quot;)=&quot;…&quot;
+</code></pre>
+<p>y en JS basta pasarlas como globals:</p>
+<pre><code class="language-js">const globals = docs.map(d =&gt; ({ns:&quot;RAG&quot;, subs:[&quot;doc&quot;, d.id, &quot;texto&quot;], value: d.x}));
+wasm.m_execute(wasm.m_compile('W $DEVICE(&quot;rag:query&quot;,&quot;mi pregunta&quot;,,6,,0),!'), JSON.stringify(globals));
+// → &quot;— [adr/adr-001#0] (s=1.42) …&quot;
+</code></pre>
+<p><strong>Lo que no hay es índice.</strong> <code>rag:index:build</code> en wasm devuelve:</p>
+<pre><code>sin LMDB: el índice no tiene dónde vivir
+</code></pre>
+<p>Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
+<code>rag:query</code> <strong>recorre el corpus</strong> y puntúa con BM25. Para el corpus de esta web
+(116 documentos, 739 trozos) eso es <strong>más rápido que montar un índice</strong>. Con
+30.000 trozos la diferencia es de <strong>283×</strong> (medido en el nodo: 5,5 ms con índice
+frente a 1.548 ms sin él), y ahí sí hace falta el nodo.</p>
+<p>La demo está en <a href="demo/rag/index.html"><code>/demo/rag/</code></a> y el corpus se genera con
+<code>tools/corpus_rag.py</code> desde <code>lumen-protocol/docs</code>.</p>
+<h2 id="voicebot-el-motor-decide-la-pagina-habla">Voicebot: el motor decide, la página habla</h2>
+<p>La <a href="demo/voz/index.html">demo del voicebot</a> es el patrón completo con micrófono y
+voz del navegador:</p>
+<pre><code>micrófono (host) → texto → rutina M → ¿regla? → llm:call (cede el turno)
+                              → host llama al modelo → resume → texto
+                              → speechSynthesis (host)
+</code></pre>
+<p>La rutina M es la de la página y se puede editar. Dos detalles que enseña:</p>
+<ul>
+<li><strong>La regla gana</strong>: si la pregunta es de precio, contesta la regla y <strong>no se
+  llama al modelo</strong>. El modelo es el recurso, no el dueño de la decisión.</li>
+<li><strong>Sin modelo se declara</strong>: el device devuelve <code>"1^NADA"</code> y la rutina lo trata
+  como «sin respuesta» → «No puedo responder a eso sin un modelo». Lo que <strong>no</strong>
+  hace es inventar.</li>
+</ul>
+<p>En el nodo nativo la misma idea usa <code>audio:rec</code> → STT → <code>llm:call</code> →
+<code>audio:say</code> + <code>audio:play</code> (espeak/aplay/arecord). En wasm esos devices no
+existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
+navegador.</p>
+<h2 id="perfiles-la-rutina-es-el-perfil">Perfiles: la rutina es el perfil</h2>
+<p>La demo de voz trae <strong>siete rutinas de fábrica</strong> en <code>demo/voz/rutinas/</code>, y un
+desplegable las carga en el editor (grupo <strong>De fábrica</strong>), al lado de las que
+tú guardes (grupo <strong>Tuyos</strong>, en <code>localStorage</code>). Son <strong>personas inventadas</strong> y
+cada una trae su <strong>algoritmo</strong> (no solo su tono):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>quién es (inventada)</th>
+<th>algoritmo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>explica</code></td>
+<td>neutro, la de fábrica</td>
+<td>base: rag k=8, re-rank por estado, fecha/CABECERA, 1 <code>llm:call</code></td>
+</tr>
+<tr>
+<td><code>vera</code></td>
+<td>Vera Lloret, auditora de compras</td>
+<td><strong>2ª ronda crítica</strong>: 2º <code>llm:call</code> revisa la respuesta contra los trozos, quita lo no sustentado y dice «no consta» si falta evidencia</td>
+</tr>
+<tr>
+<td><code>aurelio</code></td>
+<td>Aurelio Samper, arquitecto a 20 años</td>
+<td>cada afirmación con su fuente; <strong>responde en tabla HTML</strong> (afirmación | fuente)</td>
+</tr>
+<tr>
+<td><code>candela</code></td>
+<td>Candela Ríos, periodista de tecnología</td>
+<td><strong>siempre corta</strong> (ignora el largo) + cita literal con fecha</td>
+</tr>
+<tr>
+<td><code>damian</code></td>
+<td>Damián Puga, encargado de taller</td>
+<td>sin jerga: traduce toda sigla; <strong>tabla HTML</strong> (sigla | qué es)</td>
+</tr>
+<tr>
+<td><code>rita</code></td>
+<td>Rita Sandoval, CTO de una startup rival</td>
+<td><strong>2ª búsqueda adversarial</strong> (3 trozos con vocabulario de fallo), chip <code>aviso</code>, <strong>tabla HTML</strong> (contra | cita)</td>
+</tr>
+<tr>
+<td><code>nacho</code></td>
+<td>Nacho Beltrán, jefe de máquinas de un barco</td>
+<td><strong>formulario</strong> <code>user:ask form:</code> antes de responder; guarda los datos en una nota</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lo que hace cada perfil a nivel de algoritmo viaja en <code>rutinas/index.json</code>
+(campo <code>algoritmo</code>) y se ve en la página con el botón <strong><code>+</code></strong> que hay junto al
+desplegable de perfiles.</p>
+<p>Lo importante: <strong>un perfil no es un parámetro, es un fichero M</strong>. El host no sabe
+de perfiles: coge <code>rutinas/&lt;id&gt;.m</code> y lo pone en el editor. Cada rutina decide por
+su cuenta cuántas veces llama al modelo, si devuelve HTML, o si pregunta.</p>
+<p>Los bancos: <code>corpus/_t_rutinas.mjs</code> es el contrato común (compilan, escriben
+<code>^VOZ("out")</code> y <code>^VOZ("via")</code>, no preguntan si no deben) y
+<code>corpus/_t_perfiles.mjs</code> es el banco por algoritmo (22 comprobaciones: crítica
+de vera, tabla HTML, formulario de nacho, aviso de rita…).</p>
+<p><code>rutinas/index.json</code> es el índice del desplegable (<code>id</code>, <code>nombre</code>, <code>desc</code>,
+<code>algoritmo</code>); la rutina que se ejecuta es siempre el <code>.m</code> que se carga en el editor.</p>
+<h3 id="preguntar-al-usuario-userask">Preguntar al usuario: <code>user:ask</code></h3>
+<p>Dentro de una rutina, <code>$DEVICE("user:ask", "pregunta")</code> <strong>abre un modal y
+espera</strong>. El motor cede, la página muestra la pregunta, tú respondes, y la rutina
+sigue con tu respuesta en la variable:</p>
+<pre><code class="language-m"> I NF=0 D
+ . S ASK1=$DEVICE(&quot;user:ask&quot;,&quot;¿Qué tamaño tiene tu empresa y dónde lo pondrías?&quot;)
+ . I ASK1'=&quot;&quot; S Q=Q_&quot; (contexto del CTO: &quot;_ASK1_&quot;)&quot;
+</code></pre>
+<p>Hay <strong>dos</strong> formas de resolverlo desde JS, y las dos funcionan:</p>
+<ol>
+<li><strong><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code></strong> — la que
+   usa <code>demo/voz/core/motor.js</code>. El bucle está en Rust (<code>wasm.rs</code>), y llama a
+   <code>user_cb(id, pregunta)</code> → <code>m_user_inject</code>.</li>
+<li><strong>Loop manual</strong> (<code>m_execute_resume</code> + <code>m_user_pending()</code> + <code>m_user_inject</code>) —
+   el patrón de ECOS <code>/play</code> (<code>askUserModal</code>). Más código, pero controlas tú el
+   modal, los widgets y el estado.</li>
+</ol>
+<p><strong>La trampa que costó finding</strong>: la guarda no puede ser <code>I ASK1=0</code>. En M-Light
+<code>""=0</code> es <strong>falso</strong> (a diferencia de MUMPS clásico), así que una variable vacía
+nunca entra en el <code>IF</code>. Lo que va es <code>I ASK1=""</code>, <code>I ASK1'=""</code> o <code>I +ASK1=0</code>
+(medido: <code>A=[] eq0_NO empty_SI plus_SI</code>).</p>
+<p>Consecuencia de diseño: <strong>la pregunta consume un turno del modelo si luego
+llamas al LLM</strong>, y el host deduplica por texto. Una rutina que pregunta dos
+veces hace dos <code>user:ask</code> y (si toca) varias <code>llm:call</code> — y está bien: es la
+rutina la que decide, no el host.</p>
+<h3 id="formulario-varias-preguntas-y-widgets-en-un-solo-userask">Formulario: varias preguntas y widgets en un solo «user:ask»</h3>
+<p>Si el texto empieza por <code>form:</code> y llevas un JSON, la página abre un
+<strong>formulario</strong> y devuelve los campos en <strong>JSON</strong>:</p>
+<pre><code class="language-m"> S ESQ=&quot;form:{&quot;&quot;title&quot;&quot;:&quot;&quot;antes de responder&quot;&quot;,&quot;&quot;fields&quot;&quot;:[{&quot;&quot;id&quot;&quot;:&quot;&quot;tam&quot;&quot;,&quot;&quot;label&quot;&quot;:&quot;&quot;¿Tamaño?&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;select&quot;&quot;,&quot;&quot;options&quot;&quot;:[&quot;&quot;1-10&quot;&quot;,&quot;&quot;51-200&quot;&quot;,&quot;&quot;+200&quot;&quot;]},{&quot;&quot;id&quot;&quot;:&quot;&quot;presu&quot;&quot;,&quot;&quot;label&quot;&quot;:&quot;&quot;Presupuesto&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;range&quot;&quot;,&quot;&quot;min&quot;&quot;:0,&quot;&quot;max&quot;&quot;:5000}]}&quot;
+ S R=$DEVICE(&quot;user:ask&quot;,ESQ)        ; R = {&quot;tam&quot;:&quot;51-200&quot;,&quot;presu&quot;:500}
+</code></pre>
+<p><code>fields[]</code>: <code>id</code>, <code>label</code>, <code>type</code>, <code>options</code>, <code>default</code>, <code>placeholder</code>,
+<code>required</code>, <code>pattern</code>, <code>min</code>, <code>max</code>, <code>step</code>. Tipos: <code>text</code>, <code>textarea</code>,
+<code>select</code>, <code>radio</code>, <code>checkbox</code>, <code>range</code>. <code>required</code> vacío o <code>pattern</code> que no casa
+bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
+modal vive en <code>demo/voz/form-modal.js</code>; el texto libre sigue en el modal de una
+pregunta. <strong>Nacho</strong> lo usa: dónde va a ir y si hay cobertura en una sola vuelta.</p>
+<p><strong>Y no lo pregunta dos veces.</strong> Lo que responde el usuario se guarda en las
+<strong>notas</strong> (<code>^VOZ("nota",1..nNotas)</code>, el host guarda <code>^VOZ("notaNueva")</code> y las
+re-inyecta cada turno) como una línea <code>nacho|{"donde":"barco","cobertura":"no"}</code>.
+Si está, la rutina <strong>no abre el formulario</strong> y mete los datos en el prompt como
+«datos ya sabidos».</p>
+<p>Un perfil es un fichero suelto (<code>demo/voz/rutinas/*.m</code>) que el host baja del
+servidor (<code>rutinas/index.json</code>); no hay que tocar JS para añadir o cambiar uno.</p>
+<h3 id="la-barra-de-voz">La barra de voz</h3>
+<p><code>probar la voz</code>, <code>pausar</code> y <code>parar la voz</code> están <strong>siempre a la vista</strong> bajo la
+pregunta, fuera de «Ajustes avanzados» (antes había que abrir el cajón para
+probar la voz). Un chip <code>voz:</code> dice el motor activo y cambia a <code>silencio</code> al
+parar (que calla el resto del turno).</p>
+<h3 id="dos-motores-de-voz-y-por-que-se-conservan-los-dos">Dos motores de voz (y por qué se conservan los dos)</h3>
+<p>La demo deja elegir, y recuerda la elección:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>motor</th>
+<th>qué usa</th>
+<th>para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ecosistema (mp3)</strong></td>
+<td><code>POST cadences.app/api/tts</code> → mp3 reproducible</td>
+<td>calidad y <strong>sin corte en el arranque</strong>; necesita red</td>
+</tr>
+<tr>
+<td><strong>navegador (sin red)</strong></td>
+<td><code>speechSynthesis</code></td>
+<td><strong>0 peticiones de audio</strong>: es el camino que sobrevive en un fork del repo sin la infraestructura del ecosistema</td>
+</tr>
+<tr>
+<td>silencio</td>
+<td>—</td>
+<td>probar el motor sin audio</td>
+</tr>
+</tbody>
+</table></div>
+<p>El del navegador tiene un defecto que <strong>no se puede arreglar desde el código</strong>: se
+come ~0,5 s del arranque de la primera locución y no expone el búfer. Se mitiga
+anteponiendo una muletilla corta («Mira, …») para que lo cortado sea relleno, y
+calentando el sintetizador con una frase a volumen casi cero. Con el mp3 el
+problema desaparece porque manda el reproductor, no el sintetizador.</p>
+<h2 id="banco-con-metricas-19-dic-2026">Banco con metricas (19-dic-2026)</h2>
+<p><code>/demo/bench/</code> publica lo que el RAG mide hoy sobre lo que recibe el modelo: <strong>recall@4</strong>,
+<strong>MRR</strong> y <strong>abstencion</strong> en preguntas de control, con fecha, maquina y tamano del corpus
+(identificador <code>hash_docs</code> en <code>corpus.json</code>). Es determinista (modelo simulado) y se
+regenera con <code>node corpus/_t_bench.mjs</code>; la cadena completa es <code>bash tools/cadena.sh</code>
+(corpus -&gt; rutinas -&gt; bancos -&gt; banco con metricas -&gt; sitio; un banco rojo para).
+Las decisiones estan en el ADR-010 (RAG de la demo) y el ADR-011 (indice de cambios:
+los commits de lumen-protocol y lumen-wasm viajan como <code>cambios/&lt;repo&gt;/&lt;hash&gt;#0</code> y se
+consultan cuando la pregunta habla de cambios/historial/commits/versiones).</p></main>
+<footer class="nav">
+<a href="/01-que-es-es.html">← Qué es esto</a>
+<a href="/03-api-es.html">La API del módulo →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=En%20el%20navegador%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F02-en-el-navegador-es" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div><script src="/i18n.js"></script></body></html>

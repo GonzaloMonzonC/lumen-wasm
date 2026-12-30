@@ -1,19 +1,19 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!doctype html><html lang="en" data-par="/05-determinismo-es.html"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Determinismo · LUMEN</title>
-<meta name="description" content="Esto es lo que separa un intérprete de un juguete.">
+<title>Determinism · LUMEN</title>
+<meta name="description" content="This is what separates an interpreter from a toy.">
 <link rel="canonical" href="https://lumen-wasm.cadences.app/05-determinismo">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LUMEN">
-<meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Determinismo · LUMEN">
-<meta property="og:description" content="Esto es lo que separa un intérprete de un juguete.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Determinism · LUMEN">
+<meta property="og:description" content="This is what separates an interpreter from a toy.">
 <meta property="og:url" content="https://lumen-wasm.cadences.app/05-determinismo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Determinismo · LUMEN">
-<meta name="twitter:description" content="Esto es lo que separa un intérprete de un juguete.">
+<meta name="twitter:title" content="Determinism · LUMEN">
+<meta name="twitter:description" content="This is what separates an interpreter from a toy.">
 <meta property="og:image" content="https://lumen-wasm.cadences.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -131,135 +131,132 @@ footer.site .acciones a{white-space:nowrap}
 }
 </style></head><body><div class="wrap" id="top">
 <header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
-<div class="sub">Determinismo</div>
+<div class="sub">Determinism</div>
 <span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
 <details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html" class="on">Determinismo</a>
-<a href="/06-limites.html">Límites</a></div></details>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html">In the browser</a>
+<a href="/03-api.html">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html" class="on">Determinism</a>
+<a href="/06-limites.html">Limits</a></div></details>
 <nav class="side"><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html" class="on">Determinismo</a>
-<a href="/06-limites.html">Límites</a></div></nav>
-<main><h1>Determinismo</h1>
-<p>Esto es lo que separa un intérprete de un juguete. La misma rutina, ejecutada en
-WASM y en nativo, produce <strong>el mismo digest</strong>.</p>
-<h2 id="como-se-comprueba">Cómo se comprueba</h2>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html">In the browser</a>
+<a href="/03-api.html">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html" class="on">Determinism</a>
+<a href="/06-limites.html">Limits</a></div></nav>
+<main><h1>Determinism</h1>
+<p>This is what separates an interpreter from a toy. The same routine, executed in
+WASM and natively, produces <strong>the same digest</strong>.</p>
+<p><a href="/05-determinismo-es.html">Español</a></p>
+<h2 id="how-it-is-checked">How it is checked</h2>
 <pre><code class="language-bash">cd implementations/rust/lumen-m-light
 LUMEN_REPO=&lt;ruta-del-repo&gt; python test_wasm_vs_nativo.py
 </code></pre>
-<p><strong>11 casos, mismo digest.</strong> <code>PASS</code> o <code>FALLO</code>, sin zona gris. Los casos incluyen
-los que suelen romper estas cosas:</p>
+<p><strong>11 cases, same digest.</strong> <code>PASS</code> or <code>FALLO</code>, no grey area. The cases include the
+ones that usually break this kind of thing:</p>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Caso</th>
-<th>Por qué está</th>
+<th>Case</th>
+<th>Why it is there</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>0.1 + 0.2</code></td>
-<td>precisión de coma flotante (ULP) entre backends</td>
+<td>floating-point precision (ULP) between backends</td>
 </tr>
 <tr>
 <td><code>1/3</code></td>
-<td>decimales periódicos y su redondeo</td>
+<td>repeating decimals and their rounding</td>
 </tr>
 <tr>
-<td>negativos</td>
-<td>signo y <code>$PIECE</code></td>
+<td>negatives</td>
+<td>sign and <code>$PIECE</code></td>
 </tr>
 <tr>
-<td>bucle con ramas</td>
-<td>control de flujo y <code>$TEST</code></td>
+<td>loop with branches</td>
+<td>control flow and <code>$TEST</code></td>
 </tr>
 <tr>
-<td>subíndices anidados</td>
-<td>orden de <code>$ORDER</code></td>
+<td>nested subscripts</td>
+<td><code>$ORDER</code> order</td>
 </tr>
 <tr>
-<td>varios namespaces</td>
-<td>aislamiento del estado</td>
+<td>several namespaces</td>
+<td>state isolation</td>
 </tr>
 <tr>
-<td>sobrescritura</td>
-<td>última escritura gana</td>
+<td>overwrite</td>
+<td>last write wins</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="por-que-esto-no-es-trivial">Por qué esto no es trivial</h2>
-<p>Un intérprete que hace aritmética, ordena subíndices y serializa texto tiene
-muchas formas de dar "casi lo mismo": un <code>f64</code> que redondea distinto, un
-<code>$ORDER</code> que ordena <code>"10"</code> antes que <code>"9"</code>, un <code>$PIECE</code> que se come un
-separador de más. En un servidor no se nota; en el borde, el mismo dato daría dos
-respuestas según dónde se ejecute — y eso invalida cualquier auditoría.</p>
-<p>El test no compara "que funcione": compara <strong>digests</strong>. Si cambian, algo cambió
-de comportamiento aunque el resultado "parezca" bien.</p>
-<h2 id="la-trampa-del-falso-rojo">La trampa del falso rojo</h2>
-<p>Si <code>pkg/</code> no está construido, los 11 casos fallan con <code>ERR_MODULE_NOT_FOUND</code> y el
-test <strong>antiguo</strong> los contaba como divergencia:</p>
+<h2 id="why-this-is-not-trivial">Why this is not trivial</h2>
+<p>An interpreter that does arithmetic, sorts subscripts and serialises text has many
+ways of giving "almost the same": an <code>f64</code> that rounds differently, a <code>$ORDER</code> that
+sorts <code>"10"</code> before <code>"9"</code>, a <code>$PIECE</code> that swallows one separator too many. On a
+server you do not notice; at the edge, the same datum would give two answers
+depending on where it runs — and that invalidates any audit.</p>
+<p>The test does not compare "that it works": it compares <strong>digests</strong>. If they change,
+some behaviour changed even if the result "looks" right.</p>
+<h2 id="the-false-red-trap">The false-red trap</h2>
+<p>If <code>pkg/</code> is not built, the 11 cases fail with <code>ERR_MODULE_NOT_FOUND</code> and the <strong>old</strong>
+test counted them as divergence:</p>
 <pre><code>FALLO: 11 caso(s) divergen -&gt; entero, string, decimal exacto, ...
        WASM y nativo NO son intercambiables en esos casos.
 </code></pre>
-<p>Es falso y asusta. Ahora el script distingue <strong>tres</strong> situaciones con códigos
-distintos:</p>
+<p>It is false and it scares you. Now the script distinguishes <strong>three</strong> situations
+with different codes:</p>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Situación</th>
-<th>Qué dice</th>
+<th>Situation</th>
+<th>What it says</th>
 <th>Exit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Falta <code>pkg/</code></td>
+<td><code>pkg/</code> missing</td>
 <td><code>NO EJECUTABLE: pkg/ no construido</code></td>
 <td><strong>2</strong></td>
 </tr>
 <tr>
-<td>El wasm no ejecuta</td>
+<td>The wasm does not run</td>
 <td><code>ERROR DE EJECUCIÓN en N casos</code></td>
 <td>1</td>
 </tr>
 <tr>
-<td>Digests distintos de verdad</td>
+<td>Genuinely different digests</td>
 <td><code>FALLO: N casos con digest DISTINTO</code></td>
 <td>1</td>
 </tr>
 <tr>
-<td>Todo bien</td>
+<td>All good</td>
 <td><code>PASS: 11 casos, mismo digest</code></td>
 <td>0</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Error de ejecución ≠ digest distinto.</strong> Son problemas distintos y ahora se
-reportan distinto.</p></main>
+<p><strong>Execution error ≠ different digest.</strong> They are different problems and now they are
+reported differently.</p></main>
 <footer class="nav">
-<a href="/04-construir.html">← Construirlo</a>
-<a href="/06-limites.html">Límites →</a>
+<a href="/04-construir.html">← Building it</a>
+<a href="/06-limites.html">Limits →</a>
 </footer>
-<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Determinismo%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F05-determinismo" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Determinism%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F05-determinismo" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
 </div><script src="/i18n.js"></script></body></html>

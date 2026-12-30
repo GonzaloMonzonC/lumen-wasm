@@ -1,19 +1,19 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!doctype html><html lang="en" data-par="/06-limites-es.html"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Límites · LUMEN</title>
-<meta name="description" content="Un módulo wasm no tiene sistema operativo.">
+<title>Limits · LUMEN</title>
+<meta name="description" content="A wasm module has no operating system. These are the things that are not there and how they are handled, instead of pretending otherwise.">
 <link rel="canonical" href="https://lumen-wasm.cadences.app/06-limites">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LUMEN">
-<meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Límites · LUMEN">
-<meta property="og:description" content="Un módulo wasm no tiene sistema operativo.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Limits · LUMEN">
+<meta property="og:description" content="A wasm module has no operating system. These are the things that are not there and how they are handled, instead of pretending otherwise.">
 <meta property="og:url" content="https://lumen-wasm.cadences.app/06-limites">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Límites · LUMEN">
-<meta name="twitter:description" content="Un módulo wasm no tiene sistema operativo.">
+<meta name="twitter:title" content="Limits · LUMEN">
+<meta name="twitter:description" content="A wasm module has no operating system. These are the things that are not there and how they are handled, instead of pretending otherwise.">
 <meta property="og:image" content="https://lumen-wasm.cadences.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -131,106 +131,103 @@ footer.site .acciones a{white-space:nowrap}
 }
 </style></head><body><div class="wrap" id="top">
 <header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
-<div class="sub">Límites</div>
+<div class="sub">Limits</div>
 <span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
 <details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html">Determinismo</a>
-<a href="/06-limites.html" class="on">Límites</a></div></details>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html">In the browser</a>
+<a href="/03-api.html">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html">Determinism</a>
+<a href="/06-limites.html" class="on">Limits</a></div></details>
 <nav class="side"><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html">Determinismo</a>
-<a href="/06-limites.html" class="on">Límites</a></div></nav>
-<main><h1>Límites</h1>
-<p>Un módulo wasm no tiene sistema operativo. Estas son las cosas que <strong>no</strong> están y
-cómo se resuelven, en vez de disimularlas.</p>
-<h2 id="lo-que-no-compila-o-no-existe-en-wasm">Lo que no compila o no existe en wasm</h2>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html">In the browser</a>
+<a href="/03-api.html">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html">Determinism</a>
+<a href="/06-limites.html" class="on">Limits</a></div></nav>
+<main><h1>Limits</h1>
+<p>A wasm module has no operating system. These are the things that are <strong>not</strong> there
+and how they are handled, instead of pretending otherwise.</p>
+<p><a href="/06-limites-es.html">Español</a></p>
+<h2 id="what-does-not-compile-or-does-not-exist-in-wasm">What does not compile or does not exist in wasm</h2>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Pieza</th>
-<th>Por qué no</th>
-<th>Qué se hace</th>
+<th>Piece</th>
+<th>Why not</th>
+<th>What is done</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>minreq</code> (HTTP)</td>
-<td>arrastra <code>rustls → ring → getrandom</code>, que no compilan en <code>wasm32-unknown-unknown</code> sin backend JS</td>
-<td>se excluye del build (<code>--no-default-features --features wasm</code>) y <strong>la red la pone el host</strong></td>
+<td>drags in <code>rustls → ring → getrandom</code>, which do not compile on <code>wasm32-unknown-unknown</code> without a JS backend</td>
+<td>excluded from the build (<code>--no-default-features --features wasm</code>) and <strong>the host provides the network</strong></td>
 </tr>
 <tr>
 <td>SQLite / LMDB</td>
-<td>necesitan sistema de ficheros y mmap</td>
-<td>el estado viaja como JSON; la persistencia la elige el host</td>
+<td>they need a filesystem and mmap</td>
+<td>the state travels as JSON; persistence is the host's choice</td>
 </tr>
 <tr>
 <td>GPU</td>
-<td>no hay acceso a Vulkan/DirectML desde wasm</td>
-<td>el motor funciona en CPU; la GPU es cosa del nodo nativo</td>
+<td>no access to Vulkan/DirectML from wasm</td>
+<td>the engine works on the CPU; the GPU is the native node's business</td>
 </tr>
 <tr>
-<td>Sockets, procesos, SSH</td>
-<td>no existen en el sandbox del navegador</td>
-<td>no se usan en las rutinas que van al cliente</td>
+<td>Sockets, processes, SSH</td>
+<td>they do not exist in the browser sandbox</td>
+<td>not used in the routines that go to the client</td>
 </tr>
 <tr>
 <td><code>py:call</code> / <code>py:status</code></td>
-<td>necesita un proceso Python y memoria compartida</td>
-<td>no compila en wasm (<code>#[cfg(not(target_arch="wasm32"))]</code>); el device existe pero devuelve error claro</td>
+<td>needs a Python process and shared memory</td>
+<td>does not compile in wasm (<code>#[cfg(not(target_arch="wasm32"))]</code>); the device exists but returns a clear error</td>
 </tr>
 <tr>
 <td><code>ext:call</code> / <code>ext:list</code> / <code>ext:info</code></td>
-<td><code>dlopen</code> de <code>.dll</code>/<code>.so</code></td>
-<td>igual: fuera de wasm. El resto de devices nuevos <strong>sí</strong> están: <code>json:set</code>/<code>json:del</code>, <code>pdb:json*</code>, <code>shell:exec</code>, <code>file:*</code> (75 devices en <code>sys:devices</code>)</td>
+<td><code>dlopen</code> of <code>.dll</code>/<code>.so</code></td>
+<td>same: out of wasm. The rest of the new devices <strong>are</strong> there: <code>json:set</code>/<code>json:del</code>, <code>pdb:json*</code>, <code>shell:exec</code>, <code>file:*</code> (75 devices in <code>sys:devices</code>)</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="lo-que-si-hay-y-es-lo-que-importa">Lo que sí hay, y es lo que importa</h2>
+<h2 id="what-there-is-and-it-is-what-matters">What there is, and it is what matters</h2>
 <ul>
-<li><strong>El lenguaje completo</strong>: <code>$ORDER</code>, <code>$PIECE</code>, <code>$GET</code>, <code>X</code> (xecute), <code>D</code>/<code>G</code>/<code>I</code>/<code>F</code>,
-  subíndices anidados y varios espacios de nombres.</li>
-<li><strong>El juego de rutinas del sistema</strong> (<code>^%GL</code>, <code>^%SS</code>, <code>^%GS</code>…), cargado con
+<li><strong>The complete language</strong>: <code>$ORDER</code>, <code>$PIECE</code>, <code>$GET</code>, <code>X</code> (xecute), <code>D</code>/<code>G</code>/<code>I</code>/<code>F</code>,
+  nested subscripts and several namespaces.</li>
+<li><strong>The system routines</strong> (<code>^%GL</code>, <code>^%SS</code>, <code>^%GS</code>…), loaded with
   <code>m_execute_routines</code>.</li>
-<li><strong>El mecanismo de cesión</strong>: <code>llm:*</code> y la entrada de usuario se resuelven
-  pidiendo al host y reanudando (<code>m_llm_pending</code> / <code>m_llm_inject</code>).</li>
+<li><strong>The yield mechanism</strong>: <code>llm:*</code> and user input are resolved by asking the host and
+  resuming (<code>m_llm_pending</code> / <code>m_llm_inject</code>).</li>
 </ul>
-<h2 id="la-consecuencia-de-diseno">La consecuencia de diseño</h2>
-<p>El motor en el navegador <strong>no es autónomo a propósito</strong>. Todo lo que necesita
-permiso (red, claves, disco) pasa por el host, que es quien decide. Eso es lo que
-permite ejecutar lógica de negocio en el cliente sin repartir credenciales y sin
-que el wasm pueda hablar con el exterior por su cuenta.</p>
-<p>Si lo que buscas es un nodo completo —PDB en disco, MCP, flota, cron, RAG— eso es
-el nodo nativo: <a href="https://lumen-mvm.cadences.app">lumen-mvm</a>. El wasm es la misma
-lógica, sin la máquina alrededor.</p>
-<h2 id="tamano-con-honestidad">Tamaño, con honestidad</h2>
-<p>1,4 MB de <code>.wasm</code> más 33 KB de glue. Es un módulo grande para una página de
-marketing y pequeño para un intérprete con aritmética decimal, ordenación de
-subíndices y un compilador dentro. Se sirve una vez y queda en caché; no hay
-ida y vuelta al servidor por ejecución.</p></main>
+<h2 id="the-design-consequence">The design consequence</h2>
+<p>The engine in the browser <strong>is not autonomous on purpose</strong>. Everything that needs
+permission (network, keys, disk) goes through the host, which is the one that decides.
+That is what makes it possible to run business logic in the client without handing out
+credentials and without the wasm being able to talk outside on its own.</p>
+<p>If what you are looking for is a complete node —PDB on disk, MCP, fleet, cron, RAG— that
+is the native node: <a href="https://lumen-mvm.cadences.app">lumen-mvm</a>. The wasm is the same
+logic, without the machine around it.</p>
+<h2 id="size-honestly">Size, honestly</h2>
+<p>1.4 MB of <code>.wasm</code> plus 33 KB of glue. It is a large module for a marketing page and a
+small one for an interpreter with decimal arithmetic, subscript sorting and a compiler
+inside. It is served once and stays cached; there is no round trip to the server per
+execution.</p></main>
 <footer class="nav">
-<a href="/05-determinismo.html">← Determinismo</a>
+<a href="/05-determinismo.html">← Determinism</a>
 <span></span>
 </footer>
-<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=L%C3%ADmites%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F06-limites" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Limits%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F06-limites" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
 </div><script src="/i18n.js"></script></body></html>

@@ -1,19 +1,19 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!doctype html><html lang="en" data-par="/02-en-el-navegador-es.html"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>En el navegador · LUMEN</title>
-<meta name="description" content="La demo (demo/index.html) es una consola M real: escribes una línea, el motor la compila y la ejecuta, y devuelve las globals como JSON.">
+<title>In the browser · LUMEN</title>
+<meta name="description" content="The demo (demo/index.html) is a real M console: you type a line, the engine compiles it and runs it, and it returns the globals as JSON.">
 <link rel="canonical" href="https://lumen-wasm.cadences.app/02-en-el-navegador">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LUMEN">
-<meta property="og:locale" content="es_ES">
-<meta property="og:title" content="En el navegador · LUMEN">
-<meta property="og:description" content="La demo (demo/index.html) es una consola M real: escribes una línea, el motor la compila y la ejecuta, y devuelve las globals como JSON.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="In the browser · LUMEN">
+<meta property="og:description" content="The demo (demo/index.html) is a real M console: you type a line, the engine compiles it and runs it, and it returns the globals as JSON.">
 <meta property="og:url" content="https://lumen-wasm.cadences.app/02-en-el-navegador">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="En el navegador · LUMEN">
-<meta name="twitter:description" content="La demo (demo/index.html) es una consola M real: escribes una línea, el motor la compila y la ejecuta, y devuelve las globals como JSON.">
+<meta name="twitter:title" content="In the browser · LUMEN">
+<meta name="twitter:description" content="The demo (demo/index.html) is a real M console: you type a line, the engine compiles it and runs it, and it returns the globals as JSON.">
 <meta property="og:image" content="https://lumen-wasm.cadences.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -131,40 +131,37 @@ footer.site .acciones a{white-space:nowrap}
 }
 </style></head><body><div class="wrap" id="top">
 <header class="top"><a class="brand" href="/">LUMEN <span>WASM</span></a>
-<div class="sub">En el navegador</div>
+<div class="sub">In the browser</div>
 <span class="lang" style="margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--line,#1e1e2a);border-radius:8px;padding:3px"><button id="len" style="background:transparent;border:none;color:var(--faint,#6b7280);font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">EN</button><button id="les" class="on" style="background:var(--cyan,#22d3ee);border:none;color:#06121a;font:600 11.5px monospace;padding:5px 9px;cursor:pointer;border-radius:6px">ES</button></span></header>
 <details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html" class="on">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html">Determinismo</a>
-<a href="/06-limites.html">Límites</a></div></details>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html" class="on">In the browser</a>
+<a href="/03-api.html">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html">Determinism</a>
+<a href="/06-limites.html">Limits</a></div></details>
 <nav class="side"><div class="idx"><h4>Demos</h4>
-<a href="/demo/voz/">Demo de voz</a>
-<a href="/demo/bench/">Banco con metricas</a>
-<a href="/demo/regla/">Laboratorio (M, digest)</a>
-<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>
-<a href="/demo/">Consola MVM</a>
-<h4>Empezar</h4>
-<a href="/01-que-es.html">Qué es esto</a>
-<a href="/02-en-el-navegador.html" class="on">En el navegador</a>
-<h4>El motor</h4>
-<a href="/03-api.html">La API del módulo</a>
-<a href="/04-construir.html">Construirlo</a>
-<a href="/05-determinismo.html">Determinismo</a>
-<a href="/06-limites.html">Límites</a></div></nav>
-<main><h1>En el navegador</h1>
-<p>La <a href="demo/index.html">demo</a> es una consola M real: escribes una línea, el motor la
-compila y la ejecuta, y devuelve las globals como JSON.</p>
-<h2 id="como-funciona-por-dentro">Cómo funciona por dentro</h2>
+<a href="/demo/voz/">Voice demo</a>
+<a href="/demo/bench/">Bench with metrics</a>
+<a href="/demo/regla/">Lab (M, digest)</a>
+<a href="/demo/ejemplos/">Examples (routines)</a>
+<a href="/demo/">MVM console</a>
+<a href="/01-que-es.html">What it is</a>
+<a href="/02-en-el-navegador.html" class="on">In the browser</a>
+<a href="/03-api.html">The module API</a>
+<a href="/04-construir.html">Building it</a>
+<a href="/05-determinismo.html">Determinism</a>
+<a href="/06-limites.html">Limits</a></div></nav>
+<main><h1>In the browser</h1>
+<p>The <a href="demo/index.html">demo</a> is a real M console: you type a line, the engine compiles
+it and runs it, and it returns the globals as JSON.</p>
+<p><a href="/02-en-el-navegador-es.html">Español</a></p>
+<h2 id="how-it-works-inside">How it works inside</h2>
 <pre><code class="language-js">import * as wasm from &quot;./pkg/lumen_mlight.js&quot;;
 await wasm.default();                       // instancia el módulo
 
@@ -174,12 +171,12 @@ const salida    = wasm.m_execute(compilado, JSON.stringify(estado));
 const sobre     = wasm.m_execute_ddp(compilado, JSON.stringify(estado), &quot;*&quot;);
                                             // ...o el sobre con las escrituras
 </code></pre>
-<p><code>m_compile</code> separa compilar de ejecutar. Eso permite compilar una rutina <strong>una
-vez</strong> (o traerla ya compilada) y ejecutarla muchas, que es lo que hace la consola
-con <code>^%GL</code> y <code>^%SS</code> al arrancar.</p>
-<h2 id="el-detalle-que-hace-esto-interesante-el-motor-cede">El detalle que hace esto interesante: el motor CEDE</h2>
-<p>Un <code>$DEVICE("llm:call",…)</code> dentro de una rutina no puede resolver dentro del
-wasm: no hay red. En vez de fallar, el motor <strong>se suspende y devuelve el control</strong>:</p>
+<p><code>m_compile</code> separates compiling from executing. That makes it possible to compile a
+routine <strong>once</strong> (or bring it already compiled) and run it many times, which is what
+the console does with <code>^%GL</code> and <code>^%SS</code> at startup.</p>
+<h2 id="the-detail-that-makes-this-interesting-the-engine-yields">The detail that makes this interesting: the engine YIELDS</h2>
+<p>A <code>$DEVICE("llm:call",…)</code> inside a routine cannot resolve inside wasm: there is no
+network. Instead of failing, the engine <strong>suspends and returns control</strong>:</p>
 <pre><code>m_execute(...)      → &quot;&quot; (nada: el motor se detuvo) y sin excepción
 m_llm_pending()     → la petición, estructurada:
                       [[1,&quot;deepseek&quot;,&quot;deepseek-v4-flash&quot;,&quot;di hola&quot;,&quot;&quot;]]
@@ -187,10 +184,10 @@ m_llm_pending()     → la petición, estructurada:
 m_llm_inject(id, respuesta)
 m_execute_resume(...) → sigue donde se quedó, ya con la respuesta
 </code></pre>
-<h2 id="el-bucle-que-hay-que-escribir-y-sus-cinco-trampas">El bucle que hay que escribir (y sus cinco trampas)</h2>
-<p>Ceder el turno no es una llamada: es un <strong>bucle</strong>. El <code>resume</code> devuelve un sobre
-con <code>state</code> y <code>yielded</code>, y hay que arrastrar el estado y volver a entrar hasta que
-el motor no pida nada:</p>
+<h2 id="the-loop-you-have-to-write-and-its-five-traps">The loop you have to write (and its five traps)</h2>
+<p>Yielding the turn is not a call: it is a <strong>loop</strong>. The <code>resume</code> returns an envelope
+with <code>state</code> and <code>yielded</code>, and you have to carry the state and re-enter until the
+engine asks for nothing:</p>
 <pre><code class="language-js">let r = JSON.parse(m_execute_resume(compilado, globalsJSON, estado));
 for (let it = 0; it &lt; 30; it++) {
   if (r.error) break;
@@ -209,279 +206,280 @@ for (let it = 0; it &lt; 30; it++) {
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Trampa</th>
-<th>Qué pasa si se ignora</th>
+<th>Trap</th>
+<th>What happens if you ignore it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Volcar <code>globals</code> antes de mirar <code>yielded</code></strong></td>
-<td>se restauran las globals viejas y <strong>se pierden todas las escrituras</strong> de esa vuelta</td>
+<td><strong>Dump <code>globals</code> before looking at <code>yielded</code></strong></td>
+<td>the old globals are restored and <strong>all the writes</strong> of that round are lost</td>
 </tr>
 <tr>
-<td><strong>El formato es <code>"1^" + texto</code></strong></td>
-<td>sin el <code>1^</code>, M recibe basura; y si no hubo respuesta hay que inyectar <code>"1^NADA"</code>, no cadena vacía</td>
+<td><strong>The format is <code>"1^" + text</code></strong></td>
+<td>without the <code>1^</code>, M receives garbage; and if there was no response you must inject <code>"1^NADA"</code>, not an empty string</td>
 </tr>
 <tr>
-<td><strong><code>state</code> hay que devolverlo tal cual</strong></td>
-<td>si no se pasa, el motor reejecuta desde el principio (o falla)</td>
+<td><strong><code>state</code> has to be given back as is</strong></td>
+<td>if you do not pass it, the engine re-executes from the start (or fails)</td>
 </tr>
 <tr>
-<td><strong>Tope de iteraciones</strong></td>
-<td>un yield que nadie resuelve cuelga la página en bucle infinito</td>
+<td><strong>Iteration cap</strong></td>
+<td>a yield nobody resolves hangs the page in an infinite loop</td>
 </tr>
 <tr>
-<td><strong><code>m_llm_pending()</code> vacía la cola</strong></td>
-<td>pedirla dos veces en la misma vuelta <strong>pierde el job</strong>: se pide una vez y se guarda</td>
+<td><strong><code>m_llm_pending()</code> empties the queue</strong></td>
+<td>asking twice in the same round <strong>loses the job</strong>: ask once and store it</td>
 </tr>
 <tr>
-<td><strong>Reanudar sobre un módulo ya usado</strong></td>
-<td>con <code>estado=""</code> el motor reproduce el estado final de la vez anterior en vez de ejecutar: cada ejecución nueva necesita instancia nueva (~11 ms)</td>
+<td><strong>Resuming on an already used module</strong></td>
+<td>with <code>estado=""</code> the engine replays the final state of the previous run instead of executing: each new execution needs a new instance (~11 ms)</td>
 </tr>
 <tr>
-<td><strong>Distinguir «el modelo respondió» de «se cayó»</strong></td>
-<td>una caída disfrazada de respuesta es peor que un fallo declarado: cuenta las llamadas, los fallbacks y el modo sin red por separado</td>
+<td><strong>Telling "the model answered" from "it went down"</strong></td>
+<td>a failure disguised as an answer is worse than a declared failure: count the calls, the fallbacks and the no-network mode separately</td>
 </tr>
 </tbody>
 </table></div>
-<p>Ese último punto es una decisión de producto, no de código: la regla debe seguir
-funcionando <strong>sin</strong> LLM, y la página tiene que decir si respondió el modelo, si
-cayó, o si se apagó a propósito.</p>
-<p>Lo mismo con la entrada del usuario (<code>m_user_pending</code> / <code>m_user_inject</code>). Eso
-convierte al navegador en el <strong>host</strong>: el wasm pone la lógica, la página pone la
-red, la clave y el modelo. El motor nunca necesita red, ni credenciales, ni
-permiso de nada.</p>
-<p>Es la misma idea que en el nodo, donde el device LLM también cede el turno para
-no bloquear: allí lo reanuda el servidor, aquí lo reanuda el JavaScript.</p>
-<h2 id="la-consola-en-la-practica">La consola, en la práctica</h2>
+<p>That last point is a product decision, not a code one: the rule must keep working
+<strong>without</strong> an LLM, and the page has to say whether the model answered, whether it
+went down, or whether it was switched off on purpose.</p>
+<p>The same goes for user input (<code>m_user_pending</code> / <code>m_user_inject</code>). That turns the
+browser into the <strong>host</strong>: the wasm provides the logic, the page provides the
+network, the key and the model. The engine never needs network, credentials or
+permission for anything.</p>
+<p>It is the same idea as on the node, where the LLM device also yields the turn so as
+not to block: there the server resumes it, here JavaScript resumes it.</p>
+<h2 id="the-console-in-practice">The console, in practice</h2>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>Escribes</th>
-<th>Qué pasa</th>
+<th>You type</th>
+<th>What happens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>W "hola",!</code></td>
-<td>escribe en la salida</td>
+<td>writes to the output</td>
 </tr>
 <tr>
 <td><code>S ^a=1 W ^a,!</code></td>
-<td>crea una global y la lee</td>
+<td>creates a global and reads it</td>
 </tr>
 <tr>
 <td><code>CD ^NS</code></td>
-<td>cambia de espacio de nombres</td>
+<td>changes namespace</td>
 </tr>
 <tr>
 <td><code>D ^%GL</code></td>
-<td>lista las globals con su tamaño</td>
+<td>lists the globals with their size</td>
 </tr>
 <tr>
 <td><code>D ^%SS</code></td>
-<td>estado del motor</td>
+<td>engine status</td>
 </tr>
 </tbody>
 </table></div>
-<p>Las globals persisten <strong>en la página</strong> (se pasan al motor en cada ejecución y se
-recuperan al terminar). No hay base de datos en disco: si quieres persistencia,
-la pones tú — <code>localStorage</code>, IndexedDB, o un <code>POST</code> a donde quieras.</p>
-<h2 id="rag-en-el-navegador-funciona-pero-sin-indice">RAG en el navegador: funciona, pero sin índice</h2>
-<p><code>rag:query</code> <strong>está en el wasm y responde</strong>. El corpus es una global por trozo:</p>
+<p>The globals persist <strong>in the page</strong> (they are passed to the engine on each execution
+and retrieved at the end). There is no database on disk: if you want persistence, you
+put it in yourself — <code>localStorage</code>, IndexedDB, or a <code>POST</code> wherever you like.</p>
+<h2 id="rag-in-the-browser-it-works-but-without-an-index">RAG in the browser: it works, but without an index</h2>
+<p><code>rag:query</code> <strong>is in the wasm and answers</strong>. The corpus is one global per chunk:</p>
 <pre><code class="language-m">S ^RAG(&quot;doc&quot;,&quot;adr/adr-001#0&quot;,&quot;texto&quot;)=&quot;…&quot;
 </code></pre>
-<p>y en JS basta pasarlas como globals:</p>
+<p>and in JS it is enough to pass them as globals:</p>
 <pre><code class="language-js">const globals = docs.map(d =&gt; ({ns:&quot;RAG&quot;, subs:[&quot;doc&quot;, d.id, &quot;texto&quot;], value: d.x}));
 wasm.m_execute(wasm.m_compile('W $DEVICE(&quot;rag:query&quot;,&quot;mi pregunta&quot;,,6,,0),!'), JSON.stringify(globals));
 // → &quot;— [adr/adr-001#0] (s=1.42) …&quot;
 </code></pre>
-<p><strong>Lo que no hay es índice.</strong> <code>rag:index:build</code> en wasm devuelve:</p>
+<p><strong>What there is not is an index.</strong> <code>rag:index:build</code> in wasm returns:</p>
 <pre><code>sin LMDB: el índice no tiene dónde vivir
 </code></pre>
-<p>Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
-<code>rag:query</code> <strong>recorre el corpus</strong> y puntúa con BM25. Para el corpus de esta web
-(116 documentos, 739 trozos) eso es <strong>más rápido que montar un índice</strong>. Con
-30.000 trozos la diferencia es de <strong>283×</strong> (medido en el nodo: 5,5 ms con índice
-frente a 1.548 ms sin él), y ahí sí hace falta el nodo.</p>
-<p>La demo está en <a href="demo/rag/index.html"><code>/demo/rag/</code></a> y el corpus se genera con
-<code>tools/corpus_rag.py</code> desde <code>lumen-protocol/docs</code>.</p>
-<h2 id="voicebot-el-motor-decide-la-pagina-habla">Voicebot: el motor decide, la página habla</h2>
-<p>La <a href="demo/voz/index.html">demo del voicebot</a> es el patrón completo con micrófono y
-voz del navegador:</p>
+<p>Because the index lives in LMDB and that needs disk. Consequence: in the browser
+<code>rag:query</code> <strong>walks the corpus</strong> and scores with BM25. For this website's corpus
+(116 documents, 739 chunks) that is <strong>faster than building an index</strong>. With 30,000
+chunks the difference is <strong>283×</strong> (measured on the node: 5.5 ms with index versus
+1,548 ms without it), and there the node is needed.</p>
+<p>The demo is at <a href="demo/rag/index.html"><code>/demo/rag/</code></a> and the corpus is generated with
+<code>tools/corpus_rag.py</code> from <code>lumen-protocol/docs</code>.</p>
+<h2 id="voicebot-the-engine-decides-the-page-speaks">Voicebot: the engine decides, the page speaks</h2>
+<p>The <a href="demo/voz/index.html">voicebot demo</a> is the complete pattern with the browser's
+microphone and voice:</p>
 <pre><code>micrófono (host) → texto → rutina M → ¿regla? → llm:call (cede el turno)
                               → host llama al modelo → resume → texto
                               → speechSynthesis (host)
 </code></pre>
-<p>La rutina M es la de la página y se puede editar. Dos detalles que enseña:</p>
+<p>The M routine is the page's and can be edited. Two details it teaches:</p>
 <ul>
-<li><strong>La regla gana</strong>: si la pregunta es de precio, contesta la regla y <strong>no se
-  llama al modelo</strong>. El modelo es el recurso, no el dueño de la decisión.</li>
-<li><strong>Sin modelo se declara</strong>: el device devuelve <code>"1^NADA"</code> y la rutina lo trata
-  como «sin respuesta» → «No puedo responder a eso sin un modelo». Lo que <strong>no</strong>
-  hace es inventar.</li>
+<li><strong>The rule wins</strong>: if the question is about price, the rule answers and <strong>the model
+  is not called</strong>. The model is the resource, not the owner of the decision.</li>
+<li><strong>Without a model it declares</strong>: the device returns <code>"1^NADA"</code> and the routine treats
+  it as «no answer» → «I cannot answer that without a model». What it does <strong>not</strong> do
+  is make things up.</li>
 </ul>
-<p>En el nodo nativo la misma idea usa <code>audio:rec</code> → STT → <code>llm:call</code> →
-<code>audio:say</code> + <code>audio:play</code> (espeak/aplay/arecord). En wasm esos devices no
-existen —necesitan el sistema—, y por eso allí el micrófono y la voz los pone el
-navegador.</p>
-<h2 id="perfiles-la-rutina-es-el-perfil">Perfiles: la rutina es el perfil</h2>
-<p>La demo de voz trae <strong>siete rutinas de fábrica</strong> en <code>demo/voz/rutinas/</code>, y un
-desplegable las carga en el editor (grupo <strong>De fábrica</strong>), al lado de las que
-tú guardes (grupo <strong>Tuyos</strong>, en <code>localStorage</code>). Son <strong>personas inventadas</strong> y
-cada una trae su <strong>algoritmo</strong> (no solo su tono):</p>
+<p>On the native node the same idea uses <code>audio:rec</code> → STT → <code>llm:call</code> → <code>audio:say</code> +
+<code>audio:play</code> (espeak/aplay/arecord). In wasm those devices do not exist —they need the
+system— and that is why there the browser provides the microphone and the voice.</p>
+<h2 id="profiles-the-routine-is-the-profile">Profiles: the routine is the profile</h2>
+<p>The voice demo brings <strong>seven factory routines</strong> in <code>demo/voz/rutinas/</code>, and a
+dropdown loads them into the editor (group <strong>De fábrica</strong>), next to the ones you
+save (group <strong>Tuyos</strong>, in <code>localStorage</code>). They are <strong>invented characters</strong> and each
+one brings its <strong>algorithm</strong> (not just its tone):</p>
 <div class="tabla"><table>
 <thead>
 <tr>
 <th>id</th>
-<th>quién es (inventada)</th>
-<th>algoritmo</th>
+<th>who they are (invented)</th>
+<th>algorithm</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>explica</code></td>
-<td>neutro, la de fábrica</td>
-<td>base: rag k=8, re-rank por estado, fecha/CABECERA, 1 <code>llm:call</code></td>
+<td>neutral, the factory one</td>
+<td>base: rag k=8, re-rank by state, date/HEADER, 1 <code>llm:call</code></td>
 </tr>
 <tr>
 <td><code>vera</code></td>
-<td>Vera Lloret, auditora de compras</td>
-<td><strong>2ª ronda crítica</strong>: 2º <code>llm:call</code> revisa la respuesta contra los trozos, quita lo no sustentado y dice «no consta» si falta evidencia</td>
+<td>Vera Lloret, purchasing auditor</td>
+<td><strong>2nd critical round</strong>: a 2nd <code>llm:call</code> reviews the answer against the chunks, removes what is unsupported and says «no consta» if evidence is missing</td>
 </tr>
 <tr>
 <td><code>aurelio</code></td>
-<td>Aurelio Samper, arquitecto a 20 años</td>
-<td>cada afirmación con su fuente; <strong>responde en tabla HTML</strong> (afirmación | fuente)</td>
+<td>Aurelio Samper, architect with 20 years</td>
+<td>every statement with its source; <strong>answers in an HTML table</strong> (statement | source)</td>
 </tr>
 <tr>
 <td><code>candela</code></td>
-<td>Candela Ríos, periodista de tecnología</td>
-<td><strong>siempre corta</strong> (ignora el largo) + cita literal con fecha</td>
+<td>Candela Ríos, technology journalist</td>
+<td><strong>always short</strong> (ignores the length) + literal quote with date</td>
 </tr>
 <tr>
 <td><code>damian</code></td>
-<td>Damián Puga, encargado de taller</td>
-<td>sin jerga: traduce toda sigla; <strong>tabla HTML</strong> (sigla | qué es)</td>
+<td>Damián Puga, workshop foreman</td>
+<td>no jargon: translates every acronym; <strong>HTML table</strong> (acronym | what it is)</td>
 </tr>
 <tr>
 <td><code>rita</code></td>
-<td>Rita Sandoval, CTO de una startup rival</td>
-<td><strong>2ª búsqueda adversarial</strong> (3 trozos con vocabulario de fallo), chip <code>aviso</code>, <strong>tabla HTML</strong> (contra | cita)</td>
+<td>Rita Sandoval, CTO of a rival startup</td>
+<td><strong>2nd adversarial search</strong> (3 chunks with failure vocabulary), <code>aviso</code> chip, <strong>HTML table</strong> (against | quote)</td>
 </tr>
 <tr>
 <td><code>nacho</code></td>
-<td>Nacho Beltrán, jefe de máquinas de un barco</td>
-<td><strong>formulario</strong> <code>user:ask form:</code> antes de responder; guarda los datos en una nota</td>
+<td>Nacho Beltrán, a boat's chief engineer</td>
+<td><strong>form</strong> <code>user:ask form:</code> before answering; saves the data in a note</td>
 </tr>
 </tbody>
 </table></div>
-<p>Lo que hace cada perfil a nivel de algoritmo viaja en <code>rutinas/index.json</code>
-(campo <code>algoritmo</code>) y se ve en la página con el botón <strong><code>+</code></strong> que hay junto al
-desplegable de perfiles.</p>
-<p>Lo importante: <strong>un perfil no es un parámetro, es un fichero M</strong>. El host no sabe
-de perfiles: coge <code>rutinas/&lt;id&gt;.m</code> y lo pone en el editor. Cada rutina decide por
-su cuenta cuántas veces llama al modelo, si devuelve HTML, o si pregunta.</p>
-<p>Los bancos: <code>corpus/_t_rutinas.mjs</code> es el contrato común (compilan, escriben
-<code>^VOZ("out")</code> y <code>^VOZ("via")</code>, no preguntan si no deben) y
-<code>corpus/_t_perfiles.mjs</code> es el banco por algoritmo (22 comprobaciones: crítica
-de vera, tabla HTML, formulario de nacho, aviso de rita…).</p>
-<p><code>rutinas/index.json</code> es el índice del desplegable (<code>id</code>, <code>nombre</code>, <code>desc</code>,
-<code>algoritmo</code>); la rutina que se ejecuta es siempre el <code>.m</code> que se carga en el editor.</p>
-<h3 id="preguntar-al-usuario-userask">Preguntar al usuario: <code>user:ask</code></h3>
-<p>Dentro de una rutina, <code>$DEVICE("user:ask", "pregunta")</code> <strong>abre un modal y
-espera</strong>. El motor cede, la página muestra la pregunta, tú respondes, y la rutina
-sigue con tu respuesta en la variable:</p>
+<p>What each profile does at algorithm level travels in <code>rutinas/index.json</code> (field
+<code>algoritmo</code>) and is shown on the page with the <strong><code>+</code></strong> button next to the profile
+dropdown.</p>
+<p>The important thing: <strong>a profile is not a parameter, it is an M file</strong>. The host knows
+nothing about profiles: it takes <code>rutinas/&lt;id&gt;.m</code> and puts it in the editor. Each
+routine decides on its own how many times it calls the model, whether it returns HTML,
+or whether it asks.</p>
+<p>The benches: <code>corpus/_t_rutinas.mjs</code> is the common contract (they compile, write
+<code>^VOZ("out")</code> and <code>^VOZ("via")</code>, they do not ask if they should not) and
+<code>corpus/_t_perfiles.mjs</code> is the bench per algorithm (22 checks: vera's critique, HTML
+table, nacho's form, rita's warning…).</p>
+<p><code>rutinas/index.json</code> is the dropdown index (<code>id</code>, <code>nombre</code>, <code>desc</code>, <code>algoritmo</code>); the
+routine that runs is always the <code>.m</code> loaded in the editor.</p>
+<h3 id="asking-the-user-userask">Asking the user: <code>user:ask</code></h3>
+<p>Inside a routine, <code>$DEVICE("user:ask", "pregunta")</code> <strong>opens a modal and waits</strong>. The
+engine yields, the page shows the question, you answer, and the routine continues
+with your answer in the variable:</p>
 <pre><code class="language-m"> I NF=0 D
  . S ASK1=$DEVICE(&quot;user:ask&quot;,&quot;¿Qué tamaño tiene tu empresa y dónde lo pondrías?&quot;)
  . I ASK1'=&quot;&quot; S Q=Q_&quot; (contexto del CTO: &quot;_ASK1_&quot;)&quot;
 </code></pre>
-<p>Hay <strong>dos</strong> formas de resolverlo desde JS, y las dos funcionan:</p>
+<p>There are <strong>two</strong> ways to resolve it from JS, and both work:</p>
 <ol>
-<li><strong><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code></strong> — la que
-   usa <code>demo/voz/core/motor.js</code>. El bucle está en Rust (<code>wasm.rs</code>), y llama a
+<li><strong><code>m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)</code></strong> — the one
+   <code>demo/voz/core/motor.js</code> uses. The loop is in Rust (<code>wasm.rs</code>), and it calls
    <code>user_cb(id, pregunta)</code> → <code>m_user_inject</code>.</li>
-<li><strong>Loop manual</strong> (<code>m_execute_resume</code> + <code>m_user_pending()</code> + <code>m_user_inject</code>) —
-   el patrón de ECOS <code>/play</code> (<code>askUserModal</code>). Más código, pero controlas tú el
-   modal, los widgets y el estado.</li>
+<li><strong>Manual loop</strong> (<code>m_execute_resume</code> + <code>m_user_pending()</code> + <code>m_user_inject</code>) — the
+   pattern of ECOS <code>/play</code> (<code>askUserModal</code>). More code, but you control the modal, the
+   widgets and the state.</li>
 </ol>
-<p><strong>La trampa que costó finding</strong>: la guarda no puede ser <code>I ASK1=0</code>. En M-Light
-<code>""=0</code> es <strong>falso</strong> (a diferencia de MUMPS clásico), así que una variable vacía
-nunca entra en el <code>IF</code>. Lo que va es <code>I ASK1=""</code>, <code>I ASK1'=""</code> o <code>I +ASK1=0</code>
-(medido: <code>A=[] eq0_NO empty_SI plus_SI</code>).</p>
-<p>Consecuencia de diseño: <strong>la pregunta consume un turno del modelo si luego
-llamas al LLM</strong>, y el host deduplica por texto. Una rutina que pregunta dos
-veces hace dos <code>user:ask</code> y (si toca) varias <code>llm:call</code> — y está bien: es la
-rutina la que decide, no el host.</p>
-<h3 id="formulario-varias-preguntas-y-widgets-en-un-solo-userask">Formulario: varias preguntas y widgets en un solo «user:ask»</h3>
-<p>Si el texto empieza por <code>form:</code> y llevas un JSON, la página abre un
-<strong>formulario</strong> y devuelve los campos en <strong>JSON</strong>:</p>
+<p><strong>The trap that cost finding</strong>: the guard cannot be <code>I ASK1=0</code>. In M-Light <code>""=0</code> is
+<strong>false</strong> (unlike classic MUMPS), so an empty variable never enters the <code>IF</code>. What
+goes is <code>I ASK1=""</code>, <code>I ASK1'=""</code> or <code>I +ASK1=0</code> (measured: <code>A=[] eq0_NO empty_SI
+plus_SI</code>).</p>
+<p>Design consequence: <strong>the question consumes one model turn if you then call the LLM</strong>,
+and the host deduplicates by text. A routine that asks twice makes two <code>user:ask</code>s and
+(if it comes to it) several <code>llm:call</code>s — and that is fine: it is the routine that
+decides, not the host.</p>
+<h3 id="form-several-questions-and-widgets-in-a-single-userask">Form: several questions and widgets in a single "user:ask"</h3>
+<p>If the text starts with <code>form:</code> and you carry a JSON, the page opens a <strong>form</strong> and
+returns the fields as <strong>JSON</strong>:</p>
 <pre><code class="language-m"> S ESQ=&quot;form:{&quot;&quot;title&quot;&quot;:&quot;&quot;antes de responder&quot;&quot;,&quot;&quot;fields&quot;&quot;:[{&quot;&quot;id&quot;&quot;:&quot;&quot;tam&quot;&quot;,&quot;&quot;label&quot;&quot;:&quot;&quot;¿Tamaño?&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;select&quot;&quot;,&quot;&quot;options&quot;&quot;:[&quot;&quot;1-10&quot;&quot;,&quot;&quot;51-200&quot;&quot;,&quot;&quot;+200&quot;&quot;]},{&quot;&quot;id&quot;&quot;:&quot;&quot;presu&quot;&quot;,&quot;&quot;label&quot;&quot;:&quot;&quot;Presupuesto&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;range&quot;&quot;,&quot;&quot;min&quot;&quot;:0,&quot;&quot;max&quot;&quot;:5000}]}&quot;
  S R=$DEVICE(&quot;user:ask&quot;,ESQ)        ; R = {&quot;tam&quot;:&quot;51-200&quot;,&quot;presu&quot;:500}
 </code></pre>
-<p><code>fields[]</code>: <code>id</code>, <code>label</code>, <code>type</code>, <code>options</code>, <code>default</code>, <code>placeholder</code>,
-<code>required</code>, <code>pattern</code>, <code>min</code>, <code>max</code>, <code>step</code>. Tipos: <code>text</code>, <code>textarea</code>,
-<code>select</code>, <code>radio</code>, <code>checkbox</code>, <code>range</code>. <code>required</code> vacío o <code>pattern</code> que no casa
-bloquean el envío; «saltar» devuelve los valores por defecto (nunca cuelga). El
-modal vive en <code>demo/voz/form-modal.js</code>; el texto libre sigue en el modal de una
-pregunta. <strong>Nacho</strong> lo usa: dónde va a ir y si hay cobertura en una sola vuelta.</p>
-<p><strong>Y no lo pregunta dos veces.</strong> Lo que responde el usuario se guarda en las
-<strong>notas</strong> (<code>^VOZ("nota",1..nNotas)</code>, el host guarda <code>^VOZ("notaNueva")</code> y las
-re-inyecta cada turno) como una línea <code>nacho|{"donde":"barco","cobertura":"no"}</code>.
-Si está, la rutina <strong>no abre el formulario</strong> y mete los datos en el prompt como
-«datos ya sabidos».</p>
-<p>Un perfil es un fichero suelto (<code>demo/voz/rutinas/*.m</code>) que el host baja del
-servidor (<code>rutinas/index.json</code>); no hay que tocar JS para añadir o cambiar uno.</p>
-<h3 id="la-barra-de-voz">La barra de voz</h3>
-<p><code>probar la voz</code>, <code>pausar</code> y <code>parar la voz</code> están <strong>siempre a la vista</strong> bajo la
-pregunta, fuera de «Ajustes avanzados» (antes había que abrir el cajón para
-probar la voz). Un chip <code>voz:</code> dice el motor activo y cambia a <code>silencio</code> al
-parar (que calla el resto del turno).</p>
-<h3 id="dos-motores-de-voz-y-por-que-se-conservan-los-dos">Dos motores de voz (y por qué se conservan los dos)</h3>
-<p>La demo deja elegir, y recuerda la elección:</p>
+<p><code>fields[]</code>: <code>id</code>, <code>label</code>, <code>type</code>, <code>options</code>, <code>default</code>, <code>placeholder</code>, <code>required</code>,
+<code>pattern</code>, <code>min</code>, <code>max</code>, <code>step</code>. Types: <code>text</code>, <code>textarea</code>, <code>select</code>, <code>radio</code>,
+<code>checkbox</code>, <code>range</code>. <code>required</code> empty or a <code>pattern</code> that does not match block the
+send; «saltar» returns the default values (it never hangs). The modal lives in
+<code>demo/voz/form-modal.js</code>; free text stays in the one-question modal. <strong>Nacho</strong> uses
+it: where it is going and whether there is coverage, in a single round.</p>
+<p><strong>And it does not ask twice.</strong> What the user answers is saved in the <strong>notes</strong>
+(<code>^VOZ("nota",1..nNotas)</code>, the host saves <code>^VOZ("notaNueva")</code> and re-injects them each
+round) as a line <code>nacho|{"donde":"barco","cobertura":"no"}</code>. If it is there, the
+routine <strong>does not open the form</strong> and puts the data into the prompt as «datos ya
+sabidos».</p>
+<p>A profile is a loose file (<code>demo/voz/rutinas/*.m</code>) that the host downloads from the
+server (<code>rutinas/index.json</code>); there is no need to touch JS to add or change one.</p>
+<h3 id="the-voice-bar">The voice bar</h3>
+<p><code>probar la voz</code>, <code>pausar</code> and <code>parar la voz</code> are <strong>always in sight</strong> under the
+question, outside «Ajustes avanzados» (before you had to open the drawer to test the
+voice). A chip <code>voz:</code> says the active engine and switches to <code>silencio</code> when stopped
+(which silences the rest of the round).</p>
+<h3 id="two-voice-engines-and-why-both-are-kept">Two voice engines (and why both are kept)</h3>
+<p>The demo lets you choose, and remembers the choice:</p>
 <div class="tabla"><table>
 <thead>
 <tr>
-<th>motor</th>
-<th>qué usa</th>
-<th>para qué sirve</th>
+<th>engine</th>
+<th>what it uses</th>
+<th>what it is for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>ecosistema (mp3)</strong></td>
-<td><code>POST cadences.app/api/tts</code> → mp3 reproducible</td>
-<td>calidad y <strong>sin corte en el arranque</strong>; necesita red</td>
+<td><code>POST cadences.app/api/tts</code> → playable mp3</td>
+<td>quality and <strong>no cut at startup</strong>; needs network</td>
 </tr>
 <tr>
 <td><strong>navegador (sin red)</strong></td>
 <td><code>speechSynthesis</code></td>
-<td><strong>0 peticiones de audio</strong>: es el camino que sobrevive en un fork del repo sin la infraestructura del ecosistema</td>
+<td><strong>0 audio requests</strong>: it is the path that survives in a fork of the repo without the ecosystem's infrastructure</td>
 </tr>
 <tr>
 <td>silencio</td>
 <td>—</td>
-<td>probar el motor sin audio</td>
+<td>test the engine without audio</td>
 </tr>
 </tbody>
 </table></div>
-<p>El del navegador tiene un defecto que <strong>no se puede arreglar desde el código</strong>: se
-come ~0,5 s del arranque de la primera locución y no expone el búfer. Se mitiga
-anteponiendo una muletilla corta («Mira, …») para que lo cortado sea relleno, y
-calentando el sintetizador con una frase a volumen casi cero. Con el mp3 el
-problema desaparece porque manda el reproductor, no el sintetizador.</p>
-<h2 id="banco-con-metricas-19-dic-2026">Banco con metricas (19-dic-2026)</h2>
-<p><code>/demo/bench/</code> publica lo que el RAG mide hoy sobre lo que recibe el modelo: <strong>recall@4</strong>,
-<strong>MRR</strong> y <strong>abstencion</strong> en preguntas de control, con fecha, maquina y tamano del corpus
-(identificador <code>hash_docs</code> en <code>corpus.json</code>). Es determinista (modelo simulado) y se
-regenera con <code>node corpus/_t_bench.mjs</code>; la cadena completa es <code>bash tools/cadena.sh</code>
-(corpus -&gt; rutinas -&gt; bancos -&gt; banco con metricas -&gt; sitio; un banco rojo para).
-Las decisiones estan en el ADR-010 (RAG de la demo) y el ADR-011 (indice de cambios:
-los commits de lumen-protocol y lumen-wasm viajan como <code>cambios/&lt;repo&gt;/&lt;hash&gt;#0</code> y se
-consultan cuando la pregunta habla de cambios/historial/commits/versiones).</p></main>
+<p>The browser one has a defect that <strong>cannot be fixed from code</strong>: it eats ~0.5 s of the
+start of the first utterance and does not expose the buffer. It is mitigated by
+prefixing a short filler («Mira, …») so that what is cut is filler, and by warming up
+the synthesizer with a phrase at almost zero volume. With the mp3 the problem
+disappears because the player commands, not the synthesizer.</p>
+<h2 id="bench-with-metrics-2026-12-19">Bench with metrics (2026-12-19)</h2>
+<p><code>/demo/bench/</code> publishes what the RAG measures today on what the model receives:
+<strong>recall@4</strong>, <strong>MRR</strong> and <strong>abstention</strong> on control questions, with date, machine and
+corpus size (identifier <code>hash_docs</code> in <code>corpus.json</code>). It is deterministic (simulated
+model) and is regenerated with <code>node corpus/_t_bench.mjs</code>; the complete chain is
+<code>bash tools/cadena.sh</code> (corpus -&gt; routines -&gt; benches -&gt; bench with metrics -&gt; site; a
+red bench stops). The decisions are in ADR-010 (the demo's RAG) and ADR-011 (changes
+index: the commits of lumen-protocol and lumen-wasm travel as
+<code>cambios/&lt;repo&gt;/&lt;hash&gt;#0</code> and are queried when the question talks about
+changes/history/commits/versions).</p></main>
 <footer class="nav">
-<a href="/01-que-es.html">← Qué es esto</a>
-<a href="/03-api.html">La API del módulo →</a>
+<a href="/01-que-es.html">← What it is</a>
+<a href="/03-api.html">The module API →</a>
 </footer>
-<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=En%20el%20navegador%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F02-en-el-navegador" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=In%20the%20browser%20%C2%B7%20LUMEN%20WASM&amp;url=https%3A%2F%2Flumen-wasm.cadences.app%2F02-en-el-navegador" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-wasm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
 </div><script src="/i18n.js"></script></body></html>

@@ -27,17 +27,19 @@ from urllib.parse import quote
 
 import markdown
 
-# (bloque, [(ruta_md, título corto)])
+# (bloque, [(ruta_md_EN, título EN, título ES)]). La convención es X.md = EN y
+# X_ES.md = ES (30-dic-2026): de cada ítem salen DOS páginas, una por idioma, y
+# cada una enlaza a la otra. El sitio es bilingüe de verdad, no una mezcla.
 BLOQUES = [
     ("Empezar", [
-        ("docs/01-que-es.md", "Qué es esto"),
-        ("docs/02-en-el-navegador.md", "En el navegador"),
+        ("docs/01-que-es.md", "What it is", "Qué es esto"),
+        ("docs/02-en-el-navegador.md", "In the browser", "En el navegador"),
     ]),
     ("El motor", [
-        ("docs/03-api.md", "La API del módulo"),
-        ("docs/04-construir.md", "Construirlo"),
-        ("docs/05-determinismo.md", "Determinismo"),
-        ("docs/06-limites.md", "Límites"),
+        ("docs/03-api.md", "The module API", "La API del módulo"),
+        ("docs/04-construir.md", "Building it", "Construirlo"),
+        ("docs/05-determinismo.md", "Determinism", "Determinismo"),
+        ("docs/06-limites.md", "Limits", "Límites"),
     ]),
 ]
 
@@ -158,7 +160,7 @@ BASE = "https://lumen-wasm.cadences.app"
 CONTACTO = "gonzalo@cadenceslab.com"
 REPO = "https://github.com/GonzaloMonzonC/lumen-wasm"
 
-PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+PLANTILLA = """<!doctype html><html lang="{lang_pg}" data-par="{par}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titulo} · LUMEN</title>
 <meta name="description" content="{desc}">
@@ -167,7 +169,7 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LUMEN">
-<meta property="og:locale" content="es_ES">
+<meta property="og:locale" content="{og_locale}">
 <meta property="og:title" content="{titulo} · LUMEN">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -248,23 +250,29 @@ def genera_og(out: pathlib.Path) -> bool:
     return True
 
 
-def nav_html(slugs, actual=None):
+bloque_en = {"Empezar": "Getting started", "El motor": "The engine"}
+
+
+def nav_html(slugs, actual=None, lang="en"):
+    """Navegacion lateral. 30-dic-2026: solo los enlaces del idioma activo."""
     out = []
+    en = (lang == "en")
     # 19-dic-2026: las demos van arriba (voz = protagonista; laboratorio y banco detras)
-    out.append("<h4>Demos</h4>")
-    out.append('<a href="/demo/voz/">Demo de voz</a>')
-    out.append('<a href="/demo/bench/">Banco con metricas</a>')
-    out.append('<a href="/demo/regla/">Laboratorio (M, digest)</a>')
-    out.append('<a href="/demo/ejemplos/">Ejemplos (rutinas)</a>')
-    out.append('<a href="/demo/">Consola MVM</a>')
+    out.append("<h4>%s</h4>" % ("Demos" if en else "Demos"))
+    out.append('<a href="/demo/voz/">%s</a>' % ("Voice demo" if en else "Demo de voz"))
+    out.append('<a href="/demo/bench/">%s</a>' % ("Bench with metrics" if en else "Banco con metricas"))
+    out.append('<a href="/demo/regla/">%s</a>' % ("Lab (M, digest)" if en else "Laboratorio (M, digest)"))
+    out.append('<a href="/demo/ejemplos/">%s</a>' % ("Examples (routines)" if en else "Ejemplos (rutinas)"))
+    out.append('<a href="/demo/">%s</a>' % ("MVM console" if en else "Consola MVM"))
     for bloque, items in BLOQUES:
-        out.append("<h4>%s</h4>" % bloque)
-        for ruta, corto in items:
-            if ruta not in slugs:
+        etq = bloque_en.get(bloque, bloque) if en else bloque
+        for ruta, t_en, t_es in items:
+            r = ruta if en else ruta.replace(".md", "_ES.md")
+            if r not in slugs:
                 continue
-            slug = slugs[ruta]
+            slug = slugs[r]
             cls = ' class="on"' if slug == actual else ""
-            out.append('<a href="/%s.html"%s>%s</a>' % (slug, cls, html.escape(corto)))
+            out.append('<a href="/%s.html"%s>%s</a>' % (slug, cls, html.escape(t_en if en else t_es)))
     return "\n".join(out)
 
 
@@ -281,6 +289,12 @@ def main() -> int:
     a = ap.parse_args()
     src, out = pathlib.Path(a.src), pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    # 30-dic-2026: el generador borra los .html de la raiz que el hizo antes, para
+    # que no queden paginas huerfanas (p. ej. al renombrar un slug). Solo .html
+    # sueltos en site/; las carpetas (demo/) se resuelven aparte.
+    for _viejo in out.glob("*.html"):
+        if _viejo.name != "index.html" or _viejo.is_file():
+            _viejo.unlink()
 
     # la demo es estática y NO se genera: consola + pkg wasm se copian tal cual
     demo_src = src / "demo"
@@ -292,8 +306,24 @@ def main() -> int:
         shutil.copytree(demo_src, demo_dst, ignore=shutil.ignore_patterns("lab"))
         print("demo copiada: %s" % demo_dst)
 
-    slugs = {r: slug_de(r) for _, items in BLOQUES for r, _ in items if (src / r).exists()}
-    titulos = {r: t for _, items in BLOQUES for r, t in items}
+    # 30-dic-2026: de cada item salen dos rutas (X.md EN y X_ES.md ES)
+    pares = []          # [(ruta_en, ruta_es)]
+    for _, items in BLOQUES:
+        for ruta, _en, _es in items:
+            re_es = ruta.replace(".md", "_ES.md")
+            if (src / ruta).exists():
+                pares.append((ruta, re_es))
+    slugs = {}
+    titulos = {}
+    for bloque, items in BLOQUES:
+        for ruta, t_en, t_es in items:
+            r_es = ruta.replace(".md", "_ES.md")
+            if (src / ruta).exists():
+                slugs[ruta] = slug_de(ruta)
+            if (src / r_es).exists():
+                slugs[r_es] = slug_de(r_es)
+            titulos[ruta] = t_en
+            titulos[r_es] = t_es
     descs = {}
 
     hay_og = genera_og(out)
@@ -304,17 +334,36 @@ def main() -> int:
                 '<meta name="twitter:image" content="%s/og.png">' % (BASE, BASE))
     tarjeta = "summary_large_image" if hay_og else "summary"
 
-    orden = [r for _, items in BLOQUES for r, _ in items if r in slugs]
-    todas = [(r, t) for _, items in BLOQUES for r, t in items if r in slugs]
+    orden = []
+    for r_en, r_es in pares:
+        if r_en in slugs:
+            orden.append(r_en)
+        if r_es in slugs:
+            orden.append(r_es)
+    todas = [(r, titulos[r]) for r in orden]
     faltan = []
 
     for i, ruta in enumerate(orden):
         md_txt = (src / ruta).read_text(encoding="utf-8", errors="replace")
+        # 30-dic-2026: idioma de ESTA pagina y su pareja
+        es_es = ruta.endswith("_ES.md")
+        lang_pg = "es" if es_es else "en"
+        _r_en, _r_es = ("", "")
+        for a_, b_ in pares:
+            if ruta == a_:
+                _r_en, _r_es = a_, b_
+            elif ruta == b_:
+                _r_en, _r_es = a_, b_
+        pareja_md = _r_es if not es_es else _r_en
+        pareja_slug = slugs.get(pareja_md, "") if pareja_md else ""
         # enlaces .md -> .html resolviendo la ruta RELATIVA al documento
         def _resolver(m):
             enlace, ancla = m.group(1), m.group(2) or ""
             base = posixpath.dirname(ruta)
             destino = posixpath.normpath(posixpath.join(base, enlace))
+            # 30-dic: un doc ES enlaza a la version ES del destino
+            if es_es and destino.endswith(".md") and destino.replace(".md", "_ES.md") in slugs:
+                destino = destino.replace(".md", "_ES.md")
             if destino in slugs:
                 return "](/%s.html%s)" % (slugs[destino], ancla)
             faltan.append((ruta, enlace))
@@ -355,8 +404,11 @@ def main() -> int:
             break
         descs[ruta] = frase
 
-        prev_r = orden[i - 1] if i else None
-        next_r = orden[i + 1] if i + 1 < len(orden) else None
+        # 30-dic-2026: prev/next DENTRO del mismo idioma (el pie no mezcla)
+        mismo = [r for r in orden if r.endswith("_ES.md") == es_es]
+        j = mismo.index(ruta) if ruta in mismo else 0
+        prev_r = mismo[j - 1] if j else None
+        next_r = mismo[j + 1] if j + 1 < len(mismo) else None
         pie = ['<footer class="nav">']
         pie.append('<a href="/%s.html">← %s</a>' % (slugs[prev_r], html.escape(titulos[prev_r])) if prev_r else "<span></span>")
         pie.append('<a href="/%s.html">%s →</a>' % (slugs[next_r], html.escape(titulos[next_r])) if next_r else "<span></span>")
@@ -365,9 +417,15 @@ def main() -> int:
         # canonical sin .html: Pages redirige .html -> ruta limpia (308), y la
         # URL canonica debe ser la final, no la que redirige.
         url = "%s/%s" % (BASE, slugs[ruta])
+        _og_loc = "es_ES" if es_es else "en_US"
+        _par_html = ""
+        if pareja_slug:
+            _par_html = ('<a class="idioma" href="/%s.html">%s</a>'
+                         % (pareja_slug, "ES" if not es_es else "EN"))
         (out / (slugs[ruta] + ".html")).write_text(PLANTILLA.format(
             titulo=html.escape(titulo), desc=html.escape(descs[ruta]), css=CSS,
-            sub=html.escape(titulo), nav=nav_html(slugs, slugs[ruta]),
+            sub=html.escape(titulo), nav=nav_html(slugs, slugs[ruta], lang_pg),
+            lang_pg=lang_pg, par=("" if not pareja_slug else "/%s.html" % pareja_slug), og_locale=_og_loc,
             cuerpo="<h1>%s</h1>%s" % (html.escape(titulo), cuerpo),
             url=url, pie_sitio=pie_sitio(url, titulo), og_image=og_image, tarjeta=tarjeta,
             pie="\n".join(pie)), encoding="utf-8", newline="\n")
@@ -375,7 +433,7 @@ def main() -> int:
     # portada
     tarjetas = []
     for bloque, items in BLOQUES:
-        for ruta, corto in items:
+        for ruta, corto, corto_es in items:
             if ruta in slugs:
                 tarjetas.append('<a class="card" href="/%s.html"><b>%s</b><span>%s</span></a>'
                                 % (slugs[ruta], html.escape(corto), html.escape(descs[ruta][:110] + "…")))

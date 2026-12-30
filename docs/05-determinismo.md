@@ -1,58 +1,60 @@
-# Determinismo: el navegador da el mismo resultado que el servidor
+# Determinism: the browser gives the same result as the server
 
-Esto es lo que separa un intérprete de un juguete. La misma rutina, ejecutada en
-WASM y en nativo, produce **el mismo digest**.
+This is what separates an interpreter from a toy. The same routine, executed in
+WASM and natively, produces **the same digest**.
 
-## Cómo se comprueba
+[Español](05-determinismo_ES.md)
+
+## How it is checked
 
 ```bash
 cd implementations/rust/lumen-m-light
 LUMEN_REPO=<ruta-del-repo> python test_wasm_vs_nativo.py
 ```
 
-**11 casos, mismo digest.** `PASS` o `FALLO`, sin zona gris. Los casos incluyen
-los que suelen romper estas cosas:
+**11 cases, same digest.** `PASS` or `FALLO`, no grey area. The cases include the
+ones that usually break this kind of thing:
 
-| Caso | Por qué está |
+| Case | Why it is there |
 |---|---|
-| `0.1 + 0.2` | precisión de coma flotante (ULP) entre backends |
-| `1/3` | decimales periódicos y su redondeo |
-| negativos | signo y `$PIECE` |
-| bucle con ramas | control de flujo y `$TEST` |
-| subíndices anidados | orden de `$ORDER` |
-| varios namespaces | aislamiento del estado |
-| sobrescritura | última escritura gana |
+| `0.1 + 0.2` | floating-point precision (ULP) between backends |
+| `1/3` | repeating decimals and their rounding |
+| negatives | sign and `$PIECE` |
+| loop with branches | control flow and `$TEST` |
+| nested subscripts | `$ORDER` order |
+| several namespaces | state isolation |
+| overwrite | last write wins |
 
-## Por qué esto no es trivial
+## Why this is not trivial
 
-Un intérprete que hace aritmética, ordena subíndices y serializa texto tiene
-muchas formas de dar "casi lo mismo": un `f64` que redondea distinto, un
-`$ORDER` que ordena `"10"` antes que `"9"`, un `$PIECE` que se come un
-separador de más. En un servidor no se nota; en el borde, el mismo dato daría dos
-respuestas según dónde se ejecute — y eso invalida cualquier auditoría.
+An interpreter that does arithmetic, sorts subscripts and serialises text has many
+ways of giving "almost the same": an `f64` that rounds differently, a `$ORDER` that
+sorts `"10"` before `"9"`, a `$PIECE` that swallows one separator too many. On a
+server you do not notice; at the edge, the same datum would give two answers
+depending on where it runs — and that invalidates any audit.
 
-El test no compara "que funcione": compara **digests**. Si cambian, algo cambió
-de comportamiento aunque el resultado "parezca" bien.
+The test does not compare "that it works": it compares **digests**. If they change,
+some behaviour changed even if the result "looks" right.
 
-## La trampa del falso rojo
+## The false-red trap
 
-Si `pkg/` no está construido, los 11 casos fallan con `ERR_MODULE_NOT_FOUND` y el
-test **antiguo** los contaba como divergencia:
+If `pkg/` is not built, the 11 cases fail with `ERR_MODULE_NOT_FOUND` and the **old**
+test counted them as divergence:
 
 ```
 FALLO: 11 caso(s) divergen -> entero, string, decimal exacto, ...
        WASM y nativo NO son intercambiables en esos casos.
 ```
 
-Es falso y asusta. Ahora el script distingue **tres** situaciones con códigos
-distintos:
+It is false and it scares you. Now the script distinguishes **three** situations
+with different codes:
 
-| Situación | Qué dice | Exit |
+| Situation | What it says | Exit |
 |---|---|---|
-| Falta `pkg/` | `NO EJECUTABLE: pkg/ no construido` | **2** |
-| El wasm no ejecuta | `ERROR DE EJECUCIÓN en N casos` | 1 |
-| Digests distintos de verdad | `FALLO: N casos con digest DISTINTO` | 1 |
-| Todo bien | `PASS: 11 casos, mismo digest` | 0 |
+| `pkg/` missing | `NO EJECUTABLE: pkg/ no construido` | **2** |
+| The wasm does not run | `ERROR DE EJECUCIÓN en N casos` | 1 |
+| Genuinely different digests | `FALLO: N casos con digest DISTINTO` | 1 |
+| All good | `PASS: 11 casos, mismo digest` | 0 |
 
-**Error de ejecución ≠ digest distinto.** Son problemas distintos y ahora se
-reportan distinto.
+**Execution error ≠ different digest.** They are different problems and now they are
+reported differently.

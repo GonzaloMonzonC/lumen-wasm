@@ -1,42 +1,44 @@
-# Límites: qué NO corre en el navegador
+# Limits: what does NOT run in the browser
 
-Un módulo wasm no tiene sistema operativo. Estas son las cosas que **no** están y
-cómo se resuelven, en vez de disimularlas.
+A wasm module has no operating system. These are the things that are **not** there
+and how they are handled, instead of pretending otherwise.
 
-## Lo que no compila o no existe en wasm
+[Español](06-limites_ES.md)
 
-| Pieza | Por qué no | Qué se hace |
+## What does not compile or does not exist in wasm
+
+| Piece | Why not | What is done |
 |---|---|---|
-| `minreq` (HTTP) | arrastra `rustls → ring → getrandom`, que no compilan en `wasm32-unknown-unknown` sin backend JS | se excluye del build (`--no-default-features --features wasm`) y **la red la pone el host** |
-| SQLite / LMDB | necesitan sistema de ficheros y mmap | el estado viaja como JSON; la persistencia la elige el host |
-| GPU | no hay acceso a Vulkan/DirectML desde wasm | el motor funciona en CPU; la GPU es cosa del nodo nativo |
-| Sockets, procesos, SSH | no existen en el sandbox del navegador | no se usan en las rutinas que van al cliente |
-| `py:call` / `py:status` | necesita un proceso Python y memoria compartida | no compila en wasm (`#[cfg(not(target_arch="wasm32"))]`); el device existe pero devuelve error claro |
-| `ext:call` / `ext:list` / `ext:info` | `dlopen` de `.dll`/`.so` | igual: fuera de wasm. El resto de devices nuevos **sí** están: `json:set`/`json:del`, `pdb:json*`, `shell:exec`, `file:*` (75 devices en `sys:devices`) |
+| `minreq` (HTTP) | drags in `rustls → ring → getrandom`, which do not compile on `wasm32-unknown-unknown` without a JS backend | excluded from the build (`--no-default-features --features wasm`) and **the host provides the network** |
+| SQLite / LMDB | they need a filesystem and mmap | the state travels as JSON; persistence is the host's choice |
+| GPU | no access to Vulkan/DirectML from wasm | the engine works on the CPU; the GPU is the native node's business |
+| Sockets, processes, SSH | they do not exist in the browser sandbox | not used in the routines that go to the client |
+| `py:call` / `py:status` | needs a Python process and shared memory | does not compile in wasm (`#[cfg(not(target_arch="wasm32"))]`); the device exists but returns a clear error |
+| `ext:call` / `ext:list` / `ext:info` | `dlopen` of `.dll`/`.so` | same: out of wasm. The rest of the new devices **are** there: `json:set`/`json:del`, `pdb:json*`, `shell:exec`, `file:*` (75 devices in `sys:devices`) |
 
-## Lo que sí hay, y es lo que importa
+## What there is, and it is what matters
 
-- **El lenguaje completo**: `$ORDER`, `$PIECE`, `$GET`, `X` (xecute), `D`/`G`/`I`/`F`,
-  subíndices anidados y varios espacios de nombres.
-- **El juego de rutinas del sistema** (`^%GL`, `^%SS`, `^%GS`…), cargado con
+- **The complete language**: `$ORDER`, `$PIECE`, `$GET`, `X` (xecute), `D`/`G`/`I`/`F`,
+  nested subscripts and several namespaces.
+- **The system routines** (`^%GL`, `^%SS`, `^%GS`…), loaded with
   `m_execute_routines`.
-- **El mecanismo de cesión**: `llm:*` y la entrada de usuario se resuelven
-  pidiendo al host y reanudando (`m_llm_pending` / `m_llm_inject`).
+- **The yield mechanism**: `llm:*` and user input are resolved by asking the host and
+  resuming (`m_llm_pending` / `m_llm_inject`).
 
-## La consecuencia de diseño
+## The design consequence
 
-El motor en el navegador **no es autónomo a propósito**. Todo lo que necesita
-permiso (red, claves, disco) pasa por el host, que es quien decide. Eso es lo que
-permite ejecutar lógica de negocio en el cliente sin repartir credenciales y sin
-que el wasm pueda hablar con el exterior por su cuenta.
+The engine in the browser **is not autonomous on purpose**. Everything that needs
+permission (network, keys, disk) goes through the host, which is the one that decides.
+That is what makes it possible to run business logic in the client without handing out
+credentials and without the wasm being able to talk outside on its own.
 
-Si lo que buscas es un nodo completo —PDB en disco, MCP, flota, cron, RAG— eso es
-el nodo nativo: [lumen-mvm](https://lumen-mvm.cadences.app). El wasm es la misma
-lógica, sin la máquina alrededor.
+If what you are looking for is a complete node —PDB on disk, MCP, fleet, cron, RAG— that
+is the native node: [lumen-mvm](https://lumen-mvm.cadences.app). The wasm is the same
+logic, without the machine around it.
 
-## Tamaño, con honestidad
+## Size, honestly
 
-1,4 MB de `.wasm` más 33 KB de glue. Es un módulo grande para una página de
-marketing y pequeño para un intérprete con aritmética decimal, ordenación de
-subíndices y un compilador dentro. Se sirve una vez y queda en caché; no hay
-ida y vuelta al servidor por ejecución.
+1.4 MB of `.wasm` plus 33 KB of glue. It is a large module for a marketing page and a
+small one for an interpreter with decimal arithmetic, subscript sorting and a compiler
+inside. It is served once and stays cached; there is no round trip to the server per
+execution.

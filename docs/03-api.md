@@ -1,34 +1,36 @@
-# La API del módulo
+# The module API
 
-Todo lo que exporta `lumen_mlight_bg.wasm`, con el contrato que devuelve **de
-verdad** — no el que parece por el nombre. Los ejemplos de esta página se
-ejecutaron en un navegador contra el `.wasm` de `demo/pkg/`.
+Everything `lumen_mlight_bg.wasm` exports, with the contract it **actually**
+returns — not the one the name suggests. The examples on this page were run in a
+browser against the `.wasm` in `demo/pkg/`.
 
-## Compilar y ejecutar
+[Español](03-api_ES.md)
 
-| Función | Firma | Qué hace |
+## Compile and execute
+
+| Function | Signature | What it does |
 |---|---|---|
-| `m_version` | `() -> string` | versión del motor (`0.1.0`) |
-| `m_compile` | `(codigo: string) -> Uint8Array` | compila M a bytecode; lanza si no compila |
-| `m_execute` | `(compilado, globals_json) -> string` | ejecuta y devuelve **la salida** del programa |
-| `m_execute_raw` | `(compilado, globals_json) -> string` | igual, sin las ayudas del modo normal |
-| `m_execute_ddp` | `(compilado, globals_json, ns_escribible) -> string` | ejecuta y devuelve **las escrituras** (ver abajo) |
-| `m_execute_routines` | `(compilado, globals_json, rutinas_json) -> string` | añade rutinas para `D ^RUTINA` |
-| `m_execute_routines_out` | `(compilado, globals_json, rutinas_json) -> string` | igual, devolviendo también la salida |
-| `m_execute_async` | `(compilado, globals_json, rutinas_json, llm_cb?, user_cb?) -> Promise` | variante con callbacks para LLM y usuario |
-| `m_execute_resume` | `(compilado, globals_json, state_json?) -> string` | reanuda tras inyectar una respuesta |
+| `m_version` | `() -> string` | engine version (`0.1.0`) |
+| `m_compile` | `(codigo: string) -> Uint8Array` | compiles M to bytecode; throws if it does not compile |
+| `m_execute` | `(compilado, globals_json) -> string` | runs it and returns **the output** of the program |
+| `m_execute_raw` | `(compilado, globals_json) -> string` | same, without the helpers of normal mode |
+| `m_execute_ddp` | `(compilado, globals_json, ns_escribible) -> string` | runs it and returns **the writes** (see below) |
+| `m_execute_routines` | `(compilado, globals_json, rutinas_json) -> string` | adds routines for `D ^RUTINA` |
+| `m_execute_routines_out` | `(compilado, globals_json, rutinas_json) -> string` | same, also returning the output |
+| `m_execute_async` | `(compilado, globals_json, rutinas_json, llm_cb?, user_cb?) -> Promise` | variant with callbacks for LLM and user |
+| `m_execute_resume` | `(compilado, globals_json, state_json?) -> string` | resumes after injecting a response |
 
-## El estado: un array, no un mapa
+## The state: an array, not a map
 
-`globals_json` es una **lista de entradas** con `ns`, `subs` y `value`:
+`globals_json` is a **list of entries** with `ns`, `subs` and `value`:
 
 ```json
 [{"ns": "Q", "subs": ["a"], "value": "7"}]
 ```
 
-Eso es `^Q("a")=7`. Una global sin subíndices (`^a=1`) es `{"ns": "a", "subs": [], "value": 1}`.
+That is `^Q("a")=7`. A global without subscripts (`^a=1`) is `{"ns": "a", "subs": [], "value": 1}`.
 
-Comprobado en el navegador:
+Checked in the browser:
 
 ```js
 const comp = wasm.m_compile('W "leido=",$G(^Q("a")),!');
@@ -36,13 +38,13 @@ wasm.m_execute(comp, '[{"ns":"Q","subs":["a"],"value":"7"}]');
 // -> "leido=7"
 ```
 
-Si le pasas un objeto `{...}` en vez de una lista, el motor responde
-`Parse globals JSON: invalid type: map, expected a sequence`. Es el primer
-tropiezo de cualquiera que use la API.
+If you pass an object `{...}` instead of a list, the engine answers
+`Parse globals JSON: invalid type: map, expected a sequence`. It is the first
+stumble for anyone using the API.
 
-## `m_execute_ddp`: las escrituras, no el estado
+## `m_execute_ddp`: the writes, not the state
 
-Devuelve un sobre con lo que el programa **cambió**:
+It returns an envelope with what the program **changed**:
 
 ```js
 wasm.m_execute_ddp(wasm.m_compile('S ^a=1 S ^b=2'), "[]", "*");
@@ -51,18 +53,17 @@ wasm.m_execute_ddp(wasm.m_compile('S ^a=1 S ^b=2'), "[]", "*");
 //            {"ns":"b","subs":[],"value":2.0}]}
 ```
 
-| Campo | Qué es |
+| Field | What it is |
 |---|---|
-| `ok` | si la ejecución terminó bien |
-| `error` | el error, o `null` |
-| `output` | lo que el programa escribió (`W`) |
-| `writes` | las globales que cambiaron, listas para fusionar en tu estado |
+| `ok` | whether the execution finished well |
+| `error` | the error, or `null` |
+| `output` | what the program wrote (`W`) |
+| `writes` | the globals that changed, ready to merge into your state |
 
-Ese tercer argumento (`"*"`) es el espacio de nombres escribible: el motor no
-deja tocar fuera de ahí. Es la misma idea que el `--ro` del nodo, pero por
-namespace.
+That third argument (`"*"`) is the writable namespace: the engine does not allow
+touching outside it. It is the same idea as the node's `--ro`, but per namespace.
 
-## Ceder el turno: el `llm:call` no falla, se queda pendiente
+## Yielding the turn: `llm:call` does not fail, it stays pending
 
 ```js
 wasm.m_execute(wasm.m_compile('S ^r=$DEVICE("llm:call","di hola")'), "[]");
@@ -70,46 +71,46 @@ wasm.m_llm_pending();
 // [[1,"deepseek","deepseek-v4-flash","di hola",""]]
 ```
 
-Llega una petición estructurada —`[id, proveedor, modelo, prompt, extra]`— y
-**ninguna excepción**. El motor se detiene ahí, sin red y sin saber qué modelo
-hay detrás.
+A structured request arrives —`[id, proveedor, modelo, prompt, extra]`— and
+**no exception at all**. The engine stops there, without network and without
+knowing what model is behind it.
 
-| Función | Firma | Qué hace |
+| Function | Signature | What it does |
 |---|---|---|
-| `m_llm_pending` | `() -> string` | la petición pendiente, en JSON |
-| `m_llm_inject` | `(id: number, resultado: string)` | le entrega la respuesta |
-| `m_user_pending` | `() -> string` | la petición de entrada de usuario |
-| `m_user_inject` | `(id: bigint, respuesta: string)` | la respuesta (ojo: `bigint`) |
+| `m_llm_pending` | `() -> string` | the pending request, in JSON |
+| `m_llm_inject` | `(id: number, resultado: string)` | hands it the response |
+| `m_user_pending` | `() -> string` | the user input request |
+| `m_user_inject` | `(id: bigint, respuesta: string)` | the response (careful: `bigint`) |
 
-Con eso el host decide **qué** modelo, con **qué** clave y **si** se llama. El
-wasm pone la lógica; la página pone la red.
+With that the host decides **which** model, with **which** key and **whether** it is
+called. The wasm provides the logic; the page provides the network.
 
-`m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)` hace ese bucle
-por ti: llama a `llm_cb(id, proveedor, modelo, prompt, system, globals)` y a
-`user_cb(id, pregunta)`, inyecta las respuestas y reanuda hasta el final. Es la
-forma corta de dar a una rutina `$DEVICE("llm:call")` y/o
-`$DEVICE("user:ask")`; el bucle manual (`m_execute_resume` + `*_pending` +
-`*_inject`) se queda para cuando el host quiere controlar cada paso —por
-ejemplo, un modal con varias preguntas o widgets por campo.
+`m_execute_async(compilado, globals, rutinas, llm_cb, user_cb)` does that loop for
+you: it calls `llm_cb(id, proveedor, modelo, prompt, system, globals)` and
+`user_cb(id, pregunta)`, injects the responses and resumes to the end. It is the
+short way to give a routine `$DEVICE("llm:call")` and/or `$DEVICE("user:ask")`; the
+manual loop (`m_execute_resume` + `*_pending` + `*_inject`) is kept for when the
+host wants to control each step —for example, a modal with several questions or
+per-field widgets.
 
-## Trampas medidas de M-Light (wasm)
+## Measured M-Light traps (wasm)
 
-| expresión | resultado | por qué importa |
+| expression | result | why it matters |
 |---|---|---|
-| `""=0` | **FALSO** | no es MUMPS clásico: una variable vacía no entra en `I X=0` |
-| `+""=0` | verdadero | si la variable puede estar vacía, usa `I +X=0` o `I X=""` |
-| `I X=0` con X sin definir | falso | `$G` sobre una global inexistente devuelve `""`, no `0` |
-| `F` con cuerpo en la misma línea | **una sola vuelta** | usa bloque `D` con `. ` |
-| operador `[` (contiene) | **MUNDEF** | usa `$FIND` |
-| `I`, `D`, `K` como variables | no valen | renombradas siempre |
-| tras una cesión (`llm:call`, `user:ask`) | se re-ejecuta el **prólogo** | lo que no esté en globals se pierde |
+| `""=0` | **FALSE** | it is not classic MUMPS: an empty variable does not enter `I X=0` |
+| `+""=0` | true | if the variable can be empty, use `I +X=0` or `I X=""` |
+| `I X=0` with X undefined | false | `$G` on a nonexistent global returns `""`, not `0` |
+| `F` with the body on the same line | **one single pass** | use a `D` block with `. ` |
+| `[` operator (contains) | **MUNDEF** | use `$FIND` |
+| `I`, `D`, `K` as variables | not allowed | always rename them |
+| after a yield (`llm:call`, `user:ask`) | the **prologue** is re-executed | whatever is not in globals is lost |
 
-La última es la que más muerde: si entre `user:ask` y la continuación la rutina
-confía en una variable `NEW`, esa variable ya no está. Lo que tenga que
-sobrevivir a la cesión va en `^VOZ(...)` (o en la global que sea).
+The last one bites the most: if between `user:ask` and the continuation the routine
+relies on a `NEW` variable, that variable is gone. Whatever has to survive the yield
+goes in `^VOZ(...)` (or whatever global).
 
-## Errores
+## Errors
 
-`m_compile` y `m_execute*` lanzan objetos del runtime, no `Error` de JavaScript:
-`String(e)` da el mensaje, pero **`e.message` puede venir `undefined`**. Si
-necesitas capturarlo, usa `String(e)` y no `e.message`.
+`m_compile` and `m_execute*` throw runtime objects, not JavaScript `Error`:
+`String(e)` gives the message, but **`e.message` may come back `undefined`**. If you
+need to capture it, use `String(e)`, not `e.message`.

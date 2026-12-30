@@ -1,46 +1,47 @@
-# El motor M en el navegador
+# The M engine in the browser
 
-**1,4 MB de WebAssembly que ejecutan M de verdad.** El mismo intérprete que corre
-en un nodo LUMEN, compilado para `wasm32-unknown-unknown`, sin servidor detrás y
-sin ninguna clave de API.
+**1.4 MB of WebAssembly that really execute M.** The same interpreter that runs
+on a LUMEN node, compiled for `wasm32-unknown-unknown`, with no server behind and
+no API key at all.
 
-[**Abrir la consola**](demo/index.html) — escribe `W "hola",!` y dale a ▶.
+[**Open the console**](demo/index.html) — type `W "hola",!` and hit ▶.
+
+[Español](01-que-es_ES.md)
 
 ---
 
-## Qué es esto
+## What this is
 
-`lumen-m-light` es el motor del nodo: interpreta M, mantiene globals, evalúa
-expresiones y habla con *devices* (LLM, HTTP, PDB). Compilado a WebAssembly, ese
-mismo motor funciona en una pestaña del navegador y en cualquier runtime que sepa
-instanciar un módulo wasm.
+`lumen-m-light` is the node's engine: it interprets M, keeps globals, evaluates
+expressions and talks to *devices* (LLM, HTTP, PDB). Compiled to WebAssembly, that
+same engine runs in a browser tab and in any runtime that knows how to instantiate
+a wasm module.
 
 | | |
 |---|---|
-| Módulo | `lumen_mlight_bg.wasm` · **1.456.093 bytes** |
-| Glue JS | `lumen_mlight.js` · 32.880 bytes |
-| Tipos | `lumen_mlight.d.ts` · 8.275 bytes |
-| Origen | `lumen-protocol/implementations/rust/lumen-m-light` (MIT) |
+| Module | `lumen_mlight_bg.wasm` · **1,456,093 bytes** |
+| JS glue | `lumen_mlight.js` · 32,880 bytes |
+| Types | `lumen_mlight.d.ts` · 8,275 bytes |
+| Source | `lumen-protocol/implementations/rust/lumen-m-light` (MIT) |
 | Build | `cargo build --release --target wasm32-unknown-unknown --no-default-features --features wasm` |
 
-## Qué NO es
+## What it is NOT
 
-- **No es una reimplementación.** Es el motor del nodo, el mismo código.
-- **No es un servicio.** No hay backend, no hay petición de red para ejecutar M.
-- **No es un playground de juguete.** Ejecuta el juego de rutinas del sistema
-  (`^%GL`, `^%SS`, `^%GS`…), con subíndices, `$ORDER`, `$PIECE`, `X` (xecute) y
-  globals con nombre.
+- **It is not a reimplementation.** It is the node's engine, the same code.
+- **It is not a service.** There is no backend, no network request to execute M.
+- **It is not a toy playground.** It runs the system routines (`^%GL`, `^%SS`,
+  `^%GS`…), with subscripts, `$ORDER`, `$PIECE`, `X` (xecute) and named globals.
 
-## Por qué importa
+## Why it matters
 
-Un intérprete que cabe en 1,4 MB y arranca en el cliente cambia dónde puede vivir
-la lógica:
+An interpreter that fits in 1.4 MB and starts up in the client changes where logic
+can live:
 
-- **En la pestaña**: ejecutar reglas o rutinas sin mandar los datos a ningún sitio.
-- **En el borde**: la misma rutina que valida un expediente o calcula una regla,
-  corriendo cerca del usuario.
-- **Sin instalar nada**: el navegador ya es el runtime.
+- **In the tab**: run rules or routines without sending the data anywhere.
+- **At the edge**: the same routine that validates a file or computes a rule,
+  running close to the user.
+- **Without installing anything**: the browser already is the runtime.
 
-Y con una propiedad que no es habitual en este tamaño: **el resultado es
-idéntico al del motor nativo**, byte a byte. Está medido, no prometido — ver
-[determinismo](05-determinismo.md).
+And with a property that is unusual at this size: **the result is identical to the
+native engine**, byte for byte. It is measured, not promised — see
+[determinism](05-determinismo.md).
