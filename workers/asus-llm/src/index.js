@@ -30,7 +30,7 @@ const MODELOS = /^lumen-ds(-memory|-memory-plus)?$/;
 const cors = (o) => ({
   'Access-Control-Allow-Origin': o || '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Cortesia, X-Nodo, X-Lumen-Session, X-LLM-Client',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Cortesia, X-Nodo, X-Lumen-Session, X-LLM-Client, X-Lumen-Memory, X-Lumen-Rag-Scope',
   'Access-Control-Max-Age': '86400',
 });
 const json = (obj, status = 200, o) =>
@@ -201,6 +201,10 @@ export default {
         const cli = (req.headers.get('X-LLM-Client') || '').trim();
         if (ses) extra['X-Lumen-Session'] = ses.slice(0, 64);
         if (cli) extra['X-LLM-Client'] = cli.slice(0, 40);
+        const mem = (req.headers.get('X-Lumen-Memory') || '').trim();
+        if (mem) extra['X-Lumen-Memory'] = mem.slice(0, 8);
+        const rsc = (req.headers.get('X-Lumen-Rag-Scope') || '').trim();
+        if (rsc) extra['X-Lumen-Rag-Scope'] = rsc.slice(0, 200);
         if (quieroFlujo) {
           // STREAMING (14-dic-2026): se pide al nodo con stream:true y se DEVUELVE su
           // cuerpo SSE tal cual (los deltas van llegando). Nada de r.json(): eso
