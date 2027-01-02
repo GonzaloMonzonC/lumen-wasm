@@ -232,7 +232,7 @@ for (let it = 0; it &lt; 30; it++) {
 </tr>
 <tr>
 <td><strong>Reanudar sobre un módulo ya usado</strong></td>
-<td>con <code>estado=""</code> el motor reproduce el estado final de la vez anterior en vez de ejecutar: cada ejecución nueva necesita instancia nueva (~11 ms)</td>
+<td>con <code>estado=""</code> el motor reproduce el estado final de la vez anterior en vez de ejecutar: cada ejecución nueva necesita instancia nueva (~11 ms; re-medido 2-ene-2027: <strong>7,2 ms</strong> de mediana, node v22, WebAssembly.compile + initSync)</td>
 </tr>
 <tr>
 <td><strong>Distinguir «el modelo respondió» de «se cayó»</strong></td>
@@ -298,8 +298,9 @@ wasm.m_execute(wasm.m_compile('W $DEVICE(&quot;rag:query&quot;,&quot;mi pregunta
 <p>Porque el índice vive en LMDB y eso necesita disco. Consecuencia: en el navegador
 <code>rag:query</code> <strong>recorre el corpus</strong> y puntúa con BM25. Para el corpus de esta web
 (116 documentos, 739 trozos) eso es <strong>más rápido que montar un índice</strong>. Con
-30.000 trozos la diferencia es de <strong>283×</strong> (medido en el nodo: 5,5 ms con índice
-frente a 1.548 ms sin él), y ahí sí hace falta el nodo.</p>
+30.000 trozos la diferencia es de <strong>283×</strong> (medido en el nodo, dic-2026: 5,5 ms con
+índice frente a 1.548 ms sin él). Re-medido en L13 el 2-ene-2027 con 20.010 trozos:
+<strong>2,4 ms vs 145,5 ms = 61×</strong> (mediana de 3 pasadas). Ahí sí hace falta el nodo.</p>
 <p>La demo está en <a href="demo/rag/index.html"><code>/demo/rag/</code></a> y el corpus se genera con
 <code>tools/corpus_rag.py</code> desde <code>lumen-protocol/docs</code>.</p>
 <h2 id="voicebot-el-motor-decide-la-pagina-habla">Voicebot: el motor decide, la página habla</h2>

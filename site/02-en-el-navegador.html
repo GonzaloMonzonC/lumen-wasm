@@ -233,7 +233,7 @@ for (let it = 0; it &lt; 30; it++) {
 </tr>
 <tr>
 <td><strong>Resuming on an already used module</strong></td>
-<td>with <code>estado=""</code> the engine replays the final state of the previous run instead of executing: each new execution needs a new instance (~11 ms)</td>
+<td>with <code>estado=""</code> the engine replays the final state of the previous run instead of executing: each new execution needs a new instance (~11 ms; re-measured 2027-01-02: <strong>7.2 ms</strong> median, node v22, WebAssembly.compile + initSync)</td>
 </tr>
 <tr>
 <td><strong>Telling "the model answered" from "it went down"</strong></td>
@@ -299,8 +299,9 @@ wasm.m_execute(wasm.m_compile('W $DEVICE(&quot;rag:query&quot;,&quot;mi pregunta
 <p>Because the index lives in LMDB and that needs disk. Consequence: in the browser
 <code>rag:query</code> <strong>walks the corpus</strong> and scores with BM25. For this website's corpus
 (116 documents, 739 chunks) that is <strong>faster than building an index</strong>. With 30,000
-chunks the difference is <strong>283×</strong> (measured on the node: 5.5 ms with index versus
-1,548 ms without it), and there the node is needed.</p>
+chunks the difference is <strong>283×</strong> (measured on the node, Dec 2026: 5.5 ms with index
+versus 1,548 ms without it). Re-measured on L13 on 2027-01-02 with 20,010 chunks:
+<strong>2.4 ms vs 145.5 ms = 61×</strong> (3-pass median). There the node is needed.</p>
 <p>The demo is at <a href="demo/rag/index.html"><code>/demo/rag/</code></a> and the corpus is generated with
 <code>tools/corpus_rag.py</code> from <code>lumen-protocol/docs</code>.</p>
 <h2 id="voicebot-the-engine-decides-the-page-speaks">Voicebot: the engine decides, the page speaks</h2>
