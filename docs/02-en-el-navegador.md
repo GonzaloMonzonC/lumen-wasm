@@ -120,8 +120,9 @@ sin LMDB: el índice no tiene dónde vivir
 Because the index lives in LMDB and that needs disk. Consequence: in the browser
 `rag:query` **walks the corpus** and scores with BM25. For this website's corpus
 (116 documents, 739 chunks) that is **faster than building an index**. With 30,000
-chunks the difference is **283×** (measured on the node: 5.5 ms with index versus
-1,548 ms without it), and there the node is needed.
+chunks the difference is **283×** (measured on the node, Dec 2026: 5.5 ms with index
+versus 1,548 ms without it). Re-measured on L13 on 2027-01-02 with 20,010 chunks:
+**2.4 ms vs 145.5 ms = 61×** (3-pass median). There the node is needed.
 
 The demo is at [`/demo/rag/`](demo/rag/index.html) and the corpus is generated with
 `tools/corpus_rag.py` from `lumen-protocol/docs`.
