@@ -66,7 +66,7 @@ for (let it = 0; it < 30; it++) {
 | **`state` has to be given back as is** | if you do not pass it, the engine re-executes from the start (or fails) |
 | **Iteration cap** | a yield nobody resolves hangs the page in an infinite loop |
 | **`m_llm_pending()` empties the queue** | asking twice in the same round **loses the job**: ask once and store it |
-| **Resuming on an already used module** | with `estado=""` the engine replays the final state of the previous run instead of executing: each new execution needs a new instance (~11 ms) |
+| **Resuming on an already used module** | with `estado=""` the engine replays the final state of the previous run instead of executing: each new execution needs a new instance (~11 ms; re-measured 2027-01-02: **7.2 ms** median, node v22, WebAssembly.compile + initSync) |
 | **Telling "the model answered" from "it went down"** | a failure disguised as an answer is worse than a declared failure: count the calls, the fallbacks and the no-network mode separately |
 
 That last point is a product decision, not a code one: the rule must keep working
